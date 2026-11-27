@@ -19,7 +19,7 @@ calor = Σ (fator de calor do disco × heatPerDrive)  + activityHeat por cada op
 E perde:
 
 ```
-arrefecimento = passiveCooling (0.06) + nº de ventoinhas encostadas × fanCooling (0.05)
+arrefecimento = passiveCooling (0.06) + nº de unidades de refrigeração encostadas × fanCooling (0.05)
 ```
 
 ### Exemplos (valores padrão)

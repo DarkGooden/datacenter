@@ -19,21 +19,21 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import java.util.EnumMap;
 import java.util.Map;
 
-/** Glowing fibre-optic cable that links network nodes together. */
+/** Aqua OM4 fibre-optic cable that links network nodes together (2 px thick, hitbox a bit larger). */
 public class FiberCableBlock extends Block implements NetworkNode {
     public static final MapCodec<FiberCableBlock> CODEC = simpleCodec(FiberCableBlock::new);
     public static final Map<Direction, BooleanProperty> PROPS = PipeBlock.PROPERTY_BY_DIRECTION;
 
-    private static final VoxelShape CORE = Block.box(6, 6, 6, 10, 10, 10);
+    private static final VoxelShape CORE = Block.box(6.5, 6.5, 6.5, 9.5, 9.5, 9.5);
     private static final Map<Direction, VoxelShape> ARMS = new EnumMap<>(Direction.class);
 
     static {
-        ARMS.put(Direction.NORTH, Block.box(6.5, 6.5, 0, 9.5, 9.5, 6));
-        ARMS.put(Direction.SOUTH, Block.box(6.5, 6.5, 10, 9.5, 9.5, 16));
-        ARMS.put(Direction.WEST, Block.box(0, 6.5, 6.5, 6, 9.5, 9.5));
-        ARMS.put(Direction.EAST, Block.box(10, 6.5, 6.5, 16, 9.5, 9.5));
-        ARMS.put(Direction.DOWN, Block.box(6.5, 0, 6.5, 9.5, 6, 9.5));
-        ARMS.put(Direction.UP, Block.box(6.5, 10, 6.5, 9.5, 16, 9.5));
+        ARMS.put(Direction.NORTH, Block.box(6.5, 6.5, 0, 9.5, 9.5, 6.5));
+        ARMS.put(Direction.SOUTH, Block.box(6.5, 6.5, 9.5, 9.5, 9.5, 16));
+        ARMS.put(Direction.WEST, Block.box(0, 6.5, 6.5, 6.5, 9.5, 9.5));
+        ARMS.put(Direction.EAST, Block.box(9.5, 6.5, 6.5, 16, 9.5, 9.5));
+        ARMS.put(Direction.DOWN, Block.box(6.5, 0, 6.5, 9.5, 6.5, 9.5));
+        ARMS.put(Direction.UP, Block.box(6.5, 9.5, 6.5, 9.5, 16, 9.5));
     }
 
     private static final VoxelShape[] SHAPES = new VoxelShape[64];

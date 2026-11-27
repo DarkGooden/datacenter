@@ -2,6 +2,10 @@
 
 ![Galeria](images/gallery.png)
 
+![Equipamento](images/screenshots/shot_equipment.png)
+
+![Corredor quente com unidades de refrigeração](images/screenshots/shot_hot_aisle.png)
+
 ## Blocos
 
 ### Server Rack
@@ -27,29 +31,29 @@ O coração do armazenamento, desenhado como um **armário de servidores real** 
 ### Network Controller
 <img src="images/items/controller.png" width="96" align="right">
 
-Alimenta e gere a rede. Guarda FE (200K por defeito), procura racks e terminais ligados a cada segundo e executa todas as operações de armazenamento. Acende quando está online. **Clicar** mostra: estado, nº de racks, armazenamento usado, energia e consumo.
+Parece um **switch/controlador modular** real: gaveta de ventoinhas, 5 placas de linha com portas e luzes de ligação a piscar (quando está online), 4 fontes de alimentação. Tem frente (orienta-se para ti ao colocar). Alimenta e gere a rede. Guarda FE (200K por defeito), procura racks e terminais ligados a cada segundo e executa todas as operações de armazenamento. Acende quando está online. **Clicar** mostra: estado, nº de racks, armazenamento usado, energia e consumo.
 
 ### Storage Terminal
 <img src="images/items/terminal.png" width="96" align="right">
 
-Interface para ver, guardar e tirar itens da rede. Ver [Primeiros passos](Primeiros-Passos.md#4-usar-o-terminal) para os controlos.
+Uma **consola KVM**: monitor num pé (o ecrã brilha e mostra a interface) e teclado à frente. Não é um bloco cheio. Interface para ver, guardar e tirar itens da rede. Ver [Primeiros passos](Primeiros-Passos.md#4-usar-o-terminal) para os controlos.
 
 ![Terminal](images/screenshots/gui_terminal.png)
 
 ### Fiber Optic Cable
 <img src="images/items/fiber_cable.png" width="96" align="right">
 
-Liga blocos da rede. Brilha no escuro (luz 4 + textura sempre iluminada). Liga-se automaticamente a racks, terminais, controladores e outros cabos. Não transporta energia.
+Cabo de fibra **OM4 cor aqua** (o padrão dos datacenters), fino (2 px) e com marcas impressas; brilha ligeiramente no escuro. O ícone é um cabo de patch enrolado com conectores LC. Liga blocos da rede. Liga-se automaticamente a racks, terminais, controladores e outros cabos. Não transporta energia.
 
-### Cooling Fan
+### In-Row Cooling Unit (Unidade de Refrigeração)
 <img src="images/items/cooling_fan.png" width="96" align="right">
 
-Arrefece todos os racks em que toca (qualquer face de qualquer metade — até 10 por rack). Cada ventoinha remove 0.05 °C/tick por defeito. Tem a hélice animada. O sítio realista é **atrás** dos racks (corredor quente).
+Unidade de refrigeração de precisão (como as que ficam entre/atrás dos racks): caixa branca, painel com LCD e LEDs, porta perfurada com as ventoinhas a rodar lá atrás. Arrefece todos os racks em que toca (qualquer face de qualquer metade — até 10 por rack). Cada unidade remove 0.05 °C/tick por defeito. O sítio realista é **atrás** dos racks (corredor quente).
 
-### Creative Power Supply
+### Creative UPS
 <img src="images/items/creative_power.png" width="96" align="right">
 
-Só em criativo. Empurra FE infinita para todos os blocos vizinhos. Útil para testes.
+Uma **UPS de torre** com LCD (bateria cheia + raio) e risca roxa de "criativo". Só em criativo. Empurra FE infinita para todos os blocos vizinhos. Útil para testes.
 
 ## Itens
 

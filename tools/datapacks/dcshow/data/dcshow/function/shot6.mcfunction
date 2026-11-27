@@ -1,3 +1,3 @@
-tp @a 6.5 200 2.3 0 25
-say GUI_RACK
+tp @a 6.9 200 2.3 0 25
+say GUI_RACK@6,200,4
 schedule function dcshow:shot7 300t

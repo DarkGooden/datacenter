@@ -7,53 +7,82 @@
   "elements": [
     {
       "from": [
-        6.5,
-        6.5,
+        7,
+        7,
         0
       ],
       "to": [
-        9.5,
-        9.5,
-        6
+        9,
+        9,
+        7
       ],
-      "shade": false,
       "neoforge_data": {
-        "block_light": 15,
+        "block_light": 8,
         "sky_light": 15
       },
       "faces": {
         "north": {
           "texture": "#cable",
+          "uv": [
+            7,
+            7,
+            9,
+            9
+          ],
           "neoforge_data": {
-            "block_light": 15,
+            "block_light": 8,
             "sky_light": 15
           }
         },
         "east": {
           "texture": "#cable",
+          "uv": [
+            0,
+            7,
+            16,
+            9
+          ],
           "neoforge_data": {
-            "block_light": 15,
+            "block_light": 8,
             "sky_light": 15
           }
         },
         "west": {
           "texture": "#cable",
+          "uv": [
+            0,
+            7,
+            16,
+            9
+          ],
           "neoforge_data": {
-            "block_light": 15,
+            "block_light": 8,
             "sky_light": 15
           }
         },
         "up": {
           "texture": "#cable",
+          "uv": [
+            0,
+            7,
+            16,
+            9
+          ],
           "neoforge_data": {
-            "block_light": 15,
+            "block_light": 8,
             "sky_light": 15
           }
         },
         "down": {
           "texture": "#cable",
+          "uv": [
+            0,
+            7,
+            16,
+            9
+          ],
           "neoforge_data": {
-            "block_light": 15,
+            "block_light": 8,
             "sky_light": 15
           }
         }

@@ -15,7 +15,7 @@ SIZE = 160
 
 def tex(kind, name):
     img = Image.open(os.path.join(TEX, kind, name + ".png")).convert("RGBA")
-    return img.crop((0, 0, 16, 16))  # first frame of animated textures
+    return img.crop((0, 0, img.width, img.width))  # first frame of animated textures
 
 
 def shade(img, factor):
@@ -74,6 +74,67 @@ def _perspective(quad, x0, y0, s, fh):
     return list(np.linalg.solve(np.array(a, dtype=float), np.array(b, dtype=float)))
 
 
+def iso_model(elements, size=SIZE, s=70):
+    """Renders axis-aligned model boxes (block pixels, facing north) in the same view as iso_block.
+
+    elements: list of (from, to, {"up"|"north"|"west": (texture, (u0, v0, u1, v1), glow)}).
+    Visible faces: up, north (drawn on the left) and west (on the right).
+    """
+    canvas = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    cx, cy = size // 2, 6
+    w, h = s * 0.866, s * 0.5
+
+    def P(x, y, z):
+        return (cx + (z - x) * w / 16, cy + 2 * h + s - (x + z) * h / 16 - y * s / 16)
+
+    def draw(texture, uv, quad, shade_f):
+        tw = texture.width / 16
+        u0, v0, u1, v1 = uv
+        crop = texture.crop((int(round(u0 * tw)), int(round(v0 * tw)), max(int(round(u1 * tw)), int(round(u0 * tw)) + 1),
+                             max(int(round(v1 * tw)), int(round(v0 * tw)) + 1)))
+        k = 8
+        src = crop.resize((crop.width * k, crop.height * k), Image.NEAREST)
+        if shade_f != 1:
+            src = shade(src, shade_f)
+        xs, ys = [q[0] for q in quad], [q[1] for q in quad]
+        x0, y0 = int(min(xs)), int(min(ys))
+        bw, bh = int(max(xs)) - x0 + 1, int(max(ys)) - y0 + 1
+        coeffs = _perspective(quad, x0, y0, src.width, src.height)
+        canvas.alpha_composite(src.transform((bw, bh), Image.PERSPECTIVE, coeffs, Image.NEAREST), (x0, y0))
+
+    order = sorted(elements, key=lambda e: (-(e[0][0] + e[1][0] + e[0][2] + e[1][2]), e[0][1]))
+    for (a, b, faces) in order:
+        x0, y0, z0 = a
+        x1, y1, z1 = b
+        if "west" in faces:
+            t, uv, glow = faces["west"]
+            draw(t, uv, [P(x0, y1, z0), P(x0, y1, z1), P(x0, y0, z1), P(x0, y0, z0)], 1 if glow else 0.65)
+        if "north" in faces:
+            t, uv, glow = faces["north"]
+            draw(t, uv, [P(x1, y1, z0), P(x0, y1, z0), P(x0, y0, z0), P(x1, y0, z0)], 1 if glow else 0.85)
+        if "up" in faces:
+            t, uv, glow = faces["up"]
+            draw(t, uv, [P(x1, y1, z1), P(x0, y1, z1), P(x0, y1, z0), P(x1, y1, z0)], 1)
+    return canvas
+
+
+def terminal_icon():
+    bezel, screen, keys = tex("block", "terminal_bezel"), tex("block", "terminal_screen"), tex("block", "terminal_keyboard")
+    boxes = [([2, 0, 2], [14, 0.75, 7]), ([4, 0, 9], [12, 0.5, 14]), ([7, 0.5, 11.5], [9, 5, 12.5]),
+             ([1, 4, 10], [15, 14.5, 11.5])]
+    elements = []
+    for i, (a, b) in enumerate(boxes):
+        f = {"west": (bezel, (a[2], 16 - b[1], b[2], 16 - a[1]), False),
+             "north": (bezel, (16 - b[0], 16 - b[1], 16 - a[0], 16 - a[1]), False),
+             "up": (bezel, (a[0], a[2], b[0], b[2]), False)}
+        if i == 0:
+            f["up"] = (keys, (0, 0, 16, 7), False)
+        if i == 3:
+            f["north"] = (screen, (0, 0, 16, 12), True)
+        elements.append((a, b, f))
+    return iso_model(elements, s=80)
+
+
 def tall_tex(name):
     out = Image.new("RGBA", (32, 64))
     out.paste(Image.open(os.path.join(TEX, "block", name + "_upper.png")).convert("RGBA"), (0, 0))
@@ -125,11 +186,14 @@ def main():
     entries = [
         ("server_rack", "Server Rack", iso_block(rack_top, populated_rack_front(), tall_tex("rack_side"),
                                                  tall_tex("rack_glass"), tall=2)),
-        ("controller", "Network Controller", iso_block(tex("block", "controller_on"), tex("block", "controller_on"), tex("block", "controller_on"))),
-        ("terminal", "Storage Terminal", iso_block(tex("block", "terminal_side"), tex("block", "terminal_front"), tex("block", "terminal_side"))),
-        ("cooling_fan", "Cooling Fan", iso_block(tex("block", "fan_side"), tex("block", "fan_front"), tex("block", "fan_side"))),
-        ("fiber_cable", "Fiber Optic Cable", cable_icon()),
-        ("creative_power", "Creative Power Supply", iso_block(tex("block", "creative_power"), tex("block", "creative_power"), tex("block", "creative_power"))),
+        ("controller", "Network Controller", iso_block(tex("block", "controller_top"), tex("block", "controller_front"),
+                                                       tex("block", "controller_side"), tex("block", "controller_leds"))),
+        ("terminal", "Storage Terminal", terminal_icon()),
+        ("cooling_fan", "In-Row Cooling Unit", iso_block(tex("block", "cooler_top"), tex("block", "cooler_front"),
+                                                         tex("block", "cooler_side"))),
+        ("fiber_cable", "Fiber Optic Cable", flat_item("fiber_cable")),
+        ("creative_power", "Creative UPS", iso_block(tex("block", "rack_top"), tex("block", "ups_front"),
+                                                     tex("block", "ups_side"))),
         ("hdd_drive", "HDD Drive", flat_item("hdd_drive")),
         ("ssd_drive", "SSD Drive", flat_item("ssd_drive")),
         ("nvme_drive", "NVMe Drive", flat_item("nvme_drive")),

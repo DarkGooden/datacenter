@@ -21,13 +21,51 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
-/** Access point to browse, insert and extract items from the network. */
+import java.util.EnumMap;
+import java.util.Map;
+
+/** Access point to browse, insert and extract items from the network: a KVM console (monitor + keyboard). */
 public class TerminalBlock extends BaseEntityBlock implements NetworkNode {
     public static final MapCodec<TerminalBlock> CODEC = simpleCodec(TerminalBlock::new);
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
+    /** Same boxes as TERMINAL_BOXES in tools/generate_assets.py (model facing north). */
+    private static final double[][] BOXES = {
+            {2, 0, 2, 14, 0.75, 7}, {4, 0, 9, 12, 0.5, 14}, {7, 0.5, 11.5, 9, 5, 12.5}, {1, 4, 10, 15, 14.5, 11.5}};
+    private static final Map<Direction, VoxelShape> SHAPES = new EnumMap<>(Direction.class);
+
+    static {
+        for (Direction d : Direction.Plane.HORIZONTAL) {
+            VoxelShape shape = Shapes.empty();
+            for (double[] b : BOXES) {
+                double[] r = rotate(b, d);
+                shape = Shapes.or(shape, Block.box(r[0], r[1], r[2], r[3], r[4], r[5]));
+            }
+            SHAPES.put(d, shape);
+        }
+    }
+
+    /** Rotates a north-facing box like a blockstate "y" rotation: (x, z) -> (16 - z, x) per 90 degrees. */
+    private static double[] rotate(double[] b, Direction facing) {
+        double x0 = b[0], z0 = b[2], x1 = b[3], z1 = b[5];
+        int turns = Math.floorMod((int) (facing.toYRot() - Direction.NORTH.toYRot()) / 90, 4);
+        for (int i = 0; i < turns; i++) {
+            double nx0 = 16 - z1, nx1 = 16 - z0, nz0 = x0, nz1 = x1;
+            x0 = nx0; x1 = nx1; z0 = nz0; z1 = nz1;
+        }
+        return new double[]{x0, b[1], z0, x1, b[4], z1};
+    }
+
+    @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
+        return SHAPES.get(state.getValue(FACING));
+    }
 
     public TerminalBlock(Properties properties) {
         super(properties);

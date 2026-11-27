@@ -9,8 +9,8 @@ Montar uma rede mínima demora 2 minutos. Vais precisar de:
 | 1+ | Disco (HDD para começar) |
 | 1 | Storage Terminal |
 | alguns | Fiber Optic Cable |
-| 1+ | Cooling Fan (recomendado) |
-| — | Uma fonte de FE (gerador de outro mod, ou a Creative Power Supply em criativo) |
+| 1+ | Cooling Unit (recomendado) |
+| — | Uma fonte de FE (gerador de outro mod, ou a Creative UPS em criativo) |
 
 ## 1. Energia → Controlador
 
@@ -48,6 +48,6 @@ A caixa de pesquisa filtra pelo nome. Em cima vês o espaço usado e tipos; em b
 
 ## 5. Arrefecer
 
-Cada disco aquece o rack. Põe **Cooling Fans** encostadas aos racks (qualquer lado, qualquer metade — atrás dos racks é o mais realista). Ver [Calor e refrigeração](Calor-e-Refrigeracao.md).
+Cada disco aquece o rack. Põe **Cooling Units** encostadas aos racks (qualquer lado, qualquer metade — atrás dos racks é o mais realista). Ver [Calor e refrigeração](Calor-e-Refrigeracao.md).
 
 ![Racks com ventoinhas](images/screenshots/shot_close_day.png)

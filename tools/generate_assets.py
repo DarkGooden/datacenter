@@ -324,96 +324,243 @@ def tex_led():
     return Image.new("RGBA", (16, 16), (255, 255, 255, 255))
 
 
+AQUA = (0, 168, 186)  # OM4 multimode fibre jacket
+
+
 def tex_fiber_cable():
-    img = Image.new("RGBA", (16, 16), (24, 150, 190, 255))
-    px = img.load()
-    for y in range(16):
-        for x in range(16):
-            c = 0.5 + 0.5 * math.sin((x + y) * 0.9)
-            px[x, y] = (int(30 + 40 * c), int(170 + 60 * c), int(210 + 40 * c), 255)
-    return img
-
-
-def tex_fiber_core():
-    img = Image.new("RGBA", (16, 16), (28, 33, 40, 255))
+    """Aqua OM4 fibre jacket with printed length marks (32 px per block)."""
+    img = Image.new("RGBA", (32, 32))
+    grain(img, (0, 0, 31, 31), AQUA, 4, 70)
     d = ImageDraw.Draw(img)
-    d.rectangle([4, 4, 11, 11], fill=(40, 190, 230, 255))
-    d.rectangle([6, 6, 9, 9], fill=(190, 248, 255, 255))
-    d.rectangle([0, 0, 15, 15], outline=(60, 68, 80, 255))
+    for x in range(0, 32, 8):  # printed marks along the jacket
+        d.line([x, 13, x + 2, 13], fill=rgba((180, 240, 245)))
+        d.line([x, 18, x + 2, 18], fill=rgba((180, 240, 245)))
+    d.line([0, 15, 31, 15], fill=rgba((40, 205, 220)))  # sheen
     return img
 
 
-def tex_controller(on):
-    img = noisy(METAL, 4)
+def tex_fiber_item():
+    """A coiled duplex patch cable with LC connectors."""
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
-    d.rectangle([2, 2, 13, 13], fill=(14, 17, 21, 255))
-    for y in range(3, 13, 3):
-        for x in range(3, 13, 3):
-            if on:
-                c = CYAN if (x + y) % 2 == 0 else (120, 240, 255)
-            else:
-                c = (20, 60, 72)
-            d.rectangle([x, y, x + 1, y + 1], fill=c + (255,))
-    border(img, EDGE + (255,))
+    d.ellipse([2, 2, 13, 13], outline=rgba(AQUA))
+    d.ellipse([3, 3, 12, 12], outline=rgba((0, 140, 156)))
+    d.ellipse([4, 4, 11, 11], outline=rgba((40, 205, 220)))
+    d.line([10, 12, 13, 15], fill=rgba(AQUA))
+    d.line([12, 11, 15, 14], fill=rgba(AQUA))
+    d.rectangle([13, 14, 15, 15], fill=rgba((40, 110, 210)))  # LC connectors
+    d.rectangle([14, 12, 15, 13], fill=rgba((40, 110, 210)))
+    d.line([0, 3, 3, 6], fill=rgba(AQUA))
+    d.rectangle([0, 1, 1, 2], fill=rgba((225, 225, 215)))
     return img
 
 
-def tex_terminal_front():
-    img = noisy(METAL, 4)
+def tex_controller_front():
+    """Modular core switch / storage controller chassis: fan tray, 5 line cards, 4 PSUs."""
+    img = Image.new("RGBA", (32, 32))
+    grain(img, (0, 0, 31, 31), R_BLACK, 2, 80)
     d = ImageDraw.Draw(img)
-    d.rectangle([1, 1, 14, 11], fill=(8, 22, 34, 255))
-    for i, w in enumerate([9, 6, 10, 4]):
-        d.line([3, 3 + i * 2, 3 + w, 3 + i * 2], fill=CYAN + (255,))
-    d.rectangle([3, 13, 5, 14], fill=(60, 220, 110, 255))
-    d.rectangle([10, 13, 12, 14], fill=(30, 36, 44, 255))
-    border(img, EDGE + (255,))
+    d.rectangle([0, 0, 31, 31], outline=rgba(R_EDGE))
+    # fan tray with slits
+    d.rectangle([2, 2, 29, 5], fill=rgba((28, 30, 34)))
+    for x in range(4, 28, 2):
+        d.line([x, 3, x, 4], fill=rgba(R_HOLE))
+    # line cards: status LED pad, two rows of RJ45/SFP ports, ejector handles
+    for i in range(5):
+        y = 7 + i * 4
+        d.rectangle([2, y, 29, y + 3], fill=rgba((40, 43, 48)))
+        d.line([2, y, 29, y], fill=rgba((60, 64, 70)))
+        d.rectangle([3, y + 1, 4, y + 2], fill=rgba((26, 28, 31)))
+        for x in range(7, 27, 2):
+            img.putpixel((x, y + 1), rgba(R_HOLE))
+            img.putpixel((x, y + 2), rgba(R_HOLE))
+        img.putpixel((28, y + 1), rgba((120, 125, 132)))
+        img.putpixel((28, y + 2), rgba((120, 125, 132)))
+    # power supplies
+    for i in range(4):
+        x = 2 + i * 7
+        d.rectangle([x, 27, x + 5, 29], fill=rgba((52, 55, 61)))
+        d.line([x + 1, 28, x + 3, 28], fill=rgba(R_HOLE))
     return img
 
 
-def tex_terminal_side():
-    img = noisy(METAL, 5)
-    border(img, EDGE + (255,))
-    return img
+CONTROLLER_PORT_LEDS = [(x, 7 + i * 4 + 1) for i in range(5) for x in range(8, 27, 2)]
 
 
-def tex_fan_side():
-    img = noisy(METAL, 5)
-    d = ImageDraw.Draw(img)
-    for x in range(3, 13, 2):
-        d.line([x, 3, x, 12], fill=METAL_DARK + (255,))
-    border(img, EDGE + (255,))
-    return img
-
-
-def tex_fan_front():
-    frames = 4
-    scale = 8
-    out = Image.new("RGBA", (16, 16 * frames))
+def tex_controller_leds():
+    """Animated full-bright overlay: blinking link lights and module status LEDs (8 frames)."""
+    frames = 8
+    r = random.Random(81)
+    out = Image.new("RGBA", (32, 32 * frames), (0, 0, 0, 0))
+    always_on = {p for p in CONTROLLER_PORT_LEDS if r.random() < 0.75}
     for f in range(frames):
-        big = Image.new("RGBA", (16 * scale, 16 * scale), METAL + (255,))
-        d = ImageDraw.Draw(big)
-        c = 8 * scale
-        d.ellipse([1 * scale, 1 * scale, 15 * scale, 15 * scale], fill=(12, 14, 17, 255))
-        angle0 = f * (math.pi / 2) / frames
-        for b in range(4):
-            a = angle0 + b * math.pi / 2
-            pts = []
-            for t, r in [(-0.35, 1.5), (0.35, 1.5), (0.55, 6.3), (-0.05, 6.6)]:
-                pts.append((c + math.cos(a + t) * r * scale, c + math.sin(a + t) * r * scale))
-            d.polygon(pts, fill=(120, 130, 142, 255))
-        d.ellipse([6 * scale, 6 * scale, 10 * scale, 10 * scale], fill=(70, 78, 90, 255))
-        d.ellipse([7 * scale, 7 * scale, 9 * scale, 9 * scale], fill=CYAN + (255,))
-        small = big.resize((16, 16), Image.LANCZOS)
-        border(small, EDGE + (255,))
-        out.paste(small, (0, 16 * f))
+        oy = f * 32
+        for (x, y) in CONTROLLER_PORT_LEDS:
+            if (x, y) in always_on and r.random() > 0.3:
+                out.putpixel((x, oy + y), rgba((64, 255, 96)) if r.random() > 0.08 else rgba((255, 170, 40)))
+        for i in range(5):
+            out.putpixel((3, oy + 8 + i * 4), rgba((47, 140, 255)))
+            out.putpixel((4, oy + 8 + i * 4), rgba((64, 255, 96)))
+        for i in range(4):
+            out.putpixel((2 + i * 7 + 5, oy + 28), rgba((64, 255, 96)))
     return out
 
 
-def tex_creative_power():
-    img = noisy((70, 30, 100), 6)
+def tex_controller_side():
+    img = Image.new("RGBA", (32, 32))
+    grain(img, (0, 0, 31, 31), R_PANEL, 3, 82)
     d = ImageDraw.Draw(img)
-    d.polygon([(9, 1), (4, 9), (8, 9), (6, 15), (12, 6), (8, 6), (10, 1)], fill=(255, 220, 60, 255))
-    border(img, (140, 80, 190, 255))
+    d.rectangle([0, 0, 31, 31], outline=rgba(R_EDGE))
+    for y in range(4, 28, 2):  # side intake perforation near the front
+        for x in range(3 + (y // 2) % 2, 12, 2):
+            img.putpixel((x, y), rgba(R_HOLE))
+    d.rectangle([18, 22, 27, 26], fill=rgba((200, 202, 206)))  # asset label
+    d.line([19, 24, 25, 24], fill=rgba((90, 94, 100)))
+    return img
+
+
+def tex_controller_top():
+    img = Image.new("RGBA", (32, 32))
+    grain(img, (0, 0, 31, 31), R_BLACK, 2, 83)
+    d = ImageDraw.Draw(img)
+    d.rectangle([0, 0, 31, 31], outline=rgba(R_EDGE))
+    d.line([0, 15, 31, 15], fill=rgba((14, 15, 17)))
+    return img
+
+
+def tex_terminal_screen():
+    """KVM console display showing the storage UI (top 32x24 is the 4:3 screen)."""
+    img = Image.new("RGBA", (32, 32), rgba((10, 16, 24)))
+    d = ImageDraw.Draw(img)
+    d.rectangle([0, 0, 31, 2], fill=rgba((20, 90, 120)))
+    d.line([1, 1, 8, 1], fill=rgba((180, 240, 255)))
+    d.rectangle([20, 4, 30, 5], fill=rgba((30, 40, 52)))  # search box
+    d.line([21, 4, 21, 5], fill=rgba((180, 240, 255)))
+    colors = [(90, 200, 255), (230, 190, 60), (200, 205, 215), (120, 80, 40), (60, 220, 110), (220, 60, 60),
+              (170, 71, 240), (140, 145, 152), (230, 230, 230), (40, 110, 210), (255, 154, 32), (60, 60, 64)]
+    for i in range(18):
+        x, y = 2 + (i % 6) * 5, 7 + (i // 6) * 5
+        d.rectangle([x, y, x + 3, y + 3], fill=rgba((22, 30, 40)))
+        d.rectangle([x + 1, y + 1, x + 2, y + 2], fill=rgba(colors[i % len(colors)]))
+    d.rectangle([2, 22, 29, 22], fill=rgba((30, 40, 52)))  # capacity bar
+    d.line([2, 22, 19, 22], fill=rgba((64, 220, 110)))
+    grain(img, (0, 24, 31, 31), (24, 25, 28), 1, 90)
+    return img
+
+
+def tex_terminal_bezel():
+    img = Image.new("RGBA", (32, 32))
+    grain(img, (0, 0, 31, 31), (26, 27, 30), 2, 91)
+    return img
+
+
+def tex_terminal_keyboard():
+    img = Image.new("RGBA", (32, 32))
+    grain(img, (0, 0, 31, 31), (24, 25, 28), 1, 92)
+    for y in range(3, 19, 3):
+        for x in range(2, 30, 2):
+            img.putpixel((x, y), rgba((70, 73, 80)))
+            img.putpixel((x, y + 1), rgba((52, 55, 61)))
+    ImageDraw.Draw(img).rectangle([10, 20, 21, 21], fill=rgba((70, 73, 80)))  # space bar
+    ImageDraw.Draw(img).rectangle([11, 24, 20, 29], fill=rgba((40, 42, 47)))  # touchpad
+    return img
+
+
+COOLER_BODY = (196, 199, 204)
+
+
+def tex_cooler_front():
+    """In-row precision cooling unit: control panel with LCD, perforated door, fans behind it (4 frames)."""
+    frames, scale = 4, 8
+    out = Image.new("RGBA", (32, 32 * frames))
+    for f in range(frames):
+        # fans behind the door, drawn big then shrunk
+        big = Image.new("RGBA", (32 * scale, 32 * scale), rgba((12, 13, 15)))
+        bd = ImageDraw.Draw(big)
+        for cy in (14, 24):
+            c = (16 * scale, cy * scale)
+            bd.ellipse([c[0] - 6 * scale, c[1] - 6 * scale, c[0] + 6 * scale, c[1] + 6 * scale], fill=rgba((20, 22, 25)))
+            a0 = f * (math.pi / 2) / frames
+            for b in range(5):
+                a = a0 + b * 2 * math.pi / 5
+                pts = [(c[0] + math.cos(a + t) * rr * scale, c[1] + math.sin(a + t) * rr * scale)
+                       for t, rr in [(-0.3, 1.2), (0.3, 1.2), (0.5, 5.6), (-0.1, 5.8)]]
+                bd.polygon(pts, fill=rgba((90, 96, 104)))
+            bd.ellipse([c[0] - 1.4 * scale, c[1] - 1.4 * scale, c[0] + 1.4 * scale, c[1] + 1.4 * scale],
+                       fill=rgba((60, 64, 70)))
+        fans = big.resize((32, 32), Image.LANCZOS)
+        img = Image.new("RGBA", (32, 32))
+        grain(img, (0, 0, 31, 31), COOLER_BODY, 2, 100)
+        px, fp = img.load(), fans.load()
+        for y in range(9, 30):  # perforated door: holes show the fans
+            for x in range(3, 29):
+                px[x, y] = fp[x, y] if (x + y) % 2 == 0 else rgba((44, 46, 50))
+        d = ImageDraw.Draw(img)
+        d.rectangle([2, 8, 29, 30], outline=rgba((150, 154, 160)))
+        # control panel: LCD with temperature, status LEDs
+        d.rectangle([3, 2, 16, 6], fill=rgba((20, 34, 44)))
+        d.line([5, 4, 10, 4], fill=rgba((90, 220, 255)))
+        img.putpixel((12, 3), rgba((90, 220, 255)))
+        img.putpixel((14, 5), rgba((64, 255, 96)))
+        d.rectangle([20, 3, 21, 4], fill=rgba((64, 255, 96)))
+        d.rectangle([24, 3, 25, 4], fill=rgba((47, 140, 255)))
+        d.line([0, 0, 31, 0], fill=rgba((220, 222, 226)))
+        d.line([0, 31, 31, 31], fill=rgba((120, 124, 130)))
+        out.paste(img, (0, 32 * f))
+    return out
+
+
+def tex_cooler_side():
+    img = Image.new("RGBA", (32, 32))
+    grain(img, (0, 0, 31, 31), COOLER_BODY, 2, 101)
+    d = ImageDraw.Draw(img)
+    d.rectangle([0, 0, 31, 31], outline=rgba((150, 154, 160)))
+    d.line([15, 1, 15, 30], fill=rgba((170, 174, 180)))
+    for y in range(24, 30, 2):  # louvres
+        d.line([3, y, 28, y], fill=rgba((120, 124, 130)))
+    d.rectangle([3, 3, 9, 4], fill=rgba((47, 140, 255)))  # brand-free accent stripe
+    return img
+
+
+def tex_cooler_top():
+    img = Image.new("RGBA", (32, 32))
+    grain(img, (0, 0, 31, 31), COOLER_BODY, 2, 102)
+    d = ImageDraw.Draw(img)
+    d.rectangle([0, 0, 31, 31], outline=rgba((150, 154, 160)))
+    for x, y in ((3, 3), (27, 3), (3, 27), (27, 27)):
+        d.rectangle([x, y, x + 1, y + 1], fill=rgba((90, 94, 100)))
+    return img
+
+
+def tex_ups_front():
+    """Creative UPS: tower UPS with an LCD showing a full battery and an infinite runtime."""
+    img = Image.new("RGBA", (32, 32))
+    grain(img, (0, 0, 31, 31), R_BLACK, 2, 110)
+    d = ImageDraw.Draw(img)
+    d.rectangle([0, 0, 31, 31], outline=rgba(R_EDGE))
+    d.rectangle([6, 4, 25, 13], fill=rgba((18, 40, 70)))  # LCD
+    d.rectangle([8, 6, 17, 11], outline=rgba((140, 220, 255)))
+    for x in range(9, 17, 2):
+        d.line([x, 7, x, 10], fill=rgba((90, 220, 255)))
+    d.line([18, 8, 18, 9], fill=rgba((140, 220, 255)))
+    d.polygon([(22, 5), (20, 9), (22, 9), (21, 12), (24, 7), (22, 7)], fill=rgba((255, 220, 60)))
+    for i, c in enumerate([(64, 255, 96), (64, 255, 96), (255, 170, 40)]):
+        d.rectangle([8 + i * 4, 16, 9 + i * 4, 17], fill=rgba(c if i < 2 else (60, 40, 10)))
+    d.rectangle([22, 15, 24, 17], fill=rgba((120, 125, 132)))  # power button
+    for y in range(21, 29, 2):  # vents
+        d.line([5, y, 26, y], fill=rgba(R_HOLE))
+    d.line([0, 30, 31, 30], fill=rgba((170, 71, 240)))  # creative-only accent
+    return img
+
+
+def tex_ups_side():
+    img = Image.new("RGBA", (32, 32))
+    grain(img, (0, 0, 31, 31), R_PANEL, 2, 111)
+    d = ImageDraw.Draw(img)
+    d.rectangle([0, 0, 31, 31], outline=rgba(R_EDGE))
+    for x in range(4, 28, 3):
+        d.line([x, 3, x, 28], fill=rgba((24, 25, 28)))
+    d.line([0, 30, 31, 30], fill=rgba((170, 71, 240)))
     return img
 
 
@@ -443,16 +590,23 @@ def textures():
     save(tex_rack_item(), "item", "server_rack")
     save(tex_led(), "block", "led")
     save(tex_fiber_cable(), "block", "fiber_cable")
-    save(tex_fiber_core(), "block", "fiber_cable_core")
-    save(tex_controller(False), "block", "controller_off")
-    save(tex_controller(True), "block", "controller_on")
-    save(tex_terminal_front(), "block", "terminal_front")
-    save(tex_terminal_side(), "block", "terminal_side")
-    save(tex_fan_side(), "block", "fan_side")
-    save(tex_fan_front(), "block", "fan_front")
-    write_json(os.path.join(ASSETS, "textures", "block", "fan_front.png.mcmeta"),
+    save(tex_fiber_item(), "item", "fiber_cable")
+    save(tex_controller_front(), "block", "controller_front")
+    save(tex_controller_side(), "block", "controller_side")
+    save(tex_controller_top(), "block", "controller_top")
+    save(tex_controller_leds(), "block", "controller_leds")
+    write_json(os.path.join(ASSETS, "textures", "block", "controller_leds.png.mcmeta"),
+               {"animation": {"frametime": 3, "interpolate": False}})
+    save(tex_terminal_screen(), "block", "terminal_screen")
+    save(tex_terminal_bezel(), "block", "terminal_bezel")
+    save(tex_terminal_keyboard(), "block", "terminal_keyboard")
+    save(tex_cooler_front(), "block", "cooler_front")
+    write_json(os.path.join(ASSETS, "textures", "block", "cooler_front.png.mcmeta"),
                {"animation": {"frametime": 1, "interpolate": False}})
-    save(tex_creative_power(), "block", "creative_power")
+    save(tex_cooler_side(), "block", "cooler_side")
+    save(tex_cooler_top(), "block", "cooler_top")
+    save(tex_ups_front(), "block", "ups_front")
+    save(tex_ups_side(), "block", "ups_side")
     save(tex_hdd(), "item", "hdd_drive")
     save(tex_ssd(), "item", "ssd_drive")
     save(tex_nvme(), "item", "nvme_drive")
@@ -536,33 +690,29 @@ def rack_models():
 
 
 def cable_models():
-    core = {"from": [6, 6, 6], "to": [10, 10, 10], "shade": False, "neoforge_data": GLOW,
-            "faces": faces("#core", extra={"neoforge_data": GLOW})}
+    """Thin (2 px) aqua fibre; the core is the same thickness so straight runs look continuous."""
+    tex = f"{MODID}:block/fiber_cable"
+    lit = {"block_light": 8, "sky_light": 15}
     block_model("fiber_cable_core", {
         "parent": "minecraft:block/block",
-        "textures": {"particle": f"{MODID}:block/fiber_cable_core", "core": f"{MODID}:block/fiber_cable_core"},
-        "elements": [core]})
-    arm = {"from": [6.5, 6.5, 0], "to": [9.5, 9.5, 6], "shade": False, "neoforge_data": GLOW,
-           "faces": faces("#cable", skip=("south",), extra={"neoforge_data": GLOW})}
+        "textures": {"particle": tex, "cable": tex},
+        "elements": [{"from": [7, 7, 7], "to": [9, 9, 9], "neoforge_data": lit,
+                      "faces": faces("#cable", extra={"neoforge_data": lit})}]})
     block_model("fiber_cable_side", {
         "parent": "minecraft:block/block",
-        "textures": {"particle": f"{MODID}:block/fiber_cable", "cable": f"{MODID}:block/fiber_cable"},
-        "elements": [arm]})
+        "textures": {"particle": tex, "cable": tex},
+        "elements": [{"from": [7, 7, 0], "to": [9, 9, 7], "neoforge_data": lit,
+                      "faces": {f: {"texture": "#cable", "uv": [0, 7, 16, 9] if f in ("east", "west", "up", "down")
+                                    else [7, 7, 9, 9], "neoforge_data": lit}
+                                for f in ["north", "east", "west", "up", "down"]}}]})
     rotations = {"north": {}, "east": {"y": 90}, "south": {"y": 180}, "west": {"y": 270},
                  "up": {"x": 270}, "down": {"x": 90}}
     multipart = [{"apply": {"model": f"{MODID}:block/fiber_cable_core"}}]
     for d, rot in rotations.items():
         multipart.append({"when": {d: "true"}, "apply": dict({"model": f"{MODID}:block/fiber_cable_side"}, **rot)})
     blockstate("fiber_cable", {"multipart": multipart})
-    item_model("fiber_cable", {
-        "parent": "minecraft:block/block",
-        "textures": {"particle": f"{MODID}:block/fiber_cable", "cable": f"{MODID}:block/fiber_cable",
-                     "core": f"{MODID}:block/fiber_cable_core"},
-        "display": {"gui": {"rotation": [30, 225, 0], "scale": [0.9, 0.9, 0.9]}},
-        "elements": [
-            {"from": [0, 6.5, 6.5], "to": [16, 9.5, 9.5], "shade": False, "faces": faces("#cable")},
-            {"from": [6, 6, 6], "to": [10, 10, 10], "shade": False, "faces": faces("#core")},
-        ]})
+    item_model("fiber_cable", {"parent": "minecraft:item/generated",
+                               "textures": {"layer0": f"{MODID}:item/fiber_cable"}})
 
 
 def glowing_cube(texture):
@@ -573,13 +723,35 @@ def glowing_cube(texture):
                                     for f in ["north", "south", "east", "west", "up", "down"]}}]}
 
 
+def chassis(front, side, top, back=None):
+    return {"from": [0, 0, 0], "to": [16, 16, 16], "faces": {
+        "north": {"texture": front, "cullface": "north"},
+        "south": {"texture": back or side, "cullface": "south"},
+        "east": {"texture": side, "cullface": "east"},
+        "west": {"texture": side, "cullface": "west"},
+        "up": {"texture": top, "cullface": "up"},
+        "down": {"texture": top, "cullface": "down"}}}
+
+
 def controller_models():
-    block_model("controller_off", {"parent": "minecraft:block/cube_all",
-                                   "textures": {"all": f"{MODID}:block/controller_off"}})
-    block_model("controller_on", glowing_cube(f"{MODID}:block/controller_on"))
-    blockstate("controller", {"variants": {
-        "active=false": {"model": f"{MODID}:block/controller_off"},
-        "active=true": {"model": f"{MODID}:block/controller_on"}}})
+    textures_ = {"particle": f"{MODID}:block/controller_side", "front": f"{MODID}:block/controller_front",
+                 "side": f"{MODID}:block/controller_side", "top": f"{MODID}:block/controller_top",
+                 "leds": f"{MODID}:block/controller_leds"}
+    body = chassis("#front", "#side", "#top")
+    leds = {"from": [0, 0, -0.01], "to": [16, 16, -0.01], "shade": False, "neoforge_data": GLOW,
+            "faces": {"north": {"texture": "#leds", "uv": [0, 0, 16, 16], "neoforge_data": GLOW}}}
+    block_model("controller_off", {"parent": "minecraft:block/block", "render_type": "minecraft:cutout",
+                                   "textures": textures_, "elements": [body]})
+    block_model("controller_on", {"parent": "minecraft:block/block", "render_type": "minecraft:cutout",
+                                  "textures": textures_, "elements": [body, leds]})
+    variants = {}
+    for facing, y in [("north", 0), ("east", 90), ("south", 180), ("west", 270)]:
+        for active in ["false", "true"]:
+            m = {"model": f"{MODID}:block/controller_" + ("on" if active == "true" else "off")}
+            if y:
+                m["y"] = y
+            variants[f"active={active},facing={facing}"] = m
+    blockstate("controller", {"variants": variants})
     item_model("controller", {"parent": f"{MODID}:block/controller_on"})
 
 
@@ -588,34 +760,45 @@ def horizontal_variants(model):
                          for f, y in [("north", 0), ("east", 90), ("south", 180), ("west", 270)]}}
 
 
+# KVM console: keyboard tray in front, LCD monitor on a stand behind it. Keep in sync with TerminalBlock.SHAPES.
+TERMINAL_BOXES = [([2, 0, 2], [14, 0.75, 7]), ([4, 0, 9], [12, 0.5, 14]), ([7, 0.5, 11.5], [9, 5, 12.5]),
+                  ([1, 4, 10], [15, 14.5, 11.5])]
+
+
 def terminal_models():
-    side = f"{MODID}:block/terminal_side"
+    bezel = "#bezel"
+    elements = []
+    for i, (a, b) in enumerate(TERMINAL_BOXES):
+        f = {n: {"texture": bezel} for n in ["north", "south", "east", "west", "up", "down"]}
+        if i == 0:
+            f["up"] = {"texture": "#keyboard", "uv": [0, 0, 16, 7]}
+        if i == 3:
+            f["north"] = {"texture": "#screen", "uv": [0, 0, 16, 12], "neoforge_data": GLOW}
+        elements.append({"from": a, "to": b, "faces": f})
     block_model("terminal", {
         "parent": "minecraft:block/block",
-        "textures": {"particle": side, "side": side, "front": f"{MODID}:block/terminal_front"},
-        "elements": [{"from": [0, 0, 0], "to": [16, 16, 16], "faces": {
-            "north": {"texture": "#front", "cullface": "north", "neoforge_data": GLOW},
-            "south": {"texture": "#side", "cullface": "south"},
-            "east": {"texture": "#side", "cullface": "east"},
-            "west": {"texture": "#side", "cullface": "west"},
-            "up": {"texture": "#side", "cullface": "up"},
-            "down": {"texture": "#side", "cullface": "down"},
-        }}]})
+        "textures": {"particle": f"{MODID}:block/terminal_bezel", "bezel": f"{MODID}:block/terminal_bezel",
+                     "screen": f"{MODID}:block/terminal_screen", "keyboard": f"{MODID}:block/terminal_keyboard"},
+        "elements": elements})
     blockstate("terminal", horizontal_variants(f"{MODID}:block/terminal"))
     item_model("terminal", {"parent": f"{MODID}:block/terminal"})
 
 
 def fan_models():
-    block_model("cooling_fan", {"parent": "minecraft:block/orientable", "textures": {
-        "front": f"{MODID}:block/fan_front", "side": f"{MODID}:block/fan_side", "top": f"{MODID}:block/fan_side"}})
+    block_model("cooling_fan", {"parent": "minecraft:block/block", "textures": {
+        "particle": f"{MODID}:block/cooler_side", "front": f"{MODID}:block/cooler_front",
+        "side": f"{MODID}:block/cooler_side", "top": f"{MODID}:block/cooler_top"},
+        "elements": [chassis("#front", "#side", "#top", back="#front")]})
     blockstate("cooling_fan", horizontal_variants(f"{MODID}:block/cooling_fan"))
     item_model("cooling_fan", {"parent": f"{MODID}:block/cooling_fan"})
 
 
 def misc_models():
-    block_model("creative_power", {"parent": "minecraft:block/cube_all",
-                                   "textures": {"all": f"{MODID}:block/creative_power"}})
-    blockstate("creative_power", {"variants": {"": {"model": f"{MODID}:block/creative_power"}}})
+    block_model("creative_power", {"parent": "minecraft:block/block", "textures": {
+        "particle": f"{MODID}:block/ups_side", "front": f"{MODID}:block/ups_front",
+        "side": f"{MODID}:block/ups_side", "top": f"{MODID}:block/rack_top"},
+        "elements": [chassis("#front", "#side", "#top")]})
+    blockstate("creative_power", horizontal_variants(f"{MODID}:block/creative_power"))
     item_model("creative_power", {"parent": f"{MODID}:block/creative_power"})
     for item in ["hdd_drive", "ssd_drive", "nvme_drive", "circuit_board"]:
         item_model(item, {"parent": "minecraft:item/generated", "textures": {"layer0": f"{MODID}:item/{item}"}})
@@ -682,8 +865,8 @@ EN = {
     "block.datacenter.controller": "Network Controller",
     "block.datacenter.terminal": "Storage Terminal",
     "block.datacenter.fiber_cable": "Fiber Optic Cable",
-    "block.datacenter.cooling_fan": "Cooling Fan",
-    "block.datacenter.creative_power": "Creative Power Supply",
+    "block.datacenter.cooling_fan": "In-Row Cooling Unit",
+    "block.datacenter.creative_power": "Creative UPS",
     "item.datacenter.hdd_drive": "HDD Drive",
     "item.datacenter.ssd_drive": "SSD Drive",
     "item.datacenter.nvme_drive": "NVMe Drive",
@@ -698,7 +881,7 @@ EN = {
     "gui.datacenter.stored": "Stored: %s",
     "gui.datacenter.rack.status": "Status",
     "gui.datacenter.rack.temperature": "Temperature",
-    "gui.datacenter.rack.fans": "Fans: %s",
+    "gui.datacenter.rack.fans": "Coolers: %s",
     "gui.datacenter.rack.hint": "Sneak + use: door",
     "gui.datacenter.status.offline": "Offline",
     "gui.datacenter.status.online": "Online",
@@ -720,7 +903,7 @@ EN = {
     "datacenter.configuration.heatPerDrive": "Heat per drive",
     "datacenter.configuration.activityHeat": "Heat per operation",
     "datacenter.configuration.passiveCooling": "Passive cooling",
-    "datacenter.configuration.fanCooling": "Cooling per fan",
+    "datacenter.configuration.fanCooling": "Cooling per cooling unit",
     "datacenter.configuration.throttleTemperature": "Throttle temperature",
     "datacenter.configuration.criticalTemperature": "Critical temperature",
     "datacenter.configuration.corruptionChance": "Corruption chance (hardcore)",
@@ -732,8 +915,8 @@ PT = {
     "block.datacenter.controller": "Controlador de Rede",
     "block.datacenter.terminal": "Terminal de Armazenamento",
     "block.datacenter.fiber_cable": "Cabo de Fibra Ótica",
-    "block.datacenter.cooling_fan": "Ventoinha de Refrigeração",
-    "block.datacenter.creative_power": "Fonte de Energia Criativa",
+    "block.datacenter.cooling_fan": "Unidade de Refrigeração",
+    "block.datacenter.creative_power": "UPS Criativa",
     "item.datacenter.hdd_drive": "Disco HDD",
     "item.datacenter.ssd_drive": "Disco SSD",
     "item.datacenter.nvme_drive": "Disco NVMe",
@@ -748,7 +931,7 @@ PT = {
     "gui.datacenter.stored": "Guardado: %s",
     "gui.datacenter.rack.status": "Estado",
     "gui.datacenter.rack.temperature": "Temperatura",
-    "gui.datacenter.rack.fans": "Ventoinhas: %s",
+    "gui.datacenter.rack.fans": "Refrigeração: %s",
     "gui.datacenter.rack.hint": "Agachar + usar: porta",
     "gui.datacenter.status.offline": "Offline",
     "gui.datacenter.status.online": "Online",
@@ -770,7 +953,7 @@ PT = {
     "datacenter.configuration.heatPerDrive": "Calor por disco",
     "datacenter.configuration.activityHeat": "Calor por operação",
     "datacenter.configuration.passiveCooling": "Arrefecimento passivo",
-    "datacenter.configuration.fanCooling": "Arrefecimento por ventoinha",
+    "datacenter.configuration.fanCooling": "Arrefecimento por unidade",
     "datacenter.configuration.throttleTemperature": "Temperatura de limitação",
     "datacenter.configuration.criticalTemperature": "Temperatura crítica",
     "datacenter.configuration.corruptionChance": "Probabilidade de corrupção (hardcore)",

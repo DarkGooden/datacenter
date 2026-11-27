@@ -1,50 +1,153 @@
 {
   "parent": "minecraft:block/block",
   "textures": {
-    "particle": "datacenter:block/terminal_side",
-    "side": "datacenter:block/terminal_side",
-    "front": "datacenter:block/terminal_front"
+    "particle": "datacenter:block/terminal_bezel",
+    "bezel": "datacenter:block/terminal_bezel",
+    "screen": "datacenter:block/terminal_screen",
+    "keyboard": "datacenter:block/terminal_keyboard"
   },
   "elements": [
     {
       "from": [
+        2,
         0,
-        0,
-        0
+        2
       ],
       "to": [
-        16,
-        16,
-        16
+        14,
+        0.75,
+        7
       ],
       "faces": {
         "north": {
-          "texture": "#front",
-          "cullface": "north",
+          "texture": "#bezel"
+        },
+        "south": {
+          "texture": "#bezel"
+        },
+        "east": {
+          "texture": "#bezel"
+        },
+        "west": {
+          "texture": "#bezel"
+        },
+        "up": {
+          "texture": "#keyboard",
+          "uv": [
+            0,
+            0,
+            16,
+            7
+          ]
+        },
+        "down": {
+          "texture": "#bezel"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        0,
+        9
+      ],
+      "to": [
+        12,
+        0.5,
+        14
+      ],
+      "faces": {
+        "north": {
+          "texture": "#bezel"
+        },
+        "south": {
+          "texture": "#bezel"
+        },
+        "east": {
+          "texture": "#bezel"
+        },
+        "west": {
+          "texture": "#bezel"
+        },
+        "up": {
+          "texture": "#bezel"
+        },
+        "down": {
+          "texture": "#bezel"
+        }
+      }
+    },
+    {
+      "from": [
+        7,
+        0.5,
+        11.5
+      ],
+      "to": [
+        9,
+        5,
+        12.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#bezel"
+        },
+        "south": {
+          "texture": "#bezel"
+        },
+        "east": {
+          "texture": "#bezel"
+        },
+        "west": {
+          "texture": "#bezel"
+        },
+        "up": {
+          "texture": "#bezel"
+        },
+        "down": {
+          "texture": "#bezel"
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        4,
+        10
+      ],
+      "to": [
+        15,
+        14.5,
+        11.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#screen",
+          "uv": [
+            0,
+            0,
+            16,
+            12
+          ],
           "neoforge_data": {
             "block_light": 15,
             "sky_light": 15
           }
         },
         "south": {
-          "texture": "#side",
-          "cullface": "south"
+          "texture": "#bezel"
         },
         "east": {
-          "texture": "#side",
-          "cullface": "east"
+          "texture": "#bezel"
         },
         "west": {
-          "texture": "#side",
-          "cullface": "west"
+          "texture": "#bezel"
         },
         "up": {
-          "texture": "#side",
-          "cullface": "up"
+          "texture": "#bezel"
         },
         "down": {
-          "texture": "#side",
-          "cullface": "down"
+          "texture": "#bezel"
         }
       }
     }

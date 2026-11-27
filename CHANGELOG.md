@@ -9,6 +9,11 @@ Racks com aspeto de datacenter real.
 - Novas texturas dos discos (HDD 3.5", SSD 2.5", M.2 NVMe) e ícone do rack no inventário
 - Ventoinhas contam em qualquer metade (até 10); `passiveCooling` por defeito 0.03 → 0.06
 - GUI do rack reorganizado para 8 slots
+- Network Controller com aspeto de switch modular (placas de linha, fontes, luzes de ligação animadas) e orientação
+- Storage Terminal passa a ser uma consola KVM (monitor num pé + teclado), com forma própria
+- Cooling Fan → **In-Row Cooling Unit** (unidade de refrigeração branca com LCD e ventoinhas atrás de porta perfurada)
+- Creative Power Supply → **Creative UPS** (UPS de torre) com orientação
+- Fiber Optic Cable fino (2 px) em aqua OM4; ícone de cabo de patch com conectores LC
 
 ## 0.1.0 — 2026-11-27
 Primeira versão jogável.

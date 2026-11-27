@@ -4,7 +4,10 @@ import com.gitgaming.datacenter.Datacenter;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.HitResult;
 import net.neoforged.neoforge.client.event.ClientChatReceivedEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
@@ -44,9 +47,17 @@ public final class ShowcaseCapture {
                 mc.options.hideGui = true;
                 schedule(50, () -> shoot(name));
             } else if (word.startsWith("GUI_")) {
-                String name = word.toLowerCase(Locale.ROOT);
+                // GUI_NAME or GUI_NAME@x,y,z (use that block instead of the one under the crosshair)
+                String[] parts = word.split("@");
+                String name = parts[0].toLowerCase(Locale.ROOT);
+                BlockPos at = null;
+                if (parts.length > 1) {
+                    String[] c = parts[1].split(",");
+                    at = new BlockPos(Integer.parseInt(c[0]), Integer.parseInt(c[1]), Integer.parseInt(c[2]));
+                }
                 mc.options.hideGui = true;
-                schedule(40, ShowcaseCapture::useTargetBlock);
+                BlockPos target = at;
+                schedule(40, () -> useBlock(target));
                 schedule(90, () -> shoot(name));
                 schedule(100, () -> {
                     if (mc.player != null) mc.player.closeContainer();
@@ -73,10 +84,11 @@ public final class ShowcaseCapture {
         TASKS.add(new Task(tick + delay, action));
     }
 
-    private static void useTargetBlock() {
+    private static void useBlock(BlockPos at) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.gameMode == null) return;
-        HitResult hit = mc.hitResult;
+        HitResult hit = at == null ? mc.hitResult
+                : new BlockHitResult(Vec3.atCenterOf(at), Direction.NORTH, at, false);
         if (hit instanceof BlockHitResult bhr && hit.getType() == HitResult.Type.BLOCK) {
             mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, bhr);
         } else {
