@@ -21,9 +21,10 @@
 - [x] Autocrafting com planeamento recursivo
 - [x] Overclock e RAM ECC
 - [x] Ecrã NOC com gráficos ao vivo
-- [ ] GPUs (aceleram o crafting de receitas complexas?)
-- [ ] Import/Export buses para máquinas
-- [ ] Processamento em máquinas (fornalhas, etc.) no autocrafting
+- [x] GPUs no slot PCIe (crafting em paralelo)
+- [x] Módulos de importação/exportação com filtro
+- [x] Fornalhas no autocrafting (Interface de Máquinas)
+- [ ] Alto-forno, defumador e máquinas de outros mods no autocrafting
 
 ## 🔭 v0.4 — Fiabilidade
 - [ ] RAID 1 / RAID 5 (proteção contra corrupção no hardcore)

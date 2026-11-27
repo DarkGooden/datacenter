@@ -21,7 +21,7 @@ import org.jetbrains.annotations.Nullable;
 public class ServerMenu extends AbstractContainerMenu {
     public static final int BUTTON_OVERCLOCK = 0, BUTTON_BACK = 1;
     public static final int ROW_Y = 30, INV_Y = 84, HOTBAR_Y = 142;
-    public static final int CPU_X = 8, RAM_X = 52, DRIVE_X = 134;
+    public static final int CPU_X = 8, RAM_X = 46, DRIVE_X = 120, GPU_X = 154;
 
     private final ContainerData data;
     private final BlockPos pos;
@@ -80,6 +80,7 @@ public class ServerMenu extends AbstractContainerMenu {
         for (int i = 0; i < ServerParts.DRIVES; i++) {
             addSlot(new SlotItemHandler(parts, ServerParts.DRIVE0 + i, DRIVE_X + i * 18, ROW_Y));
         }
+        addSlot(new SlotItemHandler(parts, ServerParts.GPU0, GPU_X, ROW_Y));
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
                 addSlot(new Slot(inventory, col + row * 9 + 9, 8 + col * 18, INV_Y + row * 18));

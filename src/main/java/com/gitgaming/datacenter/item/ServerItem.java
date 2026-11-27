@@ -23,7 +23,7 @@ public class ServerItem extends Item {
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         ServerParts p = parts(stack);
-        int cpus = 0, cores = 0, ram = 0, drives = 0;
+        int cpus = 0, cores = 0, ram = 0, drives = 0, gpu = 0;
         boolean ecc = true, anyRam = false;
         for (int i = 0; i < ServerParts.SIZE; i++) {
             ItemStack s = p.get(i);
@@ -36,12 +36,15 @@ public class ServerItem extends Item {
                 ecc &= r.isEcc();
             } else if (s.getItem() instanceof DriveItem) {
                 drives++;
+            } else if (s.getItem() instanceof GpuItem g) {
+                gpu = g.getTier().crafts;
             }
         }
         tooltip.add(Component.translatable("tooltip.datacenter.server.cpu", cpus, cores).withStyle(ChatFormatting.GRAY));
         tooltip.add(Component.translatable(anyRam && ecc ? "tooltip.datacenter.server.ram_ecc" : "tooltip.datacenter.server.ram", ram)
                 .withStyle(ChatFormatting.GRAY));
         tooltip.add(Component.translatable("tooltip.datacenter.server.drives", drives, ServerParts.DRIVES).withStyle(ChatFormatting.GRAY));
+        if (gpu > 0) tooltip.add(Component.translatable("tooltip.datacenter.server.gpu", gpu).withStyle(ChatFormatting.GRAY));
         if (p.overclock()) tooltip.add(Component.translatable("tooltip.datacenter.server.overclock").withStyle(ChatFormatting.GOLD));
         if (cpus == 0 || !anyRam) {
             tooltip.add(Component.translatable("tooltip.datacenter.server.no_boot").withStyle(ChatFormatting.RED));

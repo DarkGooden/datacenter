@@ -4,6 +4,7 @@ import com.gitgaming.datacenter.Config;
 import com.gitgaming.datacenter.block.CoolingFanBlock;
 import com.gitgaming.datacenter.item.CpuItem;
 import com.gitgaming.datacenter.item.DriveItem;
+import com.gitgaming.datacenter.item.GpuItem;
 import com.gitgaming.datacenter.item.RamItem;
 import com.gitgaming.datacenter.item.ServerItem;
 import com.gitgaming.datacenter.menu.RackMenu;
@@ -120,7 +121,8 @@ public class ServerRackBlockEntity extends BlockEntity implements MenuProvider {
             public boolean isItemValid(int slot, ItemStack stack) {
                 if (slot < ServerParts.RAM0) return stack.getItem() instanceof CpuItem;
                 if (slot < ServerParts.DRIVE0) return stack.getItem() instanceof RamItem;
-                return stack.getItem() instanceof DriveItem;
+                if (slot < ServerParts.GPU0) return stack.getItem() instanceof DriveItem;
+                return stack.getItem() instanceof GpuItem;
             }
 
             @Override
@@ -308,6 +310,22 @@ public class ServerRackBlockEntity extends BlockEntity implements MenuProvider {
         return gb;
     }
 
+    /** Extra crafts per tick from the GPUs of booted servers (overclock included); 0 when the rack cannot run. */
+    public double computeGpuCrafts() {
+        if (!canRead()) return 0;
+        double crafts = 0;
+        for (int s = 0; s < SLOTS; s++) {
+            if (isBooted(s) && parts[s].getStackInSlot(ServerParts.GPU0).getItem() instanceof GpuItem g) {
+                crafts += g.getTier().crafts * (overclock[s] ? Config.OVERCLOCK_SPEED.get() : 1.0);
+            }
+        }
+        return crafts;
+    }
+
+    public int serverGpuCrafts(int slot) {
+        return parts[slot].getStackInSlot(ServerParts.GPU0).getItem() instanceof GpuItem g ? g.getTier().crafts : 0;
+    }
+
     public int bootedServers() {
         int n = 0;
         for (int s = 0; s < SLOTS; s++) if (isBooted(s)) n++;
@@ -338,6 +356,7 @@ public class ServerRackBlockEntity extends BlockEntity implements MenuProvider {
                     if (p.getItem() instanceof DriveItem d) gen += d.getTier().heatFactor() * Config.HEAT_PER_DRIVE.get();
                     else if (p.getItem() instanceof CpuItem c) gen += c.getTier().heatFactor() * Config.CPU_HEAT.get() * oc;
                     else if (p.getItem() instanceof RamItem) gen += Config.RAM_HEAT.get();
+                    else if (p.getItem() instanceof GpuItem g) gen += g.getTier().heatFactor * Config.CPU_HEAT.get() * oc;
                 }
             }
         }
@@ -455,6 +474,7 @@ public class ServerRackBlockEntity extends BlockEntity implements MenuProvider {
                 else if (p.getItem() instanceof CpuItem c) {
                     total += c.getTier().powerFactor() * Config.CPU_USAGE.get() * (overclock[s] ? Config.OVERCLOCK_HEAT.get() : 1.0);
                 } else if (p.getItem() instanceof RamItem) total += Config.RAM_USAGE.get();
+                else if (p.getItem() instanceof GpuItem g) total += g.getTier().powerFactor * Config.CPU_USAGE.get();
             }
         }
         return Math.round(total);

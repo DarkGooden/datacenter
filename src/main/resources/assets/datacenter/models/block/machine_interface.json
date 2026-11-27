@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "datacenter:block/machine_interface_front",
+    "side": "datacenter:block/machine_interface_side",
+    "top": "datacenter:block/cooler_top"
+  }
+}

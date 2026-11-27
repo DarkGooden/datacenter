@@ -21,6 +21,8 @@ public final class CraftJob {
     private int totalRuns;
     private int doneRuns;
     private boolean waiting;
+    /** Furnace steps: items of the current step sitting in furnaces, not yet collected. */
+    private int dispatched;
 
     public CraftJob(ItemStack target, long amount, List<Step> steps) {
         this.target = target.copyWithCount(1);
@@ -47,8 +49,29 @@ public final class CraftJob {
         while (!recipes.isEmpty() && remaining.get(0) <= 0) {
             recipes.remove(0);
             remaining.remove(0);
+            dispatched = 0;
         }
         return recipes.isEmpty() ? null : recipes.get(0);
+    }
+
+    public int remainingRuns() {
+        return recipes.isEmpty() ? 0 : remaining.get(0);
+    }
+
+    public int dispatched() {
+        return dispatched;
+    }
+
+    public void addDispatched(int n) {
+        dispatched += n;
+    }
+
+    /** Furnace results came back: those runs are done. */
+    public void collected(int runs) {
+        int n = Math.min(runs, remainingRuns());
+        remaining.set(0, remaining.get(0) - n);
+        doneRuns += n;
+        dispatched = Math.max(0, dispatched - n);
     }
 
     public void ranOnce() {
@@ -87,6 +110,7 @@ public final class CraftJob {
         tag.putLong("amount", amount);
         tag.putInt("total", totalRuns);
         tag.putInt("done", doneRuns);
+        tag.putInt("dispatched", dispatched);
         ListTag list = new ListTag();
         for (int i = 0; i < recipes.size(); i++) {
             CompoundTag s = new CompoundTag();
@@ -109,6 +133,7 @@ public final class CraftJob {
         }
         CraftJob job = new CraftJob(target, tag.getLong("amount"), steps);
         job.doneRuns = tag.getInt("done");
+        job.dispatched = tag.getInt("dispatched");
         job.totalRuns = Math.max(job.totalRuns, tag.getInt("total"));
         return job;
     }

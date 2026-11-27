@@ -2,6 +2,7 @@ package com.gitgaming.datacenter.block.entity;
 
 import com.gitgaming.datacenter.Config;
 import com.gitgaming.datacenter.block.ControllerBlock;
+import com.gitgaming.datacenter.block.MachineInterfaceBlock;
 import com.gitgaming.datacenter.crafting.CraftJob;
 import com.gitgaming.datacenter.crafting.CraftingPlanner;
 import com.gitgaming.datacenter.crafting.RecipeIndex;
@@ -25,7 +26,12 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.Containers;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.AbstractCookingRecipe;
 import net.minecraft.world.item.crafting.CraftingRecipe;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
+import net.minecraft.world.level.block.entity.FurnaceBlockEntity;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.Level;
@@ -64,6 +70,8 @@ public class ControllerBlockEntity extends BlockEntity {
     private final List<BlockPos> racks = new ArrayList<>();
     private final List<BlockPos> terminals = new ArrayList<>();
     private final List<BlockPos> displays = new ArrayList<>();
+    private final List<BlockPos> buses = new ArrayList<>();
+    private final List<BlockPos> furnaces = new ArrayList<>();
     private boolean online;
     private boolean conflict;
     private int scanCooldown;
@@ -71,6 +79,7 @@ public class ControllerBlockEntity extends BlockEntity {
 
     // compute
     private double cores;
+    private double gpuCrafts;
     private int ramGb;
     private int servers;
     private long budget;
@@ -138,16 +147,21 @@ public class ControllerBlockEntity extends BlockEntity {
         for (BlockPos p : displays) {
             if (level.getBlockEntity(p) instanceof NocDisplayBlockEntity d) d.link(worldPosition, now);
         }
+        for (BlockPos p : buses) {
+            if (level.getBlockEntity(p) instanceof IoBusBlockEntity b) b.link(worldPosition, now);
+        }
 
         // compute resources of the booted servers
-        double c = 0;
+        double c = 0, gpu = 0;
         int ram = 0, srv = 0;
         for (ServerRackBlockEntity rack : rs) {
             c += rack.computeCores();
+            gpu += rack.computeGpuCrafts();
             ram += rack.computeRam();
             srv += rack.canRead() ? rack.bootedServers() : 0;
         }
         cores = c;
+        gpuCrafts = gpu;
         ramGb = ram;
         servers = srv;
         long fullBudget = Math.round(cores * Config.ITEMS_PER_CORE.get());
@@ -169,6 +183,8 @@ public class ControllerBlockEntity extends BlockEntity {
         racks.clear();
         terminals.clear();
         displays.clear();
+        buses.clear();
+        furnaces.clear();
         conflict = false;
         Set<BlockPos> visited = new HashSet<>();
         ArrayDeque<BlockPos> queue = new ArrayDeque<>();
@@ -190,6 +206,13 @@ public class ControllerBlockEntity extends BlockEntity {
                 if (be instanceof ServerRackBlockEntity) racks.add(next);
                 else if (be instanceof TerminalBlockEntity) terminals.add(next);
                 else if (be instanceof NocDisplayBlockEntity) displays.add(next);
+                else if (be instanceof IoBusBlockEntity) buses.add(next);
+                if (s.getBlock() instanceof MachineInterfaceBlock) {
+                    for (Direction md : Direction.values()) {
+                        BlockPos mp = next.relative(md);
+                        if (!furnaces.contains(mp) && level.getBlockEntity(mp) instanceof FurnaceBlockEntity) furnaces.add(mp);
+                    }
+                }
                 queue.add(next);
             }
         }
@@ -383,7 +406,8 @@ public class ControllerBlockEntity extends BlockEntity {
         }
         Map<Item, Long> available = new HashMap<>();
         merged().forEach((k, c) -> available.merge(k.stack().getItem(), c, Long::sum));
-        CraftingPlanner.Plan plan = CraftingPlanner.plan(index, level.registryAccess(), available, target.getItem(), amount);
+        CraftingPlanner.Plan plan = CraftingPlanner.plan(index, level.registryAccess(), available, target.getItem(), amount,
+                !furnaces.isEmpty());
         if (!plan.missing().isEmpty()) {
             MutableComponent list = Component.empty();
             int n = 0;
@@ -416,12 +440,16 @@ public class ControllerBlockEntity extends BlockEntity {
     private void tickCrafting(Level level) {
         if (jobs.isEmpty() || !hasCompute()) return;
         CraftJob job = jobs.get(0);
-        int crafts = Math.max(1, (int) (cores / Config.CORES_PER_CRAFT.get()));
+        int crafts = Math.max(1, (int) (cores / Config.CORES_PER_CRAFT.get())) + (int) gpuCrafts;
         Map<ItemKey, Long> stock = null;
         for (int i = 0; i < crafts; i++) {
             ResourceLocation id = job.current();
             if (id == null) break;
             Optional<RecipeHolder<?>> holder = level.getRecipeManager().byKey(id);
+            if (holder.isPresent() && holder.get().value() instanceof AbstractCookingRecipe cooking) {
+                if (level.getGameTime() % 10 == 0) smeltTick(level, job, cooking);
+                break;
+            }
             if (holder.isEmpty() || !(holder.get().value() instanceof CraftingRecipe recipe)) {
                 job.skipStep();
                 continue;
@@ -485,6 +513,108 @@ public class ControllerBlockEntity extends BlockEntity {
         pay(Config.OPERATION_COST.get());
         movedThisTick += taken.size() + result.getCount();
         return true;
+    }
+
+    private List<AbstractFurnaceBlockEntity> furnaceEntities(Level level) {
+        List<AbstractFurnaceBlockEntity> list = new ArrayList<>();
+        for (BlockPos p : furnaces) {
+            if (level.getBlockEntity(p) instanceof FurnaceBlockEntity f) list.add(f);
+        }
+        return list;
+    }
+
+    public int furnaceCount() {
+        return furnaces.size();
+    }
+
+    /**
+     * Runs one furnace step: collects finished results from the attached furnaces, then sends more input
+     * (and fuel when a furnace has none) until every remaining run is in a furnace.
+     */
+    private void smeltTick(Level level, CraftJob job, AbstractCookingRecipe recipe) {
+        List<AbstractFurnaceBlockEntity> fs = furnaceEntities(level);
+        if (fs.isEmpty()) {
+            stallReason = "no furnace";
+            job.setWaiting(true);
+            return;
+        }
+        ItemStack result = recipe.getResultItem(level.registryAccess());
+        int per = Math.max(1, result.getCount());
+        boolean progress = false;
+        // collect
+        for (AbstractFurnaceBlockEntity f : fs) {
+            ItemStack out = f.getItem(2);
+            if (out.isEmpty() || !ItemStack.isSameItemSameComponents(out, result)) continue;
+            int runs = Math.min(out.getCount() / per, job.remainingRuns());
+            if (runs <= 0) continue;
+            long stored = insertInternal(out, (long) runs * per, false);
+            if (stored <= 0) continue;
+            f.removeItem(2, (int) stored);
+            f.setChanged();
+            job.collected((int) (stored / per));
+            progress = true;
+        }
+        // dispatch
+        Ingredient ing = recipe.getIngredients().get(0);
+        Map<ItemKey, Long> stock = merged();
+        int toSend = job.remainingRuns() - job.dispatched();
+        for (AbstractFurnaceBlockEntity f : fs) {
+            if (toSend <= 0) break;
+            ItemStack in = f.getItem(0);
+            if (!in.isEmpty() && !ing.test(in)) continue;
+            int room = in.isEmpty() ? 64 : in.getMaxStackSize() - in.getCount();
+            int n = Math.min(Math.min(room, toSend), 16);
+            if (n <= 0) continue;
+            ItemKey key = null;
+            for (Map.Entry<ItemKey, Long> e : stock.entrySet()) {
+                if (e.getValue() <= 0) continue;
+                ItemStack s = e.getKey().stack();
+                if (in.isEmpty() ? ing.test(s) : ItemStack.isSameItemSameComponents(s, in)) {
+                    key = e.getKey();
+                    break;
+                }
+            }
+            if (key == null) continue;
+            long got = extractInternal(key.stack(), n, false);
+            if (got <= 0) continue;
+            if (in.isEmpty()) f.setItem(0, key.stack().copyWithCount((int) got));
+            else in.grow((int) got);
+            stock.merge(key, -got, Long::sum);
+            job.addDispatched((int) got);
+            toSend -= (int) got;
+            progress = true;
+            refuel(f, stock);
+            f.setChanged();
+        }
+        for (AbstractFurnaceBlockEntity f : fs) {
+            if (!f.getItem(0).isEmpty() && f.getItem(1).isEmpty()) refuel(f, stock);
+        }
+        if (!progress && job.dispatched() == 0) stallReason = "nothing to smelt or no fuel";
+        job.setWaiting(!progress && job.dispatched() == 0);
+    }
+
+    /** Puts up to 8 fuel items from storage into an empty fuel slot (coal and charcoal first). */
+    private void refuel(AbstractFurnaceBlockEntity f, Map<ItemKey, Long> stock) {
+        if (!f.getItem(1).isEmpty()) return;
+        ItemKey best = null;
+        int bestScore = 0;
+        for (Map.Entry<ItemKey, Long> e : stock.entrySet()) {
+            if (e.getValue() <= 0) continue;
+            ItemStack s = e.getKey().stack();
+            int burn = s.getBurnTime(RecipeType.SMELTING);
+            if (burn <= 0 || s.hasCraftingRemainingItem()) continue;
+            int score = s.is(Items.COAL) || s.is(Items.CHARCOAL) ? Integer.MAX_VALUE : burn;
+            if (score > bestScore) {
+                bestScore = score;
+                best = e.getKey();
+            }
+        }
+        if (best == null) return;
+        long got = extractInternal(best.stack(), 8, false);
+        if (got > 0) {
+            f.setItem(1, best.stack().copyWithCount((int) got));
+            stock.merge(best, -got, Long::sum);
+        }
     }
 
     private void storeOrDrop(Level level, ItemStack stack) {

@@ -15,7 +15,7 @@
   "tooltip.datacenter.drive.factors": "Calor x%s · Energia x%s",
   "gui.datacenter.search": "Pesquisar...",
   "gui.datacenter.offline": "REDE OFFLINE",
-  "gui.datacenter.stats": "%s / %s itens · %s/%s tipos",
+  "gui.datacenter.stats": "%s/%s · %s/%s",
   "gui.datacenter.energy": "%s / %s FE",
   "gui.datacenter.stored": "Guardado: %s",
   "gui.datacenter.rack.status": "Estado",
@@ -114,5 +114,18 @@
   "datacenter.configuration.coresPerCraft": "Núcleos por craft",
   "datacenter.configuration.overclockSpeed": "Velocidade do overclock",
   "datacenter.configuration.overclockHeat": "Calor do overclock",
-  "datacenter.configuration.cpuBurnChance": "Probabilidade de queimar CPU (hardcore)"
+  "datacenter.configuration.cpuBurnChance": "Probabilidade de queimar CPU (hardcore)",
+  "item.datacenter.gpu_basic": "GPU",
+  "item.datacenter.gpu_pro": "GPU Pro",
+  "block.datacenter.import_bus": "Módulo de Importação",
+  "block.datacenter.export_bus": "Módulo de Exportação",
+  "block.datacenter.machine_interface": "Interface de Máquinas",
+  "tooltip.datacenter.gpu.crafts": "+%s crafts por tick (autocrafting)",
+  "tooltip.datacenter.server.gpu": "GPU: +%s crafts/tick",
+  "gui.datacenter.io.filter": "Filtro",
+  "gui.datacenter.io.import_hint": "Puxa itens do inventário à frente para a rede. Filtro vazio = tudo.",
+  "gui.datacenter.io.export_hint": "Envia os itens do filtro da rede para o inventário à frente.",
+  "datacenter.configuration.io": "Importação / exportação",
+  "datacenter.configuration.ioInterval": "Ticks entre operações",
+  "datacenter.configuration.ioItemsPerOperation": "Itens por operação"
 }

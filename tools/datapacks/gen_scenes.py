@@ -9,7 +9,7 @@ import os
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 CONTENTS = {
-    "a": [("diamond", 4200), ("iron_ingot", 3000), ("gold_ingot", 900)],
+    "a": [("diamond", 2200), ("iron_ingot", 3000), ("gold_ingot", 900), ("raw_iron", 640)],
     "b": [("redstone", 12000), ("coal", 8000), ("oak_log", 5000), ("cobblestone", 6400)],
     "c": [("emerald", 640), ("lapis_lazuli", 2300), ("quartz", 3100), ("copper_ingot", 4800)],
     "d": [("glass", 1500), ("stone", 6400), ("sand", 2200)],
@@ -28,18 +28,20 @@ def item(slot, name, contents=None):
     return s + "}"
 
 
-def server(cpus=(), rams=(), drives=(), oc=False):
-    """drives: codes like 'H', 'Sa' (tier letter + optional contents key) or 'Hlogs'."""
+def server(cpus=(), rams=(), drives=(), oc=False, gpu=None):
+    """drives: codes like 'H', 'Sa' (tier letter + optional contents key) or 'Hlogs'. gpu goes in the PCIe slot (8)."""
     items = [item(i, c) for i, c in enumerate(cpus)]
+    if gpu:
+        items.append(item(8, gpu))
     items += [item(2 + i, r) for i, r in enumerate(rams)]
     items += [item(6 + i, DRIVE[d[0]], d[1:] or None) for i, d in enumerate(drives)]
-    return f'{{Size:8,Items:[{",".join(items)}],overclock:{"1b" if oc else "0b"}}}'
+    return f'{{Size:9,Items:[{",".join(items)}],overclock:{"1b" if oc else "0b"}}}'
 
 
 def rack(x, y, z, servers, open_=False, facing="north"):
     """servers: list of up to 8 server() strings or None for an empty slot."""
     chassis = ",".join(item(i, "server") for i, s in enumerate(servers) if s)
-    parts = ",".join(s or "{Size:8,Items:[]}" for s in (list(servers) + [None] * 8)[:8])
+    parts = ",".join(s or "{Size:9,Items:[]}" for s in (list(servers) + [None] * 8)[:8])
     nbt = f'{{servers:{{Size:8,Items:[{chassis}]}},parts:[{parts}]}}'
     o = "true" if open_ else "false"
     return [f"setblock {x} {y} {z} datacenter:server_rack[facing={facing},half=lower,open={o}]{nbt}",
@@ -54,10 +56,10 @@ def write(path, lines):
 # ------------------------------------------------------------------ dctest (server smoke test)
 basic = dict(cpus=["cpu_basic"], rams=["ram_16gb"])
 test_rack = [
-    server(**basic, drives=["Hlogs", "N"]),
+    server(**basic, drives=["Hlogs", "N"], gpu="gpu_basic"),
     server(cpus=["cpu_pro"], rams=["ram_64gb_ecc"], drives=["N"]),
     server(drives=["N"]),  # no CPU / RAM: must not boot
-    server(cpus=["cpu_extreme", "cpu_extreme"], rams=["ram_16gb"], oc=True),  # overclocked: heats the rack
+    server(cpus=["cpu_pro"], rams=["ram_16gb"], oc=True),  # overclocked: warms the rack (not to critical)
 ]
 write("dctest/data/dctest/function/load.mcfunction", [
     "forceload add 0 0",
@@ -68,9 +70,25 @@ write("dctest/data/dctest/function/load.mcfunction", [
     "setblock 4 100 0 datacenter:terminal",
     "setblock 5 100 0 datacenter:noc_display[facing=north]",
     "setblock 2 100 0 datacenter:fiber_cable",
+    # import module pulls a chest into the network; export module sends cobblestone to another chest
+    "setblock 1 100 1 datacenter:fiber_cable",
+    "setblock 1 100 2 datacenter:fiber_cable",
+    'setblock 3 100 2 minecraft:chest{Items:[{Slot:0b,id:"minecraft:cobblestone",count:20},'
+    '{Slot:1b,id:"minecraft:raw_iron",count:8},{Slot:2b,id:"minecraft:coal",count:8}]}',
+    "setblock 2 100 2 datacenter:import_bus[facing=east]",
+    "setblock -1 100 2 minecraft:chest",
+    'setblock 0 100 2 datacenter:export_bus[facing=west]{filter:{Items:[{Slot:0b,id:"minecraft:cobblestone",count:1}]}}',
+    # machine interface with a furnace: autocrafting smelts raw iron
+    "setblock 1 100 3 datacenter:machine_interface",
+    "setblock 1 100 4 minecraft:furnace",
     "say DCTEST_PLACED",
     "schedule function dctest:craft 60t",
-    "schedule function dctest:check 300t",
+    "schedule function dctest:smelt 160t",
+    "schedule function dctest:check 760t",
+])
+write("dctest/data/dctest/function/smelt.mcfunction", [
+    "datacenter craft 1 100 0 minecraft:iron_ingot 2",
+    "say DCTEST_SMELT_REQUESTED",
 ])
 write("dctest/data/dctest/function/craft.mcfunction", [
     "datacenter craft 1 100 0 minecraft:chest 1",
@@ -86,13 +104,17 @@ write("dctest/data/dctest/function/check.mcfunction", [
     'execute if data block 3 100 0 parts[0].Items[{Slot:6}].components."datacenter:drive_contents"[{item:{id:"minecraft:chest"}}] run say DCTEST_CRAFTED_CHEST',
     'execute unless data block 3 100 0 parts[0].Items[{Slot:6}].components."datacenter:drive_contents"[{item:{id:"minecraft:chest"}}] run say DCTEST_NO_CHEST',
     "execute if block 3 101 0 datacenter:server_rack[half=upper] run say DCTEST_RACK_UPPER",
+    "execute unless data block 3 100 2 Items[0] run say DCTEST_IMPORT_OK",
+    'execute if data block -1 100 2 Items[{id:"minecraft:cobblestone"}] run say DCTEST_EXPORT_OK',
+    'execute if data block 3 100 0 parts[].Items[].components."datacenter:drive_contents"[{item:{id:"minecraft:iron_ingot"}}] run say DCTEST_SMELTED_IRON',
+    'execute unless data block 3 100 0 parts[].Items[].components."datacenter:drive_contents"[{item:{id:"minecraft:iron_ingot"}}] run say DCTEST_NO_IRON',
     "say DCTEST_DONE",
 ])
 
 # ------------------------------------------------------------------ dcshow (screenshot scene)
 # heat per server: CPU 8n 0.006 + 2 RAM 0.002 + 2 HDD 0.012 = 0.020 -> 8 servers = 0.16 = passive + 2 coolers
 std = dict(cpus=["cpu_basic"], rams=["ram_64gb", "ram_64gb"])
-ecc = dict(cpus=["cpu_pro"], rams=["ram_64gb_ecc"] * 2)
+ecc = dict(cpus=["cpu_pro"], rams=["ram_64gb_ecc"] * 2, gpu="gpu_pro")
 scene_racks = [
     [server(**std, drives=["Ha", "H"]), server(**std, drives=["Hd", "H"]), server(**std, drives=["H", "H"]),
      server(**std, drives=["H"]), server(**std, drives=["H", "H"]), server(**std, drives=["H"]),
@@ -132,7 +154,19 @@ lines += [
     "setblock 9 201 4 datacenter:fiber_cable[up=true,down=true]",
     "setblock 9 202 4 datacenter:fiber_cable[down=true,west=true,east=true]",
     "setblock 10 202 4 datacenter:fiber_cable[west=true,east=true]",
-    "setblock 11 202 4 datacenter:fiber_cable[west=true,down=true]",
+    "setblock 11 202 4 datacenter:fiber_cable[west=true,down=true,east=true]",
+    # machine room: interface + furnaces, import/export modules on chests
+    "setblock 12 202 4 datacenter:fiber_cable[west=true,down=true]",
+    "setblock 12 201 4 datacenter:fiber_cable[up=true,down=true,east=true]",
+    "setblock 12 200 4 datacenter:machine_interface[facing=north]",
+    "setblock 11 200 4 minecraft:furnace[facing=north]",
+    "setblock 13 200 4 minecraft:furnace[facing=north]",
+    "setblock 13 201 4 datacenter:fiber_cable[west=true,east=true]",
+    'setblock 14 200 4 minecraft:chest[facing=north]{Items:[{Slot:0b,id:"minecraft:cobblestone",count:64},'
+    '{Slot:1b,id:"minecraft:oak_log",count:32}]}',
+    "setblock 14 201 4 datacenter:import_bus[facing=down]",
+    "setblock 15 200 4 minecraft:barrel[facing=north]",
+    'setblock 15 201 4 datacenter:export_bus[facing=down]{filter:{Items:[{Slot:0b,id:"minecraft:iron_ingot",count:1}]}}',
     "fill 11 200 5 11 202 5 minecraft:gray_concrete",
     "setblock 11 201 4 datacenter:noc_display[facing=north]",
     "fill 7 202 4 8 202 4 datacenter:fiber_cable[east=true,west=true]",

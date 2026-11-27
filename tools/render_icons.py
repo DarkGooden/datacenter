@@ -151,6 +151,17 @@ def noc_icon():
     return iso_model([(box[0], box[1], faces)], s=80)
 
 
+def bus_icon(front_name):
+    """Import/export module seen with its plate against a (hidden) inventory, face toward the viewer."""
+    body, plate, front = tex("block", "io_bus_body"), tex("block", "io_bus_plate"), tex("block", front_name)
+    # model points north; show it rotated so the module face is the visible north side
+    elements = [([2, 2, 15], [14, 14, 16], {"north": (plate, (0, 0, 16, 16), False), "west": (plate, (0, 0, 1, 16), False),
+                                             "up": (plate, (0, 0, 16, 1), False)}),
+                ([3, 3, 10], [13, 13, 15], {"north": (front, (0, 0, 16, 16), True), "west": (body, (0, 0, 16, 16), False),
+                                             "up": (body, (0, 0, 16, 16), False)})]
+    return iso_model(elements, s=90)
+
+
 def tall_tex(name):
     out = Image.new("RGBA", (32, 64))
     out.paste(Image.open(os.path.join(TEX, "block", name + "_upper.png")).convert("RGBA"), (0, 0))
@@ -223,6 +234,12 @@ def main():
         ("ram_64gb", "64 GB RAM", flat_item("ram_64gb")),
         ("ram_16gb_ecc", "16 GB ECC RAM", flat_item("ram_16gb_ecc")),
         ("ram_64gb_ecc", "64 GB ECC RAM", flat_item("ram_64gb_ecc")),
+        ("gpu_basic", "GPU", flat_item("gpu_basic")),
+        ("gpu_pro", "Pro GPU", flat_item("gpu_pro")),
+        ("import_bus", "Import Module", bus_icon("import_bus_front")),
+        ("export_bus", "Export Module", bus_icon("export_bus_front")),
+        ("machine_interface", "Machine Interface", iso_block(tex("block", "cooler_top"), tex("block", "machine_interface_front"),
+                                                             tex("block", "machine_interface_side"))),
     ]
     for key, _, img in entries:
         img.save(os.path.join(OUT, key + ".png"))

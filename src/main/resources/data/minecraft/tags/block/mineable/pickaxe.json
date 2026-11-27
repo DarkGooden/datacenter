@@ -5,6 +5,9 @@
     "datacenter:terminal",
     "datacenter:cooling_fan",
     "datacenter:fiber_cable",
-    "datacenter:noc_display"
+    "datacenter:noc_display",
+    "datacenter:import_bus",
+    "datacenter:export_bus",
+    "datacenter:machine_interface"
   ]
 }

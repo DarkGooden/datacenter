@@ -1,6 +1,6 @@
 # Servidores e computação
 
-Cada slot do rack leva um **Servidor 2U**. Um servidor é como um a sério: tem **2 sockets de CPU**, **4 slots de RAM** e **2 baias de discos**. Só **arranca** com pelo menos **1 CPU e 1 RAM**. Os discos de um servidor que não arrancou ficam inacessíveis.
+Cada slot do rack leva um **Servidor 2U**. Um servidor é como um a sério: tem **2 sockets de CPU**, **4 slots de RAM**, **2 baias de discos** e **1 slot PCIe** para uma GPU. Só **arranca** com pelo menos **1 CPU e 1 RAM**. Os discos de um servidor que não arrancou ficam inacessíveis.
 
 ![Configuração de um servidor](images/screenshots/gui_server.png)
 
@@ -43,6 +43,15 @@ A RAM de todos os servidores arrancados da rede soma-se e serve para:
 - **Sessões**: cada `16 GB` serve um terminal à velocidade total. Terminais a mais ficam **ocupados** (atualizam a cada 3 s e mostram *Ocupado: mais RAM*).
 - **Tarefas de crafting**: uma tarefa pode envolver até `256` itens por GB. Ver [Autocrafting](Autocrafting.md).
 - **ECC**: em HARDCORE, um servidor com **toda** a RAM ECC nunca corrompe os seus discos.
+
+## GPU — crafting em paralelo
+
+| GPU | Crafts/tick extra | Calor | Energia |
+|---|---|---|---|
+| GPU | +4 | x3 | x3 |
+| GPU Pro | +16 | x8 | x8 |
+
+A GPU vai no slot PCIe do servidor e acelera **só o autocrafting** (soma aos crafts por tick dos CPUs). É a peça que mais aquece — uma GPU Pro sozinha gera quase tanto calor como 8 discos HDD.
 
 ## Overclock
 

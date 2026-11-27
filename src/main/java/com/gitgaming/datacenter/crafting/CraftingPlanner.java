@@ -3,7 +3,7 @@ package com.gitgaming.datacenter.crafting;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.CraftingRecipe;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeHolder;
 
@@ -33,18 +33,24 @@ public final class CraftingPlanner {
     private final Map<Item, Long> missing = new LinkedHashMap<>();
     private final List<CraftJob.Step> steps = new ArrayList<>();
     private final Set<Item> inProgress = new HashSet<>();
+    private final boolean cooking;
     private long items;
 
-    private CraftingPlanner(RecipeIndex index, HolderLookup.Provider registries, Map<Item, Long> available) {
+    private CraftingPlanner(RecipeIndex index, HolderLookup.Provider registries, Map<Item, Long> available, boolean cooking) {
         this.index = index;
+        this.cooking = cooking;
         this.registries = registries;
         this.avail = new LinkedHashMap<>(available);
     }
 
-    /** Plans crafting {@code amount} of {@code target} (the target itself is always crafted, never taken from storage). */
+    /**
+     * Plans crafting {@code amount} of {@code target} (the target itself is always crafted, never taken from storage).
+     *
+     * @param cooking whether furnace recipes may be used (the network has furnaces on a Machine Interface)
+     */
     public static Plan plan(RecipeIndex index, HolderLookup.Provider registries, Map<Item, Long> available,
-                            Item target, long amount) {
-        CraftingPlanner p = new CraftingPlanner(index, registries, available);
+                            Item target, long amount, boolean cooking) {
+        CraftingPlanner p = new CraftingPlanner(index, registries, available, cooking);
         p.craft(target, amount, 0);
         return new Plan(p.steps, p.missing, p.items);
     }
@@ -58,13 +64,13 @@ public final class CraftingPlanner {
     }
 
     private void craft(Item item, long count, int depth) {
-        RecipeHolder<CraftingRecipe> holder = depth > MAX_DEPTH || inProgress.contains(item) ? null : pick(item);
+        RecipeHolder<?> holder = depth > MAX_DEPTH || inProgress.contains(item) ? null : pick(item);
         if (holder == null) {
             missing.merge(item, count, Long::sum);
             return;
         }
         inProgress.add(item);
-        CraftingRecipe recipe = holder.value();
+        Recipe<?> recipe = holder.value();
         int per = Math.max(1, recipe.getResultItem(registries).getCount());
         long runs = (count + per - 1) / per;
         Map<Item, Long> needs = new LinkedHashMap<>();
@@ -82,10 +88,11 @@ public final class CraftingPlanner {
     }
 
     /** Prefers a recipe whose ingredients are all in storage right now. */
-    private RecipeHolder<CraftingRecipe> pick(Item item) {
-        List<RecipeHolder<CraftingRecipe>> options = index.recipesFor(item);
+    private RecipeHolder<?> pick(Item item) {
+        List<RecipeHolder<?>> options = index.recipesFor(item).stream()
+                .filter(h -> cooking || !RecipeIndex.isCooking(h)).toList();
         if (options.isEmpty()) return null;
-        for (RecipeHolder<CraftingRecipe> h : options) {
+        for (RecipeHolder<?> h : options) {
             boolean all = true;
             for (Ingredient ing : h.value().getIngredients()) {
                 if (ing.isEmpty()) continue;

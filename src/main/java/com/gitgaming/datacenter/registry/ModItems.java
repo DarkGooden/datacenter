@@ -3,6 +3,7 @@ package com.gitgaming.datacenter.registry;
 import com.gitgaming.datacenter.Datacenter;
 import com.gitgaming.datacenter.item.CpuItem;
 import com.gitgaming.datacenter.item.DriveItem;
+import com.gitgaming.datacenter.item.GpuItem;
 import com.gitgaming.datacenter.item.RamItem;
 import com.gitgaming.datacenter.item.ServerItem;
 import com.gitgaming.datacenter.storage.CpuTier;
@@ -36,6 +37,9 @@ public final class ModItems {
             () -> new DriveItem(DriveTier.NVME, new Item.Properties().rarity(Rarity.UNCOMMON)));
 
     public static final DeferredItem<BlockItem> NOC_DISPLAY = block(ModBlocks.NOC_DISPLAY);
+    public static final DeferredItem<BlockItem> IMPORT_BUS = block(ModBlocks.IMPORT_BUS);
+    public static final DeferredItem<BlockItem> EXPORT_BUS = block(ModBlocks.EXPORT_BUS);
+    public static final DeferredItem<BlockItem> MACHINE_INTERFACE = block(ModBlocks.MACHINE_INTERFACE);
 
     public static final DeferredItem<ServerItem> SERVER = ITEMS.register("server",
             () -> new ServerItem(new Item.Properties()));
@@ -53,6 +57,11 @@ public final class ModItems {
             () -> new RamItem(16, true, new Item.Properties()));
     public static final DeferredItem<RamItem> RAM_64_ECC = ITEMS.register("ram_64gb_ecc",
             () -> new RamItem(64, true, new Item.Properties().rarity(Rarity.UNCOMMON)));
+
+    public static final DeferredItem<GpuItem> GPU_BASIC = ITEMS.register("gpu_basic",
+            () -> new GpuItem(GpuItem.Tier.BASIC, new Item.Properties().rarity(Rarity.UNCOMMON)));
+    public static final DeferredItem<GpuItem> GPU_PRO = ITEMS.register("gpu_pro",
+            () -> new GpuItem(GpuItem.Tier.PRO, new Item.Properties().rarity(Rarity.RARE)));
 
     private static DeferredItem<BlockItem> block(DeferredBlock<?> block) {
         return ITEMS.register(block.getId().getPath(), () -> new BlockItem(block.get(), new Item.Properties()));

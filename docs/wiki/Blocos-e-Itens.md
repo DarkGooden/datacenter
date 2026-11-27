@@ -57,6 +57,11 @@ Ecrã de parede do "centro de operações": liga-se à rede como um terminal e m
 
 ![Ecrã NOC](images/screenshots/shot_noc.png)
 
+### Módulos de Importação / Exportação, Interface de Máquinas
+<img src="images/items/import_bus.png" width="64" align="right"><img src="images/items/machine_interface.png" width="64" align="right">
+
+Ver [Importação, exportação e máquinas](Importacao-e-Exportacao.md).
+
 ### Creative UPS
 <img src="images/items/creative_power.png" width="96" align="right">
 
@@ -91,6 +96,8 @@ Uma **UPS de torre** com LCD (bateria cheia + raio) e risca roxa de "criativo". 
 | <img src="images/items/ram_64gb.png" width="48"> | **RAM 64 GB** | |
 | <img src="images/items/ram_16gb_ecc.png" width="48"> | **RAM ECC 16 GB** | protege contra corrupção (hardcore) |
 | <img src="images/items/ram_64gb_ecc.png" width="48"> | **RAM ECC 64 GB** | protege contra corrupção (hardcore) |
+| <img src="images/items/gpu_basic.png" width="48"> | **GPU** | +4 crafts/tick |
+| <img src="images/items/gpu_pro.png" width="48"> | **GPU Pro** | +16 crafts/tick |
 
 Detalhes em [Servidores e computação](Servidores-e-Computacao.md).
 

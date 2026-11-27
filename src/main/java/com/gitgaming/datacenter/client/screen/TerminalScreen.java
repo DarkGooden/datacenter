@@ -222,7 +222,7 @@ public class TerminalScreen extends AbstractContainerScreen<TerminalMenu> {
                     DriveItem.fmt(s.used()), DriveItem.fmt(s.capacity()), s.types(), s.maxTypes()), 8, 19, GuiDraw.TEXT_DIM, false);
         }
         Component compute = menu.isBusy() ? Component.translatable("gui.datacenter.busy")
-                : Component.translatable("gui.datacenter.compute", s.cores(), s.ramGb());
+                : Component.translatable("gui.datacenter.compute", s.cores(), DriveItem.fmt(s.ramGb()));
         int right = showCancel() ? cancelX() - 3 : imageWidth - 8;
         g.drawString(font, compute, right - font.width(compute), 19, menu.isBusy() ? GuiDraw.ORANGE : GuiDraw.TEXT_DIM, false);
         Component energy = Component.translatable("gui.datacenter.energy",

@@ -119,3 +119,38 @@ A RAM normal rodeada de 4 esmeraldas (em cruz).
 [painel vidro] [pó glowstone]    [painel vidro]
 [ferro]        [C]               [ferro]
 ```
+
+### GPU
+```
+[ferro] [ouro]    [ferro]
+[C]     [CPU 8n]  [C]
+[ferro] [ouro]    [ferro]
+```
+
+### GPU Pro
+```
+[diamante] [pó glowstone] [diamante]
+[ouro]     [GPU]          [ouro]
+[diamante] [pó glowstone] [diamante]
+```
+
+## Importação / exportação
+
+### Módulo de Importação
+```
+[ferro] [C]     [ferro]
+[ferro] [funil] [ferro]
+```
+
+### Módulo de Exportação
+```
+[ferro] [funil] [ferro]
+[ferro] [C]     [ferro]
+```
+
+### Interface de Máquinas
+```
+[ferro]    [C]         [ferro]
+[redstone] [fornalha]  [redstone]
+[ferro]    [C]         [ferro]
+```

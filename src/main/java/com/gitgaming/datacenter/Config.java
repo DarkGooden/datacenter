@@ -96,6 +96,15 @@ public final class Config {
             .comment("HARDCORE only: chance per second, per CPU of an overclocked server, of burning out while the rack is critical.")
             .defineInRange("cpuBurnChance", 0.02, 0.0, 1.0);
 
+    static { BUILDER.pop(); BUILDER.push("io"); }
+
+    public static final ModConfigSpec.IntValue IO_INTERVAL = BUILDER
+            .comment("Ticks between two operations of an import/export bus.")
+            .defineInRange("ioInterval", 10, 1, 1200);
+    public static final ModConfigSpec.IntValue IO_ITEMS_PER_OP = BUILDER
+            .comment("Maximum items an import/export bus moves per operation.")
+            .defineInRange("ioItemsPerOperation", 64, 1, 1_000_000);
+
     static { BUILDER.pop(); }
 
     public static final ModConfigSpec SPEC = BUILDER.build();

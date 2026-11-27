@@ -3,6 +3,7 @@ package com.gitgaming.datacenter.client;
 import com.gitgaming.datacenter.Datacenter;
 import com.gitgaming.datacenter.client.render.NocDisplayRenderer;
 import com.gitgaming.datacenter.client.render.RackRenderer;
+import com.gitgaming.datacenter.client.screen.IoBusScreen;
 import com.gitgaming.datacenter.client.screen.RackScreen;
 import com.gitgaming.datacenter.client.screen.ServerScreen;
 import com.gitgaming.datacenter.client.screen.TerminalScreen;
@@ -31,6 +32,7 @@ public class DatacenterClient {
         event.register(ModMenus.TERMINAL.get(), TerminalScreen::new);
         event.register(ModMenus.RACK.get(), RackScreen::new);
         event.register(ModMenus.SERVER.get(), ServerScreen::new);
+        event.register(ModMenus.IO_BUS.get(), IoBusScreen::new);
     }
 
     private static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {

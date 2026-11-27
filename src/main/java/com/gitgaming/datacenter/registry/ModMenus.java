@@ -1,6 +1,7 @@
 package com.gitgaming.datacenter.registry;
 
 import com.gitgaming.datacenter.Datacenter;
+import com.gitgaming.datacenter.menu.IoBusMenu;
 import com.gitgaming.datacenter.menu.RackMenu;
 import com.gitgaming.datacenter.menu.ServerMenu;
 import com.gitgaming.datacenter.menu.TerminalMenu;
@@ -21,6 +22,9 @@ public final class ModMenus {
 
     public static final DeferredHolder<MenuType<?>, MenuType<ServerMenu>> SERVER =
             MENUS.register("server", () -> IMenuTypeExtension.create(ServerMenu::new));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<IoBusMenu>> IO_BUS =
+            MENUS.register("io_bus", () -> IMenuTypeExtension.create(IoBusMenu::new));
 
     private ModMenus() {}
 }

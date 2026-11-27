@@ -5,6 +5,8 @@ import com.gitgaming.datacenter.block.ControllerBlock;
 import com.gitgaming.datacenter.block.CoolingFanBlock;
 import com.gitgaming.datacenter.block.CreativePowerBlock;
 import com.gitgaming.datacenter.block.FiberCableBlock;
+import com.gitgaming.datacenter.block.IoBusBlock;
+import com.gitgaming.datacenter.block.MachineInterfaceBlock;
 import com.gitgaming.datacenter.block.NocDisplayBlock;
 import com.gitgaming.datacenter.block.ServerRackBlock;
 import com.gitgaming.datacenter.block.TerminalBlock;
@@ -55,6 +57,13 @@ public final class ModBlocks {
 
     public static final DeferredBlock<NocDisplayBlock> NOC_DISPLAY = BLOCKS.register("noc_display",
             () -> new NocDisplayBlock(machine().noOcclusion().lightLevel(state -> 7)));
+
+    public static final DeferredBlock<IoBusBlock> IMPORT_BUS = BLOCKS.register("import_bus",
+            () -> new IoBusBlock(machine().noOcclusion().strength(1.5f), false));
+    public static final DeferredBlock<IoBusBlock> EXPORT_BUS = BLOCKS.register("export_bus",
+            () -> new IoBusBlock(machine().noOcclusion().strength(1.5f), true));
+    public static final DeferredBlock<MachineInterfaceBlock> MACHINE_INTERFACE = BLOCKS.register("machine_interface",
+            () -> new MachineInterfaceBlock(machine()));
 
     private ModBlocks() {}
 }

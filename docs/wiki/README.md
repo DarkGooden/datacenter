@@ -15,6 +15,7 @@ Bem-vindo à wiki do **Datacenter**, um mod de armazenamento digital para Minecr
 | [Energia](Energia.md) | Consumo de FE e como alimentar a rede |
 | [Servidores e computação](Servidores-e-Computacao.md) | CPU, RAM, cache, overclock, ECC |
 | [Autocrafting](Autocrafting.md) | Fabricar itens a partir da rede |
+| [Importação, exportação e máquinas](Importacao-e-Exportacao.md) | Módulos em baús, fornalhas no autocrafting |
 | [Receitas](Receitas.md) | Como fabricar cada bloco e item |
 | [Configuração](Configuracao.md) | Todas as opções e o que fazem |
 

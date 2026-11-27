@@ -13,11 +13,11 @@ import java.util.List;
 
 /**
  * What is installed in a 2U server while it is outside a rack (stored on the server item):
- * slots 0-1 CPU sockets, 2-5 RAM slots, 6-7 drive bays, plus the overclock switch.
+ * slots 0-1 CPU sockets, 2-5 RAM slots, 6-7 drive bays, 8 PCIe (GPU), plus the overclock switch.
  * Inside a rack the parts live in the rack's block entity instead.
  */
 public record ServerParts(List<ItemStack> parts, boolean overclock) {
-    public static final int CPU0 = 0, CPUS = 2, RAM0 = 2, RAMS = 4, DRIVE0 = 6, DRIVES = 2, SIZE = 8;
+    public static final int CPU0 = 0, CPUS = 2, RAM0 = 2, RAMS = 4, DRIVE0 = 6, DRIVES = 2, GPU0 = 8, SIZE = 9;
     public static final ServerParts EMPTY = new ServerParts(List.of(), false);
 
     public static final Codec<ServerParts> CODEC = RecordCodecBuilder.create(i -> i.group(

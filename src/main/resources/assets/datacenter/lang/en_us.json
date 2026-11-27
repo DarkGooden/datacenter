@@ -15,7 +15,7 @@
   "tooltip.datacenter.drive.factors": "Heat x%s · Power x%s",
   "gui.datacenter.search": "Search...",
   "gui.datacenter.offline": "NETWORK OFFLINE",
-  "gui.datacenter.stats": "%s / %s items · %s/%s types",
+  "gui.datacenter.stats": "%s/%s · %s/%s",
   "gui.datacenter.energy": "%s / %s FE",
   "gui.datacenter.stored": "Stored: %s",
   "gui.datacenter.rack.status": "Status",
@@ -114,5 +114,18 @@
   "datacenter.configuration.coresPerCraft": "Cores per craft",
   "datacenter.configuration.overclockSpeed": "Overclock speed",
   "datacenter.configuration.overclockHeat": "Overclock heat",
-  "datacenter.configuration.cpuBurnChance": "CPU burn chance (hardcore)"
+  "datacenter.configuration.cpuBurnChance": "CPU burn chance (hardcore)",
+  "item.datacenter.gpu_basic": "GPU",
+  "item.datacenter.gpu_pro": "Pro GPU",
+  "block.datacenter.import_bus": "Import Module",
+  "block.datacenter.export_bus": "Export Module",
+  "block.datacenter.machine_interface": "Machine Interface",
+  "tooltip.datacenter.gpu.crafts": "+%s crafts per tick (autocrafting)",
+  "tooltip.datacenter.server.gpu": "GPU: +%s crafts/tick",
+  "gui.datacenter.io.filter": "Filter",
+  "gui.datacenter.io.import_hint": "Pulls items from the inventory in front into the network. Empty filter = everything.",
+  "gui.datacenter.io.export_hint": "Pushes the filtered items from the network into the inventory in front.",
+  "datacenter.configuration.io": "Import / export",
+  "datacenter.configuration.ioInterval": "Ticks between operations",
+  "datacenter.configuration.ioItemsPerOperation": "Items per operation"
 }

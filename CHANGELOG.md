@@ -11,6 +11,10 @@ Computação: o datacenter passa a ter servidores a sério.
 - **Ecrã NOC** de parede com estado, energia, armazenamento, CPU, RAM/cache, tarefas e gráficos ao vivo
 - Calor rebalanceado (`heatPerDrive` 0.02 → 0.006); novas opções em `[compute]`
 - Teste automático cobre servidores e autocrafting (baú a partir de troncos)
+- **GPUs** (GPU e GPU Pro) no slot PCIe de cada servidor: +4 / +16 crafts por tick, muito calor
+- **Módulos de Importação/Exportação** montados em baús/máquinas, com filtro de 9 itens (`[io]` na config)
+- **Interface de Máquinas**: o autocrafting usa as fornalhas encostadas para receitas de fundição (envia material e combustível, recolhe o resultado)
+- ⚠️ Mudaram valores padrão de calor: em mundos/configs antigos apaga `config/datacenter-common.toml` para os usar
 
 ## 0.2.0 — por lançar
 Racks com aspeto de datacenter real.

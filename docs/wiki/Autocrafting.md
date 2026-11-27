@@ -1,6 +1,6 @@
 # Autocrafting
 
-A rede sabe fabricar **qualquer receita da mesa de crafting** (vanilla e de outros mods) usando os itens guardados, e fabrica **os intermédios em falta** sozinha (troncos → tábuas → paus → …). Não precisas de padrões.
+A rede sabe fabricar **qualquer receita da mesa de crafting** (vanilla e de outros mods) e, com uma [Interface de Máquinas](Importacao-e-Exportacao.md) e fornalhas, **qualquer receita de fundição** usando os itens guardados, e fabrica **os intermédios em falta** sozinha (troncos → tábuas → paus → …). Não precisas de padrões.
 
 ![Separador de autocrafting](images/screenshots/gui_craft.png)
 
@@ -21,6 +21,8 @@ Os itens fabricados vão para a rede. Sobras (baldes vazios, etc.) também. Se a
 | Recurso | Para quê |
 |---|---|
 | **CPU** | Sem núcleos não há tarefas. Faz `núcleos / 8` crafts por tick (mínimo 1). |
+| **GPU** | Cada GPU soma +4 (GPU) ou +16 (GPU Pro) crafts por tick. |
+| **Fornalhas** | Para receitas de fundição: fornalhas encostadas a uma Interface de Máquinas. |
 | **RAM** | Uma tarefa pode envolver até `256 itens × GB`. Uma tarefa de 64 baús (~1 200 itens) precisa de ~5 GB. |
 | **Energia** | Cada craft custa `operationCost` FE. |
 

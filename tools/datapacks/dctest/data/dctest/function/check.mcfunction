@@ -7,4 +7,8 @@ execute if data block 3 100 0 parts[0].Items[{Slot:0,id:"datacenter:cpu_basic"}]
 execute if data block 3 100 0 parts[0].Items[{Slot:6}].components."datacenter:drive_contents"[{item:{id:"minecraft:chest"}}] run say DCTEST_CRAFTED_CHEST
 execute unless data block 3 100 0 parts[0].Items[{Slot:6}].components."datacenter:drive_contents"[{item:{id:"minecraft:chest"}}] run say DCTEST_NO_CHEST
 execute if block 3 101 0 datacenter:server_rack[half=upper] run say DCTEST_RACK_UPPER
+execute unless data block 3 100 2 Items[0] run say DCTEST_IMPORT_OK
+execute if data block -1 100 2 Items[{id:"minecraft:cobblestone"}] run say DCTEST_EXPORT_OK
+execute if data block 3 100 0 parts[].Items[].components."datacenter:drive_contents"[{item:{id:"minecraft:iron_ingot"}}] run say DCTEST_SMELTED_IRON
+execute unless data block 3 100 0 parts[].Items[].components."datacenter:drive_contents"[{item:{id:"minecraft:iron_ingot"}}] run say DCTEST_NO_IRON
 say DCTEST_DONE

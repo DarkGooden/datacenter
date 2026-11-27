@@ -48,6 +48,15 @@ Ficheiro: `config/datacenter-common.toml`. Também editável no jogo em **Mods �
 | `overclockHeat` | 2.0 | Multiplicador de calor/energia do CPU em overclock |
 | `cpuBurnChance` | 0.02 | Hardcore: probabilidade/segundo de um CPU em overclock queimar com o rack crítico |
 
+## `[io]`
+
+| Opção | Padrão | Descrição |
+|---|---|---|
+| `ioInterval` | 10 | Ticks entre operações de um módulo de importação/exportação |
+| `ioItemsPerOperation` | 64 | Itens movidos por operação |
+
+> Os valores padrão só se aplicam a ficheiros novos: depois de atualizar o mod, apaga `config/datacenter-common.toml` se quiseres os valores novos.
+
 ## Predefinições sugeridas
 
 **Relaxado:** `heatPerDrive = 0.01`, `requireEnergy = false`.

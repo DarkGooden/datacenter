@@ -69,6 +69,7 @@ public class ServerScreen extends AbstractContainerScreen<ServerMenu> {
         g.drawString(font, "CPU", ServerMenu.CPU_X, ly, GuiDraw.TEXT_DIM, false);
         g.drawString(font, "RAM", ServerMenu.RAM_X, ly, GuiDraw.TEXT_DIM, false);
         g.drawString(font, Component.translatable("gui.datacenter.server.drives"), ServerMenu.DRIVE_X, ly, GuiDraw.TEXT_DIM, false);
+        g.drawString(font, "GPU", ServerMenu.GPU_X, ly, GuiDraw.TEXT_DIM, false);
         Component status = menu.isBooted()
                 ? Component.translatable("gui.datacenter.server.booted").withColor(GuiDraw.GREEN)
                 : Component.translatable("gui.datacenter.server.no_boot").withColor(GuiDraw.RED);
