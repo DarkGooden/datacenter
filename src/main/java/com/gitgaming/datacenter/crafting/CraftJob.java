@@ -1,0 +1,115 @@
+package com.gitgaming.datacenter.crafting;
+
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemStack;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/** A queued autocrafting request: crafting steps in dependency order and how far along they are. */
+public final class CraftJob {
+    public record Step(ResourceLocation recipe, int runs) {}
+
+    private final ItemStack target;
+    private final long amount;
+    private final List<ResourceLocation> recipes = new ArrayList<>();
+    private final List<Integer> remaining = new ArrayList<>();
+    private int totalRuns;
+    private int doneRuns;
+    private boolean waiting;
+
+    public CraftJob(ItemStack target, long amount, List<Step> steps) {
+        this.target = target.copyWithCount(1);
+        this.amount = amount;
+        int total = 0;
+        for (Step s : steps) {
+            recipes.add(s.recipe());
+            remaining.add(s.runs());
+            total += s.runs();
+        }
+        this.totalRuns = total;
+    }
+
+    public ItemStack target() {
+        return target;
+    }
+
+    public long amount() {
+        return amount;
+    }
+
+    /** @return the recipe to run next, or null when the job is done. */
+    public ResourceLocation current() {
+        while (!recipes.isEmpty() && remaining.get(0) <= 0) {
+            recipes.remove(0);
+            remaining.remove(0);
+        }
+        return recipes.isEmpty() ? null : recipes.get(0);
+    }
+
+    public void ranOnce() {
+        remaining.set(0, remaining.get(0) - 1);
+        doneRuns++;
+    }
+
+    /** Skips the current step (its recipe no longer exists). */
+    public void skipStep() {
+        if (!recipes.isEmpty()) {
+            doneRuns += remaining.get(0);
+            recipes.remove(0);
+            remaining.remove(0);
+        }
+    }
+
+    public boolean isDone() {
+        return current() == null;
+    }
+
+    public int progressPercent() {
+        return totalRuns == 0 ? 100 : (int) (100L * doneRuns / totalRuns);
+    }
+
+    public boolean isWaiting() {
+        return waiting;
+    }
+
+    public void setWaiting(boolean waiting) {
+        this.waiting = waiting;
+    }
+
+    public CompoundTag save(HolderLookup.Provider registries) {
+        CompoundTag tag = new CompoundTag();
+        tag.put("target", target.save(registries));
+        tag.putLong("amount", amount);
+        tag.putInt("total", totalRuns);
+        tag.putInt("done", doneRuns);
+        ListTag list = new ListTag();
+        for (int i = 0; i < recipes.size(); i++) {
+            CompoundTag s = new CompoundTag();
+            s.putString("recipe", recipes.get(i).toString());
+            s.putInt("runs", remaining.get(i));
+            list.add(s);
+        }
+        tag.put("steps", list);
+        return tag;
+    }
+
+    public static CraftJob load(CompoundTag tag, HolderLookup.Provider registries) {
+        ItemStack target = ItemStack.parseOptional(registries, tag.getCompound("target"));
+        List<Step> steps = new ArrayList<>();
+        ListTag list = tag.getList("steps", Tag.TAG_COMPOUND);
+        for (int i = 0; i < list.size(); i++) {
+            CompoundTag s = list.getCompound(i);
+            ResourceLocation id = ResourceLocation.tryParse(s.getString("recipe"));
+            if (id != null) steps.add(new Step(id, s.getInt("runs")));
+        }
+        CraftJob job = new CraftJob(target, tag.getLong("amount"), steps);
+        job.doneRuns = tag.getInt("done");
+        job.totalRuns = Math.max(job.totalRuns, tag.getInt("total"));
+        return job;
+    }
+}

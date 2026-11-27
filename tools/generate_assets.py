@@ -135,7 +135,7 @@ def tex_server_faces():
     """Server bezels, one 24x6 row per drive tier: HDD (3.5\" LFF), SSD (2.5\" SFF), NVMe (U.2)."""
     img = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
-    for tier in range(3):
+    for tier in (0, 1, 2, 3):
         oy = tier * SERVER_H
         d.rectangle([0, oy, 23, oy + 5], fill=rgba((34, 36, 40)))
         d.line([0, oy, 23, oy], fill=rgba((62, 66, 72)))
@@ -157,6 +157,12 @@ def tex_server_faces():
                 d.rectangle([x, oy + 1, x + 1, oy + 5], fill=rgba((58, 61, 67)))
                 d.line([x, oy + 1, x + 1, oy + 1], fill=rgba((40, 110, 210)))
                 img.putpixel((x, oy + 3), rgba((84, 88, 95)))
+        elif tier == 3:  # compute node: blank drive fillers, vent strip
+            for c in range(7):
+                x = 2 + c * 3
+                d.rectangle([x, oy + 1, x + 1, oy + 5], fill=rgba((28, 30, 33)))
+            for x in range(3, 21, 2):
+                img.putpixel((x, oy + 3), rgba((14, 15, 17)))
         else:  # 10 slim U.2 NVMe caddies with purple tabs
             for c in range(10):
                 x = 2 + c * 2
@@ -564,6 +570,75 @@ def tex_ups_side():
     return img
 
 
+def tex_cpu(ihs, accent):
+    """Server CPU seen from the top: green substrate, nickel heat spreader, gold contacts, tier marking."""
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.rectangle([1, 2, 14, 13], fill=rgba((40, 110, 60)), outline=rgba((20, 60, 30)))
+    for x in range(2, 14, 2):
+        img.putpixel((x, 2), rgba((230, 190, 60)))
+        img.putpixel((x, 13), rgba((230, 190, 60)))
+    d.rectangle([3, 4, 12, 11], fill=rgba(ihs), outline=rgba(tuple(max(0, c - 50) for c in ihs)))
+    d.line([4, 5, 11, 5], fill=rgba(tuple(min(255, c + 25) for c in ihs)))
+    d.rectangle([5, 8, 10, 9], fill=rgba(accent))
+    img.putpixel((2, 3), rgba((230, 190, 60)))  # pin-1 triangle
+    return img
+
+
+def tex_ram(pcb, chips, label, ecc):
+    """DIMM: long PCB with memory chips (9 for ECC), a label and the gold edge connector."""
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.rectangle([0, 4, 15, 11], fill=rgba(pcb), outline=rgba(tuple(max(0, c - 40) for c in pcb)))
+    n = 5 if ecc else 4
+    w = 14 // n
+    for i in range(n):
+        x = 1 + i * w
+        d.rectangle([x, 5, x + w - 2, 7], fill=rgba(chips))
+    d.rectangle([3, 8, 10, 9], fill=rgba(label))
+    for x in range(1, 15):
+        if x != 7:
+            img.putpixel((x, 11), rgba((230, 190, 60)))
+    img.putpixel((0, 6), (0, 0, 0, 0))
+    img.putpixel((15, 6), (0, 0, 0, 0))
+    return img
+
+
+def tex_server_item():
+    """A 2U server seen from the front-top: dark chassis, drive bays, health LED."""
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.polygon([(1, 6), (5, 3), (15, 3), (11, 6)], fill=rgba((58, 61, 67)))  # lid
+    d.rectangle([1, 6, 11, 12], fill=rgba((34, 36, 40)))  # front bezel
+    d.polygon([(11, 6), (15, 3), (15, 9), (11, 12)], fill=rgba((26, 27, 30)))  # side
+    for x in range(2, 10, 2):
+        d.line([x, 7, x, 11], fill=rgba((140, 145, 152)))
+    img.putpixel((10, 7), rgba((47, 140, 255)))
+    img.putpixel((10, 9), rgba((64, 255, 96)))
+    d.line([1, 12, 11, 12], fill=rgba((14, 15, 17)))
+    return img
+
+
+def tex_noc_front():
+    """NOC display bezel; the dashboard itself is drawn by NocDisplayRenderer."""
+    img = Image.new("RGBA", (32, 32))
+    grain(img, (0, 0, 31, 31), (18, 19, 22), 1, 120)
+    d = ImageDraw.Draw(img)
+    d.rectangle([0, 0, 31, 31], outline=rgba((40, 42, 47)))
+    d.rectangle([1, 2, 30, 28], fill=rgba((6, 10, 14)))
+    img.putpixel((15, 30), rgba((47, 140, 255)))
+    return img
+
+
+def tex_noc_side():
+    img = Image.new("RGBA", (32, 32))
+    grain(img, (0, 0, 31, 31), (24, 25, 28), 1, 121)
+    for y in range(4, 28, 3):
+        ImageDraw.Draw(img).line([6, y, 25, y], fill=rgba((14, 15, 17)))
+    return img
+
+
+
 def tex_circuit():
     img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
@@ -608,6 +683,16 @@ def textures():
     save(tex_ups_front(), "block", "ups_front")
     save(tex_ups_side(), "block", "ups_side")
     save(tex_hdd(), "item", "hdd_drive")
+    save(tex_server_item(), "item", "server")
+    save(tex_cpu((170, 175, 182), (47, 140, 255)), "item", "cpu_basic")
+    save(tex_cpu((190, 195, 202), (255, 170, 40)), "item", "cpu_pro")
+    save(tex_cpu((120, 124, 132), (220, 50, 60)), "item", "cpu_extreme")
+    save(tex_ram((30, 110, 60), (20, 20, 24), (220, 222, 226), False), "item", "ram_16gb")
+    save(tex_ram((24, 26, 30), (60, 62, 70), (230, 190, 60), False), "item", "ram_64gb")
+    save(tex_ram((30, 110, 60), (20, 20, 24), (90, 200, 120), True), "item", "ram_16gb_ecc")
+    save(tex_ram((24, 26, 30), (60, 62, 70), (90, 200, 120), True), "item", "ram_64gb_ecc")
+    save(tex_noc_front(), "block", "noc_front")
+    save(tex_noc_side(), "block", "noc_side")
     save(tex_ssd(), "item", "ssd_drive")
     save(tex_nvme(), "item", "nvme_drive")
     save(tex_circuit(), "item", "circuit_board")
@@ -800,14 +885,23 @@ def misc_models():
         "elements": [chassis("#front", "#side", "#top")]})
     blockstate("creative_power", horizontal_variants(f"{MODID}:block/creative_power"))
     item_model("creative_power", {"parent": f"{MODID}:block/creative_power"})
-    for item in ["hdd_drive", "ssd_drive", "nvme_drive", "circuit_board"]:
+    block_model("noc_display", {"parent": "minecraft:block/block", "textures": {
+        "particle": f"{MODID}:block/noc_side", "front": f"{MODID}:block/noc_front", "side": f"{MODID}:block/noc_side"},
+        "elements": [{"from": [0, 1, 13], "to": [16, 15, 16], "faces": {
+            "north": {"texture": "#front"}, "south": {"texture": "#side", "cullface": "south"},
+            "east": {"texture": "#side", "uv": [13, 1, 16, 15]}, "west": {"texture": "#side", "uv": [0, 1, 3, 15]},
+            "up": {"texture": "#side", "uv": [0, 13, 16, 16]}, "down": {"texture": "#side", "uv": [0, 13, 16, 16]}}}]})
+    blockstate("noc_display", horizontal_variants(f"{MODID}:block/noc_display"))
+    item_model("noc_display", {"parent": f"{MODID}:block/noc_display"})
+    for item in ["hdd_drive", "ssd_drive", "nvme_drive", "circuit_board", "server", "cpu_basic", "cpu_pro",
+                 "cpu_extreme", "ram_16gb", "ram_64gb", "ram_16gb_ecc", "ram_64gb_ecc"]:
         item_model(item, {"parent": "minecraft:item/generated", "textures": {"layer0": f"{MODID}:item/{item}"}})
 
 
 # ----------------------------------------------------------------------------- data
 
 def loot_tables():
-    for block in ["server_rack", "controller", "terminal", "fiber_cable", "cooling_fan"]:
+    for block in ["server_rack", "controller", "terminal", "fiber_cable", "cooling_fan", "noc_display"]:
         conditions = [{"condition": "minecraft:survives_explosion"}]
         if block == "server_rack":  # two-block cabinet: only the lower half drops
             conditions.append({"condition": "minecraft:block_state_property", "block": f"{MODID}:{block}",
@@ -822,7 +916,7 @@ def loot_tables():
 def tags():
     write_json(os.path.join(DATA, "minecraft", "tags", "block", "mineable", "pickaxe.json"), {
         "values": [f"{MODID}:server_rack", f"{MODID}:controller", f"{MODID}:terminal",
-                   f"{MODID}:cooling_fan", f"{MODID}:fiber_cable"]})
+                   f"{MODID}:cooling_fan", f"{MODID}:fiber_cable", f"{MODID}:noc_display"]})
 
 
 def shaped(name, pattern, key, count=1):
@@ -853,6 +947,22 @@ def recipes():
         "I": "minecraft:iron_ingot", "C": board, "D": "minecraft:diamond"})
     shaped("terminal", ["GGG", "ICI", "IRI"], {
         "G": "minecraft:glass_pane", "I": "minecraft:iron_ingot", "C": board, "R": "minecraft:redstone"})
+    shaped("server", ["III", "BCB", "III"], {
+        "I": "minecraft:iron_ingot", "B": "minecraft:iron_bars", "C": board})
+    shaped("cpu_basic", ["QGQ", "GCG", "QRQ"], {
+        "Q": "minecraft:quartz", "G": "minecraft:gold_nugget", "C": board, "R": "minecraft:redstone"})
+    shaped("cpu_pro", ["DGD", "GCG", "DGD"], {
+        "D": "minecraft:diamond", "G": "minecraft:gold_ingot", "C": f"{MODID}:cpu_basic"})
+    shaped("cpu_extreme", ["NAN", "ACA", "NAN"], {
+        "N": "minecraft:netherite_scrap", "A": "minecraft:amethyst_shard", "C": f"{MODID}:cpu_pro"})
+    shaped("ram_16gb", ["RRR", "ICI", "GGG"], {
+        "R": "minecraft:redstone", "I": "minecraft:iron_nugget", "C": board, "G": "minecraft:gold_nugget"})
+    shaped("ram_64gb", ["LRL", "RCR", "LRL"], {
+        "L": "minecraft:lapis_lazuli", "R": f"{MODID}:ram_16gb", "C": board})
+    shaped("ram_16gb_ecc", [" E ", "ERE", " E "], {"E": "minecraft:emerald", "R": f"{MODID}:ram_16gb"})
+    shaped("ram_64gb_ecc", [" E ", "ERE", " E "], {"E": "minecraft:emerald", "R": f"{MODID}:ram_64gb"})
+    shaped("noc_display", ["GGG", "GSG", "ICI"], {
+        "G": "minecraft:glass_pane", "S": "minecraft:glowstone_dust", "I": "minecraft:iron_ingot", "C": board})
     shaped("cooling_fan", ["IBI", "BRB", "IBI"], {
         "I": "minecraft:iron_ingot", "B": "minecraft:iron_bars", "R": "minecraft:redstone"})
 
@@ -958,6 +1068,10 @@ PT = {
     "datacenter.configuration.criticalTemperature": "Temperatura crítica",
     "datacenter.configuration.corruptionChance": "Probabilidade de corrupção (hardcore)",
 }
+
+
+EN.update({'item.datacenter.server': '2U Server', 'item.datacenter.cpu_basic': '8-Core CPU', 'item.datacenter.cpu_pro': '16-Core CPU', 'item.datacenter.cpu_extreme': '64-Core CPU', 'item.datacenter.ram_16gb': '16 GB RAM', 'item.datacenter.ram_64gb': '64 GB RAM', 'item.datacenter.ram_16gb_ecc': '16 GB ECC RAM', 'item.datacenter.ram_64gb_ecc': '64 GB ECC RAM', 'block.datacenter.noc_display': 'NOC Display', 'tooltip.datacenter.cpu.cores': '%s cores', 'tooltip.datacenter.cpu.throughput': 'Throughput: %s items/tick', 'tooltip.datacenter.ram.size': '%s GB', 'tooltip.datacenter.ram.ecc': "ECC: protects the server's drives from corruption (hardcore)", 'tooltip.datacenter.server.cpu': 'CPU: %s (%s cores)', 'tooltip.datacenter.server.ram': 'RAM: %s GB', 'tooltip.datacenter.server.ram_ecc': 'RAM: %s GB ECC', 'tooltip.datacenter.server.drives': 'Drives: %s / %s', 'tooltip.datacenter.server.overclock': 'Overclocked', 'tooltip.datacenter.server.no_boot': 'Needs a CPU and RAM to boot', 'gui.datacenter.rack.configure': 'Configure server', 'gui.datacenter.server.title': 'Server %s', 'gui.datacenter.server.overclock_hint': 'Overclock: x1.5 throughput, x2 CPU heat and power. In hardcore, CPUs can burn out while the rack is critical.', 'gui.datacenter.server.overclock_on': 'Overclock ON', 'gui.datacenter.server.overclock_off': 'Overclock off', 'gui.datacenter.server.back': 'Back', 'gui.datacenter.server.drives': 'Drives', 'gui.datacenter.server.booted': 'Booted', 'gui.datacenter.server.no_boot': 'No CPU / RAM', 'gui.datacenter.server.spec': '%s cores · %s GB', 'gui.datacenter.server.spec_ecc': '%s cores · %s GB ECC', 'gui.datacenter.no_compute': 'NO SERVERS (CPU + RAM)', 'gui.datacenter.busy': 'Busy: add RAM', 'gui.datacenter.compute': '%sc · %s GB', 'gui.datacenter.tab.craft': 'Autocrafting', 'gui.datacenter.tab.storage': 'Storage', 'gui.datacenter.craft.hint': 'Left: %s · Right: %s · Shift: %s', 'gui.datacenter.craft.cancel': 'Cancel all jobs', 'gui.datacenter.craft.idle': 'No jobs', 'gui.datacenter.craft.jobs': 'Jobs: %s · %s%%', 'gui.datacenter.noc.energy': 'Energy', 'gui.datacenter.noc.storage': 'Storage', 'gui.datacenter.noc.cpu': 'CPU', 'gui.datacenter.noc.racks': 'Racks', 'gui.datacenter.noc.servers': 'Servers', 'gui.datacenter.noc.items': 'Items', 'gui.datacenter.noc.jobs': 'Jobs', 'gui.datacenter.noc.cpu_history': 'CPU load', 'message.datacenter.no_compute': 'No booted servers: add a CPU and RAM to a server', 'message.datacenter.craft.offline': 'Network offline', 'message.datacenter.craft.no_cpu': 'No CPU to run crafting jobs', 'message.datacenter.craft.queue_full': 'Job queue is full', 'message.datacenter.craft.no_recipe': 'No recipe for %s', 'message.datacenter.craft.missing': 'Missing: %s', 'message.datacenter.craft.no_ram': 'Needs %s GB of RAM (network has %s GB)', 'message.datacenter.craft.queued': 'Crafting %s × %s (%s steps)', 'message.datacenter.craft.cancelled': 'Crafting jobs cancelled', 'datacenter.configuration.compute': 'Compute', 'datacenter.configuration.itemsPerCore': 'Items per CPU core (per tick)', 'datacenter.configuration.cpuHeat': 'Heat per CPU', 'datacenter.configuration.cpuUsage': 'CPU usage (FE/t)', 'datacenter.configuration.ramHeat': 'Heat per RAM module', 'datacenter.configuration.ramUsage': 'RAM usage (FE/t)', 'datacenter.configuration.cacheTypesPerGb': 'Cache types per GB', 'datacenter.configuration.gbPerSession': 'GB per terminal session', 'datacenter.configuration.craftItemsPerGb': 'Crafting items per GB', 'datacenter.configuration.coresPerCraft': 'Cores per craft', 'datacenter.configuration.overclockSpeed': 'Overclock speed', 'datacenter.configuration.overclockHeat': 'Overclock heat', 'datacenter.configuration.cpuBurnChance': 'CPU burn chance (hardcore)'})
+PT.update({'item.datacenter.server': 'Servidor 2U', 'item.datacenter.cpu_basic': 'CPU de 8 núcleos', 'item.datacenter.cpu_pro': 'CPU de 16 núcleos', 'item.datacenter.cpu_extreme': 'CPU de 64 núcleos', 'item.datacenter.ram_16gb': 'RAM 16 GB', 'item.datacenter.ram_64gb': 'RAM 64 GB', 'item.datacenter.ram_16gb_ecc': 'RAM ECC 16 GB', 'item.datacenter.ram_64gb_ecc': 'RAM ECC 64 GB', 'block.datacenter.noc_display': 'Ecrã NOC', 'tooltip.datacenter.cpu.cores': '%s núcleos', 'tooltip.datacenter.cpu.throughput': 'Débito: %s itens/tick', 'tooltip.datacenter.ram.size': '%s GB', 'tooltip.datacenter.ram.ecc': 'ECC: protege os discos do servidor da corrupção (hardcore)', 'tooltip.datacenter.server.cpu': 'CPU: %s (%s núcleos)', 'tooltip.datacenter.server.ram': 'RAM: %s GB', 'tooltip.datacenter.server.ram_ecc': 'RAM: %s GB ECC', 'tooltip.datacenter.server.drives': 'Discos: %s / %s', 'tooltip.datacenter.server.overclock': 'Em overclock', 'tooltip.datacenter.server.no_boot': 'Precisa de CPU e RAM para arrancar', 'gui.datacenter.rack.configure': 'Configurar servidor', 'gui.datacenter.server.title': 'Servidor %s', 'gui.datacenter.server.overclock_hint': 'Overclock: débito x1.5, calor e energia do CPU x2. Em hardcore os CPUs podem queimar com o rack em crítico.', 'gui.datacenter.server.overclock_on': 'Overclock LIGADO', 'gui.datacenter.server.overclock_off': 'Overclock desligado', 'gui.datacenter.server.back': 'Voltar', 'gui.datacenter.server.drives': 'Discos', 'gui.datacenter.server.booted': 'Arrancado', 'gui.datacenter.server.no_boot': 'Sem CPU / RAM', 'gui.datacenter.server.spec': '%s núcleos · %s GB', 'gui.datacenter.server.spec_ecc': '%s núcleos · %s GB ECC', 'gui.datacenter.no_compute': 'SEM SERVIDORES (CPU + RAM)', 'gui.datacenter.busy': 'Ocupado: mais RAM', 'gui.datacenter.compute': '%sc · %s GB', 'gui.datacenter.tab.craft': 'Autocrafting', 'gui.datacenter.tab.storage': 'Armazenamento', 'gui.datacenter.craft.hint': 'Esq.: %s · Dir.: %s · Shift: %s', 'gui.datacenter.craft.cancel': 'Cancelar todas as tarefas', 'gui.datacenter.craft.idle': 'Sem tarefas', 'gui.datacenter.craft.jobs': 'Tarefas: %s · %s%%', 'gui.datacenter.noc.energy': 'Energia', 'gui.datacenter.noc.storage': 'Disco', 'gui.datacenter.noc.cpu': 'CPU', 'gui.datacenter.noc.racks': 'Racks', 'gui.datacenter.noc.servers': 'Servidores', 'gui.datacenter.noc.items': 'Itens', 'gui.datacenter.noc.jobs': 'Tarefas', 'gui.datacenter.noc.cpu_history': 'Carga CPU', 'message.datacenter.no_compute': 'Sem servidores arrancados: põe CPU e RAM num servidor', 'message.datacenter.craft.offline': 'Rede offline', 'message.datacenter.craft.no_cpu': 'Sem CPU para correr tarefas de crafting', 'message.datacenter.craft.queue_full': 'A fila de tarefas está cheia', 'message.datacenter.craft.no_recipe': 'Não há receita para %s', 'message.datacenter.craft.missing': 'Falta: %s', 'message.datacenter.craft.no_ram': 'Precisa de %s GB de RAM (a rede tem %s GB)', 'message.datacenter.craft.queued': 'A fabricar %s × %s (%s passos)', 'message.datacenter.craft.cancelled': 'Tarefas de crafting canceladas', 'datacenter.configuration.compute': 'Computação', 'datacenter.configuration.itemsPerCore': 'Itens por núcleo (por tick)', 'datacenter.configuration.cpuHeat': 'Calor por CPU', 'datacenter.configuration.cpuUsage': 'Consumo por CPU (FE/t)', 'datacenter.configuration.ramHeat': 'Calor por módulo de RAM', 'datacenter.configuration.ramUsage': 'Consumo por RAM (FE/t)', 'datacenter.configuration.cacheTypesPerGb': 'Tipos em cache por GB', 'datacenter.configuration.gbPerSession': 'GB por sessão de terminal', 'datacenter.configuration.craftItemsPerGb': 'Itens de crafting por GB', 'datacenter.configuration.coresPerCraft': 'Núcleos por craft', 'datacenter.configuration.overclockSpeed': 'Velocidade do overclock', 'datacenter.configuration.overclockHeat': 'Calor do overclock', 'datacenter.configuration.cpuBurnChance': 'Probabilidade de queimar CPU (hardcore)'})
 
 
 def lang():

@@ -1,5 +1,6 @@
 package com.gitgaming.datacenter.client.screen;
 
+import com.gitgaming.datacenter.crafting.RecipeIndex;
 import com.gitgaming.datacenter.item.DriveItem;
 import com.gitgaming.datacenter.menu.TerminalMenu;
 import com.gitgaming.datacenter.network.TerminalActionPayload;
@@ -29,6 +30,8 @@ import static com.gitgaming.datacenter.menu.TerminalMenu.ROWS;
 
 public class TerminalScreen extends AbstractContainerScreen<TerminalMenu> {
     private static final int SCROLL_X = 174, SCROLL_W = 12, SCROLL_H = ROWS * 18, THUMB_H = 15;
+    private static final int TAB_X = 94, TAB_Y = 4, TAB_W = 14, TAB_H = 13;
+    private static final int CANCEL_W = 10, MESSAGE_TICKS = 120;
 
     private EditBox search;
     private int scroll;
@@ -36,6 +39,8 @@ public class TerminalScreen extends AbstractContainerScreen<TerminalMenu> {
     private int seenRevision = -1;
     private String lastQuery = "";
     private List<StoredStack> view = List.of();
+    /** Craft tab: the grid lists everything the network can autocraft. */
+    private boolean craftMode;
 
     public TerminalScreen(TerminalMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
@@ -47,7 +52,7 @@ public class TerminalScreen extends AbstractContainerScreen<TerminalMenu> {
     @Override
     protected void init() {
         super.init();
-        search = new EditBox(font, leftPos + 96, topPos + 5, 90, 12, Component.translatable("gui.datacenter.search"));
+        search = new EditBox(font, leftPos + 112, topPos + 5, 74, 12, Component.translatable("gui.datacenter.search"));
         search.setMaxLength(64);
         search.setHint(Component.translatable("gui.datacenter.search").withStyle(ChatFormatting.DARK_GRAY));
         addRenderableWidget(search);
@@ -62,11 +67,22 @@ public class TerminalScreen extends AbstractContainerScreen<TerminalMenu> {
         lastQuery = query;
         String q = query.toLowerCase(Locale.ROOT).trim();
         List<StoredStack> list = new ArrayList<>();
-        for (StoredStack e : menu.getEntries()) {
-            if (q.isEmpty() || e.template().getHoverName().getString().toLowerCase(Locale.ROOT).contains(q)) list.add(e);
+        if (craftMode) {
+            if (minecraft != null && minecraft.level != null) {
+                RecipeIndex index = RecipeIndex.of(minecraft.level.getRecipeManager(), minecraft.level.registryAccess());
+                for (ItemStack out : index.craftables()) {
+                    if (q.isEmpty() || out.getHoverName().getString().toLowerCase(Locale.ROOT).contains(q)) {
+                        list.add(new StoredStack(out, out.getCount()));
+                    }
+                }
+            }
+        } else {
+            for (StoredStack e : menu.getEntries()) {
+                if (q.isEmpty() || e.template().getHoverName().getString().toLowerCase(Locale.ROOT).contains(q)) list.add(e);
+            }
+            list.sort(Comparator.comparingLong(StoredStack::count).reversed()
+                    .thenComparing(e -> e.template().getHoverName().getString()));
         }
-        list.sort(Comparator.comparingLong(StoredStack::count).reversed()
-                .thenComparing(e -> e.template().getHoverName().getString()));
         view = list;
         scroll = Mth.clamp(scroll, 0, maxScroll());
     }
@@ -99,9 +115,18 @@ public class TerminalScreen extends AbstractContainerScreen<TerminalMenu> {
         if (idx >= 0 && menu.getCarried().isEmpty()) {
             StoredStack e = view.get(idx);
             List<Component> lines = new ArrayList<>(getTooltipFromContainerItem(e.template()));
-            lines.add(Component.translatable("gui.datacenter.stored", String.format(Locale.ROOT, "%,d", e.count()))
-                    .withStyle(ChatFormatting.AQUA));
+            if (craftMode) {
+                long per = Math.max(1, e.count());
+                lines.add(Component.translatable("gui.datacenter.craft.hint", per, per * 8, per * 64).withStyle(ChatFormatting.AQUA));
+            } else {
+                lines.add(Component.translatable("gui.datacenter.stored", String.format(Locale.ROOT, "%,d", e.count()))
+                        .withStyle(ChatFormatting.AQUA));
+            }
             g.renderComponentTooltip(font, lines, mouseX, mouseY);
+        } else if (overTab(mouseX, mouseY)) {
+            g.renderTooltip(font, Component.translatable(craftMode ? "gui.datacenter.tab.storage" : "gui.datacenter.tab.craft"), mouseX, mouseY);
+        } else if (overCancel(mouseX, mouseY)) {
+            g.renderTooltip(font, Component.translatable("gui.datacenter.craft.cancel"), mouseX, mouseY);
         } else {
             renderTooltip(g, mouseX, mouseY);
         }
@@ -111,6 +136,13 @@ public class TerminalScreen extends AbstractContainerScreen<TerminalMenu> {
     protected void renderBg(GuiGraphics g, float partialTick, int mouseX, int mouseY) {
         int x = leftPos, y = topPos;
         GuiDraw.panel(g, x, y, imageWidth, imageHeight);
+        GuiDraw.button(g, x + TAB_X, y + TAB_Y, TAB_W, TAB_H, overTab(mouseX, mouseY) || craftMode);
+        g.drawCenteredString(font, craftMode ? "▤" : "⚒", x + TAB_X + TAB_W / 2, y + TAB_Y + 3, craftMode ? GuiDraw.ACCENT : GuiDraw.TEXT);
+        if (showCancel()) {
+            int cx = x + cancelX();
+            GuiDraw.button(g, cx, y + 17, CANCEL_W, 11, overCancel(mouseX, mouseY));
+            g.drawCenteredString(font, "✖", cx + CANCEL_W / 2, y + 19, GuiDraw.RED);
+        }
         for (int r = 0; r < ROWS; r++) {
             for (int c = 0; c < COLS; c++) GuiDraw.slot(g, x + GRID_X + c * 18, y + GRID_Y + r * 18);
         }
@@ -132,7 +164,7 @@ public class TerminalScreen extends AbstractContainerScreen<TerminalMenu> {
             StoredStack e = view.get(idx);
             int ix = x + GRID_X + (i % COLS) * 18, iy = y + GRID_Y + (i / COLS) * 18;
             g.renderItem(e.template(), ix, iy);
-            drawCount(g, ix, iy, e.count());
+            if (!craftMode || e.count() > 1) drawCount(g, ix, iy, e.count());
         }
 
         int hovered = hoveredIndex(mouseX, mouseY);
@@ -145,11 +177,16 @@ public class TerminalScreen extends AbstractContainerScreen<TerminalMenu> {
             g.pose().popPose();
         }
 
-        if (!menu.getStats().online()) {
+        NetworkStats st = menu.getStats();
+        Component overlay = !st.online() ? Component.translatable("gui.datacenter.offline")
+                : st.cores() == 0 ? Component.translatable("gui.datacenter.no_compute") : null;
+        if (overlay != null) {
             g.pose().pushPose();
             g.pose().translate(0, 0, 310);
-            g.drawCenteredString(font, Component.translatable("gui.datacenter.offline"),
-                    x + GRID_X + COLS * 9, y + GRID_Y + ROWS * 9 - 4, GuiDraw.RED);
+            int cx = x + GRID_X + COLS * 9, cy = y + GRID_Y + ROWS * 9 - 4;
+            int w = font.width(overlay) + 8;
+            g.fill(cx - w / 2, cy - 3, cx + w / 2, cy + 11, 0xE0101419);
+            g.drawCenteredString(font, overlay, cx, cy, GuiDraw.RED);
             g.pose().popPose();
         }
     }
@@ -165,11 +202,29 @@ public class TerminalScreen extends AbstractContainerScreen<TerminalMenu> {
 
     @Override
     protected void renderLabels(GuiGraphics g, int mouseX, int mouseY) {
-        g.drawString(font, title, titleLabelX, titleLabelY, GuiDraw.TEXT, false);
-        g.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, GuiDraw.TEXT_DIM, false);
+        g.drawString(font, craftMode ? Component.translatable("gui.datacenter.tab.craft") : title, titleLabelX, titleLabelY,
+                GuiDraw.TEXT, false);
+        boolean showMessage = minecraft != null && minecraft.level != null
+                && minecraft.level.getGameTime() - menu.getMessageTime() < MESSAGE_TICKS && !menu.getMessage().getString().isEmpty();
+        if (showMessage) {
+            g.drawString(font, font.plainSubstrByWidth(menu.getMessage().getString(), 110), inventoryLabelX, inventoryLabelY,
+                    menu.getMessage().getStyle().getColor() == null ? GuiDraw.TEXT : menu.getMessage().getStyle().getColor().getValue(), false);
+        } else {
+            g.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, GuiDraw.TEXT_DIM, false);
+        }
         NetworkStats s = menu.getStats();
-        g.drawString(font, Component.translatable("gui.datacenter.stats",
-                DriveItem.fmt(s.used()), DriveItem.fmt(s.capacity()), s.types(), s.maxTypes()), 8, 19, GuiDraw.TEXT_DIM, false);
+        if (craftMode) {
+            Component jobs = s.jobs() == 0 ? Component.translatable("gui.datacenter.craft.idle")
+                    : Component.translatable("gui.datacenter.craft.jobs", s.jobs(), s.jobProgress());
+            g.drawString(font, jobs, 8, 19, s.jobs() == 0 ? GuiDraw.TEXT_DIM : GuiDraw.ACCENT, false);
+        } else {
+            g.drawString(font, Component.translatable("gui.datacenter.stats",
+                    DriveItem.fmt(s.used()), DriveItem.fmt(s.capacity()), s.types(), s.maxTypes()), 8, 19, GuiDraw.TEXT_DIM, false);
+        }
+        Component compute = menu.isBusy() ? Component.translatable("gui.datacenter.busy")
+                : Component.translatable("gui.datacenter.compute", s.cores(), s.ramGb());
+        int right = showCancel() ? cancelX() - 3 : imageWidth - 8;
+        g.drawString(font, compute, right - font.width(compute), 19, menu.isBusy() ? GuiDraw.ORANGE : GuiDraw.TEXT_DIM, false);
         Component energy = Component.translatable("gui.datacenter.energy",
                 DriveItem.fmt(s.energy()), DriveItem.fmt(s.energyCapacity()));
         g.drawString(font, energy, imageWidth - 8 - font.width(energy), inventoryLabelY,
@@ -179,12 +234,55 @@ public class TerminalScreen extends AbstractContainerScreen<TerminalMenu> {
     // ---------------------------------------------------------------- input
 
     private void send(int action, ItemStack template) {
+        send(action, template, 0);
+    }
+
+    private void send(int action, ItemStack template, int amount) {
         PacketDistributor.sendToServer(new TerminalActionPayload(menu.containerId, action,
-                template.isEmpty() ? ItemStack.EMPTY : template.copyWithCount(1)));
+                template.isEmpty() ? ItemStack.EMPTY : template.copyWithCount(1), amount));
+    }
+
+    private boolean overTab(double mx, double my) {
+        double rx = mx - (leftPos + TAB_X), ry = my - (topPos + TAB_Y);
+        return rx >= 0 && rx < TAB_W && ry >= 0 && ry < TAB_H;
+    }
+
+    private boolean showCancel() {
+        return craftMode && menu.getStats().jobs() > 0;
+    }
+
+    private int cancelX() {
+        return imageWidth - 8 - CANCEL_W;
+    }
+
+    private boolean overCancel(double mx, double my) {
+        if (!showCancel()) return false;
+        double rx = mx - (leftPos + cancelX()), ry = my - (topPos + 17);
+        return rx >= 0 && rx < CANCEL_W && ry >= 0 && ry < 11;
     }
 
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
+        if (button == 0 && overTab(mx, my)) {
+            craftMode = !craftMode;
+            seenRevision = -1;
+            scroll = 0;
+            return true;
+        }
+        if (button == 0 && overCancel(mx, my)) {
+            send(TerminalMenu.ACTION_CANCEL_JOBS, ItemStack.EMPTY);
+            return true;
+        }
+        if (craftMode && inGrid(mx, my) && (button == 0 || button == 1)) {
+            int idx = hoveredIndex(mx, my);
+            if (idx >= 0) {
+                StoredStack e = view.get(idx);
+                long per = Math.max(1, e.count());
+                long amount = hasShiftDown() ? per * 64 : button == 1 ? per * 8 : per;
+                send(TerminalMenu.ACTION_CRAFT, e.template(), (int) Math.min(4096, amount));
+            }
+            return true;
+        }
         if (inGrid(mx, my) && (button == 0 || button == 1)) {
             if (!menu.getCarried().isEmpty()) {
                 send(button == 1 ? TerminalMenu.ACTION_INSERT_ONE : TerminalMenu.ACTION_INSERT_ALL, ItemStack.EMPTY);

@@ -3,6 +3,9 @@ package com.gitgaming.datacenter.menu;
 import com.gitgaming.datacenter.block.entity.ControllerBlockEntity;
 import com.gitgaming.datacenter.block.entity.TerminalBlockEntity;
 import com.gitgaming.datacenter.network.TerminalContentsPayload;
+import com.gitgaming.datacenter.network.TerminalMessagePayload;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
 import com.gitgaming.datacenter.registry.ModBlocks;
 import com.gitgaming.datacenter.registry.ModMenus;
 import com.gitgaming.datacenter.storage.NetworkStats;
@@ -35,8 +38,12 @@ public class TerminalMenu extends AbstractContainerMenu {
     public static final int ACTION_TAKE_TO_INVENTORY = 2;
     public static final int ACTION_INSERT_ALL = 3;
     public static final int ACTION_INSERT_ONE = 4;
+    public static final int ACTION_CRAFT = 5;
+    public static final int ACTION_CANCEL_JOBS = 6;
 
     private static final int SYNC_INTERVAL = 10;
+    /** Refresh interval for terminals beyond the network's RAM session limit. */
+    private static final int BUSY_SYNC_INTERVAL = 60;
 
     private final Player player;
     private final ContainerLevelAccess access;
@@ -47,11 +54,15 @@ public class TerminalMenu extends AbstractContainerMenu {
     private int syncCooldown;
     private int lastHash;
     private boolean everSent;
+    private boolean busyServer;
 
     // client-side view
     private List<StoredStack> entries = List.of();
     private NetworkStats stats = NetworkStats.OFFLINE;
+    private boolean busy;
     private int revision;
+    private Component message = Component.empty();
+    private long messageTime;
 
     public TerminalMenu(int containerId, Inventory inventory, RegistryFriendlyByteBuf buf) {
         this(containerId, inventory, null, buf.readBlockPos());
@@ -91,9 +102,17 @@ public class TerminalMenu extends AbstractContainerMenu {
     @Override
     public void broadcastChanges() {
         super.broadcastChanges();
-        if (terminal != null && player instanceof ServerPlayer sp && --syncCooldown <= 0) {
-            syncCooldown = SYNC_INTERVAL;
-            sendContents(sp, false);
+        if (terminal != null && player instanceof ServerPlayer sp) {
+            ControllerBlockEntity c = controller();
+            boolean allowed = c == null || c.sessionAllowed(this);
+            if (allowed != !busyServer) {
+                busyServer = !allowed;
+                syncCooldown = 0;
+            }
+            if (--syncCooldown <= 0) {
+                syncCooldown = allowed ? SYNC_INTERVAL : BUSY_SYNC_INTERVAL;
+                sendContents(sp, false);
+            }
         }
     }
 
@@ -101,18 +120,33 @@ public class TerminalMenu extends AbstractContainerMenu {
         ControllerBlockEntity c = controller();
         List<StoredStack> list = c == null ? List.of() : c.snapshot();
         NetworkStats st = c == null ? NetworkStats.OFFLINE : c.stats();
-        int hash = 31 * list.hashCode() + st.hashCode();
+        int hash = 31 * (31 * list.hashCode() + st.hashCode()) + Boolean.hashCode(busyServer);
         if (!force && everSent && hash == lastHash) return;
         everSent = true;
         lastHash = hash;
-        PacketDistributor.sendToPlayer(sp, new TerminalContentsPayload(containerId, list, st));
+        PacketDistributor.sendToPlayer(sp, new TerminalContentsPayload(containerId, list, st, busyServer));
     }
 
-    public void handleAction(ServerPlayer sp, int action, ItemStack template) {
+    public void handleAction(ServerPlayer sp, int action, ItemStack template, int amount) {
         ControllerBlockEntity c = controller();
         if (c == null) return;
         ItemStack carried = getCarried();
+        if (!c.hasCompute() && action != ACTION_CANCEL_JOBS) {
+            PacketDistributor.sendToPlayer(sp, new TerminalMessagePayload(containerId,
+                    Component.translatable("message.datacenter.no_compute").withStyle(ChatFormatting.RED)));
+            return;
+        }
         switch (action) {
+            case ACTION_CRAFT -> {
+                if (template.isEmpty() || amount <= 0) return;
+                Component msg = c.requestCraft(template, Math.min(amount, 4096));
+                PacketDistributor.sendToPlayer(sp, new TerminalMessagePayload(containerId, msg));
+            }
+            case ACTION_CANCEL_JOBS -> {
+                c.cancelJobs();
+                PacketDistributor.sendToPlayer(sp, new TerminalMessagePayload(containerId,
+                        Component.translatable("message.datacenter.craft.cancelled")));
+            }
             case ACTION_INSERT_ALL, ACTION_INSERT_ONE -> {
                 if (carried.isEmpty()) return;
                 long want = action == ACTION_INSERT_ALL ? carried.getCount() : 1;
@@ -172,10 +206,28 @@ public class TerminalMenu extends AbstractContainerMenu {
 
     // ---------------------------------------------------------------- client
 
-    public void setClientData(List<StoredStack> entries, NetworkStats stats) {
+    public void setClientData(List<StoredStack> entries, NetworkStats stats, boolean busy) {
         this.entries = entries;
         this.stats = stats;
+        this.busy = busy;
         this.revision++;
+    }
+
+    public void setClientMessage(Component message, long time) {
+        this.message = message;
+        this.messageTime = time;
+    }
+
+    public Component getMessage() {
+        return message;
+    }
+
+    public long getMessageTime() {
+        return messageTime;
+    }
+
+    public boolean isBusy() {
+        return busy;
     }
 
     public List<StoredStack> getEntries() {

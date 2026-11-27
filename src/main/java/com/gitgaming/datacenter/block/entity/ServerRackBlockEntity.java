@@ -2,17 +2,24 @@ package com.gitgaming.datacenter.block.entity;
 
 import com.gitgaming.datacenter.Config;
 import com.gitgaming.datacenter.block.CoolingFanBlock;
+import com.gitgaming.datacenter.item.CpuItem;
 import com.gitgaming.datacenter.item.DriveItem;
+import com.gitgaming.datacenter.item.RamItem;
+import com.gitgaming.datacenter.item.ServerItem;
 import com.gitgaming.datacenter.menu.RackMenu;
 import com.gitgaming.datacenter.registry.ModBlockEntities;
+import com.gitgaming.datacenter.registry.ModComponents;
 import com.gitgaming.datacenter.storage.DriveContents;
 import com.gitgaming.datacenter.storage.ItemKey;
+import com.gitgaming.datacenter.storage.ServerParts;
 import com.gitgaming.datacenter.storage.StoredStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
@@ -35,9 +42,18 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.items.ItemStackHandler;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Map;
 
+/**
+ * Lower half of a server cabinet. Holds 8 server slots; each server has its own parts (2 CPUs, 4 RAM, 2 drives).
+ * A server only boots with at least one CPU and one RAM module; only booted servers serve their drives.
+ * <p>
+ * The parts live here (one handler per slot) while a server is mounted, and are packed into the server item's
+ * {@link ServerParts} component whenever it leaves the rack (see {@link ServerBayHandler}).
+ */
 public class ServerRackBlockEntity extends BlockEntity implements MenuProvider {
     public static final int SLOTS = 8;
     public static final double AMBIENT = 20.0;
@@ -45,10 +61,14 @@ public class ServerRackBlockEntity extends BlockEntity implements MenuProvider {
     private static final int LINK_TIMEOUT = 5;
     /** How long a drive LED keeps blinking after a read/write. */
     private static final int ACTIVITY_TICKS = 20;
+    /** Server face shown when a server has no drives. */
+    public static final int FACE_DISKLESS = 3;
 
     public enum Status { OFFLINE, ONLINE, THROTTLED, CRITICAL }
 
-    private final ItemStackHandler drives = createDriveHandler(this::onDrivesChanged);
+    private final ServerBayHandler servers = new ServerBayHandler();
+    private final ItemStackHandler[] parts = new ItemStackHandler[SLOTS];
+    private final boolean[] overclock = new boolean[SLOTS];
     private double temperature = AMBIENT;
     private boolean critical;
     @Nullable
@@ -57,9 +77,9 @@ public class ServerRackBlockEntity extends BlockEntity implements MenuProvider {
     private boolean networkPowered;
     private final long[] lastActivity = new long[SLOTS];
     private int fanCount;
-    private int lastSentVisual = -1;
+    private long lastSentVisual = -1;
     /** Client-side copy of the packed visual state (see {@link #computeVisual}). */
-    private int clientVisual;
+    private long clientVisual;
 
     private final ContainerData data = new ContainerData() {
         @Override
@@ -85,10 +105,12 @@ public class ServerRackBlockEntity extends BlockEntity implements MenuProvider {
     public ServerRackBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.SERVER_RACK.get(), pos, state);
         Arrays.fill(lastActivity, -1000L);
+        for (int i = 0; i < SLOTS; i++) parts[i] = createPartsHandler(this::setChanged);
     }
 
-    public static ItemStackHandler createDriveHandler(Runnable onChange) {
-        return new ItemStackHandler(SLOTS) {
+    /** Validates CPU / RAM / drive slots of a server. Also used client-side by the server menu. */
+    public static ItemStackHandler createPartsHandler(Runnable onChange) {
+        return new ItemStackHandler(ServerParts.SIZE) {
             @Override
             protected void onContentsChanged(int slot) {
                 onChange.run();
@@ -96,6 +118,8 @@ public class ServerRackBlockEntity extends BlockEntity implements MenuProvider {
 
             @Override
             public boolean isItemValid(int slot, ItemStack stack) {
+                if (slot < ServerParts.RAM0) return stack.getItem() instanceof CpuItem;
+                if (slot < ServerParts.DRIVE0) return stack.getItem() instanceof RamItem;
                 return stack.getItem() instanceof DriveItem;
             }
 
@@ -106,16 +130,188 @@ public class ServerRackBlockEntity extends BlockEntity implements MenuProvider {
         };
     }
 
-    private void onDrivesChanged() {
-        setChanged();
+    /** Server slots. Taking a server out packs its parts into the item; putting one in unpacks them. */
+    public class ServerBayHandler extends ItemStackHandler {
+        ServerBayHandler() {
+            super(SLOTS);
+        }
+
+        @Override
+        protected void onContentsChanged(int slot) {
+            setChanged();
+        }
+
+        @Override
+        public boolean isItemValid(int slot, ItemStack stack) {
+            return stack.getItem() instanceof ServerItem;
+        }
+
+        @Override
+        public int getSlotLimit(int slot) {
+            return 1;
+        }
+
+        /**
+         * EMPTY clears the slot's parts; a stack carrying a parts component replaces them; a bare chassis
+         * (as stored here) keeps them.
+         */
+        @Override
+        public void setStackInSlot(int slot, ItemStack stack) {
+            if (stack.isEmpty()) {
+                clearParts(slot);
+                super.setStackInSlot(slot, ItemStack.EMPTY);
+                return;
+            }
+            ItemStack bare = stack.copyWithCount(1);
+            if (stack.has(ModComponents.SERVER_PARTS.get())) {
+                ServerParts p = ServerItem.parts(stack);
+                for (int i = 0; i < ServerParts.SIZE; i++) parts[slot].setStackInSlot(i, p.get(i).copy());
+                overclock[slot] = p.overclock();
+                bare.remove(ModComponents.SERVER_PARTS.get());
+            }
+            super.setStackInSlot(slot, bare);
+        }
+
+        @Override
+        public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
+            if (stack.isEmpty() || !isItemValid(slot, stack) || !getStackInSlot(slot).isEmpty()) return stack;
+            if (!simulate) setStackInSlot(slot, stack.copyWithCount(1));
+            return stack.getCount() == 1 ? ItemStack.EMPTY : stack.copyWithCount(stack.getCount() - 1);
+        }
+
+        @Override
+        public ItemStack extractItem(int slot, int amount, boolean simulate) {
+            if (amount <= 0 || getStackInSlot(slot).isEmpty()) return ItemStack.EMPTY;
+            ItemStack out = packed(slot);
+            if (!simulate) setStackInSlot(slot, ItemStack.EMPTY);
+            return out;
+        }
+
+        /** Stores a bare chassis without touching the parts (loading). */
+        void setRaw(int slot, ItemStack stack) {
+            stacks.set(slot, stack);
+        }
+
+        /** The server in this slot as an item, with its parts. */
+        public ItemStack packed(int slot) {
+            ItemStack chassis = getStackInSlot(slot);
+            if (chassis.isEmpty()) return ItemStack.EMPTY;
+            ItemStack out = chassis.copy();
+            List<ItemStack> list = new ArrayList<>(ServerParts.SIZE);
+            for (int i = 0; i < ServerParts.SIZE; i++) list.add(parts[slot].getStackInSlot(i).copy());
+            out.set(ModComponents.SERVER_PARTS.get(), new ServerParts(list, overclock[slot]));
+            return out;
+        }
     }
 
-    public ItemStackHandler getDrives() {
-        return drives;
+    private void clearParts(int slot) {
+        for (int i = 0; i < ServerParts.SIZE; i++) parts[slot].setStackInSlot(i, ItemStack.EMPTY);
+        overclock[slot] = false;
+    }
+
+    public ServerBayHandler getServers() {
+        return servers;
+    }
+
+    public ItemStackHandler getParts(int slot) {
+        return parts[slot];
+    }
+
+    public boolean hasServer(int slot) {
+        return !servers.getStackInSlot(slot).isEmpty();
+    }
+
+    public boolean isOverclocked(int slot) {
+        return overclock[slot];
+    }
+
+    public void toggleOverclock(int slot) {
+        if (!hasServer(slot)) return;
+        overclock[slot] = !overclock[slot];
+        setChanged();
     }
 
     public ContainerData getData() {
         return data;
+    }
+
+    // ---------------------------------------------------------------- server introspection
+
+    public boolean isBooted(int slot) {
+        if (!hasServer(slot)) return false;
+        boolean cpu = false, ram = false;
+        for (int i = 0; i < ServerParts.SIZE; i++) {
+            ItemStack s = parts[slot].getStackInSlot(i);
+            if (s.getItem() instanceof CpuItem) cpu = true;
+            if (s.getItem() instanceof RamItem) ram = true;
+        }
+        return cpu && ram;
+    }
+
+    public int serverCores(int slot) {
+        int cores = 0;
+        for (int i = ServerParts.CPU0; i < ServerParts.CPU0 + ServerParts.CPUS; i++) {
+            if (parts[slot].getStackInSlot(i).getItem() instanceof CpuItem c) cores += c.getTier().cores();
+        }
+        return cores;
+    }
+
+    public int serverRam(int slot) {
+        int gb = 0;
+        for (int i = ServerParts.RAM0; i < ServerParts.RAM0 + ServerParts.RAMS; i++) {
+            if (parts[slot].getStackInSlot(i).getItem() instanceof RamItem r) gb += r.getGigabytes();
+        }
+        return gb;
+    }
+
+    /** True when every installed RAM module is ECC (and there is at least one). */
+    public boolean serverEcc(int slot) {
+        boolean any = false;
+        for (int i = ServerParts.RAM0; i < ServerParts.RAM0 + ServerParts.RAMS; i++) {
+            ItemStack s = parts[slot].getStackInSlot(i);
+            if (s.getItem() instanceof RamItem r) {
+                if (!r.isEcc()) return false;
+                any = true;
+            }
+        }
+        return any;
+    }
+
+    /** Drives of booted servers, i.e. the storage this rack serves. Index = slot * DRIVES + bay. */
+    private List<ItemStack> onlineDrives() {
+        List<ItemStack> out = new ArrayList<>();
+        for (int s = 0; s < SLOTS; s++) {
+            if (!isBooted(s)) continue;
+            for (int b = 0; b < ServerParts.DRIVES; b++) {
+                ItemStack d = parts[s].getStackInSlot(ServerParts.DRIVE0 + b);
+                if (d.getItem() instanceof DriveItem) out.add(d);
+            }
+        }
+        return out;
+    }
+
+    /** Effective CPU cores of the booted servers (overclock included); 0 when the rack cannot run. */
+    public double computeCores() {
+        if (!canRead()) return 0;
+        double cores = 0;
+        for (int s = 0; s < SLOTS; s++) {
+            if (isBooted(s)) cores += serverCores(s) * (overclock[s] ? Config.OVERCLOCK_SPEED.get() : 1.0);
+        }
+        return cores;
+    }
+
+    /** GB of RAM of the booted servers; 0 when the rack cannot run. */
+    public int computeRam() {
+        if (!canRead()) return 0;
+        int gb = 0;
+        for (int s = 0; s < SLOTS; s++) if (isBooted(s)) gb += serverRam(s);
+        return gb;
+    }
+
+    public int bootedServers() {
+        int n = 0;
+        for (int s = 0; s < SLOTS; s++) if (isBooted(s)) n++;
+        return n;
     }
 
     // ---------------------------------------------------------------- ticking
@@ -134,9 +330,14 @@ public class ServerRackBlockEntity extends BlockEntity implements MenuProvider {
 
         double gen = 0;
         if (running) {
-            for (int i = 0; i < SLOTS; i++) {
-                if (drives.getStackInSlot(i).getItem() instanceof DriveItem d) {
-                    gen += d.getTier().heatFactor() * Config.HEAT_PER_DRIVE.get();
+            for (int s = 0; s < SLOTS; s++) {
+                if (!isBooted(s)) continue;
+                double oc = overclock[s] ? Config.OVERCLOCK_HEAT.get() : 1.0;
+                for (int i = 0; i < ServerParts.SIZE; i++) {
+                    ItemStack p = parts[s].getStackInSlot(i);
+                    if (p.getItem() instanceof DriveItem d) gen += d.getTier().heatFactor() * Config.HEAT_PER_DRIVE.get();
+                    else if (p.getItem() instanceof CpuItem c) gen += c.getTier().heatFactor() * Config.CPU_HEAT.get() * oc;
+                    else if (p.getItem() instanceof RamItem) gen += Config.RAM_HEAT.get();
                 }
             }
         }
@@ -147,12 +348,15 @@ public class ServerRackBlockEntity extends BlockEntity implements MenuProvider {
         if (temperature >= criticalTemp) critical = true;
         else if (temperature < Config.THROTTLE_TEMP.get()) critical = false;
 
-        if (critical && hardcore && powered && now % 20 == 0) corruptDrives(level);
+        if (critical && hardcore && powered && now % 20 == 0) {
+            corruptDrives(level);
+            burnOverclockedCpus(level);
+        }
         if (now % 4 == 0) syncVisual(level, now);
         if (now % 100 == 0) setChanged();
     }
 
-    /** Fans touching either half of the cabinet (up to 10 faces). */
+    /** Cooling units touching either half of the cabinet (up to 10 faces). */
     private int countFans(Level level) {
         int n = 0;
         BlockPos top = worldPosition.above();
@@ -166,21 +370,46 @@ public class ServerRackBlockEntity extends BlockEntity implements MenuProvider {
     private void corruptDrives(Level level) {
         double chance = Config.CORRUPTION_CHANCE.get();
         boolean any = false;
-        for (int i = 0; i < SLOTS; i++) {
-            ItemStack drive = drives.getStackInSlot(i);
-            if (drive.getItem() instanceof DriveItem && level.random.nextDouble() < chance
-                    && DriveItem.corrupt(drive, level.random)) {
-                any = true;
-                lastActivity[i] = level.getGameTime();
+        for (int s = 0; s < SLOTS; s++) {
+            if (!isBooted(s) || serverEcc(s)) continue; // ECC memory protects the server's data
+            for (int b = 0; b < ServerParts.DRIVES; b++) {
+                ItemStack drive = parts[s].getStackInSlot(ServerParts.DRIVE0 + b);
+                if (drive.getItem() instanceof DriveItem && level.random.nextDouble() < chance
+                        && DriveItem.corrupt(drive, level.random)) {
+                    any = true;
+                    lastActivity[s] = level.getGameTime();
+                }
             }
         }
         if (any) {
             setChanged();
             level.playSound(null, worldPosition, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.6f, 1.4f);
-            if (level instanceof ServerLevel sl) {
-                sl.sendParticles(ParticleTypes.LARGE_SMOKE, worldPosition.getX() + 0.5, worldPosition.getY() + 2.0,
-                        worldPosition.getZ() + 0.5, 6, 0.3, 0.05, 0.3, 0.01);
+            smoke(level, 6);
+        }
+    }
+
+    private void burnOverclockedCpus(Level level) {
+        double chance = Config.CPU_BURN_CHANCE.get();
+        boolean any = false;
+        for (int s = 0; s < SLOTS; s++) {
+            if (!overclock[s] || !hasServer(s)) continue;
+            for (int i = ServerParts.CPU0; i < ServerParts.CPU0 + ServerParts.CPUS; i++) {
+                if (parts[s].getStackInSlot(i).getItem() instanceof CpuItem && level.random.nextDouble() < chance) {
+                    parts[s].setStackInSlot(i, ItemStack.EMPTY);
+                    any = true;
+                }
             }
+        }
+        if (any) {
+            level.playSound(null, worldPosition, SoundEvents.GENERIC_BURN, SoundSource.BLOCKS, 0.8f, 0.8f);
+            smoke(level, 12);
+        }
+    }
+
+    private void smoke(Level level, int count) {
+        if (level instanceof ServerLevel sl) {
+            sl.sendParticles(ParticleTypes.LARGE_SMOKE, worldPosition.getX() + 0.5, worldPosition.getY() + 2.0,
+                    worldPosition.getZ() + 0.5, count, 0.3, 0.05, 0.3, 0.01);
         }
     }
 
@@ -215,12 +444,17 @@ public class ServerRackBlockEntity extends BlockEntity implements MenuProvider {
         return temperature;
     }
 
-    /** Extra FE/t drawn by the drives in this rack. */
-    public long drivePower() {
+    /** Extra FE/t drawn by the servers in this rack (drives, CPUs, RAM of booted servers). */
+    public long serverPower() {
         double total = 0;
-        for (int i = 0; i < SLOTS; i++) {
-            if (drives.getStackInSlot(i).getItem() instanceof DriveItem d) {
-                total += d.getTier().powerFactor() * Config.DRIVE_USAGE.get();
+        for (int s = 0; s < SLOTS; s++) {
+            if (!isBooted(s)) continue;
+            for (int i = 0; i < ServerParts.SIZE; i++) {
+                ItemStack p = parts[s].getStackInSlot(i);
+                if (p.getItem() instanceof DriveItem d) total += d.getTier().powerFactor() * Config.DRIVE_USAGE.get();
+                else if (p.getItem() instanceof CpuItem c) {
+                    total += c.getTier().powerFactor() * Config.CPU_USAGE.get() * (overclock[s] ? Config.OVERCLOCK_HEAT.get() : 1.0);
+                } else if (p.getItem() instanceof RamItem) total += Config.RAM_USAGE.get();
             }
         }
         return Math.round(total);
@@ -228,56 +462,68 @@ public class ServerRackBlockEntity extends BlockEntity implements MenuProvider {
 
     // ---------------------------------------------------------------- storage
 
-    private void markActivity(int slot) {
-        if (level != null) lastActivity[slot] = level.getGameTime();
-        temperature += Config.ACTIVITY_HEAT.get();
+    private void markActivity(int server, boolean cached) {
+        if (level != null) lastActivity[server] = level.getGameTime();
+        if (!cached) temperature += Config.ACTIVITY_HEAT.get();
+    }
+
+    private interface DriveVisitor {
+        /** @return true to stop */
+        boolean visit(int server, ItemStack drive);
+    }
+
+    private void forEachOnlineDrive(DriveVisitor v) {
+        for (int s = 0; s < SLOTS; s++) {
+            if (!isBooted(s)) continue;
+            for (int b = 0; b < ServerParts.DRIVES; b++) {
+                ItemStack d = parts[s].getStackInSlot(ServerParts.DRIVE0 + b);
+                if (d.getItem() instanceof DriveItem && v.visit(s, d)) return;
+            }
+        }
     }
 
     /**
      * @param existingOnly first pass: only drives that already hold this item; second pass: only the others.
+     * @param cached       the item type is in the network RAM cache: the write does not heat the rack.
      */
-    public long insert(ItemStack template, long amount, boolean simulate, boolean existingOnly) {
+    public long insert(ItemStack template, long amount, boolean simulate, boolean existingOnly, boolean cached) {
         if (!canWrite()) return 0;
-        long done = 0;
-        for (int i = 0; i < SLOTS && done < amount; i++) {
-            ItemStack drive = drives.getStackInSlot(i);
-            if (!(drive.getItem() instanceof DriveItem)) continue;
-            if (existingOnly != DriveItem.contains(drive, template)) continue;
-            long n = DriveItem.insert(drive, template, amount - done, simulate);
-            if (n > 0 && !simulate) markActivity(i);
-            done += n;
-        }
-        if (done > 0 && !simulate) setChanged();
-        return done;
+        long[] done = {0};
+        forEachOnlineDrive((s, drive) -> {
+            if (existingOnly != DriveItem.contains(drive, template)) return false;
+            long n = DriveItem.insert(drive, template, amount - done[0], simulate);
+            if (n > 0 && !simulate) markActivity(s, cached);
+            done[0] += n;
+            return done[0] >= amount;
+        });
+        if (done[0] > 0 && !simulate) setChanged();
+        return done[0];
     }
 
-    public long extract(ItemStack template, long amount, boolean simulate) {
+    public long extract(ItemStack template, long amount, boolean simulate, boolean cached) {
         if (!canRead()) return 0;
-        long done = 0;
-        for (int i = 0; i < SLOTS && done < amount; i++) {
-            ItemStack drive = drives.getStackInSlot(i);
-            if (!(drive.getItem() instanceof DriveItem)) continue;
-            long n = DriveItem.extract(drive, template, amount - done, simulate);
-            if (n > 0 && !simulate) markActivity(i);
-            done += n;
-        }
-        if (done > 0 && !simulate) setChanged();
-        return done;
+        long[] done = {0};
+        forEachOnlineDrive((s, drive) -> {
+            long n = DriveItem.extract(drive, template, amount - done[0], simulate);
+            if (n > 0 && !simulate) markActivity(s, cached);
+            done[0] += n;
+            return done[0] >= amount;
+        });
+        if (done[0] > 0 && !simulate) setChanged();
+        return done[0];
     }
 
     public long count(ItemStack template) {
         if (!canRead()) return 0;
         long total = 0;
-        for (int i = 0; i < SLOTS; i++) total += DriveItem.count(drives.getStackInSlot(i), template);
+        for (ItemStack d : onlineDrives()) total += DriveItem.count(d, template);
         return total;
     }
 
     public void collect(Map<ItemKey, Long> out) {
         if (!canRead()) return;
-        for (int i = 0; i < SLOTS; i++) {
-            ItemStack drive = drives.getStackInSlot(i);
-            if (!(drive.getItem() instanceof DriveItem)) continue;
-            for (StoredStack e : DriveItem.contents(drive).entries()) {
+        for (ItemStack d : onlineDrives()) {
+            for (StoredStack e : DriveItem.contents(d).entries()) {
                 out.merge(new ItemKey(e.template()), e.count(), Long::sum);
             }
         }
@@ -287,9 +533,8 @@ public class ServerRackBlockEntity extends BlockEntity implements MenuProvider {
     public long[] capacityInfo() {
         long[] r = new long[4];
         if (!canRead()) return r;
-        for (int i = 0; i < SLOTS; i++) {
-            ItemStack drive = drives.getStackInSlot(i);
-            if (!(drive.getItem() instanceof DriveItem d)) continue;
+        for (ItemStack drive : onlineDrives()) {
+            DriveItem d = (DriveItem) drive.getItem();
             DriveContents c = DriveItem.contents(drive);
             r[0] += c.totalItems();
             r[1] += d.getTier().capacity();
@@ -302,10 +547,10 @@ public class ServerRackBlockEntity extends BlockEntity implements MenuProvider {
     public void dropContents() {
         if (level == null) return;
         for (int i = 0; i < SLOTS; i++) {
-            ItemStack stack = drives.getStackInSlot(i);
+            ItemStack stack = servers.packed(i);
             if (!stack.isEmpty()) {
                 Containers.dropItemStack(level, worldPosition.getX(), worldPosition.getY(), worldPosition.getZ(), stack);
-                drives.setStackInSlot(i, ItemStack.EMPTY);
+                servers.setStackInSlot(i, ItemStack.EMPTY);
             }
         }
     }
@@ -313,22 +558,32 @@ public class ServerRackBlockEntity extends BlockEntity implements MenuProvider {
     // ---------------------------------------------------------------- client visuals
 
     /**
-     * Packed visual state: bits 0-1 status, bits 2-9 per-slot activity, bits 10-25 per-slot tier (2 bits each,
-     * 0 = empty, otherwise tier ordinal + 1).
+     * Packed visual state: bits 0-1 status; then 6 bits per server slot starting at bit 2:
+     * present, booted, active, overclock, face (2 bits: 0-2 drive tier of the first drive, 3 = diskless).
      */
-    private int computeVisual(long now) {
-        int v = getStatus().ordinal();
-        for (int i = 0; i < SLOTS; i++) {
-            if (now - lastActivity[i] < ACTIVITY_TICKS) v |= 1 << (2 + i);
-            if (drives.getStackInSlot(i).getItem() instanceof DriveItem d) {
-                v |= (d.getTier().ordinal() + 1) << (10 + 2 * i);
+    private long computeVisual(long now) {
+        long v = getStatus().ordinal();
+        for (int s = 0; s < SLOTS; s++) {
+            if (!hasServer(s)) continue;
+            long bits = 1;
+            if (isBooted(s)) bits |= 2;
+            if (now - lastActivity[s] < ACTIVITY_TICKS) bits |= 4;
+            if (overclock[s]) bits |= 8;
+            int face = FACE_DISKLESS;
+            for (int b = 0; b < ServerParts.DRIVES; b++) {
+                if (parts[s].getStackInSlot(ServerParts.DRIVE0 + b).getItem() instanceof DriveItem d) {
+                    face = d.getTier().ordinal();
+                    break;
+                }
             }
+            bits |= (long) face << 4;
+            v |= bits << (2 + 6 * s);
         }
         return v;
     }
 
     private void syncVisual(Level level, long now) {
-        int v = computeVisual(now);
+        long v = computeVisual(now);
         if (v != lastSentVisual) {
             lastSentVisual = v;
             BlockState state = getBlockState();
@@ -336,23 +591,39 @@ public class ServerRackBlockEntity extends BlockEntity implements MenuProvider {
         }
     }
 
+    private long clientBits(int slot) {
+        return (clientVisual >>> (2 + 6 * slot)) & 63;
+    }
+
     public Status clientStatus() {
-        return Status.values()[clientVisual & 3];
+        return Status.values()[(int) (clientVisual & 3)];
+    }
+
+    public boolean clientPresent(int slot) {
+        return (clientBits(slot) & 1) != 0;
+    }
+
+    public boolean clientBooted(int slot) {
+        return (clientBits(slot) & 2) != 0;
     }
 
     public boolean clientActive(int slot) {
-        return (clientVisual & (1 << (2 + slot))) != 0;
+        return (clientBits(slot) & 4) != 0;
     }
 
-    /** @return -1 for an empty slot, otherwise the tier ordinal. */
-    public int clientTier(int slot) {
-        return ((clientVisual >> (10 + 2 * slot)) & 3) - 1;
+    public boolean clientOverclock(int slot) {
+        return (clientBits(slot) & 8) != 0;
+    }
+
+    /** 0-2 drive tier shown on the bezel, {@link #FACE_DISKLESS} for a server without drives. */
+    public int clientFace(int slot) {
+        return (int) ((clientBits(slot) >> 4) & 3);
     }
 
     @Override
     public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
         CompoundTag tag = new CompoundTag();
-        tag.putInt("visual", level == null ? 0 : computeVisual(level.getGameTime()));
+        tag.putLong("visual", level == null ? 0 : computeVisual(level.getGameTime()));
         return tag;
     }
 
@@ -367,7 +638,14 @@ public class ServerRackBlockEntity extends BlockEntity implements MenuProvider {
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
-        tag.put("drives", drives.serializeNBT(registries));
+        tag.put("servers", servers.serializeNBT(registries));
+        ListTag list = new ListTag();
+        for (int i = 0; i < SLOTS; i++) {
+            CompoundTag p = parts[i].serializeNBT(registries);
+            p.putBoolean("overclock", overclock[i]);
+            list.add(p);
+        }
+        tag.put("parts", list);
         tag.putDouble("temperature", temperature);
         tag.putBoolean("critical", critical);
     }
@@ -375,18 +653,32 @@ public class ServerRackBlockEntity extends BlockEntity implements MenuProvider {
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
-        if (tag.contains("drives")) {
-            // read into a scratch handler: deserializeNBT resizes to the saved "Size", which may be older/smaller
+        if (tag.contains("servers")) {
+            // read into a scratch handler: deserializeNBT resizes to the saved "Size"
             ItemStackHandler saved = new ItemStackHandler();
-            saved.deserializeNBT(registries, tag.getCompound("drives"));
+            saved.deserializeNBT(registries, tag.getCompound("servers"));
             for (int i = 0; i < SLOTS; i++) {
-                drives.setStackInSlot(i, i < saved.getSlots() ? saved.getStackInSlot(i) : ItemStack.EMPTY);
+                ItemStack s = i < saved.getSlots() ? saved.getStackInSlot(i).copy() : ItemStack.EMPTY;
+                s.remove(ModComponents.SERVER_PARTS.get());
+                servers.setRaw(i, s);
+            }
+        }
+        if (tag.contains("parts")) {
+            ListTag list = tag.getList("parts", Tag.TAG_COMPOUND);
+            for (int i = 0; i < SLOTS && i < list.size(); i++) {
+                CompoundTag p = list.getCompound(i);
+                ItemStackHandler saved = new ItemStackHandler();
+                saved.deserializeNBT(registries, p);
+                for (int k = 0; k < ServerParts.SIZE; k++) {
+                    parts[i].setStackInSlot(k, k < saved.getSlots() ? saved.getStackInSlot(k) : ItemStack.EMPTY);
+                }
+                overclock[i] = p.getBoolean("overclock");
             }
         }
         if (tag.contains("temperature")) temperature = tag.getDouble("temperature");
         critical = tag.getBoolean("critical");
         // Sent by getUpdateTag; only present on the client.
-        if (tag.contains("visual")) clientVisual = tag.getInt("visual");
+        if (tag.contains("visual")) clientVisual = tag.getLong("visual");
     }
 
     // ---------------------------------------------------------------- menu

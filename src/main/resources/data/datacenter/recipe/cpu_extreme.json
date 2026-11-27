@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "NAN",
+    "ACA",
+    "NAN"
+  ],
+  "key": {
+    "N": {
+      "item": "minecraft:netherite_scrap"
+    },
+    "A": {
+      "item": "minecraft:amethyst_shard"
+    },
+    "C": {
+      "item": "datacenter:cpu_pro"
+    }
+  },
+  "result": {
+    "id": "datacenter:cpu_extreme",
+    "count": 1
+  }
+}

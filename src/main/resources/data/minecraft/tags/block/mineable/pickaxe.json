@@ -4,6 +4,7 @@
     "datacenter:controller",
     "datacenter:terminal",
     "datacenter:cooling_fan",
-    "datacenter:fiber_cable"
+    "datacenter:fiber_cable",
+    "datacenter:noc_display"
   ]
 }

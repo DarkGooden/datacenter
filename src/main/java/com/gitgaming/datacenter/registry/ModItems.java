@@ -1,7 +1,11 @@
 package com.gitgaming.datacenter.registry;
 
 import com.gitgaming.datacenter.Datacenter;
+import com.gitgaming.datacenter.item.CpuItem;
 import com.gitgaming.datacenter.item.DriveItem;
+import com.gitgaming.datacenter.item.RamItem;
+import com.gitgaming.datacenter.item.ServerItem;
+import com.gitgaming.datacenter.storage.CpuTier;
 import com.gitgaming.datacenter.storage.DriveTier;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
@@ -30,6 +34,25 @@ public final class ModItems {
             () -> new DriveItem(DriveTier.SSD, new Item.Properties()));
     public static final DeferredItem<DriveItem> NVME_DRIVE = ITEMS.register("nvme_drive",
             () -> new DriveItem(DriveTier.NVME, new Item.Properties().rarity(Rarity.UNCOMMON)));
+
+    public static final DeferredItem<BlockItem> NOC_DISPLAY = block(ModBlocks.NOC_DISPLAY);
+
+    public static final DeferredItem<ServerItem> SERVER = ITEMS.register("server",
+            () -> new ServerItem(new Item.Properties()));
+    public static final DeferredItem<CpuItem> CPU_BASIC = ITEMS.register("cpu_basic",
+            () -> new CpuItem(CpuTier.BASIC, new Item.Properties()));
+    public static final DeferredItem<CpuItem> CPU_PRO = ITEMS.register("cpu_pro",
+            () -> new CpuItem(CpuTier.PRO, new Item.Properties().rarity(Rarity.UNCOMMON)));
+    public static final DeferredItem<CpuItem> CPU_EXTREME = ITEMS.register("cpu_extreme",
+            () -> new CpuItem(CpuTier.EXTREME, new Item.Properties().rarity(Rarity.RARE)));
+    public static final DeferredItem<RamItem> RAM_16 = ITEMS.register("ram_16gb",
+            () -> new RamItem(16, false, new Item.Properties()));
+    public static final DeferredItem<RamItem> RAM_64 = ITEMS.register("ram_64gb",
+            () -> new RamItem(64, false, new Item.Properties().rarity(Rarity.UNCOMMON)));
+    public static final DeferredItem<RamItem> RAM_16_ECC = ITEMS.register("ram_16gb_ecc",
+            () -> new RamItem(16, true, new Item.Properties()));
+    public static final DeferredItem<RamItem> RAM_64_ECC = ITEMS.register("ram_64gb_ecc",
+            () -> new RamItem(64, true, new Item.Properties().rarity(Rarity.UNCOMMON)));
 
     private static DeferredItem<BlockItem> block(DeferredBlock<?> block) {
         return ITEMS.register(block.getId().getPath(), () -> new BlockItem(block.get(), new Item.Properties()));

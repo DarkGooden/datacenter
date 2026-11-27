@@ -3,6 +3,7 @@ package com.gitgaming.datacenter.registry;
 import com.gitgaming.datacenter.Datacenter;
 import com.gitgaming.datacenter.block.entity.ControllerBlockEntity;
 import com.gitgaming.datacenter.block.entity.CreativePowerBlockEntity;
+import com.gitgaming.datacenter.block.entity.NocDisplayBlockEntity;
 import com.gitgaming.datacenter.block.entity.ServerRackBlockEntity;
 import com.gitgaming.datacenter.block.entity.TerminalBlockEntity;
 import net.minecraft.core.registries.Registries;
@@ -29,6 +30,10 @@ public final class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CreativePowerBlockEntity>> CREATIVE_POWER =
             BLOCK_ENTITIES.register("creative_power", () -> BlockEntityType.Builder
                     .of(CreativePowerBlockEntity::new, ModBlocks.CREATIVE_POWER.get()).build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<NocDisplayBlockEntity>> NOC_DISPLAY =
+            BLOCK_ENTITIES.register("noc_display", () -> BlockEntityType.Builder
+                    .of(NocDisplayBlockEntity::new, ModBlocks.NOC_DISPLAY.get()).build(null));
 
     private ModBlockEntities() {}
 }

@@ -3,6 +3,8 @@ execute if block 1 100 0 datacenter:controller[active=false] run say DCTEST_CONT
 execute store result score #t dc run data get block 3 100 0 temperature 1
 execute if score #t dc matches 30.. run say DCTEST_RACK_HEATING
 execute if score #t dc matches ..29 run say DCTEST_RACK_COLD
-execute if data block 3 100 0 drives.Items[7] run say DCTEST_DRIVES_LOADED
+execute if data block 3 100 0 parts[0].Items[{Slot:0,id:"datacenter:cpu_basic"}] run say DCTEST_SERVER_PARTS_SAVED
+execute if data block 3 100 0 parts[0].Items[{Slot:6}].components."datacenter:drive_contents"[{item:{id:"minecraft:chest"}}] run say DCTEST_CRAFTED_CHEST
+execute unless data block 3 100 0 parts[0].Items[{Slot:6}].components."datacenter:drive_contents"[{item:{id:"minecraft:chest"}}] run say DCTEST_NO_CHEST
 execute if block 3 101 0 datacenter:server_rack[half=upper] run say DCTEST_RACK_UPPER
 say DCTEST_DONE

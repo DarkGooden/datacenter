@@ -2,6 +2,7 @@ package com.gitgaming.datacenter.registry;
 
 import com.gitgaming.datacenter.Datacenter;
 import com.gitgaming.datacenter.menu.RackMenu;
+import com.gitgaming.datacenter.menu.ServerMenu;
 import com.gitgaming.datacenter.menu.TerminalMenu;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.inventory.MenuType;
@@ -17,6 +18,9 @@ public final class ModMenus {
 
     public static final DeferredHolder<MenuType<?>, MenuType<RackMenu>> RACK =
             MENUS.register("server_rack", () -> IMenuTypeExtension.create(RackMenu::new));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<ServerMenu>> SERVER =
+            MENUS.register("server", () -> IMenuTypeExtension.create(ServerMenu::new));
 
     private ModMenus() {}
 }

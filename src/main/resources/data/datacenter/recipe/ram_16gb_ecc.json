@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " E ",
+    "ERE",
+    " E "
+  ],
+  "key": {
+    "E": {
+      "item": "minecraft:emerald"
+    },
+    "R": {
+      "item": "datacenter:ram_16gb"
+    }
+  },
+  "result": {
+    "id": "datacenter:ram_16gb_ecc",
+    "count": 1
+  }
+}

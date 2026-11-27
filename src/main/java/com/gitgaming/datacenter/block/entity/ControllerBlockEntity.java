@@ -2,6 +2,9 @@ package com.gitgaming.datacenter.block.entity;
 
 import com.gitgaming.datacenter.Config;
 import com.gitgaming.datacenter.block.ControllerBlock;
+import com.gitgaming.datacenter.crafting.CraftJob;
+import com.gitgaming.datacenter.crafting.CraftingPlanner;
+import com.gitgaming.datacenter.crafting.RecipeIndex;
 import com.gitgaming.datacenter.item.DriveItem;
 import com.gitgaming.datacenter.registry.ModBlockEntities;
 import com.gitgaming.datacenter.storage.ItemKey;
@@ -9,11 +12,22 @@ import com.gitgaming.datacenter.storage.NetworkEnergyStorage;
 import com.gitgaming.datacenter.storage.NetworkNode;
 import com.gitgaming.datacenter.storage.NetworkStats;
 import com.gitgaming.datacenter.storage.StoredStack;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.Containers;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.CraftingRecipe;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -22,23 +36,51 @@ import net.neoforged.neoforge.energy.IEnergyStorage;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 
+/**
+ * Network brain. Besides power and discovery it now runs the "compute" side of the datacenter:
+ * <ul>
+ *   <li><b>CPU</b>: the booted servers' cores give an item budget per tick for every transfer;</li>
+ *   <li><b>RAM</b>: an LRU cache of item types (cheaper, cooler operations), the number of terminals served at
+ *   full speed, and the maximum size of autocrafting jobs;</li>
+ *   <li><b>autocrafting</b>: queued jobs run a number of crafts per tick that depends on the cores.</li>
+ * </ul>
+ */
 public class ControllerBlockEntity extends BlockEntity {
     public static final int MAX_NODES = 4096;
+    public static final int MAX_JOBS = 8;
     private static final int RESCAN_TICKS = 20;
+    private static final int SESSION_TIMEOUT = 40;
 
     private final NetworkEnergyStorage energy = new NetworkEnergyStorage(capacityFromConfig(), this::setChanged);
     private final List<BlockPos> racks = new ArrayList<>();
     private final List<BlockPos> terminals = new ArrayList<>();
+    private final List<BlockPos> displays = new ArrayList<>();
     private boolean online;
     private boolean conflict;
     private int scanCooldown;
     private long lastUsage;
+
+    // compute
+    private double cores;
+    private int ramGb;
+    private int servers;
+    private long budget;
+    private double cpuLoad;
+    private long movedThisTick;
+    private final LinkedHashMap<ItemKey, Boolean> cache = new LinkedHashMap<>(64, 0.75f, true);
+    private double cacheHitRate;
+    /** Open terminal menus in the order they connected, with the tick they were last seen. */
+    private final LinkedHashMap<Object, Long> sessions = new LinkedHashMap<>();
+    private final List<CraftJob> jobs = new ArrayList<>();
 
     public ControllerBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.CONTROLLER.get(), pos, state);
@@ -77,10 +119,9 @@ public class ControllerBlockEntity extends BlockEntity {
             scanCooldown = RESCAN_TICKS;
         }
 
+        List<ServerRackBlockEntity> rs = rackEntities();
         long usage = Config.CONTROLLER_IDLE.get();
-        for (ServerRackBlockEntity rack : rackEntities()) {
-            usage += Config.RACK_IDLE.get() + rack.drivePower();
-        }
+        for (ServerRackBlockEntity rack : rs) usage += Config.RACK_IDLE.get() + rack.serverPower();
         lastUsage = usage;
 
         boolean powered;
@@ -89,20 +130,44 @@ public class ControllerBlockEntity extends BlockEntity {
         else powered = energy.consume(usage);
         online = powered;
 
-        for (ServerRackBlockEntity rack : rackEntities()) rack.link(worldPosition, now, powered);
+        for (ServerRackBlockEntity rack : rs) rack.link(worldPosition, now, powered);
         for (BlockPos p : terminals) {
             if (level.getBlockEntity(p) instanceof TerminalBlockEntity t) t.link(worldPosition, now);
         }
+        for (BlockPos p : displays) {
+            if (level.getBlockEntity(p) instanceof NocDisplayBlockEntity d) d.link(worldPosition, now);
+        }
+
+        // compute resources of the booted servers
+        double c = 0;
+        int ram = 0, srv = 0;
+        for (ServerRackBlockEntity rack : rs) {
+            c += rack.computeCores();
+            ram += rack.computeRam();
+            srv += rack.canRead() ? rack.bootedServers() : 0;
+        }
+        cores = c;
+        ramGb = ram;
+        servers = srv;
+        long fullBudget = Math.round(cores * Config.ITEMS_PER_CORE.get());
+        cpuLoad = cpuLoad * 0.95 + 0.05 * (fullBudget == 0 ? 0 : Math.min(1.0, movedThisTick / (double) fullBudget));
+        movedThisTick = 0;
+        budget = fullBudget;
+        trimCache();
+        sessions.values().removeIf(seen -> now - seen > SESSION_TIMEOUT);
+
+        if (online) tickCrafting(level);
 
         if (state.getValue(ControllerBlock.ACTIVE) != powered) {
             level.setBlock(worldPosition, state.setValue(ControllerBlock.ACTIVE, powered), Block.UPDATE_ALL);
         }
     }
 
-    /** Flood-fills through connected network nodes to find racks and terminals. */
+    /** Flood-fills through connected network nodes to find racks, terminals and displays. */
     private void scan(Level level) {
         racks.clear();
         terminals.clear();
+        displays.clear();
         conflict = false;
         Set<BlockPos> visited = new HashSet<>();
         ArrayDeque<BlockPos> queue = new ArrayDeque<>();
@@ -123,6 +188,7 @@ public class ControllerBlockEntity extends BlockEntity {
                 BlockEntity be = level.getBlockEntity(next);
                 if (be instanceof ServerRackBlockEntity) racks.add(next);
                 else if (be instanceof TerminalBlockEntity) terminals.add(next);
+                else if (be instanceof NocDisplayBlockEntity) displays.add(next);
                 queue.add(next);
             }
         }
@@ -137,42 +203,123 @@ public class ControllerBlockEntity extends BlockEntity {
         return list;
     }
 
+    // ---------------------------------------------------------------- RAM: cache and sessions
+
+    private int cacheCapacity() {
+        return (int) Math.floor(ramGb * Config.CACHE_TYPES_PER_GB.get());
+    }
+
+    private void trimCache() {
+        int cap = cacheCapacity();
+        Iterator<ItemKey> it = cache.keySet().iterator();
+        while (cache.size() > cap && it.hasNext()) {
+            it.next();
+            it.remove();
+        }
+    }
+
+    /** Looks the item up in the cache (counting the hit/miss) and makes it the most recently used. */
+    private boolean touchCache(ItemStack stack) {
+        int cap = cacheCapacity();
+        if (cap <= 0) return false;
+        ItemKey key = new ItemKey(stack.copyWithCount(1));
+        boolean hit = cache.get(key) != null;
+        cacheHitRate = cacheHitRate * 0.98 + (hit ? 0.02 : 0.0);
+        if (!hit) {
+            cache.put(key, Boolean.TRUE);
+            trimCache();
+        }
+        return hit;
+    }
+
+    /**
+     * Called every tick by open terminal menus. The first {@code RAM / gbPerSession} terminals (at least one)
+     * are served at full speed; the others are "busy" and refresh slowly.
+     */
+    public boolean sessionAllowed(Object menu) {
+        long now = level == null ? 0 : level.getGameTime();
+        if (!sessions.containsKey(menu)) sessions.put(menu, now);
+        else sessions.replace(menu, now);
+        int allowed = Math.max(1, ramGb / Config.GB_PER_SESSION.get());
+        int rank = 0;
+        for (Object o : sessions.keySet()) {
+            if (o == menu) return rank < allowed;
+            rank++;
+        }
+        return true;
+    }
+
     // ---------------------------------------------------------------- storage operations
 
-    private boolean canPayOperation() {
-        return !Config.REQUIRE_ENERGY.get() || energy.getEnergyStored() >= Config.OPERATION_COST.get();
+    private long operationCost(boolean cached) {
+        long cost = Config.OPERATION_COST.get();
+        return cached ? cost / 4 : cost;
     }
 
-    private void payOperation() {
-        if (Config.REQUIRE_ENERGY.get()) energy.consume(Config.OPERATION_COST.get());
+    private boolean canPay(long cost) {
+        return !Config.REQUIRE_ENERGY.get() || energy.getEnergyStored() >= cost;
     }
 
-    /** @return how many items were (or would be) stored. */
+    private void pay(long cost) {
+        if (Config.REQUIRE_ENERGY.get()) energy.consume(cost);
+    }
+
+    /** True if the network has at least one booted server (CPU + RAM) to do the work. */
+    public boolean hasCompute() {
+        return cores > 0;
+    }
+
+    /** @return how many items were (or would be) stored. Limited by this tick's CPU budget. */
     public long insert(ItemStack stack, long amount, boolean simulate) {
-        if (!online || stack.isEmpty() || amount <= 0 || !canPayOperation()) return 0;
-        // Never nest storage: a drive with items inside cannot be stored in the network.
         if (stack.getItem() instanceof DriveItem && DriveItem.contents(stack).types() > 0) return 0;
+        amount = Math.min(amount, budget);
+        if (amount <= 0) return 0;
+        long done = insertInternal(stack, amount, simulate);
+        if (!simulate) {
+            budget -= done;
+            movedThisTick += done;
+        }
+        return done;
+    }
+
+    /** @return how many items were (or would be) removed. Limited by this tick's CPU budget. */
+    public long extract(ItemStack template, long amount, boolean simulate) {
+        amount = Math.min(amount, budget);
+        if (amount <= 0) return 0;
+        long done = extractInternal(template, amount, simulate);
+        if (!simulate) {
+            budget -= done;
+            movedThisTick += done;
+        }
+        return done;
+    }
+
+    private long insertInternal(ItemStack stack, long amount, boolean simulate) {
+        if (!online || stack.isEmpty() || amount <= 0) return 0;
+        boolean cached = !simulate && touchCache(stack);
+        if (!canPay(operationCost(cached))) return 0;
         List<ServerRackBlockEntity> rs = rackEntities();
         long done = 0;
         for (int pass = 0; pass < 2 && done < amount; pass++) {
             for (ServerRackBlockEntity rack : rs) {
-                done += rack.insert(stack, amount - done, simulate, pass == 0);
+                done += rack.insert(stack, amount - done, simulate, pass == 0, cached);
                 if (done >= amount) break;
             }
         }
-        if (done > 0 && !simulate) payOperation();
+        if (done > 0 && !simulate) pay(operationCost(cached));
         return done;
     }
 
-    /** @return how many items were (or would be) removed. */
-    public long extract(ItemStack template, long amount, boolean simulate) {
-        if (!online || template.isEmpty() || amount <= 0 || !canPayOperation()) return 0;
+    private long extractInternal(ItemStack template, long amount, boolean simulate) {
+        if (!online || template.isEmpty() || amount <= 0) return 0;
+        boolean cached = !simulate && touchCache(template);
+        if (!canPay(operationCost(cached))) return 0;
         long done = 0;
         for (ServerRackBlockEntity rack : rackEntities()) {
-            done += rack.extract(template, amount - done, simulate);
+            done += rack.extract(template, amount - done, simulate, cached);
             if (done >= amount) break;
         }
-        if (done > 0 && !simulate) payOperation();
+        if (done > 0 && !simulate) pay(operationCost(cached));
         return done;
     }
 
@@ -183,10 +330,15 @@ public class ControllerBlockEntity extends BlockEntity {
         return total;
     }
 
-    public List<StoredStack> snapshot() {
-        if (!online) return List.of();
+    private Map<ItemKey, Long> merged() {
         Map<ItemKey, Long> merged = new LinkedHashMap<>();
+        if (!online) return merged;
         for (ServerRackBlockEntity rack : rackEntities()) rack.collect(merged);
+        return merged;
+    }
+
+    public List<StoredStack> snapshot() {
+        Map<ItemKey, Long> merged = merged();
         List<StoredStack> list = new ArrayList<>(merged.size());
         merged.forEach((key, count) -> list.add(new StoredStack(key.stack(), count)));
         return list;
@@ -195,6 +347,7 @@ public class ControllerBlockEntity extends BlockEntity {
     public NetworkStats stats() {
         long used = 0, capacity = 0;
         int types = 0, maxTypes = 0;
+        double maxTemp = ServerRackBlockEntity.AMBIENT;
         List<ServerRackBlockEntity> rs = rackEntities();
         for (ServerRackBlockEntity rack : rs) {
             long[] info = rack.capacityInfo();
@@ -202,9 +355,134 @@ public class ControllerBlockEntity extends BlockEntity {
             capacity += info[1];
             types += (int) info[2];
             maxTypes += (int) info[3];
+            maxTemp = Math.max(maxTemp, rack.getTemperature());
         }
+        CraftJob job = jobs.isEmpty() ? null : jobs.get(0);
         return new NetworkStats(online, used, capacity, types, maxTypes,
-                energy.getEnergyStored(), energy.getMaxEnergyStored(), lastUsage, rs.size());
+                energy.getEnergyStored(), energy.getMaxEnergyStored(), lastUsage, rs.size(),
+                servers, (int) Math.round(cores), ramGb, (int) Math.round(cacheHitRate * 100),
+                (int) Math.round(cpuLoad * 100), jobs.size(), job == null ? 0 : job.progressPercent(),
+                (int) Math.round(maxTemp));
+    }
+
+    // ---------------------------------------------------------------- autocrafting
+
+    public List<CraftJob> getJobs() {
+        return jobs;
+    }
+
+    /** Plans and queues a crafting job; returns a message for the player. */
+    public Component requestCraft(ItemStack target, long amount) {
+        if (level == null || !online) return Component.translatable("message.datacenter.craft.offline").withStyle(ChatFormatting.RED);
+        if (!hasCompute()) return Component.translatable("message.datacenter.craft.no_cpu").withStyle(ChatFormatting.RED);
+        if (jobs.size() >= MAX_JOBS) return Component.translatable("message.datacenter.craft.queue_full").withStyle(ChatFormatting.RED);
+        RecipeIndex index = RecipeIndex.of(level.getRecipeManager(), level.registryAccess());
+        if (!index.isCraftable(target.getItem())) {
+            return Component.translatable("message.datacenter.craft.no_recipe", target.getHoverName()).withStyle(ChatFormatting.RED);
+        }
+        Map<Item, Long> available = new HashMap<>();
+        merged().forEach((k, c) -> available.merge(k.stack().getItem(), c, Long::sum));
+        CraftingPlanner.Plan plan = CraftingPlanner.plan(index, level.registryAccess(), available, target.getItem(), amount);
+        if (!plan.missing().isEmpty()) {
+            MutableComponent list = Component.empty();
+            int n = 0;
+            for (Map.Entry<Item, Long> e : plan.missing().entrySet()) {
+                if (n++ > 0) list.append(", ");
+                if (n > 4) {
+                    list.append("…");
+                    break;
+                }
+                list.append(e.getValue() + "× ").append(new ItemStack(e.getKey()).getHoverName());
+            }
+            return Component.translatable("message.datacenter.craft.missing", list).withStyle(ChatFormatting.RED);
+        }
+        long limit = (long) ramGb * Config.CRAFT_ITEMS_PER_GB.get();
+        if (plan.items() > limit) {
+            long gb = (plan.items() + Config.CRAFT_ITEMS_PER_GB.get() - 1) / Config.CRAFT_ITEMS_PER_GB.get();
+            return Component.translatable("message.datacenter.craft.no_ram", gb, ramGb).withStyle(ChatFormatting.RED);
+        }
+        jobs.add(new CraftJob(target, amount, plan.steps()));
+        setChanged();
+        return Component.translatable("message.datacenter.craft.queued", amount, target.getHoverName(), plan.steps().size())
+                .withStyle(ChatFormatting.GREEN);
+    }
+
+    public void cancelJobs() {
+        jobs.clear();
+        setChanged();
+    }
+
+    private void tickCrafting(Level level) {
+        if (jobs.isEmpty() || !hasCompute()) return;
+        CraftJob job = jobs.get(0);
+        int crafts = Math.max(1, (int) (cores / Config.CORES_PER_CRAFT.get()));
+        Map<ItemKey, Long> stock = null;
+        for (int i = 0; i < crafts; i++) {
+            ResourceLocation id = job.current();
+            if (id == null) break;
+            Optional<RecipeHolder<?>> holder = level.getRecipeManager().byKey(id);
+            if (holder.isEmpty() || !(holder.get().value() instanceof CraftingRecipe recipe)) {
+                job.skipStep();
+                continue;
+            }
+            if (stock == null) stock = merged();
+            if (!craftOnce(level, recipe, stock)) {
+                job.setWaiting(true);
+                break;
+            }
+            job.setWaiting(false);
+            job.ranOnce();
+        }
+        if (job.isDone()) jobs.remove(0);
+        setChanged();
+    }
+
+    /** Takes one set of ingredients from storage, stores the result and any leftovers (buckets...). */
+    private boolean craftOnce(Level level, CraftingRecipe recipe, Map<ItemKey, Long> stock) {
+        if (!canPay(Config.OPERATION_COST.get())) return false;
+        List<ItemStack> picked = new ArrayList<>();
+        Map<ItemKey, Long> reserved = new HashMap<>();
+        for (Ingredient ing : recipe.getIngredients()) {
+            if (ing.isEmpty()) continue;
+            ItemKey best = null;
+            long bestCount = 0;
+            for (Map.Entry<ItemKey, Long> e : stock.entrySet()) {
+                long free = e.getValue() - reserved.getOrDefault(e.getKey(), 0L);
+                if (free > bestCount && ing.test(e.getKey().stack())) {
+                    best = e.getKey();
+                    bestCount = free;
+                }
+            }
+            if (best == null) return false;
+            reserved.merge(best, 1L, Long::sum);
+            picked.add(best.stack().copyWithCount(1));
+        }
+        List<ItemStack> taken = new ArrayList<>();
+        for (ItemStack s : picked) {
+            if (extractInternal(s, 1, false) < 1) {
+                for (ItemStack back : taken) storeOrDrop(level, back);
+                return false;
+            }
+            taken.add(s);
+        }
+        reserved.forEach((k, n) -> stock.merge(k, -n, Long::sum));
+        ItemStack result = recipe.getResultItem(level.registryAccess()).copy();
+        storeOrDrop(level, result);
+        stock.merge(new ItemKey(result.copyWithCount(1)), (long) result.getCount(), Long::sum);
+        for (ItemStack s : taken) {
+            if (s.hasCraftingRemainingItem()) storeOrDrop(level, s.getCraftingRemainingItem());
+        }
+        pay(Config.OPERATION_COST.get());
+        return true;
+    }
+
+    private void storeOrDrop(Level level, ItemStack stack) {
+        if (stack.isEmpty()) return;
+        long n = insertInternal(stack, stack.getCount(), false);
+        if (n < stack.getCount()) {
+            Containers.dropItemStack(level, worldPosition.getX() + 0.5, worldPosition.getY() + 1.0,
+                    worldPosition.getZ() + 0.5, stack.copyWithCount((int) (stack.getCount() - n)));
+        }
     }
 
     // ---------------------------------------------------------------- persistence
@@ -213,11 +491,17 @@ public class ControllerBlockEntity extends BlockEntity {
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         tag.put("energy", energy.serializeNBT(registries));
+        ListTag list = new ListTag();
+        for (CraftJob j : jobs) list.add(j.save(registries));
+        tag.put("jobs", list);
     }
 
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         if (tag.contains("energy")) energy.deserializeNBT(registries, tag.get("energy"));
+        jobs.clear();
+        ListTag list = tag.getList("jobs", Tag.TAG_COMPOUND);
+        for (int i = 0; i < list.size(); i++) jobs.add(CraftJob.load(list.getCompound(i), registries));
     }
 }

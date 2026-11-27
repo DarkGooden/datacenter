@@ -2,6 +2,7 @@ package com.gitgaming.datacenter.registry;
 
 import com.gitgaming.datacenter.Datacenter;
 import com.gitgaming.datacenter.storage.DriveContents;
+import com.gitgaming.datacenter.storage.ServerParts;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -15,6 +16,12 @@ public final class ModComponents {
             REGISTER.register("drive_contents", () -> DataComponentType.<DriveContents>builder()
                     .persistent(DriveContents.CODEC)
                     .networkSynchronized(DriveContents.STREAM_CODEC)
+                    .build());
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<ServerParts>> SERVER_PARTS =
+            REGISTER.register("server_parts", () -> DataComponentType.<ServerParts>builder()
+                    .persistent(ServerParts.CODEC)
+                    .networkSynchronized(ServerParts.STREAM_CODEC)
                     .build());
 
     private ModComponents() {}

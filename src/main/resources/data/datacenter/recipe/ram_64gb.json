@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "LRL",
+    "RCR",
+    "LRL"
+  ],
+  "key": {
+    "L": {
+      "item": "minecraft:lapis_lazuli"
+    },
+    "R": {
+      "item": "datacenter:ram_16gb"
+    },
+    "C": {
+      "item": "datacenter:circuit_board"
+    }
+  },
+  "result": {
+    "id": "datacenter:ram_64gb",
+    "count": 1
+  }
+}

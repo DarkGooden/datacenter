@@ -5,6 +5,7 @@ import com.gitgaming.datacenter.block.ControllerBlock;
 import com.gitgaming.datacenter.block.CoolingFanBlock;
 import com.gitgaming.datacenter.block.CreativePowerBlock;
 import com.gitgaming.datacenter.block.FiberCableBlock;
+import com.gitgaming.datacenter.block.NocDisplayBlock;
 import com.gitgaming.datacenter.block.ServerRackBlock;
 import com.gitgaming.datacenter.block.TerminalBlock;
 import net.minecraft.world.level.block.SoundType;
@@ -51,6 +52,9 @@ public final class ModBlocks {
                     .strength(-1.0f, 3_600_000.0f)
                     .sound(SoundType.METAL)
                     .noLootTable()));
+
+    public static final DeferredBlock<NocDisplayBlock> NOC_DISPLAY = BLOCKS.register("noc_display",
+            () -> new NocDisplayBlock(machine().noOcclusion().lightLevel(state -> 7)));
 
     private ModBlocks() {}
 }

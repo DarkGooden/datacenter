@@ -15,6 +15,7 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+import net.neoforged.neoforge.common.NeoForge;
 import org.slf4j.Logger;
 
 @Mod(Datacenter.MODID)
@@ -32,6 +33,7 @@ public class Datacenter {
         modBus.addListener(ModPayloads::register);
         modBus.addListener(Datacenter::registerCapabilities);
         container.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
+        NeoForge.EVENT_BUS.addListener(DatacenterCommands::register);
     }
 
     private static void registerCapabilities(RegisterCapabilitiesEvent event) {

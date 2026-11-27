@@ -34,6 +34,12 @@ public final class GuiDraw {
         if (filled > 0) g.fill(x, y, x + filled, y + h, color);
     }
 
+    /** Flat button background. */
+    public static void button(GuiGraphics g, int x, int y, int w, int h, boolean hovered) {
+        g.fill(x, y, x + w, y + h, hovered ? 0xFF4A5868 : 0xFF3A4552);
+        g.fill(x + 1, y + 1, x + w - 1, y + h - 1, hovered ? 0xFF33404D : 0xFF242C35);
+    }
+
     public static int temperatureColor(double t) {
         if (t < 50) return GREEN;
         if (t < 70) return YELLOW;

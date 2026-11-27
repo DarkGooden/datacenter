@@ -35,7 +35,8 @@ public class RackRenderer implements BlockEntityRenderer<ServerRackBlockEntity> 
     private static final int SERVER_X0 = 4, SERVER_Y0 = 8, SERVER_W = 24, SERVER_H = 6;
 
     /** LED positions inside a 24x6 bezel, per drive tier (HDD, SSD, NVMe). */
-    private static final int[][][] BAY_LEDS = {bays(4, 2, 5, 3, 3, 1), bays(7, 1, 3, 0, 1, 4), bays(10, 1, 2, 0, 0, 4)};
+    private static final int[][][] BAY_LEDS = {bays(4, 2, 5, 3, 3, 1), bays(7, 1, 3, 0, 1, 4), bays(10, 1, 2, 0, 0, 4),
+            new int[0][]};
 
     public RackRenderer(BlockEntityRendererProvider.Context context) {
     }
@@ -76,8 +77,8 @@ public class RackRenderer implements BlockEntityRenderer<ServerRackBlockEntity> 
         // server bezels, lit by the world
         VertexConsumer faces = buffers.getBuffer(RenderType.entityCutoutNoCull(SERVERS));
         for (int slot = 0; slot < ServerRackBlockEntity.SLOTS; slot++) {
-            int tier = rack.clientTier(slot);
-            if (tier < 0) continue;
+            if (!rack.clientPresent(slot)) continue;
+            int tier = rack.clientFace(slot);
             int y = SERVER_Y0 + slot * SERVER_H;
             int light = slot < 4 ? lightUpper : lightLower;
             rect(faces, p, SERVER_X0, y, SERVER_W, SERVER_H, Z_FACE, 0xFFFFFFFF, light,
@@ -87,10 +88,12 @@ public class RackRenderer implements BlockEntityRenderer<ServerRackBlockEntity> 
         // LEDs, always full-bright
         VertexConsumer leds = buffers.getBuffer(RenderType.entityCutoutNoCull(WHITE));
         for (int slot = 0; slot < ServerRackBlockEntity.SLOTS; slot++) {
-            int tier = rack.clientTier(slot);
-            if (tier < 0) continue;
+            if (!rack.clientPresent(slot)) continue;
+            int tier = rack.clientFace(slot);
             int x0 = SERVER_X0, y0 = SERVER_Y0 + slot * SERVER_H;
-            led(leds, p, x0, y0 + 1, serverLed(status, time));
+            boolean booted = rack.clientBooted(slot);
+            led(leds, p, x0, y0 + 1, booted ? serverLed(status, time, rack.clientOverclock(slot)) : 0xFFFF9A20);
+            if (!booted) continue; // no CPU or RAM: the drive bays stay dark
             boolean active = rack.clientActive(slot);
             int[][] bays = BAY_LEDS[tier];
             for (int b = 0; b < bays.length; b++) {
@@ -108,10 +111,10 @@ public class RackRenderer implements BlockEntityRenderer<ServerRackBlockEntity> 
     }
 
     /** Server health LED on the left rack ear. */
-    private static int serverLed(ServerRackBlockEntity.Status status, long time) {
+    private static int serverLed(ServerRackBlockEntity.Status status, long time, boolean overclock) {
         return switch (status) {
             case OFFLINE -> 0xFF101418;
-            case ONLINE -> 0xFF2F8CFF;
+            case ONLINE -> overclock ? 0xFFFF40D0 : 0xFF2F8CFF;
             case THROTTLED -> 0xFFFF9A20;
             case CRITICAL -> (time / 5) % 2 == 0 ? 0xFFFF2020 : 0xFF400808;
         };

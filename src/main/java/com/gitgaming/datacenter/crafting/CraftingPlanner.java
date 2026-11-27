@@ -1,0 +1,127 @@
+package com.gitgaming.datacenter.crafting;
+
+import net.minecraft.core.HolderLookup;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.CraftingRecipe;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.RecipeHolder;
+
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * Works out how to craft an item from what is in storage, recursively crafting missing intermediates
+ * (logs -> planks -> sticks...). Steps come out in dependency order.
+ */
+public final class CraftingPlanner {
+    private static final int MAX_DEPTH = 12;
+
+    public record Plan(List<CraftJob.Step> steps, Map<Item, Long> missing, long items) {
+        public boolean ok() {
+            return missing.isEmpty() && !steps.isEmpty();
+        }
+    }
+
+    private final RecipeIndex index;
+    private final HolderLookup.Provider registries;
+    private final Map<Item, Long> avail;
+    private final Map<Item, Long> missing = new LinkedHashMap<>();
+    private final List<CraftJob.Step> steps = new ArrayList<>();
+    private final Set<Item> inProgress = new HashSet<>();
+    private long items;
+
+    private CraftingPlanner(RecipeIndex index, HolderLookup.Provider registries, Map<Item, Long> available) {
+        this.index = index;
+        this.registries = registries;
+        this.avail = new LinkedHashMap<>(available);
+    }
+
+    /** Plans crafting {@code amount} of {@code target} (the target itself is always crafted, never taken from storage). */
+    public static Plan plan(RecipeIndex index, HolderLookup.Provider registries, Map<Item, Long> available,
+                            Item target, long amount) {
+        CraftingPlanner p = new CraftingPlanner(index, registries, available);
+        p.craft(target, amount, 0);
+        return new Plan(p.steps, p.missing, p.items);
+    }
+
+    private void need(Item item, long count, int depth) {
+        long have = avail.getOrDefault(item, 0L);
+        long use = Math.min(have, count);
+        if (use > 0) avail.put(item, have - use);
+        count -= use;
+        if (count > 0) craft(item, count, depth);
+    }
+
+    private void craft(Item item, long count, int depth) {
+        RecipeHolder<CraftingRecipe> holder = depth > MAX_DEPTH || inProgress.contains(item) ? null : pick(item);
+        if (holder == null) {
+            missing.merge(item, count, Long::sum);
+            return;
+        }
+        inProgress.add(item);
+        CraftingRecipe recipe = holder.value();
+        int per = Math.max(1, recipe.getResultItem(registries).getCount());
+        long runs = (count + per - 1) / per;
+        Map<Item, Long> needs = new LinkedHashMap<>();
+        int ingredientCount = 0;
+        for (Ingredient ing : recipe.getIngredients()) {
+            if (ing.isEmpty()) continue;
+            needs.merge(choose(ing), runs, Long::sum);
+            ingredientCount++;
+        }
+        for (Map.Entry<Item, Long> e : needs.entrySet()) need(e.getKey(), e.getValue(), depth + 1);
+        inProgress.remove(item);
+        steps.add(new CraftJob.Step(holder.id(), (int) Math.min(Integer.MAX_VALUE, runs)));
+        avail.merge(item, runs * per - count, Long::sum);
+        items += runs * (ingredientCount + per);
+    }
+
+    /** Prefers a recipe whose ingredients are all in storage right now. */
+    private RecipeHolder<CraftingRecipe> pick(Item item) {
+        List<RecipeHolder<CraftingRecipe>> options = index.recipesFor(item);
+        if (options.isEmpty()) return null;
+        for (RecipeHolder<CraftingRecipe> h : options) {
+            boolean all = true;
+            for (Ingredient ing : h.value().getIngredients()) {
+                if (ing.isEmpty()) continue;
+                boolean found = false;
+                for (ItemStack s : ing.getItems()) {
+                    if (avail.getOrDefault(s.getItem(), 0L) > 0) {
+                        found = true;
+                        break;
+                    }
+                }
+                if (!found) {
+                    all = false;
+                    break;
+                }
+            }
+            if (all) return h;
+        }
+        return options.get(0);
+    }
+
+    /** The stored option with most items, else a craftable option, else the first one. */
+    private Item choose(Ingredient ing) {
+        ItemStack[] opts = ing.getItems();
+        Item best = null;
+        long bestCount = 0;
+        for (ItemStack s : opts) {
+            long c = avail.getOrDefault(s.getItem(), 0L);
+            if (c > bestCount) {
+                bestCount = c;
+                best = s.getItem();
+            }
+        }
+        if (best != null) return best;
+        for (ItemStack s : opts) {
+            if (index.isCraftable(s.getItem()) && !inProgress.contains(s.getItem())) return s.getItem();
+        }
+        return opts.length > 0 ? opts[0].getItem() : net.minecraft.world.item.Items.AIR;
+    }
+}
