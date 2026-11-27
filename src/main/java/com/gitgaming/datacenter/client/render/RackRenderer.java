@@ -3,7 +3,6 @@ package com.gitgaming.datacenter.client.render;
 import com.gitgaming.datacenter.Datacenter;
 import com.gitgaming.datacenter.block.ServerRackBlock;
 import com.gitgaming.datacenter.block.entity.ServerRackBlockEntity;
-import com.gitgaming.datacenter.storage.DriveTier;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
@@ -14,20 +13,45 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
 
 /**
- * Draws the installed drives and their blinking activity LEDs on the rack front, behind the glass door.
- * Everything is drawn in model space where the front faces north (z = 0).
+ * Draws the servers mounted in the two-block cabinet and their per-bay activity LEDs, behind the glass door.
+ * <p>
+ * Works in "front texture pixels": the cabinet front is a 32x64 image (32 px per block, y = 0 at the top of the
+ * upper block), laid out as in tools/generate_assets.py. Slot 0 is the top server, slot 7 the bottom one.
+ * Image x grows to the viewer's right, which is model -x on a north-facing front.
  */
 public class RackRenderer implements BlockEntityRenderer<ServerRackBlockEntity> {
     private static final ResourceLocation WHITE = Datacenter.id("textures/block/led.png");
-    /** Front plane of the drive bays: the rack body starts at z = 1px; draw just in front of it. */
-    private static final float Z = 0.95f / 16f;
+    private static final ResourceLocation SERVERS = Datacenter.id("textures/block/rack_servers.png");
+    private static final float PX = 1f / 32f;
+    /** Server bezels sit just in front of the cabinet interior (z = 1/16); LEDs slightly in front of them. */
+    private static final float Z_FACE = 0.95f / 16f, Z_LED = 0.9f / 16f;
+    private static final int SERVER_X0 = 4, SERVER_Y0 = 8, SERVER_W = 24, SERVER_H = 6;
+
+    /** LED positions inside a 24x6 bezel, per drive tier (HDD, SSD, NVMe). */
+    private static final int[][][] BAY_LEDS = {bays(4, 2, 5, 3, 3, 1), bays(7, 1, 3, 0, 1, 4), bays(10, 1, 2, 0, 0, 4)};
 
     public RackRenderer(BlockEntityRendererProvider.Context context) {
+    }
+
+    private static int[][] bays(int cols, int rows, int stepX, int stepY, int ledDx, int ledDy) {
+        int[][] out = new int[cols * rows][];
+        for (int r = 0; r < rows; r++) {
+            for (int c = 0; c < cols; c++) out[r * cols + c] = new int[]{2 + c * stepX + ledDx, 1 + r * stepY + ledDy};
+        }
+        return out;
+    }
+
+    @Override
+    public AABB getRenderBoundingBox(ServerRackBlockEntity rack) {
+        BlockPos p = rack.getBlockPos();
+        return new AABB(p.getX(), p.getY(), p.getZ(), p.getX() + 1, p.getY() + 2, p.getZ() + 1);
     }
 
     @Override
@@ -36,81 +60,97 @@ public class RackRenderer implements BlockEntityRenderer<ServerRackBlockEntity> 
         Level level = rack.getLevel();
         if (level == null) return;
         Direction facing = rack.getBlockState().getValue(ServerRackBlock.FACING);
-        int frontLight = LevelRenderer.getLightColor(level, rack.getBlockPos().relative(facing));
+        BlockPos pos = rack.getBlockPos();
+        int lightLower = LevelRenderer.getLightColor(level, pos.relative(facing));
+        int lightUpper = LevelRenderer.getLightColor(level, pos.above().relative(facing));
         long time = level.getGameTime();
+        long seed = pos.asLong();
         ServerRackBlockEntity.Status status = rack.clientStatus();
 
         pose.pushPose();
         pose.translate(0.5, 0, 0.5);
         pose.mulPose(Axis.YP.rotationDegrees(-(facing.toYRot() + 180f)));
         pose.translate(-0.5, 0, -0.5);
-        VertexConsumer vc = buffers.getBuffer(RenderType.entityCutoutNoCull(WHITE));
         PoseStack.Pose p = pose.last();
 
+        // server bezels, lit by the world
+        VertexConsumer faces = buffers.getBuffer(RenderType.entityCutoutNoCull(SERVERS));
         for (int slot = 0; slot < ServerRackBlockEntity.SLOTS; slot++) {
-            float top = (14.5f - slot * 3.5f) / 16f;
-            float bottom = top - 3f / 16f;
             int tier = rack.clientTier(slot);
             if (tier < 0) continue;
-
-            // drive face, lit by the world
-            int face = DriveTier.values()[tier].color();
-            quad(vc, p, 2f / 16f, bottom, 11.5f / 16f, top, Z, face, frontLight);
-            // handle groove
-            quad(vc, p, 3f / 16f, bottom + 1.25f / 16f, 9f / 16f, bottom + 1.75f / 16f, Z - 0.01f / 16f,
-                    darken(face), frontLight);
-
-            // activity LED, always full-bright
-            int led = ledColor(status, rack.clientActive(slot), time, slot, rack.getBlockPos().asLong());
-            float ly = (top + bottom) / 2f;
-            quad(vc, p, 12.25f / 16f, ly - 0.75f / 16f, 13.75f / 16f, ly + 0.75f / 16f, Z, led, LightTexture.FULL_BRIGHT);
+            int y = SERVER_Y0 + slot * SERVER_H;
+            int light = slot < 4 ? lightUpper : lightLower;
+            rect(faces, p, SERVER_X0, y, SERVER_W, SERVER_H, Z_FACE, 0xFFFFFFFF, light,
+                    0, tier * SERVER_H / 32f, SERVER_W / 32f, (tier + 1) * SERVER_H / 32f);
         }
 
-        // rack status LED in the top right corner
-        quad(vc, p, 14.25f / 16f, 14f / 16f, 15.25f / 16f, 15f / 16f, Z, statusColor(status, time), LightTexture.FULL_BRIGHT);
+        // LEDs, always full-bright
+        VertexConsumer leds = buffers.getBuffer(RenderType.entityCutoutNoCull(WHITE));
+        for (int slot = 0; slot < ServerRackBlockEntity.SLOTS; slot++) {
+            int tier = rack.clientTier(slot);
+            if (tier < 0) continue;
+            int x0 = SERVER_X0, y0 = SERVER_Y0 + slot * SERVER_H;
+            led(leds, p, x0, y0 + 1, serverLed(status, time));
+            boolean active = rack.clientActive(slot);
+            int[][] bays = BAY_LEDS[tier];
+            for (int b = 0; b < bays.length; b++) {
+                led(leds, p, x0 + bays[b][0], y0 + bays[b][1], bayLed(status, active, time, slot * 16 + b, seed));
+            }
+        }
+        // top-of-rack switch: link lights on the upper port row
+        if (status != ServerRackBlockEntity.Status.OFFLINE) {
+            for (int x = 6; x < 22; x += 2) {
+                boolean blink = flicker(time, 200 + x, seed);
+                led(leds, p, x, 4, blink ? 0xFF0E3A14 : 0xFF40FF60);
+            }
+        }
         pose.popPose();
     }
 
-    private static int ledColor(ServerRackBlockEntity.Status status, boolean active, long time, int slot, long seed) {
+    /** Server health LED on the left rack ear. */
+    private static int serverLed(ServerRackBlockEntity.Status status, long time) {
         return switch (status) {
-            case OFFLINE -> 0xFF3A1010;
-            case CRITICAL -> (time / 5) % 2 == 0 ? 0xFFFF2020 : 0xFF400808;
-            case THROTTLED -> active && flicker(time, slot, seed) ? 0xFF402000 : 0xFFFF9A20;
-            case ONLINE -> active && flicker(time, slot, seed) ? 0xFF0C3012 : 0xFF40FF60;
-        };
-    }
-
-    private static int statusColor(ServerRackBlockEntity.Status status, long time) {
-        return switch (status) {
-            case OFFLINE -> 0xFF5A1010;
-            case ONLINE -> 0xFF2FD4FF;
+            case OFFLINE -> 0xFF101418;
+            case ONLINE -> 0xFF2F8CFF;
             case THROTTLED -> 0xFFFF9A20;
             case CRITICAL -> (time / 5) % 2 == 0 ? 0xFFFF2020 : 0xFF400808;
         };
     }
 
+    /** Drive bay LED: steady while idle, flickering during reads/writes. */
+    private static int bayLed(ServerRackBlockEntity.Status status, boolean active, long time, int bay, long seed) {
+        return switch (status) {
+            case OFFLINE -> 0xFF0C1010;
+            case CRITICAL -> (time / 5) % 2 == 0 ? 0xFFFF2020 : 0xFF400808;
+            case THROTTLED -> active && flicker(time, bay, seed) ? 0xFF402000 : 0xFFFF9A20;
+            case ONLINE -> active && flicker(time, bay, seed) ? 0xFF0C3012 : 0xFF40FF60;
+        };
+    }
+
     /** Irregular on/off pattern that looks like disk I/O. */
-    private static boolean flicker(long time, int slot, long seed) {
-        long h = (time / 2) * 0x9E3779B97F4A7C15L + slot * 0xC2B2AE3D27D4EB4FL + seed;
+    private static boolean flicker(long time, int bay, long seed) {
+        long h = (time / 2) * 0x9E3779B97F4A7C15L + bay * 0xC2B2AE3D27D4EB4FL + seed;
         h ^= h >>> 29;
         h *= 0xBF58476D1CE4E5B9L;
         h ^= h >>> 32;
         return (h & 3) == 0;
     }
 
-    private static int darken(int argb) {
-        int r = ((argb >> 16) & 0xFF) * 6 / 10, g = ((argb >> 8) & 0xFF) * 6 / 10, b = (argb & 0xFF) * 6 / 10;
-        return 0xFF000000 | (r << 16) | (g << 8) | b;
+    private static void led(VertexConsumer vc, PoseStack.Pose p, int x, int y, int argb) {
+        rect(vc, p, x, y, 1, 1, Z_LED, argb, LightTexture.FULL_BRIGHT, 0, 0, 1, 1);
     }
 
-    /** Axis-aligned quad on the plane z, facing north (-z). */
-    private static void quad(VertexConsumer vc, PoseStack.Pose p, float x0, float y0, float x1, float y1, float z,
-                             int argb, int light) {
+    /** A rectangle given in front-texture pixels (x right, y down from the top of the cabinet), facing north. */
+    private static void rect(VertexConsumer vc, PoseStack.Pose p, int x, int y, int w, int h, float z, int argb,
+                             int light, float u0, float v0, float u1, float v1) {
+        float mx0 = 1f - (x + w) * PX, mx1 = 1f - x * PX;
+        float my1 = 2f - y * PX, my0 = 2f - (y + h) * PX;
         int a = (argb >>> 24) & 0xFF, r = (argb >> 16) & 0xFF, g = (argb >> 8) & 0xFF, b = argb & 0xFF;
-        vertex(vc, p, x1, y0, z, 0, 1, r, g, b, a, light);
-        vertex(vc, p, x0, y0, z, 1, 1, r, g, b, a, light);
-        vertex(vc, p, x0, y1, z, 1, 0, r, g, b, a, light);
-        vertex(vc, p, x1, y1, z, 0, 0, r, g, b, a, light);
+        // image-left (u0) is at model +x when seen from the north
+        vertex(vc, p, mx1, my0, z, u0, v1, r, g, b, a, light);
+        vertex(vc, p, mx0, my0, z, u1, v1, r, g, b, a, light);
+        vertex(vc, p, mx0, my1, z, u1, v0, r, g, b, a, light);
+        vertex(vc, p, mx1, my1, z, u0, v0, r, g, b, a, light);
     }
 
     private static void vertex(VertexConsumer vc, PoseStack.Pose p, float x, float y, float z, float u, float v,

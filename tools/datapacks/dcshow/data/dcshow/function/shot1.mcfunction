@@ -1,3 +1,3 @@
-tp @a 6.0 200.6 -3.2 0 12
+tp @a 5.5 200 -3.8 0 6
 say SHOT_FRONT_DAY
 schedule function dcshow:shot2 200t

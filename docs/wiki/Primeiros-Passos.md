@@ -26,7 +26,7 @@ Liga o controlador ao rack e ao terminal com **Fiber Optic Cable**. Racks, termi
 
 ## 3. Discos no rack
 
-Clica no **Server Rack** para abrir o GUI e coloca os discos nas 4 baias. Os discos guardam os itens **dentro do próprio item** — se partires o rack, os discos caem com tudo lá dentro.
+Coloca o **Server Rack** (ocupa 2 blocos de altura), clica nele para abrir o GUI e coloca os discos nos 8 slots — cada disco aparece no rack como um servidor. Os discos guardam os itens **dentro do próprio item** — se partires o rack, os discos caem com tudo lá dentro.
 
 Agachar + clicar (mão vazia) abre e fecha a **porta de vidro**.
 
@@ -48,6 +48,6 @@ A caixa de pesquisa filtra pelo nome. Em cima vês o espaço usado e tipos; em b
 
 ## 5. Arrefecer
 
-Cada disco aquece o rack. Põe **Cooling Fans** encostadas aos racks (qualquer lado). Ver [Calor e refrigeração](Calor-e-Refrigeracao.md).
+Cada disco aquece o rack. Põe **Cooling Fans** encostadas aos racks (qualquer lado, qualquer metade — atrás dos racks é o mais realista). Ver [Calor e refrigeração](Calor-e-Refrigeracao.md).
 
 ![Racks com ventoinhas](images/screenshots/shot_close_day.png)

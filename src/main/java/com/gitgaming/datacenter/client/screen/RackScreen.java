@@ -14,7 +14,7 @@ public class RackScreen extends AbstractContainerScreen<RackMenu> {
     public RackScreen(RackMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
         imageWidth = 176;
-        imageHeight = 166;
+        imageHeight = 176;
         inventoryLabelY = imageHeight - 94;
     }
 
@@ -32,7 +32,7 @@ public class RackScreen extends AbstractContainerScreen<RackMenu> {
 
         double t = menu.getTemperature();
         float fraction = (float) ((t - ServerRackBlockEntity.AMBIENT) / 100.0);
-        GuiDraw.bar(g, x + RackMenu.DRIVE_X, y + 46, 70, 6, fraction, GuiDraw.temperatureColor(t));
+        GuiDraw.bar(g, x + RackMenu.DRIVE_X, y + 62, 160, 4, fraction, GuiDraw.temperatureColor(t));
     }
 
     @Override
@@ -48,13 +48,16 @@ public class RackScreen extends AbstractContainerScreen<RackMenu> {
             case CRITICAL -> GuiDraw.RED;
         };
         Component statusName = Component.translatable("gui.datacenter.status." + status.name().toLowerCase(Locale.ROOT));
-        int col = 90;
-        g.drawString(font, Component.translatable("gui.datacenter.rack.status"), col, 16, GuiDraw.TEXT_DIM, false);
-        g.drawString(font, statusName, col, 26, statusColor, false);
+        int left = RackMenu.DRIVE_X, right = 96;
+        Component statusLabel = Component.translatable("gui.datacenter.rack.status");
+        g.drawString(font, statusLabel, left, 40, GuiDraw.TEXT_DIM, false);
+        g.drawString(font, statusName, left + font.width(statusLabel) + 4, 40, statusColor, false);
+        g.drawString(font, Component.translatable("gui.datacenter.rack.fans", menu.getFans()), right, 40, GuiDraw.TEXT_DIM, false);
         double t = menu.getTemperature();
-        g.drawString(font, String.format(Locale.ROOT, "%.1f °C", t), col, 37, GuiDraw.temperatureColor(t), false);
-        g.drawString(font, Component.translatable("gui.datacenter.rack.fans", menu.getFans()), col, 48, GuiDraw.TEXT_DIM, false);
-        g.drawString(font, Component.translatable("gui.datacenter.rack.temperature"), RackMenu.DRIVE_X, 38, GuiDraw.TEXT_DIM, false);
-        g.drawString(font, Component.translatable("gui.datacenter.rack.hint"), RackMenu.DRIVE_X, 61, 0xFF5E6B78, false);
+        Component tempLabel = Component.translatable("gui.datacenter.rack.temperature");
+        g.drawString(font, tempLabel, left, 51, GuiDraw.TEXT_DIM, false);
+        g.drawString(font, String.format(Locale.ROOT, "%.1f °C", t), left + font.width(tempLabel) + 4, 51,
+                GuiDraw.temperatureColor(t), false);
+        g.drawString(font, Component.translatable("gui.datacenter.rack.hint"), left, 71, 0xFF5E6B78, false);
     }
 }

@@ -61,6 +61,6 @@ Fonte FE ──► Controller ──(BFS por NetworkNode a cada 20 ticks)──�
 
 ## Renderização
 
-- `RackRenderer` (BlockEntityRenderer) desenha as faces dos discos (cor do tier, luz do mundo) e LEDs (full-bright) atrás do vidro, rodando conforme `FACING`.
+- O rack tem 2 metades (`HALF`, como as portas); só a de baixo tem block entity. `RackRenderer` desenha a partir dela os servidores (`rack_servers.png`, um bezel 24x6 por tier, luz do mundo) e os LEDs por baia (full-bright) nos 2 blocos, atrás do vidro, rodando conforme `FACING`. A grelha (texturas 32 px/bloco) está descrita em `tools/generate_assets.py` e tem de bater certo com o renderer.
 - O vidro está no modelo (`render_type: translucent`), renderizado depois do BER → efeito de vidro por cima dos LEDs.
 - Cabos e ecrãs usam `neoforge_data: {block_light: 15, sky_light: 15}` nos modelos para brilhar.

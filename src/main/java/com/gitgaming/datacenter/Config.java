@@ -43,7 +43,7 @@ public final class Config {
             .defineInRange("activityHeat", 0.05, 0.0, 10.0);
     public static final ModConfigSpec.DoubleValue PASSIVE_COOLING = BUILDER
             .comment("Degrees per tick a rack loses on its own.")
-            .defineInRange("passiveCooling", 0.03, 0.0, 10.0);
+            .defineInRange("passiveCooling", 0.06, 0.0, 10.0);
     public static final ModConfigSpec.DoubleValue FAN_COOLING = BUILDER
             .comment("Degrees per tick removed by each adjacent cooling fan.")
             .defineInRange("fanCooling", 0.05, 0.0, 10.0);

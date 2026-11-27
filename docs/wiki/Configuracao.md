@@ -25,7 +25,7 @@ Ficheiro: `config/datacenter-common.toml`. Também editável no jogo em **Mods �
 |---|---|---|
 | `heatPerDrive` | 0.02 | °C/tick por disco (× fator do tier) |
 | `activityHeat` | 0.05 | °C extra por operação num disco |
-| `passiveCooling` | 0.03 | °C/tick que um rack perde sozinho |
+| `passiveCooling` | 0.06 | °C/tick que um rack perde sozinho |
 | `fanCooling` | 0.05 | °C/tick por ventoinha encostada |
 | `throttleTemperature` | 70 | A partir daqui o rack não aceita escrita |
 | `criticalTemperature` | 100 | Crítico: desliga (casual) / corrompe (hardcore) |

@@ -5,13 +5,20 @@
 ## Blocos
 
 ### Server Rack
-<img src="images/items/server_rack.png" width="96" align="right">
+<img src="images/items/server_rack_large.png" width="200" align="right">
 
-O coração do armazenamento. 4 baias para discos.
+O coração do armazenamento, desenhado como um **armário de servidores real** (tipo 42U): **2 blocos de altura**, estrutura de aço preta, calhas de montagem furadas, switch no topo, porta de vidro fumado à frente e porta perfurada atrás.
 
-- **LEDs** por disco: verde = online, a piscar = leitura/escrita, laranja = limitado, vermelho a piscar = crítico, vermelho escuro = sem rede.
-- **LED de estado** no canto superior direito: azul = ok.
-- **Porta de vidro**: agachar + usar com a mão vazia.
+- **8 slots** — cada disco que colocas aparece como um **servidor 2U** montado no rack (de cima para baixo):
+  - HDD → servidor com 8 baias 3.5" prateadas;
+  - SSD → servidor com 7 baias 2.5" de patilha azul;
+  - NVMe → servidor com 10 baias U.2 de patilha roxa.
+  - Slot vazio → painel cego (blanking panel), como num rack a sério.
+- **LED por baia**: verde fixo = online, a piscar = leitura/escrita, laranja = limitado, vermelho a piscar = crítico, apagado = sem rede.
+- **LED de saúde** na orelha esquerda de cada servidor: azul = ok. O switch no topo pisca as luzes de ligação quando a rede está online.
+- **Porta de vidro**: agachar + usar com a mão vazia (em qualquer metade). Abre as duas metades juntas.
+- Coloca-se como uma porta: precisa de 2 blocos livres. Partir qualquer metade parte o rack inteiro.
+- Cabos e ventoinhas ligam-se a **qualquer metade**.
 - Gera calor conforme os discos instalados. Ver [Calor](Calor-e-Refrigeracao.md).
 - Partir o rack deixa cair os discos com os itens lá dentro.
 
@@ -37,7 +44,7 @@ Liga blocos da rede. Brilha no escuro (luz 4 + textura sempre iluminada). Liga-s
 ### Cooling Fan
 <img src="images/items/cooling_fan.png" width="96" align="right">
 
-Arrefece todos os racks em que toca (qualquer face). Cada ventoinha remove 0.05 °C/tick por defeito. Tem a hélice animada.
+Arrefece todos os racks em que toca (qualquer face de qualquer metade — até 10 por rack). Cada ventoinha remove 0.05 °C/tick por defeito. Tem a hélice animada. O sítio realista é **atrás** dos racks (corredor quente).
 
 ### Creative Power Supply
 <img src="images/items/creative_power.png" width="96" align="right">
@@ -50,9 +57,9 @@ Só em criativo. Empurra FE infinita para todos os blocos vizinhos. Útil para t
 
 | | Disco | Capacidade | Tipos | Calor | Energia |
 |---|---|---|---|---|---|
-| <img src="images/items/hdd_drive.png" width="48"> | **HDD** | 8 192 itens | 32 | x1.0 | x1.0 |
-| <img src="images/items/ssd_drive.png" width="48"> | **SSD** | 32 768 itens | 63 | x0.6 | x1.5 |
-| <img src="images/items/nvme_drive.png" width="48"> | **NVMe** | 131 072 itens | 63 | **x1.8** | x2.5 |
+| <img src="images/items/hdd_drive.png" width="48"> | **HDD** 3.5" | 8 192 itens | 32 | x1.0 | x1.0 |
+| <img src="images/items/ssd_drive.png" width="48"> | **SSD** 2.5" | 32 768 itens | 63 | x0.6 | x1.5 |
+| <img src="images/items/nvme_drive.png" width="48"> | **NVMe** M.2 | 131 072 itens | 63 | **x1.8** | x2.5 |
 
 - O conteúdo fica guardado no próprio item (podes transportar discos cheios).
 - A barra por baixo do ícone mostra quanto está cheio (verde → vermelho).

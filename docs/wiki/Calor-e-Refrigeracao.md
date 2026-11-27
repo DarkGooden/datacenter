@@ -1,6 +1,6 @@
 # Calor e refrigeração
 
-Cada rack tem uma **temperatura** (começa nos 20 °C, a temperatura ambiente).
+Cada rack (os 2 blocos) tem uma **temperatura** (começa nos 20 °C, a temperatura ambiente).
 
 ## Como aquece
 
@@ -19,18 +19,20 @@ calor = Σ (fator de calor do disco × heatPerDrive)  + activityHeat por cada op
 E perde:
 
 ```
-arrefecimento = passiveCooling (0.03) + nº de ventoinhas encostadas × fanCooling (0.05)
+arrefecimento = passiveCooling (0.06) + nº de ventoinhas encostadas × fanCooling (0.05)
 ```
 
 ### Exemplos (valores padrão)
 
 | Rack | Ventoinhas | Balanço/tick | Resultado |
 |---|---|---|---|
-| 4 × HDD | 0 | +0.05 | chega a 70 °C em ~50 s |
-| 4 × HDD | 1 | 0.00 | estável |
-| 4 × SSD | 0 | +0.018 | aquece devagar |
-| 4 × NVMe | 0 | +0.114 | **crítico em ~35 s** |
-| 4 × NVMe | 3 | −0.036 | estável |
+| 8 × HDD | 0 | +0.10 | chega a 70 °C em ~25 s |
+| 8 × HDD | 2 (atrás) | 0.00 | estável |
+| 8 × SSD | 1 | −0.014 | estável |
+| 8 × NVMe | 0 | +0.228 | **crítico em ~18 s** |
+| 8 × NVMe | 5 | −0.022 | estável |
+
+As ventoinhas contam em qualquer face livre das duas metades (até 10). Numa fila de racks lado a lado sobram a traseira (2) e o topo (1), por isso racks só de NVMe precisam de ficar mais isolados.
 
 ## Estados
 
@@ -58,5 +60,5 @@ Em crítico o rack **continua a funcionar** (e a aquecer). A cada segundo, cada 
 ## Dicas
 
 - Mistura discos: SSDs aquecem pouco, NVMe muito.
-- Uma ventoinha em cima e outra atrás de cada rack chegam para quase tudo.
+- Duas ventoinhas atrás de cada rack (corredor quente) chegam para HDD e SSD.
 - O terminal continua a funcionar mesmo com alguns racks limitados — a rede escolhe os que estão frios para escrever.

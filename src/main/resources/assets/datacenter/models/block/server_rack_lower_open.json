@@ -2,11 +2,13 @@
   "parent": "minecraft:block/block",
   "render_type": "minecraft:translucent",
   "textures": {
-    "particle": "datacenter:block/rack_side",
-    "side": "datacenter:block/rack_side",
+    "particle": "datacenter:block/rack_side_lower",
+    "side": "datacenter:block/rack_side_lower",
+    "front": "datacenter:block/rack_front_lower",
+    "back": "datacenter:block/rack_back_lower",
+    "glass": "datacenter:block/rack_glass_lower",
     "top": "datacenter:block/rack_top",
-    "front": "datacenter:block/rack_front",
-    "glass": "datacenter:block/rack_glass"
+    "bottom": "datacenter:block/rack_bottom"
   },
   "elements": [
     {
@@ -31,7 +33,7 @@
           "texture": "#front"
         },
         "south": {
-          "texture": "#side",
+          "texture": "#back",
           "cullface": "south"
         },
         "east": {
@@ -42,12 +44,8 @@
           "texture": "#side",
           "cullface": "west"
         },
-        "up": {
-          "texture": "#top",
-          "cullface": "up"
-        },
         "down": {
-          "texture": "#top",
+          "texture": "#bottom",
           "cullface": "down"
         }
       }
@@ -65,20 +63,34 @@
       ],
       "faces": {
         "east": {
+          "uv": [
+            15,
+            0,
+            16,
+            16
+          ],
           "texture": "#side",
           "cullface": "east"
         },
         "west": {
+          "uv": [
+            0,
+            0,
+            1,
+            16
+          ],
           "texture": "#side",
           "cullface": "west"
         },
-        "up": {
-          "texture": "#top",
-          "cullface": "up"
-        },
         "down": {
-          "texture": "#top",
-          "cullface": "down"
+          "texture": "#bottom",
+          "cullface": "down",
+          "uv": [
+            0,
+            0,
+            16,
+            1
+          ]
         }
       }
     },
@@ -86,15 +98,15 @@
       "from": [
         0,
         0,
-        0.25
+        -15
       ],
       "to": [
+        0.5,
         16,
-        16,
-        0.25
+        0
       ],
       "faces": {
-        "north": {
+        "east": {
           "uv": [
             0,
             0,
@@ -102,6 +114,33 @@
             16
           ],
           "texture": "#glass"
+        },
+        "west": {
+          "uv": [
+            16,
+            0,
+            0,
+            16
+          ],
+          "texture": "#glass"
+        },
+        "north": {
+          "uv": [
+            0,
+            0,
+            1,
+            16
+          ],
+          "texture": "#side"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            1,
+            15
+          ],
+          "texture": "#side"
         }
       }
     }

@@ -18,7 +18,7 @@ import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.SlotItemHandler;
 
 public class RackMenu extends AbstractContainerMenu {
-    public static final int DRIVE_X = 8, DRIVE_Y = 20;
+    public static final int DRIVE_X = 8, DRIVE_Y = 18;
     private static final int DRIVES = ServerRackBlockEntity.SLOTS;
 
     private final ContainerData data;
@@ -43,11 +43,11 @@ public class RackMenu extends AbstractContainerMenu {
         }
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
-                addSlot(new Slot(inventory, col + row * 9 + 9, 8 + col * 18, 84 + row * 18));
+                addSlot(new Slot(inventory, col + row * 9 + 9, 8 + col * 18, 94 + row * 18));
             }
         }
         for (int col = 0; col < 9; col++) {
-            addSlot(new Slot(inventory, col, 8 + col * 18, 142));
+            addSlot(new Slot(inventory, col, 8 + col * 18, 152));
         }
         addDataSlots(data);
     }

@@ -39,7 +39,7 @@ import java.util.Arrays;
 import java.util.Map;
 
 public class ServerRackBlockEntity extends BlockEntity implements MenuProvider {
-    public static final int SLOTS = 4;
+    public static final int SLOTS = 8;
     public static final double AMBIENT = 20.0;
     /** Ticks a rack stays linked after the controller last reported in. */
     private static final int LINK_TIMEOUT = 5;
@@ -152,10 +152,13 @@ public class ServerRackBlockEntity extends BlockEntity implements MenuProvider {
         if (now % 100 == 0) setChanged();
     }
 
+    /** Fans touching either half of the cabinet (up to 10 faces). */
     private int countFans(Level level) {
         int n = 0;
+        BlockPos top = worldPosition.above();
         for (Direction d : Direction.values()) {
-            if (level.getBlockState(worldPosition.relative(d)).getBlock() instanceof CoolingFanBlock) n++;
+            if (d != Direction.UP && level.getBlockState(worldPosition.relative(d)).getBlock() instanceof CoolingFanBlock) n++;
+            if (d != Direction.DOWN && level.getBlockState(top.relative(d)).getBlock() instanceof CoolingFanBlock) n++;
         }
         return n;
     }
@@ -175,7 +178,7 @@ public class ServerRackBlockEntity extends BlockEntity implements MenuProvider {
             setChanged();
             level.playSound(null, worldPosition, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.6f, 1.4f);
             if (level instanceof ServerLevel sl) {
-                sl.sendParticles(ParticleTypes.LARGE_SMOKE, worldPosition.getX() + 0.5, worldPosition.getY() + 1.0,
+                sl.sendParticles(ParticleTypes.LARGE_SMOKE, worldPosition.getX() + 0.5, worldPosition.getY() + 2.0,
                         worldPosition.getZ() + 0.5, 6, 0.3, 0.05, 0.3, 0.01);
             }
         }
@@ -310,7 +313,7 @@ public class ServerRackBlockEntity extends BlockEntity implements MenuProvider {
     // ---------------------------------------------------------------- client visuals
 
     /**
-     * Packed visual state: bits 0-1 status, bits 2-5 per-slot activity, bits 8-15 per-slot tier (2 bits each,
+     * Packed visual state: bits 0-1 status, bits 2-9 per-slot activity, bits 10-25 per-slot tier (2 bits each,
      * 0 = empty, otherwise tier ordinal + 1).
      */
     private int computeVisual(long now) {
@@ -318,7 +321,7 @@ public class ServerRackBlockEntity extends BlockEntity implements MenuProvider {
         for (int i = 0; i < SLOTS; i++) {
             if (now - lastActivity[i] < ACTIVITY_TICKS) v |= 1 << (2 + i);
             if (drives.getStackInSlot(i).getItem() instanceof DriveItem d) {
-                v |= (d.getTier().ordinal() + 1) << (8 + 2 * i);
+                v |= (d.getTier().ordinal() + 1) << (10 + 2 * i);
             }
         }
         return v;
@@ -343,7 +346,7 @@ public class ServerRackBlockEntity extends BlockEntity implements MenuProvider {
 
     /** @return -1 for an empty slot, otherwise the tier ordinal. */
     public int clientTier(int slot) {
-        return ((clientVisual >> (8 + 2 * slot)) & 3) - 1;
+        return ((clientVisual >> (10 + 2 * slot)) & 3) - 1;
     }
 
     @Override
@@ -372,7 +375,14 @@ public class ServerRackBlockEntity extends BlockEntity implements MenuProvider {
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
-        if (tag.contains("drives")) drives.deserializeNBT(registries, tag.getCompound("drives"));
+        if (tag.contains("drives")) {
+            // read into a scratch handler: deserializeNBT resizes to the saved "Size", which may be older/smaller
+            ItemStackHandler saved = new ItemStackHandler();
+            saved.deserializeNBT(registries, tag.getCompound("drives"));
+            for (int i = 0; i < SLOTS; i++) {
+                drives.setStackInSlot(i, i < saved.getSlots() ? saved.getStackInSlot(i) : ItemStack.EMPTY);
+            }
+        }
         if (tag.contains("temperature")) temperature = tag.getDouble("temperature");
         critical = tag.getBoolean("critical");
         // Sent by getUpdateTag; only present on the client.

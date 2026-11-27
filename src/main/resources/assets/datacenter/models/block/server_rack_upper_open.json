@@ -2,11 +2,13 @@
   "parent": "minecraft:block/block",
   "render_type": "minecraft:translucent",
   "textures": {
-    "particle": "datacenter:block/rack_side",
-    "side": "datacenter:block/rack_side",
+    "particle": "datacenter:block/rack_side_upper",
+    "side": "datacenter:block/rack_side_upper",
+    "front": "datacenter:block/rack_front_upper",
+    "back": "datacenter:block/rack_back_upper",
+    "glass": "datacenter:block/rack_glass_upper",
     "top": "datacenter:block/rack_top",
-    "front": "datacenter:block/rack_front",
-    "glass": "datacenter:block/rack_glass"
+    "bottom": "datacenter:block/rack_bottom"
   },
   "elements": [
     {
@@ -31,7 +33,7 @@
           "texture": "#front"
         },
         "south": {
-          "texture": "#side",
+          "texture": "#back",
           "cullface": "south"
         },
         "east": {
@@ -45,10 +47,6 @@
         "up": {
           "texture": "#top",
           "cullface": "up"
-        },
-        "down": {
-          "texture": "#top",
-          "cullface": "down"
         }
       }
     },
@@ -65,20 +63,34 @@
       ],
       "faces": {
         "east": {
+          "uv": [
+            15,
+            0,
+            16,
+            16
+          ],
           "texture": "#side",
           "cullface": "east"
         },
         "west": {
+          "uv": [
+            0,
+            0,
+            1,
+            16
+          ],
           "texture": "#side",
           "cullface": "west"
         },
         "up": {
           "texture": "#top",
-          "cullface": "up"
-        },
-        "down": {
-          "texture": "#top",
-          "cullface": "down"
+          "cullface": "up",
+          "uv": [
+            0,
+            0,
+            16,
+            1
+          ]
         }
       }
     },
@@ -122,15 +134,6 @@
           "texture": "#side"
         },
         "up": {
-          "uv": [
-            0,
-            0,
-            1,
-            15
-          ],
-          "texture": "#side"
-        },
-        "down": {
           "uv": [
             0,
             0,

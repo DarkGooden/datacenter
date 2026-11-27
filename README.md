@@ -14,7 +14,7 @@ Inspirado no Applied Energistics 2, mas com identidade própria: em vez de canai
 
 ## Funcionalidades (v0.1)
 
-- **Server Rack**: 4 baias para discos, porta de vidro que abre (agachar + usar), LEDs de atividade animados.
+- **Server Rack**: armário de servidores realista com 2 blocos de altura e 8 slots; cada disco aparece como um servidor 2U com LEDs por baia; porta de vidro fumado que abre (agachar + usar).
 - **Discos HDD / SSD / NVMe**: diferente capacidade, calor e consumo.
 - **Network Controller**: buffer de FE, descobre a rede, mostra o estado ao clicar.
 - **Storage Terminal**: grelha com pesquisa, scroll, contagens compactas (1.2K, 3M...).
