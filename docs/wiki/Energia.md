@@ -29,4 +29,4 @@ Se o buffer não tiver energia para o tick, a rede fica **offline**: o controlad
 
 ## Sem mods de energia?
 
-Na [configuração](Configuracao), põe `requireEnergy = false` e a rede funciona sem FE.
+Na [configuração](Configuracao.md), põe `requireEnergy = false` e a rede funciona sem FE.

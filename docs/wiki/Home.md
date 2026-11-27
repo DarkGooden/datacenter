@@ -8,20 +8,20 @@ Bem-vindo à wiki do **Datacenter**, um mod de armazenamento digital para Minecr
 
 | Página | Conteúdo |
 |---|---|
-| [Primeiros passos](Primeiros-Passos) | Montar a primeira rede, passo a passo |
-| [Blocos e itens](Blocos-e-Itens) | Tudo o que o mod adiciona |
-| [Calor e refrigeração](Calor-e-Refrigeracao) | Temperatura, limitação, modo hardcore |
-| [Energia](Energia) | Consumo de FE e como alimentar a rede |
-| [Receitas](Receitas) | Como fabricar cada bloco e item |
-| [Configuração](Configuracao) | Todas as opções e o que fazem |
+| [Primeiros passos](Primeiros-Passos.md) | Montar a primeira rede, passo a passo |
+| [Blocos e itens](Blocos-e-Itens.md) | Tudo o que o mod adiciona |
+| [Calor e refrigeração](Calor-e-Refrigeracao.md) | Temperatura, limitação, modo hardcore |
+| [Energia](Energia.md) | Consumo de FE e como alimentar a rede |
+| [Receitas](Receitas.md) | Como fabricar cada bloco e item |
+| [Configuração](Configuracao.md) | Todas as opções e o que fazem |
 
 ## Para quem desenvolve
 
 | Página | Conteúdo |
 |---|---|
-| [Arquitetura](Arquitetura) | Como o código está organizado e como a rede funciona |
-| [Desenvolvimento](Desenvolvimento) | Compilar, testar, gerar assets e screenshots |
-| [Roadmap](Roadmap) | O que vem a seguir |
+| [Arquitetura](Arquitetura.md) | Como o código está organizado e como a rede funciona |
+| [Desenvolvimento](Desenvolvimento.md) | Compilar, testar, gerar assets e screenshots |
+| [Roadmap](Roadmap.md) | O que vem a seguir |
 
 ## Estado atual
 

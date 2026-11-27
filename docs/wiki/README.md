@@ -1,0 +1,29 @@
+<!-- Índice da pasta: cópia de Home.md (gerada). Editar Home.md e copiar. -->
+# Datacenter — Wiki
+
+Bem-vindo à wiki do **Datacenter**, um mod de armazenamento digital para Minecraft **1.21.1 / NeoForge** onde constróis e geres um datacenter: racks, discos, fibra ótica, energia e refrigeração.
+
+![Datacenter](images/screenshots/shot_front_day.png)
+
+## Para jogadores
+
+| Página | Conteúdo |
+|---|---|
+| [Primeiros passos](Primeiros-Passos.md) | Montar a primeira rede, passo a passo |
+| [Blocos e itens](Blocos-e-Itens.md) | Tudo o que o mod adiciona |
+| [Calor e refrigeração](Calor-e-Refrigeracao.md) | Temperatura, limitação, modo hardcore |
+| [Energia](Energia.md) | Consumo de FE e como alimentar a rede |
+| [Receitas](Receitas.md) | Como fabricar cada bloco e item |
+| [Configuração](Configuracao.md) | Todas as opções e o que fazem |
+
+## Para quem desenvolve
+
+| Página | Conteúdo |
+|---|---|
+| [Arquitetura](Arquitetura.md) | Como o código está organizado e como a rede funciona |
+| [Desenvolvimento](Desenvolvimento.md) | Compilar, testar, gerar assets e screenshots |
+| [Roadmap](Roadmap.md) | O que vem a seguir |
+
+## Estado atual
+
+**Versão 0.1.0** — MVP jogável: armazenamento, terminal, energia, calor, ventoinhas, modo casual/hardcore.

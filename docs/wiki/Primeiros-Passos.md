@@ -48,6 +48,6 @@ A caixa de pesquisa filtra pelo nome. Em cima vês o espaço usado e tipos; em b
 
 ## 5. Arrefecer
 
-Cada disco aquece o rack. Põe **Cooling Fans** encostadas aos racks (qualquer lado). Ver [Calor e refrigeração](Calor-e-Refrigeracao).
+Cada disco aquece o rack. Põe **Cooling Fans** encostadas aos racks (qualquer lado). Ver [Calor e refrigeração](Calor-e-Refrigeracao.md).
 
 ![Racks com ventoinhas](images/screenshots/shot_close_day.png)

@@ -12,7 +12,7 @@ O coração do armazenamento. 4 baias para discos.
 - **LEDs** por disco: verde = online, a piscar = leitura/escrita, laranja = limitado, vermelho a piscar = crítico, vermelho escuro = sem rede.
 - **LED de estado** no canto superior direito: azul = ok.
 - **Porta de vidro**: agachar + usar com a mão vazia.
-- Gera calor conforme os discos instalados. Ver [Calor](Calor-e-Refrigeracao).
+- Gera calor conforme os discos instalados. Ver [Calor](Calor-e-Refrigeracao.md).
 - Partir o rack deixa cair os discos com os itens lá dentro.
 
 ![GUI do rack](images/screenshots/gui_rack.png)
@@ -25,7 +25,7 @@ Alimenta e gere a rede. Guarda FE (200K por defeito), procura racks e terminais 
 ### Storage Terminal
 <img src="images/items/terminal.png" width="96" align="right">
 
-Interface para ver, guardar e tirar itens da rede. Ver [Primeiros passos](Primeiros-Passos#4-usar-o-terminal) para os controlos.
+Interface para ver, guardar e tirar itens da rede. Ver [Primeiros passos](Primeiros-Passos.md#4-usar-o-terminal) para os controlos.
 
 ![Terminal](images/screenshots/gui_terminal.png)
 

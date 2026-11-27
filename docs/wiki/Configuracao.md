@@ -6,7 +6,7 @@ Ficheiro: `config/datacenter-common.toml`. Também editável no jogo em **Mods �
 
 | Opção | Padrão | Descrição |
 |---|---|---|
-| `difficulty` | `CASUAL` | `CASUAL`: sobreaquecimento só limita e desliga. `HARDCORE`: racks críticos corrompem discos. Ver [Calor](Calor-e-Refrigeracao). |
+| `difficulty` | `CASUAL` | `CASUAL`: sobreaquecimento só limita e desliga. `HARDCORE`: racks críticos corrompem discos. Ver [Calor](Calor-e-Refrigeracao.md). |
 
 ## `[energy]`
 
