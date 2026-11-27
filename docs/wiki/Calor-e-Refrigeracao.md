@@ -63,6 +63,8 @@ Em crítico o rack **desliga-se**: os itens ficam inacessíveis, deixa de gerar 
 ### HARDCORE
 Em crítico o rack **continua a funcionar** (e a aquecer). A cada segundo, cada disco tem 5% de probabilidade de **corromper**: perde 25–100% de um tipo de item aleatório. Sai fumo e ouve-se um chiado. Arrefece os teus racks!
 
+Proteções: servidores com **RAM ECC** não corrompem; servidores com **RAID 1** sincronizado reparam a falha de um disco (ver [Servidores e computação](Servidores-e-Computacao.md)).
+
 ## Dicas
 
 - Mistura discos: SSDs aquecem pouco, NVMe muito.

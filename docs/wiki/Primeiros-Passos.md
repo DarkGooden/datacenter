@@ -49,7 +49,7 @@ Clica no **Storage Terminal**:
 | Shift + clique no teu inventário | Guarda esse stack na rede |
 | Roda do rato | Scroll |
 
-A caixa de pesquisa filtra pelo nome. Em cima vês o espaço usado e tipos, e à direita os núcleos e a RAM da rede; em baixo à direita a energia. O botão **⚒** abre o [Autocrafting](Autocrafting.md).
+A caixa de pesquisa filtra pelo nome; `@mod` filtra pelo mod (ex.: `@minecraft ferro`). O botão **#/A/@** muda a ordenação (quantidade, nome, mod). Em cima vês o espaço usado e tipos, e à direita os núcleos e a RAM da rede; em baixo à direita a energia. O botão **⚒** abre o [Autocrafting](Autocrafting.md).
 
 ## 5. Arrefecer
 

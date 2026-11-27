@@ -62,6 +62,11 @@ Ecrã de parede do "centro de operações": liga-se à rede como um terminal e m
 
 Ver [Importação, exportação e máquinas](Importacao-e-Exportacao.md).
 
+### Tape Library (Biblioteca de Fitas)
+<img src="images/items/tape_library.png" width="96" align="right">
+
+**Arquivo frio**: guarda até 6 **cartuchos LTO** (1 048 576 itens e 255 tipos cada). Não aquece e gasta só 2 FE/t, mas o robô só move **4 itens por tick** (80/s) a ler ou escrever. A rede enche **primeiro os racks** e só escreve em fita quando eles estão cheios; ao tirar itens também tenta os racks primeiro. Os itens em fita aparecem no terminal como os outros. Os cartuchos não cabem nos servidores.
+
 ### Creative UPS
 <img src="images/items/creative_power.png" width="96" align="right">
 
@@ -75,6 +80,7 @@ Uma **UPS de torre** com LCD (bateria cheia + raio) e risca roxa de "criativo". 
 |---|---|---|---|---|---|
 | <img src="images/items/hdd_drive.png" width="48"> | **HDD** 3.5" | 8 192 itens | 32 | x1.0 | x1.0 |
 | <img src="images/items/ssd_drive.png" width="48"> | **SSD** 2.5" | 32 768 itens | 63 | x0.6 | x1.5 |
+| <img src="images/items/lto_tape.png" width="48"> | **Fita LTO** | 1 048 576 itens | 255 | x0 | x0 |
 | <img src="images/items/nvme_drive.png" width="48"> | **NVMe** M.2 | 131 072 itens | 63 | **x1.8** | x2.5 |
 
 - O conteúdo fica guardado no próprio item (podes transportar discos cheios).

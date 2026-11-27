@@ -16,6 +16,7 @@ CONTENTS = {
     "e": [("netherite_ingot", 64), ("ender_pearl", 512), ("blaze_rod", 900), ("obsidian", 2048), ("amethyst_shard", 1337)],
     "f": [("wheat", 3500), ("bread", 700), ("cooked_beef", 420), ("apple", 256)],
     "logs": [("oak_log", 16)],
+    "clay": [("clay_ball", 64)],
 }
 DRIVE = {"H": "hdd_drive", "S": "ssd_drive", "N": "nvme_drive"}
 
@@ -28,14 +29,14 @@ def item(slot, name, contents=None):
     return s + "}"
 
 
-def server(cpus=(), rams=(), drives=(), oc=False, gpu=None):
+def server(cpus=(), rams=(), drives=(), oc=False, gpu=None, raid=False):
     """drives: codes like 'H', 'Sa' (tier letter + optional contents key) or 'Hlogs'. gpu goes in the PCIe slot (8)."""
     items = [item(i, c) for i, c in enumerate(cpus)]
     if gpu:
         items.append(item(8, gpu))
     items += [item(2 + i, r) for i, r in enumerate(rams)]
     items += [item(6 + i, DRIVE[d[0]], d[1:] or None) for i, d in enumerate(drives)]
-    return f'{{Size:9,Items:[{",".join(items)}],overclock:{"1b" if oc else "0b"}}}'
+    return f'{{Size:9,Items:[{",".join(items)}],overclock:{"1b" if oc else "0b"},raid:{"1b" if raid else "0b"}}}'
 
 
 def rack(x, y, z, servers, open_=False, facing="north"):
@@ -60,6 +61,7 @@ test_rack = [
     server(cpus=["cpu_pro"], rams=["ram_64gb_ecc"], drives=["N"]),
     server(drives=["N"]),  # no CPU / RAM: must not boot
     server(cpus=["cpu_pro"], rams=["ram_16gb"], oc=True),  # overclocked: warms the rack (not to critical)
+    server(**basic, drives=["Hlogs", "H"], raid=True),  # RAID 1: the blank second drive must be rebuilt
 ]
 write("dctest/data/dctest/function/load.mcfunction", [
     "forceload add 0 0",
@@ -81,6 +83,10 @@ write("dctest/data/dctest/function/load.mcfunction", [
     # machine interface with a furnace: autocrafting smelts raw iron
     "setblock 1 100 3 datacenter:machine_interface",
     "setblock 1 100 4 minecraft:furnace",
+    "setblock 0 100 3 minecraft:blast_furnace",
+    # tape library with a cartridge of clay balls (archive), read back by a craft request
+    'setblock 6 100 0 datacenter:tape_library{tapes:{Size:6,Items:[{Slot:0,id:"datacenter:lto_tape",count:1,'
+    'components:{"datacenter:drive_contents":[{item:{id:"minecraft:clay_ball"},count:64L}]}}]}}',
     "say DCTEST_PLACED",
     "schedule function dctest:craft 60t",
     "schedule function dctest:smelt 160t",
@@ -88,6 +94,7 @@ write("dctest/data/dctest/function/load.mcfunction", [
 ])
 write("dctest/data/dctest/function/smelt.mcfunction", [
     "datacenter craft 1 100 0 minecraft:iron_ingot 2",
+    "datacenter craft 1 100 0 minecraft:clay 2",
     "say DCTEST_SMELT_REQUESTED",
 ])
 write("dctest/data/dctest/function/craft.mcfunction", [
@@ -105,6 +112,9 @@ write("dctest/data/dctest/function/check.mcfunction", [
     'execute unless data block 3 100 0 parts[0].Items[{Slot:6}].components."datacenter:drive_contents"[{item:{id:"minecraft:chest"}}] run say DCTEST_NO_CHEST',
     "execute if block 3 101 0 datacenter:server_rack[half=upper] run say DCTEST_RACK_UPPER",
     "execute unless data block 3 100 2 Items[0] run say DCTEST_IMPORT_OK",
+    'execute if data block 3 100 0 parts[4].Items[{Slot:7}].components."datacenter:drive_contents"[{item:{id:"minecraft:oak_log"}}] run say DCTEST_RAID_MIRROR',
+    'execute if data block 3 100 0 parts[].Items[].components."datacenter:drive_contents"[{item:{id:"minecraft:clay"}}] run say DCTEST_TAPE_READ',
+    'execute if data block 6 100 0 tapes.Items[0].components."datacenter:drive_contents"[{item:{id:"minecraft:clay_ball"},count:56L}] run say DCTEST_TAPE_CONSUMED',
     'execute if data block -1 100 2 Items[{id:"minecraft:cobblestone"}] run say DCTEST_EXPORT_OK',
     'execute if data block 3 100 0 parts[].Items[].components."datacenter:drive_contents"[{item:{id:"minecraft:iron_ingot"}}] run say DCTEST_SMELTED_IRON',
     'execute unless data block 3 100 0 parts[].Items[].components."datacenter:drive_contents"[{item:{id:"minecraft:iron_ingot"}}] run say DCTEST_NO_IRON',
@@ -114,7 +124,7 @@ write("dctest/data/dctest/function/check.mcfunction", [
 # ------------------------------------------------------------------ dcshow (screenshot scene)
 # heat per server: CPU 8n 0.006 + 2 RAM 0.002 + 2 HDD 0.012 = 0.020 -> 8 servers = 0.16 = passive + 2 coolers
 std = dict(cpus=["cpu_basic"], rams=["ram_64gb", "ram_64gb"])
-ecc = dict(cpus=["cpu_pro"], rams=["ram_64gb_ecc"] * 2, gpu="gpu_pro")
+ecc = dict(cpus=["cpu_pro"], rams=["ram_64gb_ecc"] * 2, gpu="gpu_pro", raid=True)
 scene_racks = [
     [server(**std, drives=["Ha", "H"]), server(**std, drives=["Hd", "H"]), server(**std, drives=["H", "H"]),
      server(**std, drives=["H"]), server(**std, drives=["H", "H"]), server(**std, drives=["H"]),
@@ -167,6 +177,10 @@ lines += [
     "setblock 14 201 4 datacenter:import_bus[facing=down]",
     "setblock 15 200 4 minecraft:barrel[facing=north]",
     'setblock 15 201 4 datacenter:export_bus[facing=down]{filter:{Items:[{Slot:0b,id:"minecraft:iron_ingot",count:1}]}}',
+    "setblock 16 201 4 datacenter:fiber_cable[west=true,down=true]",
+    'setblock 16 200 4 datacenter:tape_library[facing=north]{tapes:{Size:6,Items:[{Slot:0,id:"datacenter:lto_tape",count:1,'
+    'components:{"datacenter:drive_contents":[{item:{id:"minecraft:clay_ball"},count:20000L},{item:{id:"minecraft:bone"},count:9000L}]}},'
+    '{Slot:1,id:"datacenter:lto_tape",count:1},{Slot:2,id:"datacenter:lto_tape",count:1}]}}',
     "fill 11 200 5 11 202 5 minecraft:gray_concrete",
     "setblock 11 201 4 datacenter:noc_display[facing=north]",
     "fill 7 202 4 8 202 4 datacenter:fiber_cable[east=true,west=true]",

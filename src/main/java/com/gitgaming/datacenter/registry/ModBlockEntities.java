@@ -6,6 +6,7 @@ import com.gitgaming.datacenter.block.entity.CreativePowerBlockEntity;
 import com.gitgaming.datacenter.block.entity.IoBusBlockEntity;
 import com.gitgaming.datacenter.block.entity.NocDisplayBlockEntity;
 import com.gitgaming.datacenter.block.entity.ServerRackBlockEntity;
+import com.gitgaming.datacenter.block.entity.TapeLibraryBlockEntity;
 import com.gitgaming.datacenter.block.entity.TerminalBlockEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -39,6 +40,10 @@ public final class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<IoBusBlockEntity>> IO_BUS =
             BLOCK_ENTITIES.register("io_bus", () -> BlockEntityType.Builder
                     .of(IoBusBlockEntity::new, ModBlocks.IMPORT_BUS.get(), ModBlocks.EXPORT_BUS.get()).build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TapeLibraryBlockEntity>> TAPE_LIBRARY =
+            BLOCK_ENTITIES.register("tape_library", () -> BlockEntityType.Builder
+                    .of(TapeLibraryBlockEntity::new, ModBlocks.TAPE_LIBRARY.get()).build(null));
 
     private ModBlockEntities() {}
 }

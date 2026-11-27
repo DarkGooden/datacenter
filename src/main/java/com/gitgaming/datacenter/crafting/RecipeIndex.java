@@ -33,6 +33,9 @@ public final class RecipeIndex {
         for (RecipeHolder<CraftingRecipe> holder : manager.getAllRecipesFor(RecipeType.CRAFTING)) {
             add(holder, registries);
         }
+        // faster machines first: blast furnace (ores) and smoker (food) before the plain furnace
+        for (RecipeHolder<?> holder : manager.getAllRecipesFor(RecipeType.BLASTING)) add(holder, registries);
+        for (RecipeHolder<?> holder : manager.getAllRecipesFor(RecipeType.SMOKING)) add(holder, registries);
         for (RecipeHolder<SmeltingRecipe> holder : manager.getAllRecipesFor(RecipeType.SMELTING)) {
             add(holder, registries);
         }

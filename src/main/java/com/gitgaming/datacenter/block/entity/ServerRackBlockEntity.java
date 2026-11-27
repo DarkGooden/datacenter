@@ -11,6 +11,8 @@ import com.gitgaming.datacenter.menu.RackMenu;
 import com.gitgaming.datacenter.registry.ModBlockEntities;
 import com.gitgaming.datacenter.registry.ModComponents;
 import com.gitgaming.datacenter.storage.DriveContents;
+import com.gitgaming.datacenter.storage.DriveTier;
+import com.gitgaming.datacenter.storage.StorageProvider;
 import com.gitgaming.datacenter.storage.ItemKey;
 import com.gitgaming.datacenter.storage.ServerParts;
 import com.gitgaming.datacenter.storage.StoredStack;
@@ -55,7 +57,7 @@ import java.util.Map;
  * The parts live here (one handler per slot) while a server is mounted, and are packed into the server item's
  * {@link ServerParts} component whenever it leaves the rack (see {@link ServerBayHandler}).
  */
-public class ServerRackBlockEntity extends BlockEntity implements MenuProvider {
+public class ServerRackBlockEntity extends BlockEntity implements MenuProvider, StorageProvider {
     public static final int SLOTS = 8;
     public static final double AMBIENT = 20.0;
     /** Ticks a rack stays linked after the controller last reported in. */
@@ -70,6 +72,10 @@ public class ServerRackBlockEntity extends BlockEntity implements MenuProvider {
     private final ServerBayHandler servers = new ServerBayHandler();
     private final ItemStackHandler[] parts = new ItemStackHandler[SLOTS];
     private final boolean[] overclock = new boolean[SLOTS];
+    /** RAID 1: bay 2 mirrors bay 1. */
+    private final boolean[] raid = new boolean[SLOTS];
+    /** RAID 1 mirror holds the same data as the primary (checked every second). */
+    private final boolean[] mirrorSynced = new boolean[SLOTS];
     private double temperature = AMBIENT;
     private boolean critical;
     @Nullable
@@ -121,7 +127,7 @@ public class ServerRackBlockEntity extends BlockEntity implements MenuProvider {
             public boolean isItemValid(int slot, ItemStack stack) {
                 if (slot < ServerParts.RAM0) return stack.getItem() instanceof CpuItem;
                 if (slot < ServerParts.DRIVE0) return stack.getItem() instanceof RamItem;
-                if (slot < ServerParts.GPU0) return stack.getItem() instanceof DriveItem;
+                if (slot < ServerParts.GPU0) return stack.getItem() instanceof DriveItem d && d.getTier() != DriveTier.TAPE;
                 return stack.getItem() instanceof GpuItem;
             }
 
@@ -169,6 +175,8 @@ public class ServerRackBlockEntity extends BlockEntity implements MenuProvider {
                 ServerParts p = ServerItem.parts(stack);
                 for (int i = 0; i < ServerParts.SIZE; i++) parts[slot].setStackInSlot(i, p.get(i).copy());
                 overclock[slot] = p.overclock();
+                raid[slot] = p.raid();
+                mirrorSynced[slot] = false;
                 bare.remove(ModComponents.SERVER_PARTS.get());
             }
             super.setStackInSlot(slot, bare);
@@ -201,7 +209,7 @@ public class ServerRackBlockEntity extends BlockEntity implements MenuProvider {
             ItemStack out = chassis.copy();
             List<ItemStack> list = new ArrayList<>(ServerParts.SIZE);
             for (int i = 0; i < ServerParts.SIZE; i++) list.add(parts[slot].getStackInSlot(i).copy());
-            out.set(ModComponents.SERVER_PARTS.get(), new ServerParts(list, overclock[slot]));
+            out.set(ModComponents.SERVER_PARTS.get(), new ServerParts(list, overclock[slot], raid[slot]));
             return out;
         }
     }
@@ -209,6 +217,8 @@ public class ServerRackBlockEntity extends BlockEntity implements MenuProvider {
     private void clearParts(int slot) {
         for (int i = 0; i < ServerParts.SIZE; i++) parts[slot].setStackInSlot(i, ItemStack.EMPTY);
         overclock[slot] = false;
+        raid[slot] = false;
+        mirrorSynced[slot] = false;
     }
 
     public ServerBayHandler getServers() {
@@ -231,6 +241,92 @@ public class ServerRackBlockEntity extends BlockEntity implements MenuProvider {
         if (!hasServer(slot)) return;
         overclock[slot] = !overclock[slot];
         setChanged();
+    }
+
+    public boolean isRaid(int slot) {
+        return raid[slot];
+    }
+
+    public boolean isRaidSynced(int slot) {
+        return raid[slot] && mirrorSynced[slot];
+    }
+
+    /**
+     * Turns RAID 1 on or off. Turning it on needs two drives of the same tier, the second one empty (or already
+     * identical): the first drive is copied onto it.
+     *
+     * @return false if RAID could not be enabled
+     */
+    public boolean toggleRaid(int slot) {
+        if (!hasServer(slot)) return false;
+        if (raid[slot]) {
+            raid[slot] = false;
+            mirrorSynced[slot] = false;
+            setChanged();
+            return true;
+        }
+        ItemStack a = bay(slot, 0), b = bay(slot, 1);
+        if (!(a.getItem() instanceof DriveItem da) || !(b.getItem() instanceof DriveItem db) || da.getTier() != db.getTier()) {
+            return false;
+        }
+        DriveContents ca = DriveItem.contents(a), cb = DriveItem.contents(b);
+        if (cb.types() > 0 && !cb.equals(ca)) return false;
+        b.set(ModComponents.DRIVE_CONTENTS.get(), ca);
+        raid[slot] = true;
+        mirrorSynced[slot] = true;
+        setChanged();
+        return true;
+    }
+
+    private ItemStack bay(int slot, int b) {
+        return parts[slot].getStackInSlot(ServerParts.DRIVE0 + b);
+    }
+
+    /** RAID 1: the drive that serves data (bay 1, or bay 2 when bay 1 is missing). */
+    private ItemStack primary(int slot) {
+        ItemStack a = bay(slot, 0);
+        if (a.getItem() instanceof DriveItem) return a;
+        ItemStack b = bay(slot, 1);
+        return b.getItem() instanceof DriveItem ? b : ItemStack.EMPTY;
+    }
+
+    /** RAID 1: copies the primary's data onto the mirror after a write. */
+    private void syncMirror(int slot) {
+        if (!raid[slot] || !mirrorSynced[slot]) return;
+        ItemStack a = bay(slot, 0), b = bay(slot, 1);
+        if (a.getItem() instanceof DriveItem && b.getItem() instanceof DriveItem) {
+            b.set(ModComponents.DRIVE_CONTENTS.get(), DriveItem.contents(a));
+        }
+    }
+
+    /**
+     * Once a second: checks every RAID 1 array. A blank replacement drive of the same tier is rebuilt from the
+     * primary; a missing or different drive leaves the array degraded (data still served from the primary).
+     */
+    private void checkRaid(Level level) {
+        for (int s = 0; s < SLOTS; s++) {
+            if (!raid[s]) {
+                mirrorSynced[s] = false;
+                continue;
+            }
+            ItemStack a = bay(s, 0), b = bay(s, 1);
+            boolean was = mirrorSynced[s];
+            if (a.getItem() instanceof DriveItem da && b.getItem() instanceof DriveItem db && da.getTier() == db.getTier()) {
+                DriveContents ca = DriveItem.contents(a), cb = DriveItem.contents(b);
+                if (cb.equals(ca)) {
+                    mirrorSynced[s] = true;
+                } else if (cb.types() == 0) {
+                    b.set(ModComponents.DRIVE_CONTENTS.get(), ca);
+                    mirrorSynced[s] = true;
+                    level.playSound(null, worldPosition, SoundEvents.BEACON_POWER_SELECT, SoundSource.BLOCKS, 0.5f, 1.6f);
+                } else {
+                    mirrorSynced[s] = false;
+                }
+            } else {
+                mirrorSynced[s] = false;
+            }
+            if (was != mirrorSynced[s]) setChanged();
+        }
     }
 
     public ContainerData getData() {
@@ -284,6 +380,11 @@ public class ServerRackBlockEntity extends BlockEntity implements MenuProvider {
         List<ItemStack> out = new ArrayList<>();
         for (int s = 0; s < SLOTS; s++) {
             if (!isBooted(s)) continue;
+            if (raid[s]) {
+                ItemStack p = primary(s);
+                if (!p.isEmpty()) out.add(p);
+                continue;
+            }
             for (int b = 0; b < ServerParts.DRIVES; b++) {
                 ItemStack d = parts[s].getStackInSlot(ServerParts.DRIVE0 + b);
                 if (d.getItem() instanceof DriveItem) out.add(d);
@@ -340,7 +441,10 @@ public class ServerRackBlockEntity extends BlockEntity implements MenuProvider {
 
     private void tickServer(Level level) {
         long now = level.getGameTime();
-        if (now % 20 == 0) fanCount = countFans(level);
+        if (now % 20 == 0) {
+            fanCount = countFans(level);
+            checkRaid(level);
+        }
 
         boolean powered = isPowered(now);
         boolean hardcore = Config.hardcore();
@@ -391,6 +495,18 @@ public class ServerRackBlockEntity extends BlockEntity implements MenuProvider {
         boolean any = false;
         for (int s = 0; s < SLOTS; s++) {
             if (!isBooted(s) || serverEcc(s)) continue; // ECC memory protects the server's data
+            if (isRaidSynced(s)) {
+                // RAID 1: a single failed drive is rebuilt from its mirror; only a double failure loses data
+                boolean hitA = level.random.nextDouble() < chance, hitB = level.random.nextDouble() < chance;
+                if (hitA && hitB && DriveItem.corrupt(bay(s, 0), level.random)) {
+                    syncMirror(s);
+                    any = true;
+                    lastActivity[s] = level.getGameTime();
+                } else if (hitA || hitB) {
+                    level.playSound(null, worldPosition, SoundEvents.BEACON_POWER_SELECT, SoundSource.BLOCKS, 0.5f, 1.6f);
+                }
+                continue;
+            }
             for (int b = 0; b < ServerParts.DRIVES; b++) {
                 ItemStack drive = parts[s].getStackInSlot(ServerParts.DRIVE0 + b);
                 if (drive.getItem() instanceof DriveItem && level.random.nextDouble() < chance
@@ -495,6 +611,11 @@ public class ServerRackBlockEntity extends BlockEntity implements MenuProvider {
     private void forEachOnlineDrive(DriveVisitor v) {
         for (int s = 0; s < SLOTS; s++) {
             if (!isBooted(s)) continue;
+            if (raid[s]) {
+                ItemStack p = primary(s);
+                if (!p.isEmpty() && v.visit(s, p)) return;
+                continue;
+            }
             for (int b = 0; b < ServerParts.DRIVES; b++) {
                 ItemStack d = parts[s].getStackInSlot(ServerParts.DRIVE0 + b);
                 if (d.getItem() instanceof DriveItem && v.visit(s, d)) return;
@@ -512,7 +633,10 @@ public class ServerRackBlockEntity extends BlockEntity implements MenuProvider {
         forEachOnlineDrive((s, drive) -> {
             if (existingOnly != DriveItem.contains(drive, template)) return false;
             long n = DriveItem.insert(drive, template, amount - done[0], simulate);
-            if (n > 0 && !simulate) markActivity(s, cached);
+            if (n > 0 && !simulate) {
+                markActivity(s, cached);
+                syncMirror(s);
+            }
             done[0] += n;
             return done[0] >= amount;
         });
@@ -525,7 +649,10 @@ public class ServerRackBlockEntity extends BlockEntity implements MenuProvider {
         long[] done = {0};
         forEachOnlineDrive((s, drive) -> {
             long n = DriveItem.extract(drive, template, amount - done[0], simulate);
-            if (n > 0 && !simulate) markActivity(s, cached);
+            if (n > 0 && !simulate) {
+                markActivity(s, cached);
+                syncMirror(s);
+            }
             done[0] += n;
             return done[0] >= amount;
         });
@@ -663,6 +790,8 @@ public class ServerRackBlockEntity extends BlockEntity implements MenuProvider {
         for (int i = 0; i < SLOTS; i++) {
             CompoundTag p = parts[i].serializeNBT(registries);
             p.putBoolean("overclock", overclock[i]);
+            p.putBoolean("raid", raid[i]);
+            p.putBoolean("synced", mirrorSynced[i]);
             list.add(p);
         }
         tag.put("parts", list);
@@ -693,6 +822,8 @@ public class ServerRackBlockEntity extends BlockEntity implements MenuProvider {
                     parts[i].setStackInSlot(k, k < saved.getSlots() ? saved.getStackInSlot(k) : ItemStack.EMPTY);
                 }
                 overclock[i] = p.getBoolean("overclock");
+                raid[i] = p.getBoolean("raid");
+                mirrorSynced[i] = p.getBoolean("synced");
             }
         }
         if (tag.contains("temperature")) temperature = tag.getDouble("temperature");

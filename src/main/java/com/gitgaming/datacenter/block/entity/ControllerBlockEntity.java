@@ -12,6 +12,7 @@ import com.gitgaming.datacenter.storage.ItemKey;
 import com.gitgaming.datacenter.storage.NetworkEnergyStorage;
 import com.gitgaming.datacenter.storage.NetworkNode;
 import com.gitgaming.datacenter.storage.NetworkStats;
+import com.gitgaming.datacenter.storage.StorageProvider;
 import com.gitgaming.datacenter.storage.StoredStack;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -71,6 +72,7 @@ public class ControllerBlockEntity extends BlockEntity {
     private final List<BlockPos> terminals = new ArrayList<>();
     private final List<BlockPos> displays = new ArrayList<>();
     private final List<BlockPos> buses = new ArrayList<>();
+    private final List<BlockPos> libraries = new ArrayList<>();
     private final List<BlockPos> furnaces = new ArrayList<>();
     private boolean online;
     private boolean conflict;
@@ -132,6 +134,8 @@ public class ControllerBlockEntity extends BlockEntity {
         List<ServerRackBlockEntity> rs = rackEntities();
         long usage = Config.CONTROLLER_IDLE.get();
         for (ServerRackBlockEntity rack : rs) usage += Config.RACK_IDLE.get() + rack.serverPower();
+        List<TapeLibraryBlockEntity> libs = libraryEntities();
+        usage += (long) libs.size() * Config.TAPE_USAGE.get();
         lastUsage = usage;
 
         boolean powered;
@@ -141,6 +145,7 @@ public class ControllerBlockEntity extends BlockEntity {
         online = powered;
 
         for (ServerRackBlockEntity rack : rs) rack.link(worldPosition, now, powered);
+        for (TapeLibraryBlockEntity lib : libs) lib.link(worldPosition, now, powered);
         for (BlockPos p : terminals) {
             if (level.getBlockEntity(p) instanceof TerminalBlockEntity t) t.link(worldPosition, now);
         }
@@ -185,6 +190,7 @@ public class ControllerBlockEntity extends BlockEntity {
         displays.clear();
         buses.clear();
         furnaces.clear();
+        libraries.clear();
         conflict = false;
         Set<BlockPos> visited = new HashSet<>();
         ArrayDeque<BlockPos> queue = new ArrayDeque<>();
@@ -207,15 +213,32 @@ public class ControllerBlockEntity extends BlockEntity {
                 else if (be instanceof TerminalBlockEntity) terminals.add(next);
                 else if (be instanceof NocDisplayBlockEntity) displays.add(next);
                 else if (be instanceof IoBusBlockEntity) buses.add(next);
+                else if (be instanceof TapeLibraryBlockEntity) libraries.add(next);
                 if (s.getBlock() instanceof MachineInterfaceBlock) {
                     for (Direction md : Direction.values()) {
                         BlockPos mp = next.relative(md);
-                        if (!furnaces.contains(mp) && level.getBlockEntity(mp) instanceof FurnaceBlockEntity) furnaces.add(mp);
+                        if (!furnaces.contains(mp) && level.getBlockEntity(mp) instanceof AbstractFurnaceBlockEntity) furnaces.add(mp);
                     }
                 }
                 queue.add(next);
             }
         }
+    }
+
+    private List<TapeLibraryBlockEntity> libraryEntities() {
+        List<TapeLibraryBlockEntity> list = new ArrayList<>(libraries.size());
+        if (level == null) return list;
+        for (BlockPos p : libraries) {
+            if (level.getBlockEntity(p) instanceof TapeLibraryBlockEntity t) list.add(t);
+        }
+        return list;
+    }
+
+    /** Hot storage (racks) first, then cold storage (tape libraries). */
+    private List<StorageProvider> providers() {
+        List<StorageProvider> list = new ArrayList<>(rackEntities());
+        list.addAll(libraryEntities());
+        return list;
     }
 
     private List<ServerRackBlockEntity> rackEntities() {
@@ -322,12 +345,14 @@ public class ControllerBlockEntity extends BlockEntity {
         if (!online || stack.isEmpty() || amount <= 0) return 0;
         boolean cached = !simulate && touchCache(stack);
         if (!canPay(operationCost(cached))) return 0;
-        List<ServerRackBlockEntity> rs = rackEntities();
         long done = 0;
-        for (int pass = 0; pass < 2 && done < amount; pass++) {
-            for (ServerRackBlockEntity rack : rs) {
-                done += rack.insert(stack, amount - done, simulate, pass == 0, cached);
-                if (done >= amount) break;
+        List<List<? extends StorageProvider>> tiers = List.of(rackEntities(), libraryEntities());
+        for (List<? extends StorageProvider> tier : tiers) {
+            for (int pass = 0; pass < 2 && done < amount; pass++) {
+                for (StorageProvider p : tier) {
+                    done += p.insert(stack, amount - done, simulate, pass == 0, cached);
+                    if (done >= amount) break;
+                }
             }
         }
         if (done > 0 && !simulate) pay(operationCost(cached));
@@ -339,8 +364,8 @@ public class ControllerBlockEntity extends BlockEntity {
         boolean cached = !simulate && touchCache(template);
         if (!canPay(operationCost(cached))) return 0;
         long done = 0;
-        for (ServerRackBlockEntity rack : rackEntities()) {
-            done += rack.extract(template, amount - done, simulate, cached);
+        for (StorageProvider p : providers()) {
+            done += p.extract(template, amount - done, simulate, cached);
             if (done >= amount) break;
         }
         if (done > 0 && !simulate) pay(operationCost(cached));
@@ -350,14 +375,14 @@ public class ControllerBlockEntity extends BlockEntity {
     public long count(ItemStack template) {
         if (!online) return 0;
         long total = 0;
-        for (ServerRackBlockEntity rack : rackEntities()) total += rack.count(template);
+        for (StorageProvider p : providers()) total += p.count(template);
         return total;
     }
 
     private Map<ItemKey, Long> merged() {
         Map<ItemKey, Long> merged = new LinkedHashMap<>();
         if (!online) return merged;
-        for (ServerRackBlockEntity rack : rackEntities()) rack.collect(merged);
+        for (StorageProvider p : providers()) p.collect(merged);
         return merged;
     }
 
@@ -373,6 +398,13 @@ public class ControllerBlockEntity extends BlockEntity {
         int types = 0, maxTypes = 0;
         double maxTemp = ServerRackBlockEntity.AMBIENT;
         List<ServerRackBlockEntity> rs = rackEntities();
+        for (TapeLibraryBlockEntity lib : libraryEntities()) {
+            long[] info = lib.capacityInfo();
+            used += info[0];
+            capacity += info[1];
+            types += (int) info[2];
+            maxTypes += (int) info[3];
+        }
         for (ServerRackBlockEntity rack : rs) {
             long[] info = rack.capacityInfo();
             used += info[0];
@@ -406,8 +438,10 @@ public class ControllerBlockEntity extends BlockEntity {
         }
         Map<Item, Long> available = new HashMap<>();
         merged().forEach((k, c) -> available.merge(k.stack().getItem(), c, Long::sum));
+        java.util.Set<RecipeType<?>> machines = new java.util.HashSet<>();
+        for (AbstractFurnaceBlockEntity f : furnaceEntities(level)) machines.add(machineType(f));
         CraftingPlanner.Plan plan = CraftingPlanner.plan(index, level.registryAccess(), available, target.getItem(), amount,
-                !furnaces.isEmpty());
+                machines);
         if (!plan.missing().isEmpty()) {
             MutableComponent list = Component.empty();
             int n = 0;
@@ -518,9 +552,16 @@ public class ControllerBlockEntity extends BlockEntity {
     private List<AbstractFurnaceBlockEntity> furnaceEntities(Level level) {
         List<AbstractFurnaceBlockEntity> list = new ArrayList<>();
         for (BlockPos p : furnaces) {
-            if (level.getBlockEntity(p) instanceof FurnaceBlockEntity f) list.add(f);
+            if (level.getBlockEntity(p) instanceof AbstractFurnaceBlockEntity f) list.add(f);
         }
         return list;
+    }
+
+    /** The recipe type a furnace-like block cooks: furnace, blast furnace or smoker. */
+    public static RecipeType<?> machineType(AbstractFurnaceBlockEntity f) {
+        if (f instanceof net.minecraft.world.level.block.entity.BlastFurnaceBlockEntity) return RecipeType.BLASTING;
+        if (f instanceof net.minecraft.world.level.block.entity.SmokerBlockEntity) return RecipeType.SMOKING;
+        return RecipeType.SMELTING;
     }
 
     public int furnaceCount() {
@@ -532,7 +573,8 @@ public class ControllerBlockEntity extends BlockEntity {
      * (and fuel when a furnace has none) until every remaining run is in a furnace.
      */
     private void smeltTick(Level level, CraftJob job, AbstractCookingRecipe recipe) {
-        List<AbstractFurnaceBlockEntity> fs = furnaceEntities(level);
+        List<AbstractFurnaceBlockEntity> fs = new ArrayList<>(furnaceEntities(level));
+        fs.removeIf(f -> machineType(f) != recipe.getType());
         if (fs.isEmpty()) {
             stallReason = "no furnace";
             job.setWaiting(true);

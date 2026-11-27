@@ -32,6 +32,10 @@ public class TerminalScreen extends AbstractContainerScreen<TerminalMenu> {
     private static final int SCROLL_X = 174, SCROLL_W = 12, SCROLL_H = ROWS * 18, THUMB_H = 15;
     private static final int TAB_X = 94, TAB_Y = 4, TAB_W = 14, TAB_H = 13;
     private static final int CANCEL_W = 10, MESSAGE_TICKS = 120;
+    private static final int SORT_X = 110;
+    /** 0 = by amount, 1 = by name, 2 = by mod. Kept while the game runs. */
+    private static int sortMode;
+    private static final String[] SORT_ICONS = {"#", "A", "@"};
 
     private EditBox search;
     private int scroll;
@@ -52,7 +56,7 @@ public class TerminalScreen extends AbstractContainerScreen<TerminalMenu> {
     @Override
     protected void init() {
         super.init();
-        search = new EditBox(font, leftPos + 112, topPos + 5, 74, 12, Component.translatable("gui.datacenter.search"));
+        search = new EditBox(font, leftPos + 128, topPos + 5, 58, 12, Component.translatable("gui.datacenter.search"));
         search.setMaxLength(64);
         search.setHint(Component.translatable("gui.datacenter.search").withStyle(ChatFormatting.DARK_GRAY));
         addRenderableWidget(search);
@@ -67,24 +71,49 @@ public class TerminalScreen extends AbstractContainerScreen<TerminalMenu> {
         lastQuery = query;
         String q = query.toLowerCase(Locale.ROOT).trim();
         List<StoredStack> list = new ArrayList<>();
+        // "@mod" tokens filter by namespace, the rest by name
+        StringBuilder nameQuery = new StringBuilder();
+        List<String> mods = new ArrayList<>();
+        for (String token : q.split("\\s+")) {
+            if (token.startsWith("@")) {
+                if (token.length() > 1) mods.add(token.substring(1));
+            } else if (!token.isEmpty()) {
+                if (nameQuery.length() > 0) nameQuery.append(' ');
+                nameQuery.append(token);
+            }
+        }
+        q = nameQuery.toString();
         if (craftMode) {
             if (minecraft != null && minecraft.level != null) {
                 RecipeIndex index = RecipeIndex.of(minecraft.level.getRecipeManager(), minecraft.level.registryAccess());
                 for (ItemStack out : index.craftables()) {
-                    if (q.isEmpty() || out.getHoverName().getString().toLowerCase(Locale.ROOT).contains(q)) {
+                    if (matches(out, q, mods)) {
                         list.add(new StoredStack(out, out.getCount()));
                     }
                 }
             }
         } else {
             for (StoredStack e : menu.getEntries()) {
-                if (q.isEmpty() || e.template().getHoverName().getString().toLowerCase(Locale.ROOT).contains(q)) list.add(e);
+                if (matches(e.template(), q, mods)) list.add(e);
             }
-            list.sort(Comparator.comparingLong(StoredStack::count).reversed()
-                    .thenComparing(e -> e.template().getHoverName().getString()));
+            Comparator<StoredStack> byName = Comparator.comparing(e -> e.template().getHoverName().getString());
+            list.sort(switch (sortMode) {
+                case 1 -> byName;
+                case 2 -> Comparator.<StoredStack, String>comparing(e -> modOf(e.template())).thenComparing(byName);
+                default -> Comparator.comparingLong(StoredStack::count).reversed().thenComparing(byName);
+            });
         }
         view = list;
         scroll = Mth.clamp(scroll, 0, maxScroll());
+    }
+
+    private static String modOf(ItemStack stack) {
+        return net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).getNamespace();
+    }
+
+    private static boolean matches(ItemStack stack, String name, List<String> mods) {
+        for (String m : mods) if (!modOf(stack).contains(m)) return false;
+        return name.isEmpty() || stack.getHoverName().getString().toLowerCase(Locale.ROOT).contains(name);
     }
 
     private int maxScroll() {
@@ -125,6 +154,8 @@ public class TerminalScreen extends AbstractContainerScreen<TerminalMenu> {
             g.renderComponentTooltip(font, lines, mouseX, mouseY);
         } else if (overTab(mouseX, mouseY)) {
             g.renderTooltip(font, Component.translatable(craftMode ? "gui.datacenter.tab.storage" : "gui.datacenter.tab.craft"), mouseX, mouseY);
+        } else if (overSort(mouseX, mouseY)) {
+            g.renderTooltip(font, Component.translatable("gui.datacenter.sort." + sortMode), mouseX, mouseY);
         } else if (overCancel(mouseX, mouseY)) {
             g.renderTooltip(font, Component.translatable("gui.datacenter.craft.cancel"), mouseX, mouseY);
         } else {
@@ -138,6 +169,10 @@ public class TerminalScreen extends AbstractContainerScreen<TerminalMenu> {
         GuiDraw.panel(g, x, y, imageWidth, imageHeight);
         GuiDraw.button(g, x + TAB_X, y + TAB_Y, TAB_W, TAB_H, overTab(mouseX, mouseY) || craftMode);
         g.drawCenteredString(font, craftMode ? "▤" : "⚒", x + TAB_X + TAB_W / 2, y + TAB_Y + 3, craftMode ? GuiDraw.ACCENT : GuiDraw.TEXT);
+        if (!craftMode) {
+            GuiDraw.button(g, x + SORT_X, y + TAB_Y, TAB_W, TAB_H, overSort(mouseX, mouseY));
+            g.drawCenteredString(font, SORT_ICONS[sortMode], x + SORT_X + TAB_W / 2, y + TAB_Y + 3, GuiDraw.TEXT);
+        }
         if (showCancel()) {
             int cx = x + cancelX();
             GuiDraw.button(g, cx, y + 17, CANCEL_W, 11, overCancel(mouseX, mouseY));
@@ -253,6 +288,12 @@ public class TerminalScreen extends AbstractContainerScreen<TerminalMenu> {
         return rx >= 0 && rx < TAB_W && ry >= 0 && ry < TAB_H;
     }
 
+    private boolean overSort(double mx, double my) {
+        if (craftMode) return false;
+        double rx = mx - (leftPos + SORT_X), ry = my - (topPos + TAB_Y);
+        return rx >= 0 && rx < TAB_W && ry >= 0 && ry < TAB_H;
+    }
+
     private boolean showCancel() {
         return craftMode && menu.getStats().jobs() > 0;
     }
@@ -273,6 +314,11 @@ public class TerminalScreen extends AbstractContainerScreen<TerminalMenu> {
             craftMode = !craftMode;
             seenRevision = -1;
             scroll = 0;
+            return true;
+        }
+        if (button == 0 && overSort(mx, my)) {
+            sortMode = (sortMode + 1) % SORT_ICONS.length;
+            seenRevision = -1;
             return true;
         }
         if (button == 0 && overCancel(mx, my)) {

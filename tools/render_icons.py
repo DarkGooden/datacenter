@@ -238,6 +238,9 @@ def main():
         ("gpu_pro", "Pro GPU", flat_item("gpu_pro")),
         ("import_bus", "Import Module", bus_icon("import_bus_front")),
         ("export_bus", "Export Module", bus_icon("export_bus_front")),
+        ("tape_library", "Tape Library", iso_block(tex("block", "rack_top"), tex("block", "tape_library_front"),
+                                                   tex("block", "tape_library_side"))),
+        ("lto_tape", "LTO Tape", flat_item("lto_tape")),
         ("machine_interface", "Machine Interface", iso_block(tex("block", "cooler_top"), tex("block", "machine_interface_front"),
                                                              tex("block", "machine_interface_side"))),
     ]
@@ -257,7 +260,7 @@ def main():
     except OSError:
         font = title = ImageFont.load_default()
     d.rectangle([0, 0, gallery.width, 3], fill=(47, 212, 255, 255))
-    d.text((16, 12), "Datacenter v0.3 — blocks & items", font=title, fill=(227, 232, 238, 255))
+    d.text((16, 12), "Datacenter v0.4 — blocks & items", font=title, fill=(227, 232, 238, 255))
     for i, (key, label, img) in enumerate(entries):
         x, y = (i % cols) * cell_w, (i // cols) * cell_h + 50
         d.rounded_rectangle([x + 8, y + 4, x + cell_w - 8, y + cell_h - 8], 10, fill=(16, 20, 25, 255))

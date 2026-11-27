@@ -725,6 +725,63 @@ def tex_machine_side():
 
 
 
+def tex_tape_front():
+    """Tape library: window onto rows of LTO cartridges with a robot gripper, I/O station and status panel."""
+    img = Image.new("RGBA", (32, 32))
+    grain(img, (0, 0, 31, 31), R_BLACK, 2, 150)
+    d = ImageDraw.Draw(img)
+    d.rectangle([0, 0, 31, 31], outline=rgba(R_EDGE))
+    d.rectangle([2, 2, 29, 21], fill=rgba((14, 18, 24)))  # window
+    labels = [(230, 230, 230), (90, 150, 230), (230, 230, 230), (110, 200, 120), (230, 230, 230), (230, 190, 60)]
+    r = random.Random(151)
+    for row in range(3):
+        y = 4 + row * 6
+        for i in range(8):
+            x = 3 + i * 3
+            if r.random() < 0.85:
+                d.rectangle([x, y, x + 1, y + 3], fill=rgba((48, 50, 56)))
+                img.putpixel((x, y), rgba(labels[(i + row) % len(labels)]))
+                img.putpixel((x + 1, y), rgba(labels[(i + row) % len(labels)]))
+    d.line([2, 10, 29, 10], fill=rgba((150, 155, 162)))  # robot rail
+    d.rectangle([18, 9, 20, 12], fill=rgba((200, 160, 60)))  # gripper
+    for x in range(3, 29, 6):  # glass reflections
+        img.putpixel((x, 3), (200, 225, 245, 255))
+    d.rectangle([3, 24, 12, 28], fill=rgba((40, 42, 47)))  # I/O station
+    d.line([4, 26, 11, 26], fill=rgba(R_HOLE))
+    d.rectangle([17, 24, 27, 27], fill=rgba((18, 40, 70)))  # LCD
+    d.line([18, 25, 24, 25], fill=rgba((90, 220, 255)))
+    img.putpixel((28, 29), rgba((64, 255, 96)))
+    img.putpixel((26, 29), rgba((47, 140, 255)))
+    return img
+
+
+def tex_tape_side():
+    img = Image.new("RGBA", (32, 32))
+    grain(img, (0, 0, 31, 31), R_PANEL, 2, 152)
+    d = ImageDraw.Draw(img)
+    d.rectangle([0, 0, 31, 31], outline=rgba(R_EDGE))
+    for y in range(4, 28, 2):
+        for x in range(5 + (y // 2) % 2, 27, 2):
+            img.putpixel((x, y), rgba(R_HOLE))
+    return img
+
+
+def tex_lto():
+    """LTO cartridge: dark grey shell, barcode label, blue write-protect tab."""
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.rectangle([1, 2, 14, 13], fill=rgba((52, 55, 61)), outline=rgba((24, 26, 30)))
+    d.rectangle([3, 4, 12, 7], fill=rgba((235, 236, 238)))
+    for x in range(4, 12):
+        if x % 2 == 0 or x == 7:
+            d.line([x, 5, x, 6], fill=rgba((20, 20, 22)))
+    d.rectangle([3, 10, 5, 11], fill=rgba((47, 120, 230)))  # write-protect tab
+    d.line([8, 11, 12, 11], fill=rgba((30, 32, 36)))
+    img.putpixel((13, 3), rgba((90, 94, 100)))
+    return img
+
+
+
 def tex_circuit():
     img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
@@ -770,6 +827,9 @@ def textures():
     save(tex_ups_side(), "block", "ups_side")
     save(tex_hdd(), "item", "hdd_drive")
     save(tex_server_item(), "item", "server")
+    save(tex_lto(), "item", "lto_tape")
+    save(tex_tape_front(), "block", "tape_library_front")
+    save(tex_tape_side(), "block", "tape_library_side")
     save(tex_gpu((60, 220, 110)), "item", "gpu_basic")
     save(tex_gpu((220, 50, 60)), "item", "gpu_pro")
     save(tex_io_body(), "block", "io_bus_body")
@@ -1004,10 +1064,15 @@ def misc_models():
         "front": f"{MODID}:block/machine_interface_front", "side": f"{MODID}:block/machine_interface_side",
         "top": f"{MODID}:block/cooler_top"}})
     blockstate("machine_interface", horizontal_variants(f"{MODID}:block/machine_interface"))
+    block_model("tape_library", {"parent": "minecraft:block/orientable", "textures": {
+        "front": f"{MODID}:block/tape_library_front", "side": f"{MODID}:block/tape_library_side",
+        "top": f"{MODID}:block/rack_top"}})
+    blockstate("tape_library", horizontal_variants(f"{MODID}:block/tape_library"))
+    item_model("tape_library", {"parent": f"{MODID}:block/tape_library"})
     item_model("machine_interface", {"parent": f"{MODID}:block/machine_interface"})
     item_model("noc_display", {"parent": f"{MODID}:block/noc_display"})
     for item in ["hdd_drive", "ssd_drive", "nvme_drive", "circuit_board", "server", "cpu_basic", "cpu_pro",
-                 "cpu_extreme", "ram_16gb", "ram_64gb", "ram_16gb_ecc", "ram_64gb_ecc", "gpu_basic", "gpu_pro"]:
+                 "cpu_extreme", "ram_16gb", "ram_64gb", "ram_16gb_ecc", "ram_64gb_ecc", "gpu_basic", "gpu_pro", "lto_tape"]:
         item_model(item, {"parent": "minecraft:item/generated", "textures": {"layer0": f"{MODID}:item/{item}"}})
 
 
@@ -1015,7 +1080,7 @@ def misc_models():
 
 def loot_tables():
     for block in ["server_rack", "controller", "terminal", "fiber_cable", "cooling_fan", "noc_display",
-                  "import_bus", "export_bus", "machine_interface"]:
+                  "import_bus", "export_bus", "machine_interface", "tape_library"]:
         conditions = [{"condition": "minecraft:survives_explosion"}]
         if block == "server_rack":  # two-block cabinet: only the lower half drops
             conditions.append({"condition": "minecraft:block_state_property", "block": f"{MODID}:{block}",
@@ -1031,7 +1096,8 @@ def tags():
     write_json(os.path.join(DATA, "minecraft", "tags", "block", "mineable", "pickaxe.json"), {
         "values": [f"{MODID}:server_rack", f"{MODID}:controller", f"{MODID}:terminal",
                    f"{MODID}:cooling_fan", f"{MODID}:fiber_cable", f"{MODID}:noc_display",
-                   f"{MODID}:import_bus", f"{MODID}:export_bus", f"{MODID}:machine_interface"]})
+                   f"{MODID}:import_bus", f"{MODID}:export_bus", f"{MODID}:machine_interface",
+                   f"{MODID}:tape_library"]})
 
 
 def shaped(name, pattern, key, count=1):
@@ -1084,6 +1150,11 @@ def recipes():
     shaped("export_bus", ["IHI", "ICI"], {"I": "minecraft:iron_ingot", "C": board, "H": "minecraft:hopper"})
     shaped("machine_interface", ["ICI", "RFR", "ICI"], {
         "I": "minecraft:iron_ingot", "C": board, "R": "minecraft:redstone", "F": "minecraft:furnace"})
+    shaped("lto_tape", ["BIB", "SRS", "BIB"], {
+        "B": "minecraft:black_dye", "I": "minecraft:iron_ingot", "S": "minecraft:string", "R": "minecraft:redstone"})
+    shaped("tape_library", ["IGI", "CHC", "IRI"], {
+        "I": "minecraft:iron_ingot", "G": "minecraft:glass_pane", "C": board, "H": "minecraft:chest",
+        "R": "minecraft:redstone"})
     shaped("noc_display", ["GGG", "GSG", "ICI"], {
         "G": "minecraft:glass_pane", "S": "minecraft:glowstone_dust", "I": "minecraft:iron_ingot", "C": board})
     shaped("cooling_fan", ["IBI", "BRB", "IBI"], {
@@ -1199,6 +1270,10 @@ PT.update({'item.datacenter.server': 'Servidor 2U', 'item.datacenter.cpu_basic':
 
 EN.update({'item.datacenter.gpu_basic': 'GPU', 'item.datacenter.gpu_pro': 'Pro GPU', 'block.datacenter.import_bus': 'Import Module', 'block.datacenter.export_bus': 'Export Module', 'block.datacenter.machine_interface': 'Machine Interface', 'tooltip.datacenter.gpu.crafts': '+%s crafts per tick (autocrafting)', 'tooltip.datacenter.server.gpu': 'GPU: +%s crafts/tick', 'gui.datacenter.io.filter': 'Filter', 'gui.datacenter.io.import_hint': 'Pulls items from the inventory in front into the network. Empty filter = everything.', 'gui.datacenter.io.export_hint': 'Pushes the filtered items from the network into the inventory in front.', 'datacenter.configuration.io': 'Import / export', 'datacenter.configuration.ioInterval': 'Ticks between operations', 'datacenter.configuration.ioItemsPerOperation': 'Items per operation'})
 PT.update({'item.datacenter.gpu_basic': 'GPU', 'item.datacenter.gpu_pro': 'GPU Pro', 'block.datacenter.import_bus': 'Módulo de Importação', 'block.datacenter.export_bus': 'Módulo de Exportação', 'block.datacenter.machine_interface': 'Interface de Máquinas', 'tooltip.datacenter.gpu.crafts': '+%s crafts por tick (autocrafting)', 'tooltip.datacenter.server.gpu': 'GPU: +%s crafts/tick', 'gui.datacenter.io.filter': 'Filtro', 'gui.datacenter.io.import_hint': 'Puxa itens do inventário à frente para a rede. Filtro vazio = tudo.', 'gui.datacenter.io.export_hint': 'Envia os itens do filtro da rede para o inventário à frente.', 'datacenter.configuration.io': 'Importação / exportação', 'datacenter.configuration.ioInterval': 'Ticks entre operações', 'datacenter.configuration.ioItemsPerOperation': 'Itens por operação'})
+
+
+EN.update({'block.datacenter.tape_library': 'Tape Library', 'item.datacenter.lto_tape': 'LTO Tape Cartridge', 'gui.datacenter.tape.busy': 'Robot moving tapes...', 'gui.datacenter.tape.idle': 'Online · idle', 'gui.datacenter.tape.rate': 'Robot: %s items/s (archive storage)', 'gui.datacenter.server.raid_hint': 'RAID 1: the second drive mirrors the first. A failed or removed drive loses nothing; a blank drive of the same tier is rebuilt automatically. Needs two drives of the same tier, the second empty.', 'message.datacenter.raid.needs': 'RAID 1 needs two drives of the same tier; the second must be empty', 'gui.datacenter.sort.0': 'Sort: amount', 'gui.datacenter.sort.1': 'Sort: name', 'gui.datacenter.sort.2': 'Sort: mod', 'datacenter.configuration.tape': 'Tape library', 'datacenter.configuration.tapeItemsPerTick': 'Items per tick (robot)', 'datacenter.configuration.tapeUsage': 'Tape library usage (FE/t)'})
+PT.update({'block.datacenter.tape_library': 'Biblioteca de Fitas', 'item.datacenter.lto_tape': 'Cartucho de Fita LTO', 'gui.datacenter.tape.busy': 'Robô a mover fitas...', 'gui.datacenter.tape.idle': 'Online · parada', 'gui.datacenter.tape.rate': 'Robô: %s itens/s (arquivo)', 'gui.datacenter.server.raid_hint': 'RAID 1: o segundo disco espelha o primeiro. Um disco avariado ou retirado não perde nada; um disco vazio do mesmo tipo é reconstruído sozinho. Precisa de dois discos do mesmo tipo, o segundo vazio.', 'message.datacenter.raid.needs': 'RAID 1 precisa de dois discos do mesmo tipo; o segundo tem de estar vazio', 'gui.datacenter.sort.0': 'Ordenar: quantidade', 'gui.datacenter.sort.1': 'Ordenar: nome', 'gui.datacenter.sort.2': 'Ordenar: mod', 'datacenter.configuration.tape': 'Biblioteca de fitas', 'datacenter.configuration.tapeItemsPerTick': 'Itens por tick (robô)', 'datacenter.configuration.tapeUsage': 'Consumo da biblioteca (FE/t)'})
 
 
 def lang():

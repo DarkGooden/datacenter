@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "datacenter:block/tape_library_front",
+    "side": "datacenter:block/tape_library_side",
+    "top": "datacenter:block/rack_top"
+  }
+}

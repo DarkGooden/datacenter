@@ -9,6 +9,7 @@ import com.gitgaming.datacenter.block.IoBusBlock;
 import com.gitgaming.datacenter.block.MachineInterfaceBlock;
 import com.gitgaming.datacenter.block.NocDisplayBlock;
 import com.gitgaming.datacenter.block.ServerRackBlock;
+import com.gitgaming.datacenter.block.TapeLibraryBlock;
 import com.gitgaming.datacenter.block.TerminalBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -64,6 +65,9 @@ public final class ModBlocks {
             () -> new IoBusBlock(machine().noOcclusion().strength(1.5f), true));
     public static final DeferredBlock<MachineInterfaceBlock> MACHINE_INTERFACE = BLOCKS.register("machine_interface",
             () -> new MachineInterfaceBlock(machine()));
+
+    public static final DeferredBlock<TapeLibraryBlock> TAPE_LIBRARY = BLOCKS.register("tape_library",
+            () -> new TapeLibraryBlock(machine()));
 
     private ModBlocks() {}
 }

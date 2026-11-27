@@ -55,6 +55,13 @@ Ficheiro: `config/datacenter-common.toml`. Também editável no jogo em **Mods �
 | `ioInterval` | 10 | Ticks entre operações de um módulo de importação/exportação |
 | `ioItemsPerOperation` | 64 | Itens movidos por operação |
 
+## `[tape]`
+
+| Opção | Padrão | Descrição |
+|---|---|---|
+| `tapeItemsPerTick` | 4 | Itens por tick que o robô de uma biblioteca de fitas lê ou escreve |
+| `tapeUsage` | 2 | FE/t por biblioteca de fitas |
+
 > Os valores padrão só se aplicam a ficheiros novos: depois de atualizar o mod, apaga `config/datacenter-common.toml` se quiseres os valores novos.
 
 ## Predefinições sugeridas

@@ -8,6 +8,7 @@
     "datacenter:noc_display",
     "datacenter:import_bus",
     "datacenter:export_bus",
-    "datacenter:machine_interface"
+    "datacenter:machine_interface",
+    "datacenter:tape_library"
   ]
 }

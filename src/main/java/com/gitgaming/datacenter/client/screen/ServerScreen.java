@@ -9,7 +9,7 @@ import net.minecraft.world.inventory.Slot;
 
 /** Server configuration GUI: CPU sockets, RAM slots, drive bays, overclock switch and a back button. */
 public class ServerScreen extends AbstractContainerScreen<ServerMenu> {
-    private static final int OC_X = 8, OC_Y = 56, OC_W = 78, BACK_X = 120, BACK_W = 48, BTN_H = 12;
+    private static final int OC_X = 8, OC_Y = 56, OC_W = 72, RAID_X = 83, RAID_W = 50, BACK_X = 136, BACK_W = 32, BTN_H = 12;
 
     public ServerScreen(ServerMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
@@ -23,6 +23,8 @@ public class ServerScreen extends AbstractContainerScreen<ServerMenu> {
         super.render(g, mouseX, mouseY, partialTick);
         if (over(mouseX, mouseY, OC_X, OC_W)) {
             g.renderTooltip(font, font.split(Component.translatable("gui.datacenter.server.overclock_hint"), 180), mouseX, mouseY);
+        } else if (over(mouseX, mouseY, RAID_X, RAID_W)) {
+            g.renderTooltip(font, font.split(Component.translatable("gui.datacenter.server.raid_hint"), 180), mouseX, mouseY);
         }
         renderTooltip(g, mouseX, mouseY);
     }
@@ -37,6 +39,10 @@ public class ServerScreen extends AbstractContainerScreen<ServerMenu> {
         if (button == 0 && minecraft != null && minecraft.gameMode != null) {
             if (over(mouseX, mouseY, OC_X, OC_W)) {
                 minecraft.gameMode.handleInventoryButtonClick(menu.containerId, ServerMenu.BUTTON_OVERCLOCK);
+                return true;
+            }
+            if (over(mouseX, mouseY, RAID_X, RAID_W)) {
+                minecraft.gameMode.handleInventoryButtonClick(menu.containerId, ServerMenu.BUTTON_RAID);
                 return true;
             }
             if (over(mouseX, mouseY, BACK_X, BACK_W)) {
@@ -57,6 +63,11 @@ public class ServerScreen extends AbstractContainerScreen<ServerMenu> {
         g.fill(x + OC_X + 3, y + OC_Y + 3, x + OC_X + 9, y + OC_Y + 9, oc ? GuiDraw.ORANGE : 0xFF3A4552);
         g.drawString(font, Component.translatable(oc ? "gui.datacenter.server.overclock_on" : "gui.datacenter.server.overclock_off"),
                 x + OC_X + 12, y + OC_Y + 2, oc ? GuiDraw.ORANGE : GuiDraw.TEXT_DIM, false);
+        boolean raid = menu.isRaid();
+        int raidColor = !raid ? GuiDraw.TEXT_DIM : menu.isRaidSynced() ? GuiDraw.GREEN : GuiDraw.ORANGE;
+        GuiDraw.button(g, x + RAID_X, y + OC_Y, RAID_W, BTN_H, over(mouseX, mouseY, RAID_X, RAID_W));
+        g.fill(x + RAID_X + 3, y + OC_Y + 3, x + RAID_X + 9, y + OC_Y + 9, raid ? raidColor : 0xFF3A4552);
+        g.drawString(font, "RAID 1", x + RAID_X + 12, y + OC_Y + 2, raidColor, false);
         GuiDraw.button(g, x + BACK_X, y + OC_Y, BACK_W, BTN_H, over(mouseX, mouseY, BACK_X, BACK_W));
         g.drawCenteredString(font, Component.translatable("gui.datacenter.server.back"), x + BACK_X + BACK_W / 2, y + OC_Y + 2, GuiDraw.TEXT);
     }

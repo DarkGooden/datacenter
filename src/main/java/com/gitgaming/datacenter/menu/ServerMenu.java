@@ -19,7 +19,7 @@ import org.jetbrains.annotations.Nullable;
 
 /** Configuration of one 2U server inside a rack: 2 CPU sockets, 4 RAM slots, 2 drive bays, overclock. */
 public class ServerMenu extends AbstractContainerMenu {
-    public static final int BUTTON_OVERCLOCK = 0, BUTTON_BACK = 1;
+    public static final int BUTTON_OVERCLOCK = 0, BUTTON_BACK = 1, BUTTON_RAID = 2;
     public static final int ROW_Y = 30, INV_Y = 84, HOTBAR_Y = 142;
     public static final int CPU_X = 8, RAM_X = 46, DRIVE_X = 120, GPU_X = 154;
 
@@ -31,7 +31,7 @@ public class ServerMenu extends AbstractContainerMenu {
 
     public ServerMenu(int containerId, Inventory inventory, RegistryFriendlyByteBuf buf) {
         this(containerId, inventory, null, ServerRackBlockEntity.createPartsHandler(() -> {}),
-                new SimpleContainerData(5), buf.readBlockPos(), buf.readVarInt());
+                new SimpleContainerData(7), buf.readBlockPos(), buf.readVarInt());
     }
 
     public ServerMenu(int containerId, Inventory inventory, ServerRackBlockEntity rack, int slot) {
@@ -48,6 +48,8 @@ public class ServerMenu extends AbstractContainerMenu {
                     case 2 -> rack.serverRam(slot);
                     case 3 -> rack.serverEcc(slot) ? 1 : 0;
                     case 4 -> rack.isBooted(slot) ? 1 : 0;
+                    case 5 -> rack.isRaid(slot) ? 1 : 0;
+                    case 6 -> rack.isRaidSynced(slot) ? 1 : 0;
                     default -> 0;
                 };
             }
@@ -58,7 +60,7 @@ public class ServerMenu extends AbstractContainerMenu {
 
             @Override
             public int getCount() {
-                return 5;
+                return 7;
             }
         };
     }
@@ -66,7 +68,7 @@ public class ServerMenu extends AbstractContainerMenu {
     private ServerMenu(int containerId, Inventory inventory, @Nullable ServerRackBlockEntity rack, IItemHandler parts,
                        ContainerData data, BlockPos pos, int serverSlot) {
         super(ModMenus.SERVER.get(), containerId);
-        checkContainerDataCount(data, 5);
+        checkContainerDataCount(data, 7);
         this.data = data;
         this.rack = rack;
         this.pos = pos;
@@ -116,11 +118,26 @@ public class ServerMenu extends AbstractContainerMenu {
         return data.get(4) != 0;
     }
 
+    public boolean isRaid() {
+        return data.get(5) != 0;
+    }
+
+    public boolean isRaidSynced() {
+        return data.get(6) != 0;
+    }
+
     @Override
     public boolean clickMenuButton(Player player, int id) {
         if (rack == null) return false;
         if (id == BUTTON_OVERCLOCK) {
             rack.toggleOverclock(serverSlot);
+            return true;
+        }
+        if (id == BUTTON_RAID) {
+            if (!rack.toggleRaid(serverSlot)) {
+                player.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.datacenter.raid.needs")
+                        .withStyle(net.minecraft.ChatFormatting.RED), true);
+            }
             return true;
         }
         if (id == BUTTON_BACK && player instanceof ServerPlayer sp) {

@@ -127,5 +127,18 @@
   "gui.datacenter.io.export_hint": "Pushes the filtered items from the network into the inventory in front.",
   "datacenter.configuration.io": "Import / export",
   "datacenter.configuration.ioInterval": "Ticks between operations",
-  "datacenter.configuration.ioItemsPerOperation": "Items per operation"
+  "datacenter.configuration.ioItemsPerOperation": "Items per operation",
+  "block.datacenter.tape_library": "Tape Library",
+  "item.datacenter.lto_tape": "LTO Tape Cartridge",
+  "gui.datacenter.tape.busy": "Robot moving tapes...",
+  "gui.datacenter.tape.idle": "Online · idle",
+  "gui.datacenter.tape.rate": "Robot: %s items/s (archive storage)",
+  "gui.datacenter.server.raid_hint": "RAID 1: the second drive mirrors the first. A failed or removed drive loses nothing; a blank drive of the same tier is rebuilt automatically. Needs two drives of the same tier, the second empty.",
+  "message.datacenter.raid.needs": "RAID 1 needs two drives of the same tier; the second must be empty",
+  "gui.datacenter.sort.0": "Sort: amount",
+  "gui.datacenter.sort.1": "Sort: name",
+  "gui.datacenter.sort.2": "Sort: mod",
+  "datacenter.configuration.tape": "Tape library",
+  "datacenter.configuration.tapeItemsPerTick": "Items per tick (robot)",
+  "datacenter.configuration.tapeUsage": "Tape library usage (FE/t)"
 }

@@ -105,6 +105,15 @@ public final class Config {
             .comment("Maximum items an import/export bus moves per operation.")
             .defineInRange("ioItemsPerOperation", 64, 1, 1_000_000);
 
+    static { BUILDER.pop(); BUILDER.push("tape"); }
+
+    public static final ModConfigSpec.IntValue TAPE_ITEMS_PER_TICK = BUILDER
+            .comment("Items per tick a tape library's robot can read or write.")
+            .defineInRange("tapeItemsPerTick", 4, 1, 1_000_000);
+    public static final ModConfigSpec.IntValue TAPE_USAGE = BUILDER
+            .comment("FE/t used by each tape library.")
+            .defineInRange("tapeUsage", 2, 0, 1_000_000);
+
     static { BUILDER.pop(); }
 
     public static final ModConfigSpec SPEC = BUILDER.build();

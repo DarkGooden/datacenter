@@ -127,5 +127,18 @@
   "gui.datacenter.io.export_hint": "Envia os itens do filtro da rede para o inventário à frente.",
   "datacenter.configuration.io": "Importação / exportação",
   "datacenter.configuration.ioInterval": "Ticks entre operações",
-  "datacenter.configuration.ioItemsPerOperation": "Itens por operação"
+  "datacenter.configuration.ioItemsPerOperation": "Itens por operação",
+  "block.datacenter.tape_library": "Biblioteca de Fitas",
+  "item.datacenter.lto_tape": "Cartucho de Fita LTO",
+  "gui.datacenter.tape.busy": "Robô a mover fitas...",
+  "gui.datacenter.tape.idle": "Online · parada",
+  "gui.datacenter.tape.rate": "Robô: %s itens/s (arquivo)",
+  "gui.datacenter.server.raid_hint": "RAID 1: o segundo disco espelha o primeiro. Um disco avariado ou retirado não perde nada; um disco vazio do mesmo tipo é reconstruído sozinho. Precisa de dois discos do mesmo tipo, o segundo vazio.",
+  "message.datacenter.raid.needs": "RAID 1 precisa de dois discos do mesmo tipo; o segundo tem de estar vazio",
+  "gui.datacenter.sort.0": "Ordenar: quantidade",
+  "gui.datacenter.sort.1": "Ordenar: nome",
+  "gui.datacenter.sort.2": "Ordenar: mod",
+  "datacenter.configuration.tape": "Biblioteca de fitas",
+  "datacenter.configuration.tapeItemsPerTick": "Itens por tick (robô)",
+  "datacenter.configuration.tapeUsage": "Consumo da biblioteca (FE/t)"
 }

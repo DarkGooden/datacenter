@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.4.0 — por lançar
+Fiabilidade.
+
+- **RAID 1** por servidor: espelho das duas baias, modo degradado, reconstrução automática de um disco vazio, proteção contra corrupção no hardcore
+- **Biblioteca de Fitas** + **Cartucho LTO**: arquivo frio de 1M itens por fita, sem calor, robô lento (`[tape]` na config); a rede usa os racks primeiro
+- Autocrafting usa também **altos-fornos e defumadores** (preferidos por serem mais rápidos)
+- Terminal: **ordenação** (quantidade / nome / mod) e pesquisa **`@mod`**
+- Internamente: `StorageProvider` (racks e bibliotecas), `ServerParts` ganha o campo `raid`
+
 ## 0.3.0 — por lançar
 Computação: o datacenter passa a ter servidores a sério.
 

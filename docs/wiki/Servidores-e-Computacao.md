@@ -53,6 +53,16 @@ A RAM de todos os servidores arrancados da rede soma-se e serve para:
 
 A GPU vai no slot PCIe do servidor e acelera **só o autocrafting** (soma aos crafts por tick dos CPUs). É a peça que mais aquece — uma GPU Pro sozinha gera quase tanto calor como 8 discos HDD.
 
+## RAID 1 (espelho)
+
+No ecrã do servidor, **RAID 1** liga o espelho entre as duas baias:
+
+- precisa de **dois discos do mesmo tipo**, com o segundo **vazio** (o primeiro é copiado para ele);
+- a rede vê **um só disco** (a capacidade é a de um disco) e cada escrita vai para os dois;
+- se tirares um disco, o servidor continua a servir os dados pelo outro (**degradado**, indicador laranja);
+- pões um disco **vazio do mesmo tipo** e ele é **reconstruído sozinho** em 1 s (indicador verde);
+- em **HARDCORE**, a corrupção de **um** disco é reparada pelo espelho; só a falha dos **dois no mesmo segundo** perde itens.
+
 ## Overclock
 
 No ecrã do servidor, **Overclock**: débito **x1.5**, mas o calor e a energia dos CPUs **x2**. Em HARDCORE, se o rack entrar em crítico, cada CPU em overclock tem 2%/segundo de probabilidade de **queimar** (desaparece, com fumo).

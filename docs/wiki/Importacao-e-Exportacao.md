@@ -17,7 +17,7 @@ Pequenos módulos de rede (caixa com portas SFP e uma fibra ligada) que se **mon
 
 ## Interface de Máquinas
 
-Um *gateway* industrial (caixa branca com módulos em calha DIN). Liga-o à rede e encosta-lhe **fornalhas** (qualquer lado). A partir daí o [Autocrafting](Autocrafting.md) passa a conhecer as **receitas de fundição**:
+Um *gateway* industrial (caixa branca com módulos em calha DIN). Liga-o à rede e encosta-lhe **fornalhas, altos-fornos ou defumadores** (qualquer lado). A partir daí o [Autocrafting](Autocrafting.md) passa a conhecer as **receitas dessas máquinas** (fundição, alto-forno, defumador). Quando há alto-forno (minérios) ou defumador (comida), prefere-os por serem mais rápidos:
 
 - envia o material para as fornalhas (até 16 de cada vez por fornalha, repartindo entre todas);
 - põe **combustível** da rede quando a fornalha não tem (carvão/carvão vegetal primeiro, senão qualquer combustível);
@@ -25,4 +25,3 @@ Um *gateway* industrial (caixa branca com módulos em calha DIN). Liga-o à rede
 
 Mais fornalhas = fundição mais rápida. Sem Interface de Máquinas, itens que só se obtêm por fundição aparecem como *Falta*.
 
-> Só fornalhas normais por agora (alto-forno e defumador ficam para depois).

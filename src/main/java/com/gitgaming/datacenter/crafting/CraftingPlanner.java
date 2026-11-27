@@ -33,12 +33,13 @@ public final class CraftingPlanner {
     private final Map<Item, Long> missing = new LinkedHashMap<>();
     private final List<CraftJob.Step> steps = new ArrayList<>();
     private final Set<Item> inProgress = new HashSet<>();
-    private final boolean cooking;
+    private final java.util.Set<net.minecraft.world.item.crafting.RecipeType<?>> machines;
     private long items;
 
-    private CraftingPlanner(RecipeIndex index, HolderLookup.Provider registries, Map<Item, Long> available, boolean cooking) {
+    private CraftingPlanner(RecipeIndex index, HolderLookup.Provider registries, Map<Item, Long> available,
+                            java.util.Set<net.minecraft.world.item.crafting.RecipeType<?>> machines) {
         this.index = index;
-        this.cooking = cooking;
+        this.machines = machines;
         this.registries = registries;
         this.avail = new LinkedHashMap<>(available);
     }
@@ -46,11 +47,11 @@ public final class CraftingPlanner {
     /**
      * Plans crafting {@code amount} of {@code target} (the target itself is always crafted, never taken from storage).
      *
-     * @param cooking whether furnace recipes may be used (the network has furnaces on a Machine Interface)
+     * @param machines cooking recipe types the network can run (furnace, blast furnace, smoker on a Machine Interface)
      */
     public static Plan plan(RecipeIndex index, HolderLookup.Provider registries, Map<Item, Long> available,
-                            Item target, long amount, boolean cooking) {
-        CraftingPlanner p = new CraftingPlanner(index, registries, available, cooking);
+                            Item target, long amount, java.util.Set<net.minecraft.world.item.crafting.RecipeType<?>> machines) {
+        CraftingPlanner p = new CraftingPlanner(index, registries, available, machines);
         p.craft(target, amount, 0);
         return new Plan(p.steps, p.missing, p.items);
     }
@@ -90,7 +91,7 @@ public final class CraftingPlanner {
     /** Prefers a recipe whose ingredients are all in storage right now. */
     private RecipeHolder<?> pick(Item item) {
         List<RecipeHolder<?>> options = index.recipesFor(item).stream()
-                .filter(h -> cooking || !RecipeIndex.isCooking(h)).toList();
+                .filter(h -> !RecipeIndex.isCooking(h) || machines.contains(h.value().getType())).toList();
         if (options.isEmpty()) return null;
         for (RecipeHolder<?> h : options) {
             boolean all = true;

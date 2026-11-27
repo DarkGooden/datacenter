@@ -24,12 +24,14 @@
 - [x] GPUs no slot PCIe (crafting em paralelo)
 - [x] Módulos de importação/exportação com filtro
 - [x] Fornalhas no autocrafting (Interface de Máquinas)
-- [ ] Alto-forno, defumador e máquinas de outros mods no autocrafting
+- [x] Alto-forno e defumador no autocrafting
+- [ ] Máquinas de outros mods no autocrafting
 
-## 🔭 v0.4 — Fiabilidade
-- [ ] RAID 1 / RAID 5 (proteção contra corrupção no hardcore)
-- [ ] Tape Library para backups/arquivo
-- [ ] Ordenação no terminal (nome, quantidade, mod) e pesquisa por `@mod`
+## 🚧 v0.4 — Fiabilidade
+- [x] RAID 1 por servidor (espelho, reconstrução automática, proteção no hardcore)
+- [x] Tape Library (arquivo frio, cartuchos LTO)
+- [x] Ordenação no terminal (quantidade, nome, mod) e pesquisa por `@mod`
+- [ ] RAID 0/5/6/10 num storage array dedicado
 - [ ] JEI/EMI: transferir receitas para o terminal
 
 ## 🔭 Mais tarde

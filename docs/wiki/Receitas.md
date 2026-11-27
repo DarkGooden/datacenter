@@ -154,3 +154,19 @@ A RAM normal rodeada de 4 esmeraldas (em cruz).
 [redstone] [fornalha]  [redstone]
 [ferro]    [C]         [ferro]
 ```
+
+## Arquivo
+
+### Cartucho de Fita LTO
+```
+[corante preto] [ferro]    [corante preto]
+[fio]           [redstone] [fio]
+[corante preto] [ferro]    [corante preto]
+```
+
+### Biblioteca de Fitas
+```
+[ferro] [painel vidro] [ferro]
+[C]     [baú]          [C]
+[ferro] [redstone]     [ferro]
+```
