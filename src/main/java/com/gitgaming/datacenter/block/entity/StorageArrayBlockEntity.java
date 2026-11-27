@@ -428,6 +428,19 @@ public class StorageArrayBlockEntity extends BlockEntity implements MenuProvider
         return canRead() && temperature < Config.THROTTLE_TEMP.get();
     }
 
+    /** Heat pulled out by a chiller this tick (never below ambient). */
+    public void chill(double degrees) {
+        temperature = Math.max(ServerRackBlockEntity.AMBIENT, temperature - degrees);
+        lastChilled = level == null ? 0 : level.getGameTime();
+    }
+
+    private long lastChilled = -1000;
+
+    /** True while a chiller is cooling this block. */
+    public boolean isChilled() {
+        return level != null && level.getGameTime() - lastChilled < 40;
+    }
+
     public double getTemperature() {
         return temperature;
     }

@@ -33,7 +33,12 @@ public class GeneratorBlockEntity extends BlockEntity implements MenuProvider {
     @Nullable
     private List<PowerGrid.Target> targets;
 
-    private final ContainerData data = PowerMenu.data(() -> energy, GeneratorBlockEntity::capacity, () -> burn, () -> burnTotal, () -> lastOut);
+    /** Backup mode: only starts burning when a battery on its grid falls below 30 %, keeps going until they reach 90 %. */
+    private boolean backup;
+    private boolean backupRunning;
+
+    private final ContainerData data = PowerMenu.data(() -> energy, GeneratorBlockEntity::capacity, () -> burn, () -> burnTotal,
+            () -> lastOut, PowerMenu.KIND_GENERATOR, () -> backup ? 1 : 0);
 
     /** External view: other mods may pull energy out, nothing can be pushed in. */
     private final IEnergyStorage external = new IEnergyStorage() {
@@ -111,7 +116,8 @@ public class GeneratorBlockEntity extends BlockEntity implements MenuProvider {
     private void tick(Level level, BlockPos pos, BlockState state) {
         int output = Config.GENERATOR_OUTPUT.get();
         int cap = capacity();
-        if (burn <= 0 && energy + output <= cap) {
+        if (targets == null || level.getGameTime() % 20 == 0) targets = PowerGrid.scan(level, pos, false);
+        if (burn <= 0 && energy + output <= cap && (!backup || backupDemand(level))) {
             ItemStack f = fuel.getStackInSlot(0);
             int t = f.getBurnTime(RecipeType.SMELTING);
             if (t > 0) {
@@ -125,11 +131,28 @@ public class GeneratorBlockEntity extends BlockEntity implements MenuProvider {
             burn--;
             energy = Math.min(cap, energy + output);
         }
-        if (targets == null || level.getGameTime() % 20 == 0) targets = PowerGrid.scan(level, pos, false);
         lastOut = PowerGrid.push(level, targets, Math.min(energy, output * 4));
         energy -= lastOut;
         PowerDeviceBlock.setActive(level, pos, state, burn > 0);
         if (level.getGameTime() % 40 == 0) setChanged();
+    }
+
+    /** Hysteresis on the lowest battery charge of the grid (no battery: always run). */
+    private boolean backupDemand(Level level) {
+        double lowest = 2;
+        for (PowerGrid.Target t : targets) {
+            if (level.getBlockEntity(t.pos()) instanceof BatteryBlockEntity b) lowest = Math.min(lowest, b.fraction());
+        }
+        if (lowest > 1) return true;
+        if (lowest < 0.3) backupRunning = true;
+        else if (lowest >= 0.9) backupRunning = false;
+        return backupRunning;
+    }
+
+    public void toggleBackup() {
+        backup = !backup;
+        backupRunning = false;
+        setChanged();
     }
 
     public void dropContents() {
@@ -144,6 +167,7 @@ public class GeneratorBlockEntity extends BlockEntity implements MenuProvider {
         tag.putInt("energy", energy);
         tag.putInt("burn", burn);
         tag.putInt("burnTotal", burnTotal);
+        tag.putBoolean("backup", backup);
     }
 
     @Override
@@ -153,6 +177,7 @@ public class GeneratorBlockEntity extends BlockEntity implements MenuProvider {
         energy = tag.getInt("energy");
         burn = tag.getInt("burn");
         burnTotal = tag.getInt("burnTotal");
+        backup = tag.getBoolean("backup");
     }
 
     @Override
@@ -163,6 +188,6 @@ public class GeneratorBlockEntity extends BlockEntity implements MenuProvider {
     @Nullable
     @Override
     public AbstractContainerMenu createMenu(int id, Inventory inventory, Player player) {
-        return new PowerMenu(id, inventory, fuel, data, worldPosition);
+        return new PowerMenu(id, inventory, fuel, data, worldPosition, this::toggleBackup);
     }
 }

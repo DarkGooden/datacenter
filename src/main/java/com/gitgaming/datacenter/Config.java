@@ -183,6 +183,20 @@ public final class Config {
             .comment("Maximum number of power cable blocks a generator or battery searches through.")
             .defineInRange("cableRange", 512, 1, 65_536);
 
+    public static final ModConfigSpec.IntValue CHILLER_USAGE = BUILDER
+            .comment("FE/t drawn by a running chiller.")
+            .defineInRange("chillerUsage", 80, 0, 1_000_000);
+    public static final ModConfigSpec.DoubleValue CHILLER_COOLING = BUILDER
+            .comment("Degrees per tick a chiller removes, shared between every rack and storage array in range",
+                    "(an in-row cooling unit removes 0.05 from one rack).")
+            .defineInRange("chillerCooling", 0.6, 0.0, 100.0);
+    public static final ModConfigSpec.IntValue CHILLER_RANGE = BUILDER
+            .comment("Horizontal radius (blocks) of a chiller's cooling loop; vertical reach is 2 blocks.")
+            .defineInRange("chillerRange", 8, 1, 32);
+    public static final ModConfigSpec.DoubleValue CHILLER_WATER = BUILDER
+            .comment("mB of water a running chiller evaporates per tick (a water source block next to it refills it).")
+            .defineInRange("chillerWater", 0.25, 0.0, 1000.0);
+
     static { BUILDER.pop(); BUILDER.push("machines"); }
 
     public static final ModConfigSpec.IntValue MACHINE_CAPACITY = BUILDER

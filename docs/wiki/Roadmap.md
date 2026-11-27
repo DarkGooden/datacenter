@@ -32,7 +32,8 @@
 - [x] Tape Library (arquivo frio, cartuchos LTO)
 - [x] Ordenação no terminal (quantidade, nome, mod) e pesquisa por `@mod`
 - [x] Storage Array: prateleira de 12 discos com RAID 0/1/5/6/10, hot spares e reconstrução
-- [ ] JEI/EMI: transferir receitas para o terminal
+- [x] JEI: categorias para as 11 máquinas, catalisadores e páginas de informação (multiblocos, SAN, SO)
+- [ ] JEI: transferir receitas para o terminal
 
 ## 🚧 v0.5 — Datacenter real (à GregTech)
 - [x] Minérios, ligas e formas de metal com tags `c:` (estanho, prata, bauxite, bronze, aço, electrum, solda)
@@ -45,7 +46,9 @@
 - [x] SAN: volumes (LUNs) com nome, mapeamento obrigatório a terminais, módulos e autocrafting
 
 ## 🔭 Mais tarde
-- [ ] Refrigeração a água: chiller, torre de arrefecimento, imersão
+- [x] Chiller arrefecido a água
+- [x] Gerador de backup e autonomia da UPS
+- [ ] Torre de arrefecimento, imersão
 - [ ] Corredor quente/frio (direção das unidades de refrigeração importa)
 - [ ] Acesso "cloud" entre dimensões com latência
 - [ ] Métrica PUE do datacenter

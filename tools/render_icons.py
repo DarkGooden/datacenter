@@ -280,6 +280,7 @@ def production_entries():
     import gen_production as gp
     top, side = tex("block", "machine_top"), tex("block", "machine_side")
     out = []
+    out.append(("chiller", iso_block(tex("block", "cooler_top"), tex("block", "chiller_front_on"), tex("block", "cooler_side"))))
     for kind in gp.MACHINES + gp.MULTIBLOCKS + ["generator", "battery"]:
         block = {"generator": "combustion_generator", "battery": "battery_bank"}.get(kind, kind)
         if kind in gp.MULTIBLOCKS:

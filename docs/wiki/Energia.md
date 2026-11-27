@@ -37,6 +37,15 @@ O mod traz a sua própria infraestrutura elétrica (e funciona com geradores e c
 | **Cabo de Energia de Cobre** | Liga geradores e baterias às máquinas e ao controlador da rede. Liga-se sozinho a tudo o que aceita FE. |
 | **Banco de Baterias (UPS)** | Guarda **2 M FE**, recebe e dá até **2000 FE/t**. Carrega com o que sobra dos geradores e alimenta a rede quando estes não chegam (falta de combustível = o datacenter continua ligado). O LED acende enquanto descarrega. |
 
+### Gerador de backup e autonomia da UPS
+
+- **Modo do gerador:** o botão no ecrã do gerador alterna entre **contínuo** e **backup**.
+  - Em **backup**, o gerador fica parado enquanto as baterias da rede estiverem carregadas. Arranca quando a bateria mais vazia desce abaixo de **30 %** e pára quando todas chegam a **90 %**, como um gerador diesel de emergência.
+  - Sem baterias na rede, trabalha sempre.
+- **Ecrã do banco de baterias:** mostra a carga, a entrada e a saída em FE/t.
+  - Quando está a descarregar, mostra também a **autonomia** (por exemplo *"Em bateria · autonomia 12m 30s"*).
+  - Um datacenter bem montado tem geradores em modo contínuo para a carga normal, UPS para os picos e um gerador de backup para as faltas de combustível.
+
 Regras de distribuição:
 - Os geradores dão primeiro às **máquinas e controladores** e só o que sobra vai para as **baterias**.
 - As baterias nunca se carregam umas às outras.

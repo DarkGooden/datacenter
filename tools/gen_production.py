@@ -1341,7 +1341,119 @@ def t_san_front():
 
 
 def san_lang_late():
-    pass
+    """Chiller, backup generator, UPS autonomy and JEI strings."""
+    g.EN.update({
+        "block.datacenter.chiller": "Water-Cooled Chiller",
+        "gui.datacenter.chiller.water": "Water: %s / %s mB",
+        "gui.datacenter.chiller.cooling": "Cooling %s racks / arrays",
+        "gui.datacenter.chiller.idle": "Idle: needs FE, water and racks in range",
+        "gui.datacenter.power.mode_always": "Mode: always",
+        "gui.datacenter.power.mode_backup": "Mode: backup",
+        "gui.datacenter.power.mode_hint": "Backup: only starts when a battery bank on its grid drops below 30 % and stops at 90 % (diesel backup). Always: burns whenever its buffer has room.",
+        "gui.datacenter.power.autonomy": "On battery · autonomy %s",
+        "gui.datacenter.power.charging": "Charging",
+        "gui.datacenter.power.standby": "Standby",
+        "tooltip.datacenter.machine.chiller": "Cools every rack and storage array within 8 blocks (needs FE and water)",
+        "datacenter.configuration.chillerUsage": "Chiller usage (FE/t)",
+        "datacenter.configuration.chillerCooling": "Chiller cooling (°/tick, shared)",
+        "datacenter.configuration.chillerRange": "Chiller range (blocks)",
+        "datacenter.configuration.chillerWater": "Chiller water use (mB/t)",
+        "jei.datacenter.tool": "Not consumed: loses 1 durability",
+        "jei.datacenter.chance": "Chance: %s%%",
+        "jei.datacenter.bin": "Bin chance: %s (DUV) · %s (EUV)",
+        "jei.datacenter.energy": "%s FE/t · %s FE",
+        "jei.datacenter.binning": "One output, picked by chip quality",
+        "jei.datacenter.stamp": "Wafer gets the lens quality",
+        "jei.datacenter.multiblock": "Multiblock: see the controller's info",
+        "jei.datacenter.info.arc_furnace": "3x3x3 multiblock. Layer 1: 9 heat-proof casings. Layer 2: casings around an empty centre, controller in the middle of the front. Layer 3: casings front and back, 3 graphite electrodes across the middle row.",
+        "jei.datacenter.info.crystal_puller": "3x4x3 multiblock. Layer 1: heat-proof casings. Layer 2: heating coils around a quartz crucible, controller front-centre. Layer 3: casing corners, cleanroom glass on the sides, empty centre. Layer 4: heat-proof casings.",
+        "jei.datacenter.info.lithography": "5x4x5 cleanroom. Floor: cleanroom panels. Walls (2 high): panels, cleanroom glass or doors, controller in the middle of the front wall. Ceiling: panels with a 3x3 of HEPA filters. Inside, centre of the floor level: a DUV lens (45 nm, 40 % quality) or EUV optics (7 nm, 85 %).",
+        "jei.datacenter.info.san": "Assign each storage server, array and tape library to a LUN, and map LUNs to terminals, I/O modules and the autocrafting engine. Unmapped storage is invisible.",
+        "jei.datacenter.info.chiller": "Shares 0.6 °/tick of cooling between every rack and storage array within 8 blocks while it has FE (80 FE/t) and water. A water source next to it refills the tank; buckets and pipes work too.",
+        "jei.datacenter.info.os": "Put it in a server's media slot (next to a blank boot drive) and press Install OS. The media is not used up.",
+        "jei.datacenter.info.server": "Bare metal: add a motherboard, CPUs, RAM and a boot drive, then install an OS from USB media. The OS sets the server's role.",
+    })
+    g.PT.update({
+        "block.datacenter.chiller": "Chiller Arrefecido a Água",
+        "gui.datacenter.chiller.water": "Água: %s / %s mB",
+        "gui.datacenter.chiller.cooling": "A arrefecer %s racks / arrays",
+        "gui.datacenter.chiller.idle": "Parado: precisa de FE, água e racks por perto",
+        "gui.datacenter.power.mode_always": "Modo: contínuo",
+        "gui.datacenter.power.mode_backup": "Modo: backup",
+        "gui.datacenter.power.mode_hint": "Backup: só arranca quando um banco de baterias da rede desce abaixo de 30 % e pára aos 90 % (gerador diesel de emergência). Contínuo: queima sempre que o buffer tem espaço.",
+        "gui.datacenter.power.autonomy": "Em bateria · autonomia %s",
+        "gui.datacenter.power.charging": "A carregar",
+        "gui.datacenter.power.standby": "Em espera",
+        "tooltip.datacenter.machine.chiller": "Arrefece todos os racks e storage arrays num raio de 8 blocos (precisa de FE e água)",
+        "datacenter.configuration.chillerUsage": "Consumo do chiller (FE/t)",
+        "datacenter.configuration.chillerCooling": "Arrefecimento do chiller (°/tick, partilhado)",
+        "datacenter.configuration.chillerRange": "Alcance do chiller (blocos)",
+        "datacenter.configuration.chillerWater": "Consumo de água do chiller (mB/t)",
+        "jei.datacenter.tool": "Não se gasta: perde 1 de durabilidade",
+        "jei.datacenter.chance": "Probabilidade: %s%%",
+        "jei.datacenter.bin": "Probabilidade do bin: %s (DUV) · %s (EUV)",
+        "jei.datacenter.energy": "%s FE/t · %s FE",
+        "jei.datacenter.binning": "Uma saída, escolhida pela qualidade",
+        "jei.datacenter.stamp": "O wafer fica com a qualidade da lente",
+        "jei.datacenter.multiblock": "Multibloco: vê a info do controlador",
+        "jei.datacenter.info.arc_furnace": "Multibloco 3x3x3. Camada 1: 9 carcaças refratárias. Camada 2: carcaças à volta de um centro vazio, controlador no meio da frente. Camada 3: carcaças à frente e atrás, 3 elétrodos de grafite na linha do meio.",
+        "jei.datacenter.info.crystal_puller": "Multibloco 3x4x3. Camada 1: carcaças refratárias. Camada 2: bobinas à volta de um cadinho de quartzo, controlador ao centro da frente. Camada 3: carcaças nos cantos, vidro de sala limpa nos lados, centro vazio. Camada 4: carcaças refratárias.",
+        "jei.datacenter.info.lithography": "Sala limpa 5x4x5. Chão: painéis de sala limpa. Paredes (2 de altura): painéis, vidro de sala limpa ou portas, controlador no meio da parede da frente. Teto: painéis com 3x3 filtros HEPA. Dentro, ao centro: lente DUV (45 nm, qualidade 40 %) ou ótica EUV (7 nm, 85 %).",
+        "jei.datacenter.info.san": "Atribui cada servidor de armazenamento, array e biblioteca de fitas a um LUN e mapeia os LUNs aos terminais, módulos e ao motor de autocrafting. O que não está mapeado não se vê.",
+        "jei.datacenter.info.chiller": "Reparte 0.6 °/tick de arrefecimento por todos os racks e storage arrays num raio de 8 blocos enquanto tiver FE (80 FE/t) e água. Uma fonte de água ao lado enche o tanque; baldes e tubos também.",
+        "jei.datacenter.info.os": "Põe-na na ranhura de media de um servidor (ao lado de um disco de arranque vazio) e carrega em Instalar SO. A media não se gasta.",
+        "jei.datacenter.info.server": "Bare metal: põe placa-mãe, CPUs, RAM e um disco de arranque, e instala um SO a partir de uma pen USB. O SO define a função do servidor.",
+    })
+
+
+def t_chiller_front(on):
+    img = Image.new("RGBA", (32, 32))
+    grain(img, (0, 0, 31, 31), (196, 199, 204), 2, 950)
+    d = ImageDraw.Draw(img)
+    d.rectangle([0, 0, 31, 31], outline=rgba((140, 144, 150)))
+    for cx in (9, 22):
+        d.ellipse([cx - 7, 4, cx + 7, 18], fill=rgba((30, 32, 36)), outline=rgba((90, 94, 100)))
+        for a in range(0, 360, 60):
+            ang = math.radians(a + (25 if on else 0))
+            d.line([(cx, 11), (cx + 6 * math.cos(ang), 11 + 6 * math.sin(ang))], fill=rgba((140, 146, 152)))
+        d.ellipse([cx - 2, 9, cx + 2, 13], fill=rgba((80, 84, 90)))
+    d.rectangle([3, 21, 28, 25], fill=rgba((40, 90, 190) if on else (40, 60, 90)))  # chilled water header
+    d.rectangle([3, 27, 12, 29], fill=rgba((12, 20, 30)))
+    d.line([(4, 28), (9, 28)], fill=rgba((47, 212, 255) if on else (30, 80, 100)))
+    d.rectangle([24, 27, 26, 28], fill=rgba((64, 255, 96) if on else (255, 170, 40)))
+    return img
+
+
+def chiller():
+    g.save(t_chiller_front(False), "block", "chiller_front")
+    g.save(t_chiller_front(True), "block", "chiller_front_on")
+    for suffix in ("", "_on"):
+        g.block_model("chiller" + suffix, {"parent": "minecraft:block/orientable", "textures": {
+            "front": f"{MODID}:block/chiller_front{suffix}", "side": f"{MODID}:block/cooler_side",
+            "top": f"{MODID}:block/cooler_top"}})
+    variants = {}
+    for facing, y in [("north", 0), ("east", 90), ("south", 180), ("west", 270)]:
+        for active in ("false", "true"):
+            v = {"model": f"{MODID}:block/chiller" + ("_on" if active == "true" else "")}
+            if y:
+                v["y"] = y
+            variants[f"active={active},facing={facing}"] = v
+    g.blockstate("chiller", {"variants": variants})
+    g.item_model("chiller", {"parent": f"{MODID}:block/chiller"})
+    shaped("chiller", ["AFA", "HMH", "CBC"], {"A": "#c:plates/aluminum", "F": dc("fan_module"), "H": dc("heatsink"),
+                                              "M": dc("machine_casing"), "C": "#c:plates/copper", "B": "minecraft:water_bucket"},
+           mode="realistic")
+    shaped("chiller_simple", ["IFI", "BMB", "IRI"], {"I": "minecraft:iron_ingot", "F": dc("cooling_fan"), "B": "minecraft:water_bucket",
+                                                     "M": dc("machine_casing"), "R": "minecraft:redstone"},
+           result=dc("chiller"), mode="simple")
+    g.write_json(os.path.join(g.DATA, MODID, "loot_table", "blocks", "chiller.json"), {
+        "type": "minecraft:block", "pools": [{"rolls": 1, "bonus_rolls": 0,
+                                              "entries": [{"type": "minecraft:item", "name": dc("chiller")}],
+                                              "conditions": [{"condition": "minecraft:survives_explosion"}]}]})
+    import json
+    p = os.path.join(g.DATA, "minecraft", "tags", "block", "mineable", "pickaxe.json")
+    cur = json.load(open(p, encoding="utf-8"))["values"]
+    g.write_json(p, {"values": cur + [dc("chiller")]})
 
 
 def san():
@@ -1424,6 +1536,7 @@ def run(module):
     recipes()
     baremetal()
     san()
+    chiller()
     restrict_simple()
     lang()
     baremetal_lang()

@@ -70,3 +70,21 @@ Proteções: servidores com **RAM ECC** não corrompem; servidores com **RAID 1*
 - Mistura discos: SSDs aquecem pouco, NVMe muito.
 - Duas ventoinhas atrás de cada rack (corredor quente) chegam para HDD e SSD.
 - O terminal continua a funcionar mesmo com alguns racks limitados — a rede escolhe os que estão frios para escrever.
+
+## Chiller arrefecido a água
+
+Quando as unidades in-row já não chegam, usa um **Chiller Arrefecido a Água**:
+
+- Arrefece **todos** os racks e storage arrays num raio de **8 blocos** (2 para cima e para baixo). Reparte **0.6 °/tick** entre eles, o equivalente a 12 unidades in-row.
+- Gasta **80 FE/t** e evapora **0.25 mB/t** de água.
+  - **Encher o tanque** (16 000 mB): uma **fonte de água** encostada ao chiller (o abastecimento do edifício), baldes, ou tubos de outros mods.
+  - **Sem FE ou sem água,** pára, e o LED fica âmbar.
+- O ecrã mostra a água, a energia e quantos racks e arrays está a arrefecer.
+- Não arrefece abaixo da temperatura ambiente (20 °C).
+
+| Opção | Padrão |
+|---|---|
+| `chillerUsage` | 80 FE/t |
+| `chillerCooling` | 0.6 °/tick (partilhado) |
+| `chillerRange` | 8 blocos |
+| `chillerWater` | 0.25 mB/t |

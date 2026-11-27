@@ -18,14 +18,17 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.function.IntSupplier;
 
-/** GUI of a generator (one fuel slot) or a battery bank (no slots). */
+/** GUI of a generator (one fuel slot, backup-mode switch), a battery bank or a chiller (no slots). */
 public class PowerMenu extends AbstractContainerMenu {
-    public static final int FUEL_X = 80, FUEL_Y = 44, INV_Y = 84, HOTBAR_Y = 142, DATA = 8;
+    public static final int FUEL_X = 80, FUEL_Y = 44, INV_Y = 84, HOTBAR_Y = 142, DATA = 10;
+    public static final int KIND_GENERATOR = 0, KIND_BATTERY = 1, KIND_CHILLER = 2, BUTTON_MODE = 0;
 
     private final ContainerData data;
     private final ContainerLevelAccess access;
     private final Block block;
     private final boolean generator;
+    @Nullable
+    private final Runnable onMode;
 
     public PowerMenu(int id, Inventory inventory, RegistryFriendlyByteBuf buf) {
         this(id, inventory, buf.readBlockPos());
@@ -33,11 +36,13 @@ public class PowerMenu extends AbstractContainerMenu {
 
     private PowerMenu(int id, Inventory inventory, BlockPos pos) {
         this(id, inventory, inventory.player.level().getBlockState(pos).getBlock() instanceof GeneratorBlock
-                ? GeneratorBlockEntity.createHandler(() -> {}) : null, new SimpleContainerData(DATA), pos);
+                ? GeneratorBlockEntity.createHandler(() -> {}) : null, new SimpleContainerData(DATA), pos, null);
     }
 
-    public PowerMenu(int id, Inventory inventory, @Nullable IItemHandler fuel, ContainerData data, BlockPos pos) {
+    public PowerMenu(int id, Inventory inventory, @Nullable IItemHandler fuel, ContainerData data, BlockPos pos,
+                     @Nullable Runnable onMode) {
         super(ModMenus.POWER.get(), id);
+        this.onMode = onMode;
         this.data = data;
         this.access = ContainerLevelAccess.create(inventory.player.level(), pos);
         this.block = inventory.player.level().getBlockState(pos).getBlock();
@@ -52,7 +57,8 @@ public class PowerMenu extends AbstractContainerMenu {
     }
 
     /** energy lo/hi, capacity lo/hi, burn (battery: FE/t in), burnTotal, FE/t out lo/hi. */
-    static ContainerData data(IntSupplier energy, IntSupplier capacity, IntSupplier burn, IntSupplier burnTotal, IntSupplier out) {
+    static ContainerData data(IntSupplier energy, IntSupplier capacity, IntSupplier burn, IntSupplier burnTotal, IntSupplier out,
+                              int kind, IntSupplier mode) {
         return new ContainerData() {
             @Override
             public int get(int i) {
@@ -65,6 +71,8 @@ public class PowerMenu extends AbstractContainerMenu {
                     case 5 -> Math.min(0xFFFF, burnTotal.getAsInt());
                     case 6 -> out.getAsInt() & 0xFFFF;
                     case 7 -> out.getAsInt() >>> 16;
+                    case 8 -> kind;
+                    case 9 -> mode.getAsInt();
                     default -> 0;
                 };
             }
@@ -90,6 +98,17 @@ public class PowerMenu extends AbstractContainerMenu {
     public int burn() { return get(4); }
     public int burnTotal() { return get(5); }
     public int out() { return get(6) | get(7) << 16; }
+    public int kind() { return get(8); }
+    public boolean backupMode() { return get(9) != 0; }
+
+    @Override
+    public boolean clickMenuButton(Player player, int id) {
+        if (id == BUTTON_MODE && onMode != null) {
+            onMode.run();
+            return true;
+        }
+        return false;
+    }
 
     @Override
     public boolean stillValid(Player player) {

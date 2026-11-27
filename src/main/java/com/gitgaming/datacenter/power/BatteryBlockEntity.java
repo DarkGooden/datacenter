@@ -31,7 +31,12 @@ public class BatteryBlockEntity extends BlockEntity implements MenuProvider {
     @Nullable
     private List<PowerGrid.Target> targets;
 
-    private final ContainerData data = PowerMenu.data(() -> energy, BatteryBlockEntity::capacity, () -> lastIn, () -> 0, () -> lastOut);
+    private final ContainerData data = PowerMenu.data(() -> energy, BatteryBlockEntity::capacity, () -> lastIn, () -> 0, () -> lastOut,
+            PowerMenu.KIND_BATTERY, () -> 0);
+
+    public double fraction() {
+        return energy / (double) capacity();
+    }
 
     private final IEnergyStorage storage = new IEnergyStorage() {
         @Override
@@ -126,6 +131,6 @@ public class BatteryBlockEntity extends BlockEntity implements MenuProvider {
     @Nullable
     @Override
     public AbstractContainerMenu createMenu(int id, Inventory inventory, Player player) {
-        return new PowerMenu(id, inventory, null, data, worldPosition);
+        return new PowerMenu(id, inventory, null, data, worldPosition, null);
     }
 }

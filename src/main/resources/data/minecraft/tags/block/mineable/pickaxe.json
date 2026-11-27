@@ -46,6 +46,7 @@
     "datacenter:lithography_controller",
     "datacenter:combustion_generator",
     "datacenter:battery_bank",
-    "datacenter:san_console"
+    "datacenter:san_console",
+    "datacenter:chiller"
   ]
 }

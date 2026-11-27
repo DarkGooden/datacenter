@@ -62,6 +62,11 @@ Ecrã de parede do "centro de operações": liga-se à rede como um terminal e m
 
 Ver [Importação, exportação e máquinas](Importacao-e-Exportacao.md).
 
+### Chiller Arrefecido a Água
+<img src="images/items/chiller.png" width="96" align="right">
+
+Arrefece todos os racks e storage arrays num raio de 8 blocos, com FE e água (uma fonte de água ao lado enche o tanque). Ver [Calor e refrigeração](Calor-e-Refrigeracao.md#chiller-arrefecido-a-água).
+
 ### Consola SAN
 <img src="images/items/san_console.png" width="96" align="right">
 

@@ -95,6 +95,7 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> SAN_CONSOLE = block(ModBlocks.SAN_CONSOLE);
     public static final DeferredItem<BlockItem> GENERATOR = block(ModBlocks.GENERATOR);
     public static final DeferredItem<BlockItem> BATTERY = block(ModBlocks.BATTERY);
+    public static final DeferredItem<BlockItem> CHILLER = block(ModBlocks.CHILLER);
     public static final DeferredItem<BlockItem> POWER_CABLE = block(ModBlocks.POWER_CABLE);
     public static final DeferredItem<BlockItem> MACHINE_CASING = block(ModBlocks.MACHINE_CASING);
     public static final DeferredItem<BlockItem> HEATPROOF_CASING = block(ModBlocks.HEATPROOF_CASING);

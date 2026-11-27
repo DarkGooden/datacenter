@@ -68,5 +68,9 @@ public final class ModBlockEntities {
             BLOCK_ENTITIES.register("san_console", () -> BlockEntityType.Builder
                     .of(com.gitgaming.datacenter.san.SanConsoleBlockEntity::new, ModBlocks.SAN_CONSOLE.get()).build(null));
 
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.gitgaming.datacenter.power.ChillerBlockEntity>> CHILLER =
+            BLOCK_ENTITIES.register("chiller", () -> BlockEntityType.Builder
+                    .of(com.gitgaming.datacenter.power.ChillerBlockEntity::new, ModBlocks.CHILLER.get()).build(null));
+
     private ModBlockEntities() {}
 }

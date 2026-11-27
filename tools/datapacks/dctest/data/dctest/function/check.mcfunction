@@ -28,6 +28,9 @@ execute if data block 30 101 0 items.Items[{Slot:3,id:"datacenter:metallurgical_
 execute if data block 38 101 0 items.Items[{Slot:3,id:"datacenter:exposed_wafer_cpu",components:{"datacenter:chip_quality":85}}] run say DCTEST_LITHO_OK
 execute if data block 38 101 0 items.Items[{Slot:2,components:{"minecraft:damage":1}}] run say DCTEST_MASK_WORN
 execute if data block 34 101 0 items.Items[{Slot:0,count:8}] run say DCTEST_PULLER_IDLE
+execute store result score #c dc run data get block 46 100 0 temperature 1
+execute if score #c dc matches ..29 run say DCTEST_CHILLER_OK
+execute if data block 44 100 3 fuel.Items[{Slot:0,count:16}] run say DCTEST_BACKUP_IDLE
 execute if data block 25 100 1 items.Items[{Slot:1,id:"datacenter:cpu_die",count:8,components:{"datacenter:chip_quality":85}}] run say DCTEST_QUALITY_STACKS
 execute if data block 9 100 0 volume[{item:{id:"minecraft:string"},count:200L}] run say DCTEST_LUN_ISOLATED
 execute if data block 3 100 0 parts[5].Items[{Slot:21,components:{"datacenter:installed_os":"storage"}}] run say DCTEST_OS_INSTALLED

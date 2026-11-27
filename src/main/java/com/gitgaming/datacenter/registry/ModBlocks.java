@@ -98,6 +98,8 @@ public final class ModBlocks {
             () -> new GeneratorBlock(machine().lightLevel(s -> s.getValue(MachineBlock.ACTIVE) ? 10 : 0)));
     public static final DeferredBlock<BatteryBlock> BATTERY = BLOCKS.register("battery_bank",
             () -> new BatteryBlock(machine()));
+    public static final DeferredBlock<com.gitgaming.datacenter.power.ChillerBlock> CHILLER = BLOCKS.register("chiller",
+            () -> new com.gitgaming.datacenter.power.ChillerBlock(machine()));
     public static final DeferredBlock<PowerCableBlock> POWER_CABLE = BLOCKS.register("power_cable",
             () -> new PowerCableBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(0.4f)
                     .sound(SoundType.WOOL).noOcclusion()));

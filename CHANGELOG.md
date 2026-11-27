@@ -13,6 +13,9 @@ Produção à GregTech: o datacenter fabrica o seu próprio hardware.
 - **Sistema operativo**: instala-se a partir de uma **pen USB** (20 s, `osInstallSeconds`); **SO de Computação** (CPU/RAM/GPU para o autocrafting), **SO de Armazenamento** (serve os discos) ou **Hipervisor** (ambos a 75 %); todos os servidores contam para o orçamento de I/O
 - ⚠️ O item `server` passou a `server_2u` e o layout das peças mudou: mundos antigos perdem os servidores montados
 - **SAN**: **Consola SAN** com volumes (8 LUNs com nome), atribuição de cada servidor de armazenamento, array e biblioteca a um LUN, e mapeamento de LUNs a terminais, módulos de importação/exportação e ao motor de autocrafting; `[san] requireMapping` (padrão `true`: o que não está mapeado não se vê)
+- **Chiller arrefecido a água**: arrefece todos os racks e arrays num raio de 8 blocos (0.6 °/tick partilhados, 80 FE/t, água de uma fonte ao lado, baldes ou tubos)
+- **Gerador em modo backup** (arranca abaixo de 30 % de bateria, pára aos 90 %) e **autonomia** no ecrã do banco de baterias
+- **JEI**: categoria para cada máquina (entradas, máscara, saídas com probabilidades e bins DUV/EUV, FE e tempo), catalisadores e páginas de informação dos multiblocos, SAN, SO e chiller
 - **`recipeMode`**: `REALISTIC` (padrão) ou `SIMPLE` (receitas antigas de mesa de crafting)
 - Novas secções de config `[power]` e `[machines]`; teste automático cobre máquinas, binning, multiblocos e litografia
 

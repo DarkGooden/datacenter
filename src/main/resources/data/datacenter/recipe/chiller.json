@@ -1,0 +1,39 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "AFA",
+    "HMH",
+    "CBC"
+  ],
+  "key": {
+    "A": {
+      "tag": "c:plates/aluminum"
+    },
+    "F": {
+      "item": "datacenter:fan_module"
+    },
+    "H": {
+      "item": "datacenter:heatsink"
+    },
+    "M": {
+      "item": "datacenter:machine_casing"
+    },
+    "C": {
+      "tag": "c:plates/copper"
+    },
+    "B": {
+      "item": "minecraft:water_bucket"
+    }
+  },
+  "result": {
+    "id": "datacenter:chiller",
+    "count": 1
+  },
+  "neoforge:conditions": [
+    {
+      "type": "datacenter:mode",
+      "mode": "realistic"
+    }
+  ]
+}

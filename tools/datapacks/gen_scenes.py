@@ -136,6 +136,13 @@ def production_test():
         # incomplete crystal puller: must stay idle
         machine(34, 101, 0, "crystal_puller_controller", {0: ("datacenter:polysilicon", 8), 1: ("minecraft:redstone", 1)}),
         "setblock 34 101 -1 datacenter:creative_power",
+        # chiller with water and FE cools a hot (unpowered) storage array; passive cooling alone would leave it ~45 C
+        'setblock 44 100 0 datacenter:chiller{energy:50000,water:{Fluid:{id:"minecraft:water",amount:16000}}}',
+        "setblock 43 100 0 datacenter:creative_power",
+        "setblock 46 100 0 datacenter:storage_array{temperature:90.0d}",
+        # backup generator next to a full battery bank: must not burn its coal
+        'setblock 44 100 3 datacenter:combustion_generator{backup:1b,fuel:{Size:1,Items:[{Slot:0,id:"minecraft:coal",count:16}]}}',
+        "setblock 45 100 3 datacenter:battery_bank{energy:2000000}",
     ]
     return L
 
@@ -150,6 +157,9 @@ PRODUCTION_CHECKS = [
     'execute if data block 38 101 0 items.Items[{Slot:3,id:"datacenter:exposed_wafer_cpu",components:{"datacenter:chip_quality":85}}] run say DCTEST_LITHO_OK',
     'execute if data block 38 101 0 items.Items[{Slot:2,components:{"minecraft:damage":1}}] run say DCTEST_MASK_WORN',
     'execute if data block 34 101 0 items.Items[{Slot:0,count:8}] run say DCTEST_PULLER_IDLE',
+    "execute store result score #c dc run data get block 46 100 0 temperature 1",
+    "execute if score #c dc matches ..29 run say DCTEST_CHILLER_OK",
+    'execute if data block 44 100 3 fuel.Items[{Slot:0,count:16}] run say DCTEST_BACKUP_IDLE',
     'execute if data block 25 100 1 items.Items[{Slot:1,id:"datacenter:cpu_die",count:8,components:{"datacenter:chip_quality":85}}] run say DCTEST_QUALITY_STACKS',
 ]
 
@@ -173,7 +183,7 @@ test_rack = [
     server(**basic, drives=["Hclay"], os_="compute", chassis="server_4u"),
 ]
 write("dctest/data/dctest/function/load.mcfunction", [
-    "forceload add 0 0 48 8",
+    "forceload add 0 0 56 8",
     "scoreboard objectives add dc dummy",
     "setblock 0 100 0 datacenter:creative_power",
     "setblock 1 100 0 datacenter:controller{craftMask:127}",

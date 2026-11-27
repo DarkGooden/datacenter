@@ -96,6 +96,10 @@ O calor do array usa as opções de `[heat]` (`heatPerDrive`, `activityHeat`, `f
 | `generatorCapacity` | 50 000 | Buffer de FE do gerador |
 | `batteryCapacity` | 2 000 000 | FE guardados por um banco de baterias (UPS) |
 | `batteryTransfer` | 2 000 | FE/t que um banco de baterias recebe ou dá |
+| `chillerUsage` | 80 | FE/t de um chiller a trabalhar |
+| `chillerCooling` | 0.6 | Graus por tick que um chiller retira, repartidos pelos racks e arrays no alcance |
+| `chillerRange` | 8 | Raio horizontal do chiller (2 blocos na vertical) |
+| `chillerWater` | 0.25 | mB de água evaporados por tick |
 | `cableRange` | 512 | Número máximo de cabos de energia que um gerador ou bateria percorre |
 
 ## `[machines]`
