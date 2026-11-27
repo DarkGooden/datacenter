@@ -10,25 +10,30 @@
 - Config em jogo, traduções EN/PT, receitas
 - Testes automáticos de servidor e screenshots
 
-## 🔜 v0.2 — Mais datacenter
-- [ ] Rack multibloco 1×2 (8 baias) com porta alta
-- [ ] Ecrã de monitorização multibloco (gráficos de temperatura/energia/tráfego)
-- [ ] Ordenação no terminal (nome, quantidade, mod) e pesquisa por `@mod`
-- [ ] JEI/EMI: transferir receitas para o terminal
+## ✅ v0.2 — Aspeto de datacenter real
+- Rack de 2 blocos (tipo 42U) com 8 slots, servidores 2U, LEDs por baia, painéis cegos
+- Switch modular, consola KVM, unidade de refrigeração in-row, UPS, fibra OM4
 
-## 🔭 v0.3 — Computação
-- [ ] CPUs e GPUs como módulos do rack
-- [ ] Autocrafting como "jobs" com tempo proporcional ao poder de computação
+## 🚧 v0.3 — Computação
+- [x] Servidores 2U com CPU, RAM e discos; GUI própria
+- [x] CPU = débito da rede e velocidade do crafting
+- [x] RAM = cache, sessões de terminal, tamanho das tarefas
+- [x] Autocrafting com planeamento recursivo
+- [x] Overclock e RAM ECC
+- [x] Ecrã NOC com gráficos ao vivo
+- [ ] GPUs (aceleram o crafting de receitas complexas?)
 - [ ] Import/Export buses para máquinas
+- [ ] Processamento em máquinas (fornalhas, etc.) no autocrafting
 
 ## 🔭 v0.4 — Fiabilidade
 - [ ] RAID 1 / RAID 5 (proteção contra corrupção no hardcore)
 - [ ] Tape Library para backups/arquivo
-- [ ] Memória ECC contra "bit flips"
+- [ ] Ordenação no terminal (nome, quantidade, mod) e pesquisa por `@mod`
+- [ ] JEI/EMI: transferir receitas para o terminal
 
 ## 🔭 Mais tarde
 - [ ] Refrigeração a água: chiller, torre de arrefecimento, imersão
-- [ ] Corredor quente/frio (direção das ventoinhas importa)
-- [ ] UPS e gerador de backup
+- [ ] Corredor quente/frio (direção das unidades de refrigeração importa)
+- [ ] UPS e gerador de backup reais (não criativos)
 - [ ] Acesso "cloud" entre dimensões com latência
 - [ ] Métrica PUE do datacenter

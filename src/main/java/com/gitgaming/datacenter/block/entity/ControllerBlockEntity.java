@@ -81,6 +81,7 @@ public class ControllerBlockEntity extends BlockEntity {
     /** Open terminal menus in the order they connected, with the tick they were last seen. */
     private final LinkedHashMap<Object, Long> sessions = new LinkedHashMap<>();
     private final List<CraftJob> jobs = new ArrayList<>();
+    private String stallReason = "";
 
     public ControllerBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.CONTROLLER.get(), pos, state);
@@ -427,6 +428,7 @@ public class ControllerBlockEntity extends BlockEntity {
             }
             if (stock == null) stock = merged();
             if (!craftOnce(level, recipe, stock)) {
+                if (!job.isWaiting()) com.gitgaming.datacenter.Datacenter.LOGGER.debug("Crafting job waiting: {}", stallReason);
                 job.setWaiting(true);
                 break;
             }
@@ -453,26 +455,35 @@ public class ControllerBlockEntity extends BlockEntity {
                     bestCount = free;
                 }
             }
-            if (best == null) return false;
+            if (best == null) {
+                stallReason = "no stock for " + java.util.Arrays.toString(ing.getItems());
+                return false;
+            }
             reserved.merge(best, 1L, Long::sum);
             picked.add(best.stack().copyWithCount(1));
+        }
+        ItemStack result = recipe.getResultItem(level.registryAccess()).copy();
+        if (insertInternal(result, result.getCount(), true) < result.getCount()) {
+            stallReason = "no room for " + result;
+            return false;
         }
         List<ItemStack> taken = new ArrayList<>();
         for (ItemStack s : picked) {
             if (extractInternal(s, 1, false) < 1) {
+                stallReason = "extract failed for " + s;
                 for (ItemStack back : taken) storeOrDrop(level, back);
                 return false;
             }
             taken.add(s);
         }
         reserved.forEach((k, n) -> stock.merge(k, -n, Long::sum));
-        ItemStack result = recipe.getResultItem(level.registryAccess()).copy();
         storeOrDrop(level, result);
         stock.merge(new ItemKey(result.copyWithCount(1)), (long) result.getCount(), Long::sum);
         for (ItemStack s : taken) {
             if (s.hasCraftingRemainingItem()) storeOrDrop(level, s.getCraftingRemainingItem());
         }
         pay(Config.OPERATION_COST.get());
+        movedThisTick += taken.size() + result.getCount();
         return true;
     }
 

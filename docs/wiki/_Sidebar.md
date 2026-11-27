@@ -3,6 +3,8 @@
 **Jogar**
 - [Primeiros passos](Primeiros-Passos.md)
 - [Blocos e itens](Blocos-e-Itens.md)
+- [Servidores e computação](Servidores-e-Computacao.md)
+- [Autocrafting](Autocrafting.md)
 - [Calor e refrigeração](Calor-e-Refrigeracao.md)
 - [Energia](Energia.md)
 - [Receitas](Receitas.md)

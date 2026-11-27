@@ -4,7 +4,11 @@ import com.gitgaming.datacenter.Datacenter;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.world.InteractionHand;
+import com.gitgaming.datacenter.client.screen.TerminalScreen;
+import com.gitgaming.datacenter.menu.RackMenu;
+import com.gitgaming.datacenter.network.OpenServerPayload;
 import net.minecraft.core.BlockPos;
+import net.neoforged.neoforge.network.PacketDistributor;
 import net.minecraft.core.Direction;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -47,8 +51,11 @@ public final class ShowcaseCapture {
                 mc.options.hideGui = true;
                 schedule(50, () -> shoot(name));
             } else if (word.startsWith("GUI_")) {
-                // GUI_NAME or GUI_NAME@x,y,z (use that block instead of the one under the crosshair)
-                String[] parts = word.split("@");
+                // GUI_NAME[@x,y,z][#arg]: use that block instead of the one under the crosshair; arg "s<n>" opens
+                // server n of a rack, arg "craft" switches a terminal to its craft tab
+                String[] hash = word.split("#", 2);
+                String arg = hash.length > 1 ? hash[1] : "";
+                String[] parts = hash[0].split("@");
                 String name = parts[0].toLowerCase(Locale.ROOT);
                 BlockPos at = null;
                 if (parts.length > 1) {
@@ -58,8 +65,15 @@ public final class ShowcaseCapture {
                 mc.options.hideGui = true;
                 BlockPos target = at;
                 schedule(40, () -> useBlock(target));
-                schedule(90, () -> shoot(name));
-                schedule(100, () -> {
+                schedule(60, () -> {
+                    if (arg.startsWith("s") && mc.player != null && mc.player.containerMenu instanceof RackMenu rack) {
+                        PacketDistributor.sendToServer(new OpenServerPayload(rack.containerId, Integer.parseInt(arg.substring(1))));
+                    } else if (arg.equals("craft") && mc.screen instanceof TerminalScreen terminal) {
+                        terminal.setCraftMode(true);
+                    }
+                });
+                schedule(110, () -> shoot(name));
+                schedule(120, () -> {
                     if (mc.player != null) mc.player.closeContainer();
                 });
             }

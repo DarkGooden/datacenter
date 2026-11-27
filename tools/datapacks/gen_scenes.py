@@ -90,8 +90,9 @@ write("dctest/data/dctest/function/check.mcfunction", [
 ])
 
 # ------------------------------------------------------------------ dcshow (screenshot scene)
-std = dict(cpus=["cpu_pro"], rams=["ram_64gb", "ram_64gb"])
-ecc = dict(cpus=["cpu_pro", "cpu_pro"], rams=["ram_64gb_ecc"] * 4)
+# heat per server: CPU 8n 0.006 + 2 RAM 0.002 + 2 HDD 0.012 = 0.020 -> 8 servers = 0.16 = passive + 2 coolers
+std = dict(cpus=["cpu_basic"], rams=["ram_64gb", "ram_64gb"])
+ecc = dict(cpus=["cpu_pro"], rams=["ram_64gb_ecc"] * 2)
 scene_racks = [
     [server(**std, drives=["Ha", "H"]), server(**std, drives=["Hd", "H"]), server(**std, drives=["H", "H"]),
      server(**std, drives=["H"]), server(**std, drives=["H", "H"]), server(**std, drives=["H"]),

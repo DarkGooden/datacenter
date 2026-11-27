@@ -13,6 +13,8 @@ Bem-vindo à wiki do **Datacenter**, um mod de armazenamento digital para Minecr
 | [Blocos e itens](Blocos-e-Itens.md) | Tudo o que o mod adiciona |
 | [Calor e refrigeração](Calor-e-Refrigeracao.md) | Temperatura, limitação, modo hardcore |
 | [Energia](Energia.md) | Consumo de FE e como alimentar a rede |
+| [Servidores e computação](Servidores-e-Computacao.md) | CPU, RAM, cache, overclock, ECC |
+| [Autocrafting](Autocrafting.md) | Fabricar itens a partir da rede |
 | [Receitas](Receitas.md) | Como fabricar cada bloco e item |
 | [Configuração](Configuracao.md) | Todas as opções e o que fazem |
 
@@ -26,4 +28,4 @@ Bem-vindo à wiki do **Datacenter**, um mod de armazenamento digital para Minecr
 
 ## Estado atual
 
-**Versão 0.1.0** — MVP jogável: armazenamento, terminal, energia, calor, ventoinhas, modo casual/hardcore.
+**Versão 0.3.0 (em desenvolvimento)** — servidores com CPU/RAM, cache, autocrafting, ecrã NOC, equipamento com aspeto real.

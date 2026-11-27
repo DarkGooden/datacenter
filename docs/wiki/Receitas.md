@@ -65,3 +65,57 @@ Todas as receitas usam a mesa de crafting. `C` = **Circuit Board**.
 ```
 
 > Os ficheiros estão em `src/main/resources/data/datacenter/recipe/` e são gerados por `tools/generate_assets.py`. Usa JEI/EMI para ver no jogo.
+
+## Computação
+
+### Servidor 2U
+```
+[ferro]        [ferro] [ferro]
+[barras ferro] [C]     [barras ferro]
+[ferro]        [ferro] [ferro]
+```
+
+### CPU de 8 núcleos
+```
+[quartzo] [pepita ouro] [quartzo]
+[pepita ouro] [C]       [pepita ouro]
+[quartzo] [redstone]    [quartzo]
+```
+
+### CPU de 16 núcleos
+```
+[diamante] [ouro]     [diamante]
+[ouro]     [CPU 8n]   [ouro]
+[diamante] [ouro]     [diamante]
+```
+
+### CPU de 64 núcleos
+```
+[fragmento netherite] [ametista] [fragmento netherite]
+[ametista]            [CPU 16n]  [ametista]
+[fragmento netherite] [ametista] [fragmento netherite]
+```
+
+### RAM 16 GB
+```
+[redstone]    [redstone]    [redstone]
+[pepita ferro] [C]          [pepita ferro]
+[pepita ouro] [pepita ouro] [pepita ouro]
+```
+
+### RAM 64 GB
+```
+[lápis] [RAM 16] [lápis]
+[RAM 16] [C]     [RAM 16]
+[lápis] [RAM 16] [lápis]
+```
+
+### RAM ECC (16 ou 64 GB)
+A RAM normal rodeada de 4 esmeraldas (em cruz).
+
+### NOC Display
+```
+[painel vidro] [painel vidro]    [painel vidro]
+[painel vidro] [pó glowstone]    [painel vidro]
+[ferro]        [C]               [ferro]
+```

@@ -19,6 +19,9 @@ Inspirado no Applied Energistics 2, mas com identidade própria: em vez de canai
 - **Network Controller**: buffer de FE, descobre a rede, mostra o estado ao clicar.
 - **Storage Terminal**: grelha com pesquisa, scroll, contagens compactas (1.2K, 3M...).
 - **Fiber Optic Cable**: liga tudo, brilha no escuro.
+- **Servidores 2U** com **CPU** (velocidade), **RAM** (cache, sessões, tarefas; ECC contra corrupção) e **overclock**.
+- **Autocrafting** de qualquer receita da mesa de crafting, com intermédios automáticos.
+- **Ecrã NOC** com estatísticas e gráficos ao vivo.
 - **Cooling Unit**: arrefece racks encostados.
 - **Calor**: acima de 70 °C o rack limita escrita; a 100 °C desliga (**CASUAL**) ou corrompe dados (**HARDCORE**). Configurável no ecrã de config do jogo.
 

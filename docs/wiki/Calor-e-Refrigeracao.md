@@ -7,14 +7,21 @@ Cada rack (os 2 blocos) tem uma **temperatura** (começa nos 20 °C, a temperatu
 Por tick, um rack **ligado** ganha:
 
 ```
-calor = Σ (fator de calor do disco × heatPerDrive)  + activityHeat por cada operação
+calor = Σ discos (fator × heatPerDrive) + Σ CPUs (fator × cpuHeat × overclock) + Σ RAM × ramHeat
+        + activityHeat por cada operação que não está em cache
 ```
 
 | Disco | Fator | °C/tick (padrão) |
 |---|---|---|
-| HDD | 1.0 | 0.020 |
-| SSD | 0.6 | 0.012 |
-| NVMe | 1.8 | 0.036 |
+| HDD | 1.0 | 0.006 |
+| SSD | 0.6 | 0.0036 |
+| NVMe | 1.8 | 0.0108 |
+| CPU 8 núcleos | 1.0 | 0.006 |
+| CPU 16 núcleos | 2.0 | 0.012 |
+| CPU 64 núcleos | 5.0 | 0.030 (0.060 em overclock) |
+| RAM | — | 0.001 |
+
+Só contam os servidores **arrancados**.
 
 E perde:
 
@@ -26,11 +33,10 @@ arrefecimento = passiveCooling (0.06) + nº de unidades de refrigeração encost
 
 | Rack | Ventoinhas | Balanço/tick | Resultado |
 |---|---|---|---|
-| 8 × HDD | 0 | +0.10 | chega a 70 °C em ~25 s |
-| 8 × HDD | 2 (atrás) | 0.00 | estável |
-| 8 × SSD | 1 | −0.014 | estável |
-| 8 × NVMe | 0 | +0.228 | **crítico em ~18 s** |
-| 8 × NVMe | 5 | −0.022 | estável |
+| 8 servidores (CPU 8n + 16 GB + 2 HDD) | 0 | +0.092 | chega a 70 °C em ~27 s |
+| 8 servidores (CPU 8n + 16 GB + 2 HDD) | 2 (atrás) | −0.008 | estável |
+| 8 servidores (CPU 16n + 2×64 GB + 2 SSD) | 3 | −0.04 | estável |
+| 8 servidores (2×CPU 64n em overclock + 2 NVMe) | 0 | ≈ +1.1 | **crítico em ~4 s** |
 
 As ventoinhas contam em qualquer face livre das duas metades (até 10). Numa fila de racks lado a lado sobram a traseira (2) e o topo (1), por isso racks só de NVMe precisam de ficar mais isolados.
 

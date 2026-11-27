@@ -242,6 +242,12 @@ public class TerminalScreen extends AbstractContainerScreen<TerminalMenu> {
                 template.isEmpty() ? ItemStack.EMPTY : template.copyWithCount(1), amount));
     }
 
+    public void setCraftMode(boolean craft) {
+        craftMode = craft;
+        seenRevision = -1;
+        scroll = 0;
+    }
+
     private boolean overTab(double mx, double my) {
         double rx = mx - (leftPos + TAB_X), ry = my - (topPos + TAB_Y);
         return rx >= 0 && rx < TAB_W && ry >= 0 && ry < TAB_H;

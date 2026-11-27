@@ -135,6 +135,22 @@ def terminal_icon():
     return iso_model(elements, s=80)
 
 
+def noc_icon():
+    """NOC display with a fake dashboard drawn on the bezel (the real one is rendered live in game)."""
+    front = tex("block", "noc_front").copy()
+    d = ImageDraw.Draw(front)
+    d.line([2, 4, 12, 4], fill=(47, 212, 255, 255))
+    for i, (w, c) in enumerate([(9, (224, 194, 63)), (4, (47, 212, 255)), (7, (64, 255, 96)), (11, (176, 112, 255))]):
+        d.line([2, 8 + i * 4, 2 + w, 8 + i * 4], fill=c + (255,))
+    for i, h in enumerate([3, 5, 4, 7, 6, 9, 8, 10, 7, 9, 11, 10]):
+        d.line([17 + i, 26 - h, 17 + i, 26], fill=(255, 154, 32, 255))
+    side = tex("block", "noc_side")
+    box = ([0, 1, 13], [16, 15, 16])
+    faces = {"north": (front, (0, 0, 16, 16), True), "west": (side, (13, 1, 16, 15), False),
+             "up": (side, (0, 13, 16, 16), False)}
+    return iso_model([(box[0], box[1], faces)], s=80)
+
+
 def tall_tex(name):
     out = Image.new("RGBA", (32, 64))
     out.paste(Image.open(os.path.join(TEX, "block", name + "_upper.png")).convert("RGBA"), (0, 0))
@@ -198,6 +214,15 @@ def main():
         ("ssd_drive", "SSD Drive", flat_item("ssd_drive")),
         ("nvme_drive", "NVMe Drive", flat_item("nvme_drive")),
         ("circuit_board", "Circuit Board", flat_item("circuit_board")),
+        ("noc_display", "NOC Display", noc_icon()),
+        ("server", "2U Server", flat_item("server")),
+        ("cpu_basic", "8-Core CPU", flat_item("cpu_basic")),
+        ("cpu_pro", "16-Core CPU", flat_item("cpu_pro")),
+        ("cpu_extreme", "64-Core CPU", flat_item("cpu_extreme")),
+        ("ram_16gb", "16 GB RAM", flat_item("ram_16gb")),
+        ("ram_64gb", "64 GB RAM", flat_item("ram_64gb")),
+        ("ram_16gb_ecc", "16 GB ECC RAM", flat_item("ram_16gb_ecc")),
+        ("ram_64gb_ecc", "64 GB ECC RAM", flat_item("ram_64gb_ecc")),
     ]
     for key, _, img in entries:
         img.save(os.path.join(OUT, key + ".png"))
@@ -215,7 +240,7 @@ def main():
     except OSError:
         font = title = ImageFont.load_default()
     d.rectangle([0, 0, gallery.width, 3], fill=(47, 212, 255, 255))
-    d.text((16, 12), "Datacenter v0.2 — blocks & items", font=title, fill=(227, 232, 238, 255))
+    d.text((16, 12), "Datacenter v0.3 — blocks & items", font=title, fill=(227, 232, 238, 255))
     for i, (key, label, img) in enumerate(entries):
         x, y = (i % cols) * cell_w, (i // cols) * cell_h + 50
         d.rounded_rectangle([x + 8, y + 4, x + cell_w - 8, y + cell_h - 8], 10, fill=(16, 20, 25, 255))

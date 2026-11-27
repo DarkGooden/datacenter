@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.3.0 — por lançar
+Computação: o datacenter passa a ter servidores a sério.
+
+- **Servidor 2U** (item) em cada slot do rack: 2 sockets de CPU, 4 slots de RAM, 2 baias de disco; arranca com ≥1 CPU e ≥1 RAM; GUI própria (⚙ no GUI do rack); leva as peças consigo quando sai do rack
+- **CPUs** de 8/16/64 núcleos: orçamento de itens por tick da rede, velocidade do autocrafting, principal fonte de calor
+- **RAM** 16/64 GB (+ ECC): cache LRU (operações mais baratas e frias), sessões de terminal, tamanho das tarefas; ECC evita corrupção em hardcore
+- **Overclock** por servidor (x1.5 débito, x2 calor); em hardcore os CPUs podem queimar
+- **Autocrafting** de receitas da mesa de crafting com planeamento recursivo; separador ⚒ no terminal, progresso e cancelamento; comando `/datacenter craft`
+- **Ecrã NOC** de parede com estado, energia, armazenamento, CPU, RAM/cache, tarefas e gráficos ao vivo
+- Calor rebalanceado (`heatPerDrive` 0.02 → 0.006); novas opções em `[compute]`
+- Teste automático cobre servidores e autocrafting (baú a partir de troncos)
+
 ## 0.2.0 — por lançar
 Racks com aspeto de datacenter real.
 

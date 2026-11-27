@@ -23,13 +23,30 @@ Ficheiro: `config/datacenter-common.toml`. Também editável no jogo em **Mods �
 
 | Opção | Padrão | Descrição |
 |---|---|---|
-| `heatPerDrive` | 0.02 | °C/tick por disco (× fator do tier) |
+| `heatPerDrive` | 0.006 | °C/tick por disco (× fator do tier) |
 | `activityHeat` | 0.05 | °C extra por operação num disco |
 | `passiveCooling` | 0.06 | °C/tick que um rack perde sozinho |
 | `fanCooling` | 0.05 | °C/tick por ventoinha encostada |
 | `throttleTemperature` | 70 | A partir daqui o rack não aceita escrita |
 | `criticalTemperature` | 100 | Crítico: desliga (casual) / corrompe (hardcore) |
 | `corruptionChance` | 0.05 | Hardcore: probabilidade/segundo/disco de corrupção |
+
+## `[compute]`
+
+| Opção | Padrão | Descrição |
+|---|---|---|
+| `itemsPerCore` | 16 | Itens por tick que cada núcleo de CPU consegue mover |
+| `cpuHeat` | 0.006 | °C/tick por CPU (× fator do tier) |
+| `cpuUsage` | 4 | FE/t por CPU (× fator do tier) |
+| `ramHeat` | 0.001 | °C/tick por módulo de RAM |
+| `ramUsage` | 1 | FE/t por módulo de RAM |
+| `cacheTypesPerGb` | 0.5 | Tipos de item em cache por GB de RAM |
+| `gbPerSession` | 16 | GB de RAM por terminal servido à velocidade total |
+| `craftItemsPerGb` | 256 | Itens que uma tarefa de crafting pode envolver por GB |
+| `coresPerCraft` | 8 | Núcleos por craft por tick |
+| `overclockSpeed` | 1.5 | Multiplicador de débito em overclock |
+| `overclockHeat` | 2.0 | Multiplicador de calor/energia do CPU em overclock |
+| `cpuBurnChance` | 0.02 | Hardcore: probabilidade/segundo de um CPU em overclock queimar com o rack crítico |
 
 ## Predefinições sugeridas
 

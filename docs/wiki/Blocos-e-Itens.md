@@ -13,7 +13,7 @@
 
 O coração do armazenamento, desenhado como um **armário de servidores real** (tipo 42U): **2 blocos de altura**, estrutura de aço preta, calhas de montagem furadas, switch no topo, porta de vidro fumado à frente e porta perfurada atrás.
 
-- **8 slots** — cada disco que colocas aparece como um **servidor 2U** montado no rack (de cima para baixo):
+- **8 slots para Servidores 2U** (cada um com CPU, RAM e 2 discos — ver [Servidores e computação](Servidores-e-Computacao.md)). O aspeto de cada servidor depende do primeiro disco:
   - HDD → servidor com 8 baias 3.5" prateadas;
   - SSD → servidor com 7 baias 2.5" de patilha azul;
   - NVMe → servidor com 10 baias U.2 de patilha roxa.
@@ -50,6 +50,13 @@ Cabo de fibra **OM4 cor aqua** (o padrão dos datacenters), fino (2 px) e com ma
 
 Unidade de refrigeração de precisão (como as que ficam entre/atrás dos racks): caixa branca, painel com LCD e LEDs, porta perfurada com as ventoinhas a rodar lá atrás. Arrefece todos os racks em que toca (qualquer face de qualquer metade — até 10 por rack). Cada unidade remove 0.05 °C/tick por defeito. O sítio realista é **atrás** dos racks (corredor quente).
 
+### NOC Display (Ecrã NOC)
+<img src="images/items/noc_display.png" width="96" align="right">
+
+Ecrã de parede do "centro de operações": liga-se à rede como um terminal e mostra **ao vivo** estado, energia, armazenamento, carga de CPU, RAM e taxa de acertos da cache, racks/servidores, consumo, tarefas de crafting, e gráficos do histórico de carga do CPU e da temperatura máxima (40 s). Coloca-se contra uma parede (o ecrã fica virado para ti).
+
+![Ecrã NOC](images/screenshots/shot_noc.png)
+
 ### Creative UPS
 <img src="images/items/creative_power.png" width="96" align="right">
 
@@ -71,6 +78,21 @@ Uma **UPS de torre** com LCD (bateria cheia + raio) e risca roxa de "criativo". 
 - Não podes guardar um disco **com itens** dentro da rede (evita armazenamento infinito encaixado).
 
 **Escolha:** o SSD é o equilíbrio; o NVMe tem 4x a capacidade do SSD mas aquece quase 3x mais — precisa de boa refrigeração.
+
+### Servidor 2U, CPUs e RAM
+
+| | Item | |
+|---|---|---|
+| <img src="images/items/server.png" width="48"> | **Servidor 2U** | 2 CPU · 4 RAM · 2 discos |
+| <img src="images/items/cpu_basic.png" width="48"> | **CPU de 8 núcleos** | calor x1 |
+| <img src="images/items/cpu_pro.png" width="48"> | **CPU de 16 núcleos** | calor x2 |
+| <img src="images/items/cpu_extreme.png" width="48"> | **CPU de 64 núcleos** | calor x5 |
+| <img src="images/items/ram_16gb.png" width="48"> | **RAM 16 GB** | |
+| <img src="images/items/ram_64gb.png" width="48"> | **RAM 64 GB** | |
+| <img src="images/items/ram_16gb_ecc.png" width="48"> | **RAM ECC 16 GB** | protege contra corrupção (hardcore) |
+| <img src="images/items/ram_64gb_ecc.png" width="48"> | **RAM ECC 64 GB** | protege contra corrupção (hardcore) |
+
+Detalhes em [Servidores e computação](Servidores-e-Computacao.md).
 
 ### Circuit Board
 <img src="images/items/circuit_board.png" width="64" align="right">
