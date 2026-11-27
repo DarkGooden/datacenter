@@ -4,11 +4,11 @@ execute store result score #t dc run data get block 3 100 0 temperature 1
 execute if score #t dc matches 30.. run say DCTEST_RACK_HEATING
 execute if score #t dc matches ..29 run say DCTEST_RACK_COLD
 execute if data block 3 100 0 parts[0].Items[{Slot:0,id:"datacenter:cpu_basic"}] run say DCTEST_SERVER_PARTS_SAVED
-execute if data block 3 100 0 parts[0].Items[{Slot:6}].components."datacenter:drive_contents"[{item:{id:"minecraft:chest"}}] run say DCTEST_CRAFTED_CHEST
-execute unless data block 3 100 0 parts[0].Items[{Slot:6}].components."datacenter:drive_contents"[{item:{id:"minecraft:chest"}}] run say DCTEST_NO_CHEST
+execute if data block 3 100 0 parts[0].Items[{Slot:10}].components."datacenter:drive_contents"[{item:{id:"minecraft:chest"}}] run say DCTEST_CRAFTED_CHEST
+execute unless data block 3 100 0 parts[0].Items[{Slot:10}].components."datacenter:drive_contents"[{item:{id:"minecraft:chest"}}] run say DCTEST_NO_CHEST
 execute if block 3 101 0 datacenter:server_rack[half=upper] run say DCTEST_RACK_UPPER
 execute unless data block 3 100 2 Items[0] run say DCTEST_IMPORT_OK
-execute if data block 3 100 0 parts[4].Items[{Slot:7}].components."datacenter:drive_contents"[{item:{id:"minecraft:oak_log"}}] run say DCTEST_RAID_MIRROR
+execute if data block 3 100 0 parts[4].Items[{Slot:11}].components."datacenter:drive_contents"[{item:{id:"minecraft:oak_log"}}] run say DCTEST_RAID_MIRROR
 execute if data block 3 100 0 parts[].Items[].components."datacenter:drive_contents"[{item:{id:"minecraft:clay"}}] run say DCTEST_TAPE_READ
 execute if data block 6 100 0 tapes.Items[0].components."datacenter:drive_contents"[{item:{id:"minecraft:clay_ball"},count:56L}] run say DCTEST_TAPE_CONSUMED
 execute if data block -1 100 2 Items[{id:"minecraft:cobblestone"}] run say DCTEST_EXPORT_OK
@@ -28,4 +28,6 @@ execute if data block 30 101 0 items.Items[{Slot:3,id:"datacenter:metallurgical_
 execute if data block 38 101 0 items.Items[{Slot:3,id:"datacenter:exposed_wafer_cpu",components:{"datacenter:chip_quality":85}}] run say DCTEST_LITHO_OK
 execute if data block 38 101 0 items.Items[{Slot:2,components:{"minecraft:damage":1}}] run say DCTEST_MASK_WORN
 execute if data block 34 101 0 items.Items[{Slot:0,count:8}] run say DCTEST_PULLER_IDLE
+execute if data block 3 100 0 parts[5].Items[{Slot:21,components:{"datacenter:installed_os":"storage"}}] run say DCTEST_OS_INSTALLED
+execute if data block 3 100 0 parts[6].Items[{Slot:10}].components."datacenter:drive_contents"[{item:{id:"minecraft:clay_ball"},count:64L}] run say DCTEST_COMPUTE_NODE_PRIVATE
 say DCTEST_DONE

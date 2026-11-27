@@ -87,6 +87,9 @@ Os CPUs que não chegam a CPU tornam-se **controladores embebidos**, que os disc
 | HDD | 3 pratos + motor + controlador + 2 chapas de alumínio |
 | SSD | 4 chips NAND + controlador + placa + chapa de alumínio |
 | NVMe | 16 chips NAND + controlador + placa + dissipador + 2 fio de ouro |
+| Placa-Mãe Single-Socket | 2 placas + 4 fio de cobre + solda + controlador (o BMC) |
+| Placa-Mãe Dual-Socket | 3 placas + 8 fio de cobre + 2 solda + controlador + 2 fio de ouro |
+| Media de instalação (pen USB) | chip NAND + controlador + chapa de alumínio + redstone (Computação) / baú (Armazenamento) / pérola de ender (Hipervisor) |
 | Cartucho LTO | 2 pó de ferro (fita magnética) + 4 fio + corante preto + controlador |
 
 As peças auxiliares (dissipador, ventoinha, fonte, prato e motor de HDD) também se fazem na Montadora ou no Reator Químico. Vê os ingredientes exatos no próprio jogo ou em `src/main/resources/data/datacenter/recipe/`.

@@ -226,7 +226,7 @@ def main():
         ("nvme_drive", "NVMe Drive", flat_item("nvme_drive")),
         ("circuit_board", "Circuit Board", flat_item("circuit_board")),
         ("noc_display", "NOC Display", noc_icon()),
-        ("server", "2U Server", flat_item("server")),
+        ("server_2u", "2U Server", flat_item("server_2u")),
         ("cpu_basic", "8-Core CPU", flat_item("cpu_basic")),
         ("cpu_pro", "16-Core CPU", flat_item("cpu_pro")),
         ("cpu_extreme", "64-Core CPU", flat_item("cpu_extreme")),
@@ -286,7 +286,8 @@ def production_entries():
     for c in gp.CASINGS + [m + "_ore" for m in gp.ORE_METALS]:
         t = tex("block", c)
         out.append((c, iso_block(t, t, t)))
-    flat = (["raw_" + m for m in gp.ORE_METALS] + [m + "_ingot" for m in gp.INGOTS] + [m + "_plate" for m in ("steel", "aluminum")]
+    flat = (["server_1u", "server_2u", "server_4u", "motherboard_single", "motherboard_dual", "os_compute", "os_storage",
+             "os_hypervisor"] + ["raw_" + m for m in gp.ORE_METALS] + [m + "_ingot" for m in gp.INGOTS] + [m + "_plate" for m in ("steel", "aluminum")]
             + ["copper_wire", "gold_wire"] + gp.INTERMEDIATES[:6] + ["photomask_cpu", "exposed_wafer_cpu", "etched_wafer_cpu",
             "cpu_die", "cpu_package", "dram_chip", "nand_chip", "controller_chip", "gpu_core_pro"])
     for n in flat:

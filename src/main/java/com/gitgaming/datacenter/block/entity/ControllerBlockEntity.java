@@ -82,6 +82,8 @@ public class ControllerBlockEntity extends BlockEntity {
 
     // compute
     private double cores;
+    /** Cores of every running server (storage nodes included): the I/O budget. */
+    private double ioCores;
     private double gpuCrafts;
     private int ramGb;
     private int servers;
@@ -161,10 +163,11 @@ public class ControllerBlockEntity extends BlockEntity {
         }
 
         // compute resources of the booted servers
-        double c = 0, gpu = 0;
+        double c = 0, gpu = 0, io = 0;
         int ram = 0, srv = 0;
         for (ServerRackBlockEntity rack : rs) {
             c += rack.computeCores();
+            io += rack.ioCores();
             gpu += rack.computeGpuCrafts();
             ram += rack.computeRam();
             srv += rack.canRead() ? rack.bootedServers() : 0;
@@ -173,7 +176,8 @@ public class ControllerBlockEntity extends BlockEntity {
         gpuCrafts = gpu;
         ramGb = ram;
         servers = srv;
-        long fullBudget = Math.round(cores * Config.ITEMS_PER_CORE.get());
+        ioCores = io;
+        long fullBudget = Math.round(io * Config.ITEMS_PER_CORE.get());
         cpuLoad = cpuLoad * 0.95 + 0.05 * (fullBudget == 0 ? 0 : Math.min(1.0, movedThisTick / (double) fullBudget));
         movedThisTick = 0;
         budget = fullBudget;
@@ -333,7 +337,7 @@ public class ControllerBlockEntity extends BlockEntity {
         if (Config.REQUIRE_ENERGY.get()) energy.consume(cost);
     }
 
-    /** True if the network has at least one booted server (CPU + RAM) to do the work. */
+    /** True if the network has at least one compute server (COMPUTE or HYPERVISOR OS) for autocrafting. */
     public boolean hasCompute() {
         return cores > 0;
     }

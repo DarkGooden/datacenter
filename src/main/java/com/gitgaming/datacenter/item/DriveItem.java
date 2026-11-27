@@ -109,6 +109,11 @@ public class DriveItem extends Item {
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         DriveContents c = contents(stack);
+        com.gitgaming.datacenter.storage.OsRole os = stack.get(ModComponents.INSTALLED_OS.get());
+        if (os != null) {
+            tooltip.add(Component.translatable("tooltip.datacenter.drive.os",
+                    Component.translatable("gui.datacenter.os." + os.id())).withStyle(ChatFormatting.AQUA));
+        }
         com.gitgaming.datacenter.storage.ArrayMember m = stack.get(ModComponents.ARRAY_MEMBER.get());
         if (m != null) {
             tooltip.add(Component.translatable("tooltip.datacenter.drive.member",

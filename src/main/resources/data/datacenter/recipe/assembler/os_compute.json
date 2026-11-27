@@ -1,0 +1,40 @@
+{
+  "type": "datacenter:processing",
+  "machine": "assembler",
+  "time": 160,
+  "energy": 24,
+  "inputs": [
+    {
+      "ingredient": {
+        "item": "datacenter:nand_chip"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "datacenter:controller_chip"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "tag": "c:plates/aluminum"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:redstone"
+      },
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "item": {
+        "id": "datacenter:os_compute",
+        "count": 1
+      }
+    }
+  ]
+}

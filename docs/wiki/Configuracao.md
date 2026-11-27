@@ -49,6 +49,14 @@ Ficheiro: `config/datacenter-common.toml`. Também editável no jogo em **Mods �
 | `overclockHeat` | 2.0 | Multiplicador de calor/energia do CPU em overclock |
 | `cpuBurnChance` | 0.02 | Hardcore: probabilidade/segundo de um CPU em overclock queimar com o rack crítico |
 
+Também em `[compute]`:
+
+| Opção | Padrão | Descrição |
+|---|---|---|
+| `osInstallSeconds` | 20 | Segundos que um servidor demora a instalar um sistema operativo |
+| `osInstallUsage` | 30 | FE/t extra durante a instalação |
+| `hypervisorEfficiency` | 0.75 | Fração dos núcleos, RAM e GPU de um hipervisor que a rede recebe |
+
 ## `[io]`
 
 | Opção | Padrão | Descrição |

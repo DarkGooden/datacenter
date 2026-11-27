@@ -1123,7 +1123,7 @@ def lang():
     })
 
 
-SIMPLE_ONLY = ["circuit_board", "hdd_drive", "ssd_drive", "nvme_drive", "cpu_basic", "cpu_pro", "cpu_extreme", "ram_16gb",
+SIMPLE_ONLY = ["server_2u", "circuit_board", "hdd_drive", "ssd_drive", "nvme_drive", "cpu_basic", "cpu_pro", "cpu_extreme", "ram_16gb",
                "ram_64gb", "ram_16gb_ecc", "ram_64gb_ecc", "gpu_basic", "gpu_pro", "lto_tape"]
 
 
@@ -1137,6 +1137,186 @@ def restrict_simple():
         g.write_json(p, obj)
 
 
+# ----------------------------------------------------------------------------- bare-metal servers
+
+SERVERS = {"server_1u": 1, "server_2u": 2, "server_4u": 4}
+OS_MEDIA = {"os_compute": (47, 140, 255), "os_storage": (64, 200, 110), "os_hypervisor": (170, 90, 220)}
+
+
+def t_server(units):
+    """Chassis seen from the front-top; height grows with the rack units."""
+    img = Image.new("RGBA", (16, 16))
+    d = ImageDraw.Draw(img)
+    h = {1: 2, 2: 4, 4: 8}[units]
+    top = 12 - h - 3
+    d.polygon([(0, top + 3), (4, top), (15, top), (11, top + 3)], fill=rgba((58, 61, 67)))
+    d.rectangle([0, top + 3, 11, top + 3 + h], fill=rgba((34, 36, 40)))
+    d.polygon([(11, top + 3), (15, top), (15, top + h), (11, top + 3 + h)], fill=rgba((26, 27, 30)))
+    rows = max(1, h // 2)
+    for r in range(rows):
+        y = top + 4 + r * 2
+        for x in range(1, 9, 2):
+            d.line([x, y, x, y], fill=rgba((150, 155, 162)))
+    img.putpixel((10, top + 4), rgba((47, 140, 255)))
+    img.putpixel((10, top + 2 + h), rgba((64, 255, 96)))
+    d.text((0, 0), "", fill=(0, 0, 0, 0))
+    return img
+
+
+def t_board(sockets):
+    img = Image.new("RGBA", (16, 16))
+    d = ImageDraw.Draw(img)
+    d.rectangle([1, 1, 14, 14], fill=rgba((26, 96, 56)), outline=rgba((14, 58, 32)))
+    for i in range(sockets):
+        x = 3 + i * 6
+        d.rectangle([x, 3, x + 4, 7], fill=rgba((170, 175, 182)), outline=rgba((90, 94, 100)))
+    for i in range(4 if sockets == 1 else 8):
+        x = 3 + i * (10 // (4 if sockets == 1 else 8) + 1)
+        d.line([x, 9, x, 13], fill=rgba((24, 24, 28)))
+    img.putpixel((13, 3), rgba((47, 212, 255)))  # BMC
+    return img
+
+
+def t_usb(color):
+    img = Image.new("RGBA", (16, 16))
+    d = ImageDraw.Draw(img)
+    d.rectangle([5, 1, 10, 4], fill=rgba((200, 202, 206)))
+    d.rectangle([6, 2, 6, 2], fill=rgba((40, 40, 44)))
+    d.rectangle([9, 2, 9, 2], fill=rgba((40, 40, 44)))
+    d.rectangle([4, 5, 11, 14], fill=rgba((30, 32, 36)), outline=rgba((60, 62, 68)))
+    d.rectangle([5, 7, 10, 11], fill=rgba(color))
+    img.putpixel((7, 13), rgba((64, 255, 96)))
+    return img
+
+
+def baremetal():
+    for n, u in SERVERS.items():
+        g.save(t_server(u), "item", n)
+    g.save(t_board(1), "item", "motherboard_single")
+    g.save(t_board(2), "item", "motherboard_dual")
+    for n, c in OS_MEDIA.items():
+        g.save(t_usb(c), "item", n)
+    for n in list(SERVERS) + ["motherboard_single", "motherboard_dual"] + list(OS_MEDIA):
+        g.item_model(n, {"parent": "minecraft:item/generated", "textures": {"layer0": f"{MODID}:item/{n}"}})
+    # chassis: realistic uses steel plates, fan modules and a PSU; SIMPLE keeps an iron recipe for the 2U
+    shaped("server_1u", ["SSS", "FPF"], {"S": "#c:plates/steel", "F": dc("fan_module"), "P": dc("psu_module")}, mode="realistic")
+    shaped("server_2u_realistic", ["SSS", "FPF", "SSS"], {"S": "#c:plates/steel", "F": dc("fan_module"), "P": dc("psu_module")},
+           result=dc("server_2u"), mode="realistic")
+    shaped("server_4u", ["SSS", "FPF", "SFS"], {"S": "#c:plates/steel", "F": dc("fan_module"), "P": dc("psu_module")}, mode="realistic")
+    shaped("server_1u_simple", ["III", "BCB"], {"I": "minecraft:iron_ingot", "B": "minecraft:iron_bars", "C": dc("circuit_board")},
+           result=dc("server_1u"), mode="simple")
+    shaped("server_4u_simple", ["III", "BCB", "IBI"], {"I": "minecraft:iron_ingot", "B": "minecraft:iron_bars",
+                                                       "C": dc("circuit_board")}, result=dc("server_4u"), mode="simple")
+    # motherboards and OS media
+    S = "assembler"
+    proc("motherboard_single", S, [(dc("circuit_board"), 2), ("#c:wires/copper", 4), ("#c:ingots/solder", 1),
+                                   (dc("controller_chip"), 1)], [(dc("motherboard_single"), 1)], time=240, energy=32)
+    proc("motherboard_dual", S, [(dc("circuit_board"), 3), ("#c:wires/copper", 8), ("#c:ingots/solder", 2),
+                                 (dc("controller_chip"), 1), ("#c:wires/gold", 2)], [(dc("motherboard_dual"), 1)], time=300, energy=32)
+    markers = {"os_compute": "minecraft:redstone", "os_storage": "minecraft:chest", "os_hypervisor": "minecraft:ender_pearl"}
+    for n, marker in markers.items():
+        proc(n, S, [(dc("nand_chip"), 1), (dc("controller_chip"), 1), ("#c:plates/aluminum", 1), (marker, 1)],
+             [(dc(n), 1)], time=160, energy=24)
+        shaped(n + "_simple", ["ICI", "RMR"], {"I": "minecraft:iron_ingot", "C": dc("circuit_board"), "R": "minecraft:redstone",
+                                               "M": marker}, result=dc(n), mode="simple")
+    shaped("motherboard_single_simple", ["CRC", "GIG"], {"C": dc("circuit_board"), "R": "minecraft:redstone",
+                                                         "G": "minecraft:gold_nugget", "I": "minecraft:iron_ingot"},
+           result=dc("motherboard_single"), mode="simple")
+    shaped("motherboard_dual_simple", ["CRC", "GMG"], {"C": dc("circuit_board"), "R": "minecraft:redstone",
+                                                       "G": "minecraft:gold_ingot", "M": dc("motherboard_single")},
+           result=dc("motherboard_dual"), mode="simple")
+
+
+def baremetal_lang():
+    EN, PT = g.EN, g.PT
+    EN.update({
+        "item.datacenter.server_1u": "1U Server", "item.datacenter.server_2u": "2U Server", "item.datacenter.server_4u": "4U Server",
+        "item.datacenter.motherboard_single": "Single-Socket Motherboard", "item.datacenter.motherboard_dual": "Dual-Socket Motherboard",
+        "item.datacenter.os_compute": "Install Media: Compute OS", "item.datacenter.os_storage": "Install Media: Storage OS",
+        "item.datacenter.os_hypervisor": "Install Media: Hypervisor",
+        "tooltip.datacenter.motherboard": "%s CPU socket(s) · %s DIMM slots",
+        "tooltip.datacenter.server.chassis": "%s chassis · %s drive bays · %s PCIe",
+        "tooltip.datacenter.os.compute": "Gives CPU, RAM and GPUs to autocrafting; does not export its drives",
+        "tooltip.datacenter.os.storage": "Serves its data drives to the network",
+        "tooltip.datacenter.os.hypervisor": "Does both, with virtualisation overhead",
+        "tooltip.datacenter.os.install": "Put it in a server's media slot and press Install",
+        "tooltip.datacenter.drive.os": "Boot drive · %s",
+        "gui.datacenter.os.compute": "Compute OS", "gui.datacenter.os.storage": "Storage OS", "gui.datacenter.os.hypervisor": "Hypervisor",
+        "gui.datacenter.server.title": "Server %s (%s)",
+        "gui.datacenter.server.board": "Board",
+        "gui.datacenter.server.dimms": "Memory · %s GB",
+        "gui.datacenter.server.bays": "Data bays (%s)",
+        "gui.datacenter.server.install": "Install OS",
+        "gui.datacenter.server.installing_short": "Installing",
+        "gui.datacenter.server.install_hint": "Installs the OS of the media in the media slot onto the boot drive. The server must be powered, with a board, CPU and RAM.",
+        "gui.datacenter.server.spec": "%s cores · %s GB",
+        "gui.datacenter.server.state.no_board": "No motherboard",
+        "gui.datacenter.server.state.no_cpu": "No CPU in a socket",
+        "gui.datacenter.server.state.no_ram": "No RAM: POST failed",
+        "gui.datacenter.server.state.no_boot_drive": "No bootable device",
+        "gui.datacenter.server.state.no_os": "No operating system",
+        "gui.datacenter.server.state.installing": "Installing OS... %s%%",
+        "gui.datacenter.server.state.running": "Running · %s",
+        "gui.datacenter.server.slot.cpu": "CPU socket", "gui.datacenter.server.slot.ram": "DIMM slot",
+        "gui.datacenter.server.slot.drive": "Data drive bay", "gui.datacenter.server.slot.pcie": "PCIe slot (GPU)",
+        "gui.datacenter.server.slot.board": "Motherboard", "gui.datacenter.server.slot.boot": "Boot drive (blank HDD/SSD/NVMe)",
+        "gui.datacenter.server.slot.media": "OS install media (USB)",
+        "message.datacenter.os.started": "OS installation started",
+        "message.datacenter.os.no_server": "No server in this slot",
+        "message.datacenter.os.busy": "Already installing",
+        "message.datacenter.os.no_hardware": "The server needs a motherboard, a CPU and RAM to run the installer",
+        "message.datacenter.os.no_boot": "Put a blank drive in the boot slot",
+        "message.datacenter.os.no_media": "Put install media in the media slot",
+        "message.datacenter.os.no_power": "The rack is offline",
+        "datacenter.configuration.osInstallSeconds": "OS install time (s)",
+        "datacenter.configuration.osInstallUsage": "OS install usage (FE/t)",
+        "datacenter.configuration.hypervisorEfficiency": "Hypervisor efficiency",
+    })
+    PT.update({
+        "item.datacenter.server_1u": "Servidor 1U", "item.datacenter.server_2u": "Servidor 2U", "item.datacenter.server_4u": "Servidor 4U",
+        "item.datacenter.motherboard_single": "Placa-Mãe Single-Socket", "item.datacenter.motherboard_dual": "Placa-Mãe Dual-Socket",
+        "item.datacenter.os_compute": "Media de Instalação: SO de Computação", "item.datacenter.os_storage": "Media de Instalação: SO de Armazenamento",
+        "item.datacenter.os_hypervisor": "Media de Instalação: Hipervisor",
+        "tooltip.datacenter.motherboard": "%s socket(s) de CPU · %s slots DIMM",
+        "tooltip.datacenter.server.chassis": "Chassis %s · %s baías de disco · %s PCIe",
+        "tooltip.datacenter.os.compute": "Dá CPU, RAM e GPUs ao autocrafting; não exporta os discos",
+        "tooltip.datacenter.os.storage": "Serve os discos de dados à rede",
+        "tooltip.datacenter.os.hypervisor": "Faz as duas coisas, com perdas de virtualização",
+        "tooltip.datacenter.os.install": "Põe-na na ranhura de media de um servidor e carrega em Instalar",
+        "tooltip.datacenter.drive.os": "Disco de arranque · %s",
+        "gui.datacenter.os.compute": "SO de Computação", "gui.datacenter.os.storage": "SO de Armazenamento", "gui.datacenter.os.hypervisor": "Hipervisor",
+        "gui.datacenter.server.title": "Servidor %s (%s)",
+        "gui.datacenter.server.board": "Placa",
+        "gui.datacenter.server.dimms": "Memória · %s GB",
+        "gui.datacenter.server.bays": "Baías de dados (%s)",
+        "gui.datacenter.server.install": "Instalar SO",
+        "gui.datacenter.server.installing_short": "A instalar",
+        "gui.datacenter.server.install_hint": "Instala o SO da media (ranhura de media) no disco de arranque. O servidor tem de estar ligado, com placa, CPU e RAM.",
+        "gui.datacenter.server.spec": "%s núcleos · %s GB",
+        "gui.datacenter.server.state.no_board": "Sem placa-mãe",
+        "gui.datacenter.server.state.no_cpu": "Sem CPU no socket",
+        "gui.datacenter.server.state.no_ram": "Sem RAM: falha no POST",
+        "gui.datacenter.server.state.no_boot_drive": "Sem dispositivo de arranque",
+        "gui.datacenter.server.state.no_os": "Sem sistema operativo",
+        "gui.datacenter.server.state.installing": "A instalar o SO... %s%%",
+        "gui.datacenter.server.state.running": "Ligado · %s",
+        "gui.datacenter.server.slot.cpu": "Socket de CPU", "gui.datacenter.server.slot.ram": "Slot DIMM",
+        "gui.datacenter.server.slot.drive": "Baía de disco de dados", "gui.datacenter.server.slot.pcie": "Slot PCIe (GPU)",
+        "gui.datacenter.server.slot.board": "Placa-mãe", "gui.datacenter.server.slot.boot": "Disco de arranque (HDD/SSD/NVMe vazio)",
+        "gui.datacenter.server.slot.media": "Media de instalação do SO (USB)",
+        "message.datacenter.os.started": "Instalação do SO iniciada",
+        "message.datacenter.os.no_server": "Não há servidor neste slot",
+        "message.datacenter.os.busy": "Já está a instalar",
+        "message.datacenter.os.no_hardware": "O servidor precisa de placa-mãe, CPU e RAM para correr o instalador",
+        "message.datacenter.os.no_boot": "Põe um disco vazio na ranhura de arranque",
+        "message.datacenter.os.no_media": "Põe uma media de instalação na ranhura de media",
+        "message.datacenter.os.no_power": "O rack está offline",
+        "datacenter.configuration.osInstallSeconds": "Tempo de instalação do SO (s)",
+        "datacenter.configuration.osInstallUsage": "Consumo da instalação (FE/t)",
+        "datacenter.configuration.hypervisorEfficiency": "Eficiência do hipervisor",
+    })
+
+
 def run(module):
     global g
     g = module
@@ -1145,5 +1325,7 @@ def run(module):
     loot_and_tags()
     worldgen()
     recipes()
+    baremetal()
     restrict_simple()
     lang()
+    baremetal_lang()

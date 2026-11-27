@@ -1,0 +1,40 @@
+{
+  "type": "datacenter:processing",
+  "machine": "assembler",
+  "time": 240,
+  "energy": 32,
+  "inputs": [
+    {
+      "ingredient": {
+        "item": "datacenter:circuit_board"
+      },
+      "count": 2
+    },
+    {
+      "ingredient": {
+        "tag": "c:wires/copper"
+      },
+      "count": 4
+    },
+    {
+      "ingredient": {
+        "tag": "c:ingots/solder"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "datacenter:controller_chip"
+      },
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "item": {
+        "id": "datacenter:motherboard_single",
+        "count": 1
+      }
+    }
+  ]
+}

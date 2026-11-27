@@ -1,7 +1,7 @@
 """Writes the rack-heavy mcfunctions of the dctest and dcshow datapacks.
 
-Rack NBT (lower half): servers = ItemStackHandler with 8 server chassis, parts = 8 handlers of
-[CPU, CPU, RAM, RAM, RAM, RAM, drive, drive] plus an overclock flag.
+Rack NBT (lower half): servers = ItemStackHandler with 8 server chassis, parts = 8 handlers of 23 slots
+(0-1 CPU, 2-9 RAM, 10-17 data drives, 18-19 PCIe, 20 motherboard, 21 boot drive, 22 OS media) plus flags.
 Run from the project root:  python tools/datapacks/gen_scenes.py
 """
 import os
@@ -33,14 +33,26 @@ def item(slot, name, contents=None):
     return s + "}"
 
 
-def server(cpus=(), rams=(), drives=(), oc=False, gpu=None, raid=False):
-    """drives: codes like 'H', 'Sa' (tier letter + optional contents key) or 'Hlogs'. gpu goes in the PCIe slot (8)."""
+def server(cpus=(), rams=(), drives=(), oc=False, gpu=None, raid=False, os_="hypervisor", chassis="server_2u",
+           board=None, media=None, installing=False):
+    """drives: codes like 'H', 'Sa' (tier letter + optional contents key) or 'Hlogs'. gpu goes in PCIe slot 18.
+    The server gets a motherboard (dual when it has 2 CPUs or more than 4 DIMMs) and an SSD boot drive with os_
+    installed (os_=None: blank boot drive). Returns (chassis item, parts NBT)."""
     items = [item(i, c) for i, c in enumerate(cpus)]
     if gpu:
-        items.append(item(8, gpu))
+        items.append(item(18, gpu))
     items += [item(2 + i, r) for i, r in enumerate(rams)]
-    items += [item(6 + i, DRIVE[d[0]], d[1:] or None) for i, d in enumerate(drives)]
-    return f'{{Size:9,Items:[{",".join(items)}],overclock:{"1b" if oc else "0b"},raid:{"1b" if raid else "0b"}}}'
+    items += [item(10 + i, DRIVE[d[0]], d[1:] or None) for i, d in enumerate(drives)]
+    board = board or ("motherboard_dual" if len(cpus) > 1 or len(rams) > 4 else "motherboard_single")
+    items.append(item(20, board))
+    boot = '{Slot:21,id:"datacenter:ssd_drive",count:1'
+    if os_:
+        boot += f',components:{{"datacenter:installed_os":"{os_}"}}'
+    items.append(boot + "}")
+    if media:
+        items.append(item(22, media))
+    flags = f'overclock:{"1b" if oc else "0b"},raid:{"1b" if raid else "0b"},install:{0 if installing else -1}'
+    return chassis, f'{{Size:23,Items:[{",".join(items)}],{flags}}}'
 
 
 LEVELS = ["RAID0", "RAID1", "RAID5", "RAID6", "RAID10"]
@@ -73,8 +85,8 @@ def storage_array(x, y, z, level, bays, uid, volume=None, rebuild=None, facing="
 
 def rack(x, y, z, servers, open_=False, facing="north"):
     """servers: list of up to 8 server() strings or None for an empty slot."""
-    chassis = ",".join(item(i, "server") for i, s in enumerate(servers) if s)
-    parts = ",".join(s or "{Size:9,Items:[]}" for s in (list(servers) + [None] * 8)[:8])
+    chassis = ",".join(item(i, s[0]) for i, s in enumerate(servers) if s)
+    parts = ",".join(s[1] if s else "{Size:23,Items:[]}" for s in (list(servers) + [None] * 8)[:8])
     nbt = f'{{servers:{{Size:8,Items:[{chassis}]}},parts:[{parts}]}}'
     o = "true" if open_ else "false"
     return [f"setblock {x} {y} {z} datacenter:server_rack[facing={facing},half=lower,open={o}]{nbt}",
@@ -152,6 +164,10 @@ test_rack = [
     server(drives=["N"]),  # no CPU / RAM: must not boot
     server(cpus=["cpu_pro"], rams=["ram_16gb"], oc=True),  # overclocked: warms the rack (not to critical)
     server(**basic, drives=["Hlogs", "H"], raid=True),  # RAID 1: the blank second drive must be rebuilt
+    # bare metal: a 1U with a blank boot drive installs a storage OS from USB media (install already started)
+    server(**basic, os_=None, chassis="server_1u", media="os_storage", installing=True),
+    # compute node: its data drive must NOT be exported to the network
+    server(**basic, drives=["Hclay"], os_="compute", chassis="server_4u"),
 ]
 write("dctest/data/dctest/function/load.mcfunction", [
     "forceload add 0 0 48 8",
@@ -203,11 +219,11 @@ write("dctest/data/dctest/function/check.mcfunction", [
     "execute if score #t dc matches 30.. run say DCTEST_RACK_HEATING",
     "execute if score #t dc matches ..29 run say DCTEST_RACK_COLD",
     'execute if data block 3 100 0 parts[0].Items[{Slot:0,id:"datacenter:cpu_basic"}] run say DCTEST_SERVER_PARTS_SAVED',
-    'execute if data block 3 100 0 parts[0].Items[{Slot:6}].components."datacenter:drive_contents"[{item:{id:"minecraft:chest"}}] run say DCTEST_CRAFTED_CHEST',
-    'execute unless data block 3 100 0 parts[0].Items[{Slot:6}].components."datacenter:drive_contents"[{item:{id:"minecraft:chest"}}] run say DCTEST_NO_CHEST',
+    'execute if data block 3 100 0 parts[0].Items[{Slot:10}].components."datacenter:drive_contents"[{item:{id:"minecraft:chest"}}] run say DCTEST_CRAFTED_CHEST',
+    'execute unless data block 3 100 0 parts[0].Items[{Slot:10}].components."datacenter:drive_contents"[{item:{id:"minecraft:chest"}}] run say DCTEST_NO_CHEST',
     "execute if block 3 101 0 datacenter:server_rack[half=upper] run say DCTEST_RACK_UPPER",
     "execute unless data block 3 100 2 Items[0] run say DCTEST_IMPORT_OK",
-    'execute if data block 3 100 0 parts[4].Items[{Slot:7}].components."datacenter:drive_contents"[{item:{id:"minecraft:oak_log"}}] run say DCTEST_RAID_MIRROR',
+    'execute if data block 3 100 0 parts[4].Items[{Slot:11}].components."datacenter:drive_contents"[{item:{id:"minecraft:oak_log"}}] run say DCTEST_RAID_MIRROR',
     'execute if data block 3 100 0 parts[].Items[].components."datacenter:drive_contents"[{item:{id:"minecraft:clay"}}] run say DCTEST_TAPE_READ',
     'execute if data block 6 100 0 tapes.Items[0].components."datacenter:drive_contents"[{item:{id:"minecraft:clay_ball"},count:56L}] run say DCTEST_TAPE_CONSUMED',
     'execute if data block -1 100 2 Items[{id:"minecraft:cobblestone"}] run say DCTEST_EXPORT_OK',
@@ -219,6 +235,8 @@ write("dctest/data/dctest/function/check.mcfunction", [
     "execute if data block 8 100 0 {members:3} run say DCTEST_ARRAY_INIT",
     'execute if data block 8 100 0 bays.Items[{Slot:2}].components."datacenter:array_member"{role:2} run say DCTEST_ARRAY_STAMPED',
     *PRODUCTION_CHECKS,
+    'execute if data block 3 100 0 parts[5].Items[{Slot:21,components:{"datacenter:installed_os":"storage"}}] run say DCTEST_OS_INSTALLED',
+    'execute if data block 3 100 0 parts[6].Items[{Slot:10}].components."datacenter:drive_contents"[{item:{id:"minecraft:clay_ball"},count:64L}] run say DCTEST_COMPUTE_NODE_PRIVATE',
     "say DCTEST_DONE",
 ])
 

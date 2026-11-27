@@ -886,7 +886,6 @@ def textures():
     save(tex_ups_front(), "block", "ups_front")
     save(tex_ups_side(), "block", "ups_side")
     save(tex_hdd(), "item", "hdd_drive")
-    save(tex_server_item(), "item", "server")
     save(tex_lto(), "item", "lto_tape")
     save(tex_tape_front(), "block", "tape_library_front")
     save(tex_tape_side(), "block", "tape_library_side")
@@ -1144,7 +1143,7 @@ def misc_models():
     item_model("storage_array", {"parent": f"{MODID}:block/storage_array_full"})
     item_model("machine_interface", {"parent": f"{MODID}:block/machine_interface"})
     item_model("noc_display", {"parent": f"{MODID}:block/noc_display"})
-    for item in ["hdd_drive", "ssd_drive", "nvme_drive", "circuit_board", "server", "cpu_basic", "cpu_pro",
+    for item in ["hdd_drive", "ssd_drive", "nvme_drive", "circuit_board", "cpu_basic", "cpu_pro",
                  "cpu_extreme", "ram_16gb", "ram_64gb", "ram_16gb_ecc", "ram_64gb_ecc", "gpu_basic", "gpu_pro", "lto_tape"]:
         item_model(item, {"parent": "minecraft:item/generated", "textures": {"layer0": f"{MODID}:item/{item}"}})
 
@@ -1201,7 +1200,7 @@ def recipes():
         "I": "minecraft:iron_ingot", "C": board, "D": "minecraft:diamond"})
     shaped("terminal", ["GGG", "ICI", "IRI"], {
         "G": "minecraft:glass_pane", "I": "minecraft:iron_ingot", "C": board, "R": "minecraft:redstone"})
-    shaped("server", ["III", "BCB", "III"], {
+    shaped("server_2u", ["III", "BCB", "III"], {
         "I": "minecraft:iron_ingot", "B": "minecraft:iron_bars", "C": board})
     shaped("cpu_basic", ["QGQ", "GCG", "QRQ"], {
         "Q": "minecraft:quartz", "G": "minecraft:gold_nugget", "C": board, "R": "minecraft:redstone"})

@@ -152,6 +152,16 @@ A RAM normal rodeada de 4 esmeraldas (em cruz).
 [ferro] [C]     [ferro]
 ```
 
+## Servidores
+
+| Item | Receita (REALISTIC) |
+|---|---|
+| Servidor 1U | `SSS` / `FPF` — S = chapa de aço, F = módulo de ventilação, P = fonte |
+| Servidor 2U | `SSS` / `FPF` / `SSS` |
+| Servidor 4U | `SSS` / `FPF` / `SFS` |
+
+No modo SIMPLE os chassis usam ferro, grades de ferro e uma placa de circuito. As placas-mãe e as medias de instalação fazem-se na Montadora (ver [Fabrico de chips](Fabrico-de-Chips.md#componentes-finais-montadora)); no modo SIMPLE também têm receita de mesa de crafting.
+
 ## Máquinas e energia
 
 ### Carcaça de Máquina (×2)

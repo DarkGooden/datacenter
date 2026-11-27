@@ -95,11 +95,18 @@ Uma **UPS de torre** com LCD (bateria cheia + raio) e risca roxa de "criativo". 
 
 **Escolha:** o SSD é o equilíbrio; o NVMe tem 4x a capacidade do SSD mas aquece quase 3x mais — precisa de boa refrigeração.
 
-### Servidor 2U, CPUs e RAM
+### Servidores, placas-mãe, SO, CPUs e RAM
 
 | | Item | |
 |---|---|---|
-| <img src="images/items/server.png" width="48"> | **Servidor 2U** | 2 CPU · 4 RAM · 2 discos |
+| <img src="images/items/server_1u.png" width="48"> | **Servidor 1U** | 2 baías · sem PCIe · aquece ×1.3 |
+| <img src="images/items/server_2u.png" width="48"> | **Servidor 2U** | 4 baías · 1 PCIe |
+| <img src="images/items/server_4u.png" width="48"> | **Servidor 4U** | 8 baías · 2 PCIe · aquece ×0.8 |
+| <img src="images/items/motherboard_single.png" width="48"> | **Placa-Mãe Single-Socket** | 1 CPU · 4 DIMM |
+| <img src="images/items/motherboard_dual.png" width="48"> | **Placa-Mãe Dual-Socket** | 2 CPU · 8 DIMM |
+| <img src="images/items/os_compute.png" width="48"> | **Media: SO de Computação** | nó de computação |
+| <img src="images/items/os_storage.png" width="48"> | **Media: SO de Armazenamento** | nó de armazenamento |
+| <img src="images/items/os_hypervisor.png" width="48"> | **Media: Hipervisor** | ambos, a 75 % |
 | <img src="images/items/cpu_basic.png" width="48"> | **CPU de 8 núcleos** | calor x1 |
 | <img src="images/items/cpu_pro.png" width="48"> | **CPU de 16 núcleos** | calor x2 |
 | <img src="images/items/cpu_extreme.png" width="48"> | **CPU de 64 núcleos** | calor x5 |
@@ -111,6 +118,12 @@ Uma **UPS de torre** com LCD (bateria cheia + raio) e risca roxa de "criativo". 
 | <img src="images/items/gpu_pro.png" width="48"> | **GPU Pro** | +16 crafts/tick |
 
 Detalhes em [Servidores e computação](Servidores-e-Computacao.md).
+
+### Produção
+
+Máquinas, multiblocos, energia, minérios, ligas e os chips intermédios estão em [Produção](Producao.md), [Multiblocos](Multiblocos.md) e [Fabrico de chips](Fabrico-de-Chips.md).
+
+![Produção](images/gallery_production.png)
 
 ### Circuit Board
 <img src="images/items/circuit_board.png" width="64" align="right">

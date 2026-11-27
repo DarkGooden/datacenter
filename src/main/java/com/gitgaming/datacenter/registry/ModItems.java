@@ -49,8 +49,23 @@ public final class ModItems {
     public static final DeferredItem<DriveItem> LTO_TAPE = ITEMS.register("lto_tape",
             () -> new DriveItem(DriveTier.TAPE, new Item.Properties()));
 
-    public static final DeferredItem<ServerItem> SERVER = ITEMS.register("server",
-            () -> new ServerItem(new Item.Properties()));
+    public static final DeferredItem<ServerItem> SERVER_1U = ITEMS.register("server_1u",
+            () -> new ServerItem(com.gitgaming.datacenter.storage.Chassis.U1, new Item.Properties()));
+    public static final DeferredItem<ServerItem> SERVER = ITEMS.register("server_2u",
+            () -> new ServerItem(com.gitgaming.datacenter.storage.Chassis.U2, new Item.Properties()));
+    public static final DeferredItem<ServerItem> SERVER_4U = ITEMS.register("server_4u",
+            () -> new ServerItem(com.gitgaming.datacenter.storage.Chassis.U4, new Item.Properties().rarity(Rarity.UNCOMMON)));
+    public static final DeferredItem<com.gitgaming.datacenter.item.MotherboardItem> MOTHERBOARD_SINGLE = ITEMS.register("motherboard_single",
+            () -> new com.gitgaming.datacenter.item.MotherboardItem(1, 4, new Item.Properties()));
+    public static final DeferredItem<com.gitgaming.datacenter.item.MotherboardItem> MOTHERBOARD_DUAL = ITEMS.register("motherboard_dual",
+            () -> new com.gitgaming.datacenter.item.MotherboardItem(2, 8, new Item.Properties().rarity(Rarity.UNCOMMON)));
+    public static final DeferredItem<com.gitgaming.datacenter.item.OsMediaItem> OS_COMPUTE = ITEMS.register("os_compute",
+            () -> new com.gitgaming.datacenter.item.OsMediaItem(com.gitgaming.datacenter.storage.OsRole.COMPUTE, new Item.Properties()));
+    public static final DeferredItem<com.gitgaming.datacenter.item.OsMediaItem> OS_STORAGE = ITEMS.register("os_storage",
+            () -> new com.gitgaming.datacenter.item.OsMediaItem(com.gitgaming.datacenter.storage.OsRole.STORAGE, new Item.Properties()));
+    public static final DeferredItem<com.gitgaming.datacenter.item.OsMediaItem> OS_HYPERVISOR = ITEMS.register("os_hypervisor",
+            () -> new com.gitgaming.datacenter.item.OsMediaItem(com.gitgaming.datacenter.storage.OsRole.HYPERVISOR,
+                    new Item.Properties().rarity(Rarity.UNCOMMON)));
     public static final DeferredItem<CpuItem> CPU_BASIC = ITEMS.register("cpu_basic",
             () -> new CpuItem(CpuTier.BASIC, new Item.Properties()));
     public static final DeferredItem<CpuItem> CPU_PRO = ITEMS.register("cpu_pro",

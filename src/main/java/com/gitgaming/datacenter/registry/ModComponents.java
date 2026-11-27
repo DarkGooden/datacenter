@@ -31,6 +31,13 @@ public final class ModComponents {
                     .networkSynchronized(ArrayMember.STREAM_CODEC)
                     .build());
 
+    /** Operating system installed on a boot drive. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<com.gitgaming.datacenter.storage.OsRole>> INSTALLED_OS =
+            REGISTER.register("installed_os", () -> DataComponentType.<com.gitgaming.datacenter.storage.OsRole>builder()
+                    .persistent(com.gitgaming.datacenter.storage.OsRole.CODEC)
+                    .networkSynchronized(com.gitgaming.datacenter.storage.OsRole.STREAM_CODEC)
+                    .build());
+
     /** Lithography quality of wafers, dies and chip packages (0-100). */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> CHIP_QUALITY =
             REGISTER.register("chip_quality", () -> DataComponentType.<Integer>builder()

@@ -115,6 +115,16 @@ public final class Config {
             .comment("HARDCORE only: chance per second, per CPU of an overclocked server, of burning out while the rack is critical.")
             .defineInRange("cpuBurnChance", 0.02, 0.0, 1.0);
 
+    public static final ModConfigSpec.IntValue OS_INSTALL_SECONDS = BUILDER
+            .comment("Seconds a server needs to install an operating system from install media.")
+            .defineInRange("osInstallSeconds", 20, 1, 3600);
+    public static final ModConfigSpec.IntValue OS_INSTALL_USAGE = BUILDER
+            .comment("Extra FE/t drawn by a server while it installs an operating system.")
+            .defineInRange("osInstallUsage", 30, 0, 1_000_000);
+    public static final ModConfigSpec.DoubleValue HYPERVISOR_EFFICIENCY = BUILDER
+            .comment("Fraction of a hypervisor server's cores, RAM and GPU given to the network (virtualisation overhead).")
+            .defineInRange("hypervisorEfficiency", 0.75, 0.0, 1.0);
+
     static { BUILDER.pop(); BUILDER.push("io"); }
 
     public static final ModConfigSpec.IntValue IO_INTERVAL = BUILDER

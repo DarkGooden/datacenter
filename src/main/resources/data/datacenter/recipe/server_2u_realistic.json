@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SSS",
+    "FPF",
+    "SSS"
+  ],
+  "key": {
+    "S": {
+      "tag": "c:plates/steel"
+    },
+    "F": {
+      "item": "datacenter:fan_module"
+    },
+    "P": {
+      "item": "datacenter:psu_module"
+    }
+  },
+  "result": {
+    "id": "datacenter:server_2u",
+    "count": 1
+  },
+  "neoforge:conditions": [
+    {
+      "type": "datacenter:mode",
+      "mode": "realistic"
+    }
+  ]
+}

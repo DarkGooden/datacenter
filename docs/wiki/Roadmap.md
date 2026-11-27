@@ -40,8 +40,8 @@
 - [x] Fabrico de chips: wafers, fotomáscaras, gravação, dies, binning por qualidade (DUV/EUV)
 - [x] Energia própria: gerador a combustão, cabos de cobre, banco de baterias (UPS)
 - [x] Modo de receitas SIMPLE / REALISTIC
-- [ ] Servidores bare-metal: chassis 1U/2U/4U, placas-mãe single/dual socket
-- [ ] Sistema operativo: instalação a partir de media, papéis (computação, armazenamento, hipervisor)
+- [x] Servidores bare-metal: chassis 1U/2U/4U, placas-mãe single/dual socket
+- [x] Sistema operativo: instalação a partir de media, papéis (computação, armazenamento, hipervisor)
 - [ ] SAN: volumes (LUNs) com nome, mapeamento obrigatório a terminais, módulos e autocrafting
 
 ## 🔭 Mais tarde

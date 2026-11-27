@@ -123,9 +123,10 @@ public class RackMenu extends AbstractContainerMenu {
         if (rack == null || slot < 0 || slot >= SERVERS || !rack.hasServer(slot) || !stillValid(player)) return;
         ServerRackBlockEntity r = rack;
         player.openMenu(new SimpleMenuProvider((id, inv, p) -> new ServerMenu(id, inv, r, slot),
-                Component.translatable("gui.datacenter.server.title", slot + 1)), buf -> {
+                Component.translatable("gui.datacenter.server.title", slot + 1, r.chassis(slot).label)), buf -> {
             buf.writeBlockPos(r.getBlockPos());
             buf.writeVarInt(slot);
+            buf.writeVarInt(r.chassis(slot).ordinal());
         });
     }
 

@@ -4,7 +4,7 @@
   "pattern": [
     "III",
     "BCB",
-    "III"
+    "IBI"
   ],
   "key": {
     "I": {
@@ -18,7 +18,13 @@
     }
   },
   "result": {
-    "id": "datacenter:server",
+    "id": "datacenter:server_4u",
     "count": 1
-  }
+  },
+  "neoforge:conditions": [
+    {
+      "type": "datacenter:mode",
+      "mode": "simple"
+    }
+  ]
 }
