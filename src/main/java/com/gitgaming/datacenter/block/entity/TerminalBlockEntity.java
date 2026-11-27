@@ -1,0 +1,49 @@
+package com.gitgaming.datacenter.block.entity;
+
+import com.gitgaming.datacenter.menu.TerminalMenu;
+import com.gitgaming.datacenter.registry.ModBlockEntities;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.MenuProvider;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import org.jetbrains.annotations.Nullable;
+
+public class TerminalBlockEntity extends BlockEntity implements MenuProvider {
+    private static final int LINK_TIMEOUT = 5;
+
+    @Nullable
+    private BlockPos controllerPos;
+    private long lastLinkTick = Long.MIN_VALUE / 2;
+
+    public TerminalBlockEntity(BlockPos pos, BlockState state) {
+        super(ModBlockEntities.TERMINAL.get(), pos, state);
+    }
+
+    public void link(BlockPos controller, long now) {
+        this.controllerPos = controller;
+        this.lastLinkTick = now;
+    }
+
+    /** @return the controller of this terminal's network if it is linked and online, otherwise null. */
+    @Nullable
+    public ControllerBlockEntity getOnlineController() {
+        if (level == null || controllerPos == null || level.getGameTime() - lastLinkTick > LINK_TIMEOUT) return null;
+        if (level.getBlockEntity(controllerPos) instanceof ControllerBlockEntity c && c.isOnline()) return c;
+        return null;
+    }
+
+    @Override
+    public Component getDisplayName() {
+        return Component.translatable("block.datacenter.terminal");
+    }
+
+    @Nullable
+    @Override
+    public AbstractContainerMenu createMenu(int containerId, Inventory inventory, Player player) {
+        return new TerminalMenu(containerId, inventory, this);
+    }
+}

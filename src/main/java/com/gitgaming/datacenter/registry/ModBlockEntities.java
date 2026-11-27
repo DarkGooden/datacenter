@@ -1,0 +1,34 @@
+package com.gitgaming.datacenter.registry;
+
+import com.gitgaming.datacenter.Datacenter;
+import com.gitgaming.datacenter.block.entity.ControllerBlockEntity;
+import com.gitgaming.datacenter.block.entity.CreativePowerBlockEntity;
+import com.gitgaming.datacenter.block.entity.ServerRackBlockEntity;
+import com.gitgaming.datacenter.block.entity.TerminalBlockEntity;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+public final class ModBlockEntities {
+    public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES =
+            DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, Datacenter.MODID);
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ServerRackBlockEntity>> SERVER_RACK =
+            BLOCK_ENTITIES.register("server_rack", () -> BlockEntityType.Builder
+                    .of(ServerRackBlockEntity::new, ModBlocks.SERVER_RACK.get()).build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ControllerBlockEntity>> CONTROLLER =
+            BLOCK_ENTITIES.register("controller", () -> BlockEntityType.Builder
+                    .of(ControllerBlockEntity::new, ModBlocks.CONTROLLER.get()).build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TerminalBlockEntity>> TERMINAL =
+            BLOCK_ENTITIES.register("terminal", () -> BlockEntityType.Builder
+                    .of(TerminalBlockEntity::new, ModBlocks.TERMINAL.get()).build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CreativePowerBlockEntity>> CREATIVE_POWER =
+            BLOCK_ENTITIES.register("creative_power", () -> BlockEntityType.Builder
+                    .of(CreativePowerBlockEntity::new, ModBlocks.CREATIVE_POWER.get()).build(null));
+
+    private ModBlockEntities() {}
+}

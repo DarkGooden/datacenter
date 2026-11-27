@@ -1,0 +1,66 @@
+# Arquitetura
+
+Código em `src/main/java/com/gitgaming/datacenter/`.
+
+```
+Datacenter.java            entrada do mod: registos, config, capabilities
+Config.java                ModConfigSpec (difficulty, energy, heat)
+registry/                  DeferredRegisters: blocos, itens, BEs, menus, componentes, tab
+storage/                   modelo de dados (sem dependências de blocos)
+  DriveTier                capacidade, tipos, fatores de calor/energia, cor
+  StoredStack              template (count 1) + long count, com codecs
+  DriveContents            lista imutável de StoredStack → data component do disco
+  ItemKey                  chave de hash por item + componentes
+  NetworkStats             resumo enviado ao terminal
+  NetworkEnergyStorage     EnergyStorage com consumo interno
+  NetworkNode              interface marcador para blocos da rede
+item/DriveItem             operações insert/extract/count/corrupt sobre o componente
+block/                     blocos (rack, cabo, controlador, terminal, ventoinha, fonte criativa)
+block/entity/              lógica: rack (calor, LEDs), controlador (rede), terminal
+menu/                      TerminalMenu (grelha virtual), RackMenu (slots + ContainerData)
+network/                   payloads: TerminalContentsPayload (S→C), TerminalActionPayload (C→S)
+client/                    ecrãs, RackRenderer (LEDs), ShowcaseCapture (screenshots dev)
+```
+
+## Como os itens são guardados
+
+Os itens vivem no **data component** `datacenter:drive_contents` do próprio disco (`DriveContents`). Isto significa:
+- discos são portáteis e mantêm tudo ao sair do rack;
+- o mundo guarda-os como qualquer item (persistência grátis);
+- cada alteração cria um `DriveContents` novo (imutável) → a sincronização de slots deteta a mudança.
+
+## Rede
+
+```
+Fonte FE ──► Controller ──(BFS por NetworkNode a cada 20 ticks)──► racks[], terminals[]
+                 │ cada tick: consome FE, chama rack.link() / terminal.link()
+                 ▼
+          insert/extract/snapshot  ──► racks legíveis/graváveis ──► DriveItem.*
+```
+
+- **Descoberta**: `ControllerBlockEntity.scan()` faz flood-fill por blocos que implementam `NetworkNode` (máx. 4096 nós). Encontrar outro controlador → `conflict`.
+- **Ligação**: racks e terminais guardam a posição do controlador e o tick da última ligação; sem ligação há mais de 5 ticks = offline.
+- **Inserção**: 2 passagens — primeiro discos que já têm o item, depois qualquer disco com espaço. Racks limitados (≥ throttle) são ignorados.
+
+## Calor
+
+`ServerRackBlockEntity.tickServer`:
+1. conta ventoinhas vizinhas (a cada 20 ticks);
+2. `temp += geração − arrefecimento`, limitado a [20, crítico+25];
+3. `critical` liga em ≥ crítico e desliga em < throttle (histerese);
+4. hardcore + crítico → `corruptDrives` a cada 20 ticks.
+
+## Sincronização com o cliente
+
+| O quê | Como |
+|---|---|
+| LEDs do rack | `computeVisual()` empacota estado + atividade + tier por baia num `int`; enviado via `getUpdateTag` só quando muda (verificado a cada 4 ticks) |
+| GUI do rack | `ContainerData` (temperatura ×10, estado, ventoinhas) |
+| Terminal | `TerminalMenu.broadcastChanges` envia `TerminalContentsPayload` a cada 10 ticks se o hash mudou, e logo após cada ação |
+| Cliques no terminal | `TerminalActionPayload(containerId, ação, template)`, validado no servidor |
+
+## Renderização
+
+- `RackRenderer` (BlockEntityRenderer) desenha as faces dos discos (cor do tier, luz do mundo) e LEDs (full-bright) atrás do vidro, rodando conforme `FACING`.
+- O vidro está no modelo (`render_type: translucent`), renderizado depois do BER → efeito de vidro por cima dos LEDs.
+- Cabos e ecrãs usam `neoforge_data: {block_light: 15, sky_light: 15}` nos modelos para brilhar.

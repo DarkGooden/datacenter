@@ -1,0 +1,28 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "All Rights Reserved"
+
+[[mods]]
+modId = "datacenter"
+version = "0.1.0"
+displayName = "Datacenter"
+authors = "gitgaming"
+description = '''
+Build a real datacenter: server racks full of HDD/SSD/NVMe drives, glowing fiber optic cables,
+a network controller that runs on FE, storage terminals and cooling. Keep your racks cool or they throttle,
+shut down or (in hardcore mode) corrupt your data.
+'''
+
+[[dependencies.datacenter]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.datacenter]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.1,1.21.2)"
+ordering = "NONE"
+side = "BOTH"

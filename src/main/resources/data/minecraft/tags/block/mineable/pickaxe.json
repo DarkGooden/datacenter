@@ -1,0 +1,9 @@
+{
+  "values": [
+    "datacenter:server_rack",
+    "datacenter:controller",
+    "datacenter:terminal",
+    "datacenter:cooling_fan",
+    "datacenter:fiber_cable"
+  ]
+}

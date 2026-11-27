@@ -1,0 +1,7 @@
+execute if block 1 100 0 datacenter:controller[active=true] run say DCTEST_CONTROLLER_ACTIVE
+execute if block 1 100 0 datacenter:controller[active=false] run say DCTEST_CONTROLLER_INACTIVE
+execute store result score #t dc run data get block 3 100 0 temperature 1
+execute if score #t dc matches 30.. run say DCTEST_RACK_HEATING
+execute if score #t dc matches ..29 run say DCTEST_RACK_COLD
+execute if data block 3 100 0 drives.Items[3] run say DCTEST_DRIVES_LOADED
+say DCTEST_DONE

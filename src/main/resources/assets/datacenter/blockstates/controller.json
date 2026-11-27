@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "active=false": {
+      "model": "datacenter:block/controller_off"
+    },
+    "active=true": {
+      "model": "datacenter:block/controller_on"
+    }
+  }
+}

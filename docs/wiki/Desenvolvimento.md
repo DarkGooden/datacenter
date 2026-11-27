@@ -1,0 +1,62 @@
+# Desenvolvimento
+
+## Requisitos
+
+- **JDK 21** (ex.: `C:/Program Files/Android/openjdk/jdk-21.0.8`)
+- Python 3 + Pillow + numpy (só para gerar assets/imagens)
+- Stack: NeoForge **21.1.268**, ModDevGradle **2.0.149**, Gradle 8.14.3
+
+## Comandos
+
+```bash
+export JAVA_HOME="C:/Program Files/Android/openjdk/jdk-21.0.8"
+./gradlew build                                # jar em build/libs/
+./gradlew runClient                            # cliente de dev
+./gradlew runClient -PquickPlay=MeuMundo       # abre logo um mundo de run/saves/
+./gradlew runServer                            # servidor de dev (run/)
+```
+
+## Assets
+
+Texturas, modelos, blockstates, receitas, loot tables, tags e traduções são **gerados**:
+
+```bash
+python tools/generate_assets.py   # escreve em src/main/resources
+python tools/render_icons.py      # imagens da wiki: docs/wiki/images/items + gallery.png
+```
+
+Para mudar uma receita, tradução ou textura, edita o script e volta a correr. Podes também substituir PNGs por arte feita à mão (Blockbench, Aseprite) — nesse caso remove a função correspondente do script.
+
+## Testes
+
+### Smoke test no servidor
+O datapack `tools/datapacks/dctest` monta uma rede e verifica que o controlador liga e o rack aquece. Ver [tools/datapacks/README.md](../../tools/datapacks/README.md).
+
+### Screenshots da wiki (automático)
+```bash
+tools/showcase.sh
+```
+1. Cria o mundo `run/saves/Datacenter` com o datapack `dcshow` (cena de demonstração).
+2. Abre o cliente com `-PquickPlay=Datacenter -Pshowcase`.
+3. O `ShowcaseCapture` (só ativo com `-Ddatacenter.showcase=true`) ouve os marcadores `SHOT_*`/`GUI_*` no chat, esconde o HUD, abre GUIs e tira screenshots do framebuffer.
+4. Copia tudo para `docs/wiki/images/screenshots/`.
+
+Funciona sem acesso ao ambiente de trabalho (não simula teclado/rato).
+
+## Wiki
+
+A wiki vive em `docs/wiki/` (fonte de verdade, versionada com o código). Para publicar na wiki do GitHub:
+
+```bash
+git clone https://github.com/<user>/<repo>.wiki.git ../datacenter-wiki
+cp -r docs/wiki/* ../datacenter-wiki/
+cd ../datacenter-wiki && git add -A && git commit -m "Atualizar wiki" && git push
+```
+
+Regra: **cada funcionalidade nova atualiza a página correspondente da wiki no mesmo commit.**
+
+## Convenções
+
+- Lógica de servidor nos BlockEntities; o cliente só recebe estado empacotado.
+- Tudo o que é ajustável vai para `Config`.
+- Strings visíveis sempre por chave de tradução (`en_us` + `pt_br`/`pt_pt`).

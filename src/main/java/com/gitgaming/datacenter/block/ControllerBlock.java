@@ -1,0 +1,82 @@
+package com.gitgaming.datacenter.block;
+
+import com.gitgaming.datacenter.block.entity.ControllerBlockEntity;
+import com.gitgaming.datacenter.item.DriveItem;
+import com.gitgaming.datacenter.registry.ModBlockEntities;
+import com.gitgaming.datacenter.storage.NetworkNode;
+import com.gitgaming.datacenter.storage.NetworkStats;
+import com.mojang.serialization.MapCodec;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.BaseEntityBlock;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.RenderShape;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.phys.BlockHitResult;
+import org.jetbrains.annotations.Nullable;
+
+/** Heart of the network: holds the FE buffer, discovers racks/terminals and runs storage operations. */
+public class ControllerBlock extends BaseEntityBlock implements NetworkNode {
+    public static final MapCodec<ControllerBlock> CODEC = simpleCodec(ControllerBlock::new);
+    public static final BooleanProperty ACTIVE = BooleanProperty.create("active");
+
+    public ControllerBlock(Properties properties) {
+        super(properties);
+        registerDefaultState(stateDefinition.any().setValue(ACTIVE, false));
+    }
+
+    @Override
+    protected MapCodec<? extends BaseEntityBlock> codec() {
+        return CODEC;
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(ACTIVE);
+    }
+
+    @Override
+    protected RenderShape getRenderShape(BlockState state) {
+        return RenderShape.MODEL;
+    }
+
+    @Nullable
+    @Override
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new ControllerBlockEntity(pos, state);
+    }
+
+    @Nullable
+    @Override
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
+        return level.isClientSide ? null
+                : createTickerHelper(type, ModBlockEntities.CONTROLLER.get(), ControllerBlockEntity::serverTick);
+    }
+
+    @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        if (!level.isClientSide && level.getBlockEntity(pos) instanceof ControllerBlockEntity controller) {
+            if (controller.hasConflict()) {
+                player.displayClientMessage(Component.translatable("message.datacenter.controller.conflict")
+                        .withStyle(ChatFormatting.RED), false);
+            } else {
+                NetworkStats s = controller.stats();
+                Component status = Component.translatable(s.online() ? "gui.datacenter.status.online" : "gui.datacenter.status.offline")
+                        .withStyle(s.online() ? ChatFormatting.GREEN : ChatFormatting.RED);
+                player.displayClientMessage(Component.translatable("message.datacenter.controller.status",
+                        status, s.racks(), DriveItem.fmt(s.used()), DriveItem.fmt(s.capacity()),
+                        DriveItem.fmt(s.energy()), DriveItem.fmt(s.energyCapacity()), s.usage()), false);
+            }
+        }
+        return InteractionResult.sidedSuccess(level.isClientSide);
+    }
+}

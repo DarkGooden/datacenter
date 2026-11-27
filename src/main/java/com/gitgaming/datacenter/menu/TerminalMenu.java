@@ -1,0 +1,192 @@
+package com.gitgaming.datacenter.menu;
+
+import com.gitgaming.datacenter.block.entity.ControllerBlockEntity;
+import com.gitgaming.datacenter.block.entity.TerminalBlockEntity;
+import com.gitgaming.datacenter.network.TerminalContentsPayload;
+import com.gitgaming.datacenter.registry.ModBlocks;
+import com.gitgaming.datacenter.registry.ModMenus;
+import com.gitgaming.datacenter.storage.NetworkStats;
+import com.gitgaming.datacenter.storage.StoredStack;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ContainerLevelAccess;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.network.PacketDistributor;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.List;
+
+/**
+ * Terminal menu. Only the player inventory is made of real slots; the network grid is virtual and is
+ * synced with {@link TerminalContentsPayload}, while clicks on it arrive as
+ * {@link com.gitgaming.datacenter.network.TerminalActionPayload}.
+ */
+public class TerminalMenu extends AbstractContainerMenu {
+    public static final int GRID_X = 8, GRID_Y = 30, COLS = 9, ROWS = 5;
+    public static final int INV_X = 8, INV_Y = 137, HOTBAR_Y = 195;
+
+    public static final int ACTION_TAKE_STACK = 0;
+    public static final int ACTION_TAKE_HALF = 1;
+    public static final int ACTION_TAKE_TO_INVENTORY = 2;
+    public static final int ACTION_INSERT_ALL = 3;
+    public static final int ACTION_INSERT_ONE = 4;
+
+    private static final int SYNC_INTERVAL = 10;
+
+    private final Player player;
+    private final ContainerLevelAccess access;
+    @Nullable
+    private final TerminalBlockEntity terminal;
+
+    // server-side sync state
+    private int syncCooldown;
+    private int lastHash;
+    private boolean everSent;
+
+    // client-side view
+    private List<StoredStack> entries = List.of();
+    private NetworkStats stats = NetworkStats.OFFLINE;
+    private int revision;
+
+    public TerminalMenu(int containerId, Inventory inventory, RegistryFriendlyByteBuf buf) {
+        this(containerId, inventory, null, buf.readBlockPos());
+    }
+
+    public TerminalMenu(int containerId, Inventory inventory, TerminalBlockEntity terminal) {
+        this(containerId, inventory, terminal, terminal.getBlockPos());
+    }
+
+    private TerminalMenu(int containerId, Inventory inventory, @Nullable TerminalBlockEntity terminal, BlockPos pos) {
+        super(ModMenus.TERMINAL.get(), containerId);
+        this.player = inventory.player;
+        this.terminal = terminal;
+        this.access = ContainerLevelAccess.create(inventory.player.level(), pos);
+        for (int row = 0; row < 3; row++) {
+            for (int col = 0; col < 9; col++) {
+                addSlot(new Slot(inventory, col + row * 9 + 9, INV_X + col * 18, INV_Y + row * 18));
+            }
+        }
+        for (int col = 0; col < 9; col++) {
+            addSlot(new Slot(inventory, col, INV_X + col * 18, HOTBAR_Y));
+        }
+    }
+
+    @Override
+    public boolean stillValid(Player player) {
+        return stillValid(access, player, ModBlocks.TERMINAL.get());
+    }
+
+    @Nullable
+    private ControllerBlockEntity controller() {
+        return terminal == null ? null : terminal.getOnlineController();
+    }
+
+    // ---------------------------------------------------------------- server
+
+    @Override
+    public void broadcastChanges() {
+        super.broadcastChanges();
+        if (terminal != null && player instanceof ServerPlayer sp && --syncCooldown <= 0) {
+            syncCooldown = SYNC_INTERVAL;
+            sendContents(sp, false);
+        }
+    }
+
+    private void sendContents(ServerPlayer sp, boolean force) {
+        ControllerBlockEntity c = controller();
+        List<StoredStack> list = c == null ? List.of() : c.snapshot();
+        NetworkStats st = c == null ? NetworkStats.OFFLINE : c.stats();
+        int hash = 31 * list.hashCode() + st.hashCode();
+        if (!force && everSent && hash == lastHash) return;
+        everSent = true;
+        lastHash = hash;
+        PacketDistributor.sendToPlayer(sp, new TerminalContentsPayload(containerId, list, st));
+    }
+
+    public void handleAction(ServerPlayer sp, int action, ItemStack template) {
+        ControllerBlockEntity c = controller();
+        if (c == null) return;
+        ItemStack carried = getCarried();
+        switch (action) {
+            case ACTION_INSERT_ALL, ACTION_INSERT_ONE -> {
+                if (carried.isEmpty()) return;
+                long want = action == ACTION_INSERT_ALL ? carried.getCount() : 1;
+                long n = c.insert(carried, want, false);
+                if (n > 0) {
+                    carried.shrink((int) n);
+                    setCarried(carried.isEmpty() ? ItemStack.EMPTY : carried);
+                }
+            }
+            case ACTION_TAKE_STACK, ACTION_TAKE_HALF -> {
+                if (template.isEmpty() || !carried.isEmpty()) return;
+                long stored = c.count(template);
+                if (stored <= 0) return;
+                int max = template.getMaxStackSize();
+                long want = action == ACTION_TAKE_STACK
+                        ? Math.min(max, stored)
+                        : Math.max(1, (Math.min(max, stored) + 1) / 2);
+                long got = c.extract(template, want, false);
+                if (got > 0) setCarried(template.copyWithCount((int) got));
+            }
+            case ACTION_TAKE_TO_INVENTORY -> {
+                if (template.isEmpty()) return;
+                long got = c.extract(template, template.getMaxStackSize(), false);
+                if (got <= 0) return;
+                ItemStack stack = template.copyWithCount((int) got);
+                sp.getInventory().add(stack);
+                if (!stack.isEmpty()) {
+                    long back = c.insert(stack, stack.getCount(), false);
+                    stack.shrink((int) back);
+                    if (!stack.isEmpty()) sp.drop(stack, false);
+                }
+            }
+            default -> {
+                return;
+            }
+        }
+        broadcastChanges();
+        sendContents(sp, true);
+    }
+
+    @Override
+    public ItemStack quickMoveStack(Player p, int index) {
+        if (p.level().isClientSide || index < 0 || index >= slots.size()) return ItemStack.EMPTY;
+        ControllerBlockEntity c = controller();
+        if (c == null) return ItemStack.EMPTY;
+        Slot slot = slots.get(index);
+        if (!slot.hasItem()) return ItemStack.EMPTY;
+        ItemStack stack = slot.getItem();
+        long n = c.insert(stack, stack.getCount(), false);
+        if (n > 0) {
+            stack.shrink((int) n);
+            slot.setChanged();
+            if (p instanceof ServerPlayer sp) sendContents(sp, true);
+        }
+        return ItemStack.EMPTY;
+    }
+
+    // ---------------------------------------------------------------- client
+
+    public void setClientData(List<StoredStack> entries, NetworkStats stats) {
+        this.entries = entries;
+        this.stats = stats;
+        this.revision++;
+    }
+
+    public List<StoredStack> getEntries() {
+        return entries;
+    }
+
+    public NetworkStats getStats() {
+        return stats;
+    }
+
+    public int getRevision() {
+        return revision;
+    }
+}

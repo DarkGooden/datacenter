@@ -1,0 +1,50 @@
+package com.gitgaming.datacenter.network;
+
+import com.gitgaming.datacenter.Datacenter;
+import com.gitgaming.datacenter.menu.TerminalMenu;
+import com.gitgaming.datacenter.storage.NetworkStats;
+import com.gitgaming.datacenter.storage.StoredStack;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/** Server to client: the full item list and stats of the network a terminal is showing. */
+public record TerminalContentsPayload(int containerId, List<StoredStack> entries, NetworkStats stats)
+        implements CustomPacketPayload {
+    public static final Type<TerminalContentsPayload> TYPE = new Type<>(Datacenter.id("terminal_contents"));
+
+    public static final StreamCodec<RegistryFriendlyByteBuf, TerminalContentsPayload> STREAM_CODEC =
+            StreamCodec.of(TerminalContentsPayload::write, TerminalContentsPayload::read);
+
+    private static void write(RegistryFriendlyByteBuf buf, TerminalContentsPayload p) {
+        buf.writeVarInt(p.containerId);
+        buf.writeVarInt(p.entries.size());
+        for (StoredStack e : p.entries) StoredStack.STREAM_CODEC.encode(buf, e);
+        p.stats.write(buf);
+    }
+
+    private static TerminalContentsPayload read(RegistryFriendlyByteBuf buf) {
+        int id = buf.readVarInt();
+        int size = buf.readVarInt();
+        List<StoredStack> list = new ArrayList<>(Math.min(size, 4096));
+        for (int i = 0; i < size; i++) list.add(StoredStack.STREAM_CODEC.decode(buf));
+        return new TerminalContentsPayload(id, list, NetworkStats.read(buf));
+    }
+
+    @Override
+    public Type<? extends CustomPacketPayload> type() {
+        return TYPE;
+    }
+
+    public static void handle(TerminalContentsPayload p, IPayloadContext ctx) {
+        ctx.enqueueWork(() -> {
+            if (ctx.player().containerMenu instanceof TerminalMenu menu && menu.containerId == p.containerId) {
+                menu.setClientData(p.entries, p.stats);
+            }
+        });
+    }
+}
