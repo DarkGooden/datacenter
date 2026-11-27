@@ -1,0 +1,40 @@
+{
+  "type": "datacenter:processing",
+  "machine": "assembler",
+  "time": 600,
+  "energy": 64,
+  "inputs": [
+    {
+      "ingredient": {
+        "item": "minecraft:glass"
+      },
+      "count": 4
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:amethyst_shard"
+      },
+      "count": 4
+    },
+    {
+      "ingredient": {
+        "tag": "c:plates/silver"
+      },
+      "count": 2
+    },
+    {
+      "ingredient": {
+        "tag": "c:plates/steel"
+      },
+      "count": 2
+    }
+  ],
+  "outputs": [
+    {
+      "item": {
+        "id": "datacenter:duv_lens",
+        "count": 1
+      }
+    }
+  ]
+}

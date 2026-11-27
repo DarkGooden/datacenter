@@ -1,0 +1,29 @@
+{
+  "type": "datacenter:processing",
+  "machine": "wafer_saw",
+  "time": 240,
+  "energy": 24,
+  "inputs": [
+    {
+      "ingredient": {
+        "item": "datacenter:silicon_boule"
+      },
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "item": {
+        "id": "datacenter:silicon_wafer",
+        "count": 8
+      }
+    },
+    {
+      "item": {
+        "id": "datacenter:silicon_scrap",
+        "count": 2
+      },
+      "chance": 0.5
+    }
+  ]
+}

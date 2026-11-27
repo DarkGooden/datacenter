@@ -1,0 +1,22 @@
+{
+  "type": "datacenter:processing",
+  "machine": "crusher",
+  "time": 60,
+  "energy": 16,
+  "inputs": [
+    {
+      "ingredient": {
+        "tag": "c:ingots/silver"
+      },
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "item": {
+        "id": "datacenter:silver_dust",
+        "count": 1
+      }
+    }
+  ]
+}

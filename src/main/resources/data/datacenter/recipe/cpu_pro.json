@@ -20,5 +20,11 @@
   "result": {
     "id": "datacenter:cpu_pro",
     "count": 1
-  }
+  },
+  "neoforge:conditions": [
+    {
+      "type": "datacenter:mode",
+      "mode": "simple"
+    }
+  ]
 }

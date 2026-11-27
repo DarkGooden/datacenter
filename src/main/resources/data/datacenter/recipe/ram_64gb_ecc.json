@@ -17,5 +17,11 @@
   "result": {
     "id": "datacenter:ram_64gb_ecc",
     "count": 1
-  }
+  },
+  "neoforge:conditions": [
+    {
+      "type": "datacenter:mode",
+      "mode": "simple"
+    }
+  ]
 }

@@ -1,0 +1,41 @@
+{
+  "type": "datacenter:processing",
+  "machine": "chip_tester",
+  "time": 60,
+  "energy": 20,
+  "inputs": [
+    {
+      "ingredient": {
+        "item": "datacenter:dram_die"
+      },
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "item": {
+        "id": "datacenter:silicon_scrap",
+        "count": 1
+      },
+      "weight": 20,
+      "bonus": -15
+    },
+    {
+      "item": {
+        "id": "datacenter:dram_chip",
+        "count": 1
+      },
+      "weight": 65,
+      "bonus": -20
+    },
+    {
+      "item": {
+        "id": "datacenter:dram_chip_ecc",
+        "count": 1
+      },
+      "weight": 15,
+      "bonus": 40
+    }
+  ],
+  "binning": true
+}

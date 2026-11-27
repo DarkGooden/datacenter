@@ -1,0 +1,28 @@
+{
+  "type": "datacenter:processing",
+  "machine": "arc_furnace",
+  "time": 300,
+  "energy": 120,
+  "inputs": [
+    {
+      "ingredient": {
+        "tag": "c:dusts/iron"
+      },
+      "count": 4
+    },
+    {
+      "ingredient": {
+        "tag": "c:dusts/coal"
+      },
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "item": {
+        "id": "datacenter:steel_ingot",
+        "count": 4
+      }
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "type": "datacenter:processing",
+  "machine": "crusher",
+  "time": 60,
+  "energy": 16,
+  "inputs": [
+    {
+      "ingredient": {
+        "item": "minecraft:gravel"
+      },
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "item": {
+        "id": "minecraft:sand",
+        "count": 1
+      }
+    },
+    {
+      "item": {
+        "id": "minecraft:flint",
+        "count": 1
+      },
+      "chance": 0.1
+    }
+  ]
+}

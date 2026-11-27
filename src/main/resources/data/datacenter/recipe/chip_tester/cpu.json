@@ -1,0 +1,57 @@
+{
+  "type": "datacenter:processing",
+  "machine": "chip_tester",
+  "time": 160,
+  "energy": 20,
+  "inputs": [
+    {
+      "ingredient": {
+        "item": "datacenter:cpu_package"
+      },
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "item": {
+        "id": "datacenter:silicon_scrap",
+        "count": 1
+      },
+      "weight": 30,
+      "bonus": -25
+    },
+    {
+      "item": {
+        "id": "datacenter:controller_chip",
+        "count": 2
+      },
+      "weight": 20,
+      "bonus": -15
+    },
+    {
+      "item": {
+        "id": "datacenter:cpu_basic",
+        "count": 1
+      },
+      "weight": 40,
+      "bonus": -20
+    },
+    {
+      "item": {
+        "id": "datacenter:cpu_pro",
+        "count": 1
+      },
+      "weight": 10,
+      "bonus": 30
+    },
+    {
+      "item": {
+        "id": "datacenter:cpu_extreme",
+        "count": 1
+      },
+      "weight": 1,
+      "bonus": 20
+    }
+  ],
+  "binning": true
+}

@@ -1,0 +1,34 @@
+{
+  "type": "datacenter:processing",
+  "machine": "assembler",
+  "time": 300,
+  "energy": 32,
+  "inputs": [
+    {
+      "ingredient": {
+        "item": "datacenter:blank_photomask"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:redstone"
+      },
+      "count": 4
+    },
+    {
+      "ingredient": {
+        "tag": "c:wires/gold"
+      },
+      "count": 2
+    }
+  ],
+  "outputs": [
+    {
+      "item": {
+        "id": "datacenter:photomask_cpu",
+        "count": 1
+      }
+    }
+  ]
+}

@@ -1,0 +1,92 @@
+package com.gitgaming.datacenter.power;
+
+import com.gitgaming.datacenter.Config;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.Level;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.energy.IEnergyStorage;
+
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+/**
+ * Finds the FE consumers reachable from a source through copper power cables (and directly adjacent ones) and
+ * splits the source's output between them. Generators are never targets; batteries are skipped when the source
+ * is itself a battery, so banks do not ping-pong energy.
+ */
+public final class PowerGrid {
+    /** Something receiving energy: a block position and the face we push into. */
+    public record Target(BlockPos pos, Direction side) {}
+
+    private PowerGrid() {}
+
+    public static List<Target> scan(Level level, BlockPos source, boolean fromBattery) {
+        List<Target> out = new ArrayList<>();
+        Set<BlockPos> seen = new HashSet<>();
+        ArrayDeque<BlockPos> queue = new ArrayDeque<>();
+        seen.add(source);
+        queue.add(source);
+        int budget = Config.CABLE_RANGE.get();
+        while (!queue.isEmpty()) {
+            BlockPos p = queue.poll();
+            for (Direction d : Direction.values()) {
+                BlockPos n = p.relative(d);
+                if (!seen.add(n)) continue;
+                var state = level.getBlockState(n);
+                if (state.getBlock() instanceof PowerCableBlock) {
+                    if (--budget > 0) queue.add(n);
+                    continue;
+                }
+                if (state.getBlock() instanceof GeneratorBlock) continue;
+                if (fromBattery && state.getBlock() instanceof BatteryBlock) continue;
+                IEnergyStorage e = level.getCapability(Capabilities.EnergyStorage.BLOCK, n, d.getOpposite());
+                if (e != null && e.canReceive()) out.add(new Target(n, d.getOpposite()));
+            }
+        }
+        return out;
+    }
+
+    /**
+     * Pushes up to {@code amount} FE into the targets, sharing it evenly (what one target refuses goes to the
+     * others). Batteries only get what the other consumers left.
+     *
+     * @return FE actually delivered
+     */
+    public static int push(Level level, List<Target> targets, int amount) {
+        if (amount <= 0 || targets.isEmpty()) return 0;
+        List<IEnergyStorage> consumers = new ArrayList<>(), banks = new ArrayList<>();
+        for (Target t : targets) {
+            IEnergyStorage e = level.getCapability(Capabilities.EnergyStorage.BLOCK, t.pos(), t.side());
+            if (e == null || !e.canReceive()) continue;
+            if (level.getBlockState(t.pos()).getBlock() instanceof BatteryBlock) banks.add(e);
+            else consumers.add(e);
+        }
+        int left = amount;
+        left -= share(consumers, left);
+        left -= share(banks, left);
+        return amount - left;
+    }
+
+    private static int share(List<IEnergyStorage> list, int amount) {
+        int given = 0;
+        List<IEnergyStorage> open = new ArrayList<>(list);
+        while (amount - given > 0 && !open.isEmpty()) {
+            int each = Math.max(1, (amount - given) / open.size());
+            List<IEnergyStorage> next = new ArrayList<>();
+            for (IEnergyStorage e : open) {
+                int want = Math.min(each, amount - given);
+                if (want <= 0) break;
+                int r = e.receiveEnergy(want, false);
+                given += r;
+                if (r >= want) next.add(e);
+            }
+            if (next.size() == open.size() && each == 1 && given >= amount) break;
+            open = next;
+        }
+        return given;
+    }
+}

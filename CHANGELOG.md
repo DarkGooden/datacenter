@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.5.0 — por lançar
+Produção à GregTech: o datacenter fabrica o seu próprio hardware.
+
+- **Materiais** com tags `c:`: minérios de **estanho, prata e bauxite** (com ardósia, worldgen e Fortune), lingotes, pós, chapas, fios e blocos; ligas **bronze, aço, electrum e solda SAC**
+- **Máquinas** a FE: Triturador, Forno de Ligas Elétrico, Prensa, Trefiladora, Montadora (6 entradas), Reator Químico, Serra de Wafers, Testador de Chips; aceitam funis/tubos
+- **Multiblocos**: Forno de Arco Elétrico (3×3×3), Puxador de Cristais Czochralski (3×4×3) e **Sala Limpa de Litografia** (5×4×5, filtros HEPA, lente DUV ou ótica EUV); o ecrã mostra o bloco em falta
+- **Fabrico de chips**: silício metalúrgico → polissilício → lingote monocristalino → wafers → litografia com **fotomáscaras** (gastam-se) → gravação → dies → encapsulamento → **binning** por qualidade (EUV dá mais CPUs Pro/Extreme)
+- RAM, GPUs, HDD/SSD/NVMe e fitas LTO montadas a partir de chips DRAM/NAND, controladores, pratos, motores, dissipadores e ventoinhas
+- **Energia**: Gerador a Combustão, Cabo de Energia de Cobre e Banco de Baterias (UPS)
+- **`recipeMode`**: `REALISTIC` (padrão) ou `SIMPLE` (receitas antigas de mesa de crafting)
+- Novas secções de config `[power]` e `[machines]`; teste automático cobre máquinas, binning, multiblocos e litografia
+
 ## 0.4.0 — por lançar
 Fiabilidade.
 

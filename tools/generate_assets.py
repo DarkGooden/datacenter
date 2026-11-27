@@ -1373,5 +1373,9 @@ if __name__ == "__main__":
     loot_tables()
     tags()
     recipes()
+    import sys
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import gen_production
+    gen_production.run(sys.modules[__name__])
     lang()
     print("assets generated in", os.path.normpath(ROOT))

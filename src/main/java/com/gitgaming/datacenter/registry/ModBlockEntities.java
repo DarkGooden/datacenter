@@ -50,5 +50,19 @@ public final class ModBlockEntities {
             BLOCK_ENTITIES.register("storage_array", () -> BlockEntityType.Builder
                     .of(StorageArrayBlockEntity::new, ModBlocks.STORAGE_ARRAY.get()).build(null));
 
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.gitgaming.datacenter.machine.MachineBlockEntity>> MACHINE =
+            BLOCK_ENTITIES.register("machine", () -> BlockEntityType.Builder
+                    .of(com.gitgaming.datacenter.machine.MachineBlockEntity::new,
+                            ModBlocks.MACHINES.values().stream().map(b -> (net.minecraft.world.level.block.Block) b.get())
+                                    .toArray(net.minecraft.world.level.block.Block[]::new)).build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.gitgaming.datacenter.power.GeneratorBlockEntity>> GENERATOR =
+            BLOCK_ENTITIES.register("combustion_generator", () -> BlockEntityType.Builder
+                    .of(com.gitgaming.datacenter.power.GeneratorBlockEntity::new, ModBlocks.GENERATOR.get()).build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.gitgaming.datacenter.power.BatteryBlockEntity>> BATTERY =
+            BLOCK_ENTITIES.register("battery_bank", () -> BlockEntityType.Builder
+                    .of(com.gitgaming.datacenter.power.BatteryBlockEntity::new, ModBlocks.BATTERY.get()).build(null));
+
     private ModBlockEntities() {}
 }

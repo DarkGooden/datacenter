@@ -22,5 +22,11 @@
   "result": {
     "id": "datacenter:circuit_board",
     "count": 2
-  }
+  },
+  "neoforge:conditions": [
+    {
+      "type": "datacenter:mode",
+      "mode": "simple"
+    }
+  ]
 }

@@ -1,0 +1,46 @@
+{
+  "type": "datacenter:processing",
+  "machine": "assembler",
+  "time": 300,
+  "energy": 48,
+  "inputs": [
+    {
+      "ingredient": {
+        "item": "datacenter:gpu_core_pro"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "datacenter:circuit_board"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "datacenter:dram_chip"
+      },
+      "count": 8
+    },
+    {
+      "ingredient": {
+        "item": "datacenter:fan_module"
+      },
+      "count": 2
+    },
+    {
+      "ingredient": {
+        "item": "datacenter:heatsink"
+      },
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "item": {
+        "id": "datacenter:gpu_pro",
+        "count": 1
+      }
+    }
+  ]
+}

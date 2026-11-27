@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GCG",
+    "BMB",
+    "TRT"
+  ],
+  "key": {
+    "G": {
+      "item": "minecraft:glass"
+    },
+    "C": {
+      "item": "minecraft:cauldron"
+    },
+    "B": {
+      "item": "minecraft:brewing_stand"
+    },
+    "M": {
+      "item": "datacenter:machine_casing"
+    },
+    "T": {
+      "tag": "c:ingots/bronze"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    }
+  },
+  "result": {
+    "id": "datacenter:chemical_reactor",
+    "count": 1
+  }
+}

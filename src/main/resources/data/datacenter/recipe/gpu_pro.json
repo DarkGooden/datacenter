@@ -23,5 +23,11 @@
   "result": {
     "id": "datacenter:gpu_pro",
     "count": 1
-  }
+  },
+  "neoforge:conditions": [
+    {
+      "type": "datacenter:mode",
+      "mode": "simple"
+    }
+  ]
 }

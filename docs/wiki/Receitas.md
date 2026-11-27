@@ -1,28 +1,32 @@
 # Receitas
 
-Todas as receitas usam a mesa de crafting. `C` = **Circuit Board**.
+As receitas desta página usam a mesa de crafting. `C` = **Circuit Board**.
 
-### Circuit Board (×2)
+> **Modo REALISTIC (padrão):** a placa de circuito, os discos, os CPUs, a RAM, as GPUs e as fitas LTO **não** têm receita de mesa de crafting: fazem-se nas máquinas (ver [Produção](Producao.md) e [Fabrico de chips](Fabrico-de-Chips.md)). As receitas abaixo marcadas com *(SIMPLE)* só existem com `recipeMode = SIMPLE`.
+
+`T` = lingote de estanho, `Cu` = lingote de cobre, `M` = Carcaça de Máquina, `Br` = lingote de bronze.
+
+### Circuit Board (×2) *(SIMPLE)*
 ```
 [pepita de ouro] [redstone]   [pepita de ouro]
 [quartzo]        [lingote ferro] [quartzo]
 ```
 
-### HDD Drive
+### HDD Drive *(SIMPLE)*
 ```
 [ferro] [ferro]    [ferro]
 [ferro] [C]        [ferro]
 [ferro] [redstone] [ferro]
 ```
 
-### SSD Drive
+### SSD Drive *(SIMPLE)*
 ```
 [ouro] [C]                [ouro]
 [C]    [bloco redstone]   [C]
 [ouro] [C]                [ouro]
 ```
 
-### NVMe Drive
+### NVMe Drive *(SIMPLE)*
 ```
 [diamante] [C]         [diamante]
 [C]        [esmeralda] [C]
@@ -148,6 +152,75 @@ A RAM normal rodeada de 4 esmeraldas (em cruz).
 [ferro] [C]     [ferro]
 ```
 
+## Máquinas e energia
+
+### Carcaça de Máquina (×2)
+```
+[ferro] [T]  [ferro]
+[T]     [ ]  [T]
+[ferro] [T]  [ferro]
+```
+
+### Gerador a Combustão
+```
+[ferro] [ferro]    [ferro]
+[Cu]    [fornalha] [Cu]
+[ferro] [M]        [ferro]
+```
+
+### Cabo de Energia de Cobre (×12)
+```
+[alga seca] [alga seca] [alga seca]
+[Cu]        [Cu]        [Cu]
+[alga seca] [alga seca] [alga seca]
+```
+
+### Banco de Baterias (UPS)
+```
+[T]        [bloco redstone] [T]
+[bloco redstone] [M]        [bloco redstone]
+[T]        [Cu]             [T]
+```
+
+### Máquinas de processamento
+
+Todas têm `M` no centro e a linha de baixo `[Cu/Br] [redstone] [Cu/Br]`:
+
+| Máquina | Linha de cima | Linha do meio |
+|---|---|---|
+| Triturador | 3 sílex | pistão · M · pistão |
+| Forno de Ligas Elétrico | 3 tijolos | fornalha · M · fornalha |
+| Prensa | ferro · bigorna · ferro | pistão · M · pistão |
+| Trefiladora | ferro · tesoura · ferro | grades · M · grades |
+| Montadora | Br · crafter · Br | pistão · M · pistão (baixo: Br · redstone · Br) |
+| Reator Químico | vidro · caldeirão · vidro | suporte de poções · M · suporte (baixo: Br) |
+| Serra de Wafers | diamante · cortador de pedra · diamante | chapa de aço · M · chapa de aço (baixo: Br) |
+| Testador de Chips | chapa de ouro · observador · chapa de ouro | fio de ouro · M · fio de ouro (baixo: Br · comparador · Br) |
+
+### Controladores de multibloco
+
+| Controlador | Receita |
+|---|---|
+| Forno de Arco Elétrico | chapas de aço à volta, observador em cima, 2 elétrodos de grafite ao lado de `M`, bloco de redstone em baixo |
+| Puxador de Cristais | chapas de aço à volta, cadinho de quartzo em cima, 2 bobinas ao lado de `M`, comparador em baixo |
+| Sala Limpa de Litografia | chapas de alumínio nos cantos, lente DUV em cima, 2 placas de circuito ao lado de `M`, comparador em baixo |
+
+## Peças de multiblocos
+
+| Bloco | Receita |
+|---|---|
+| Carcaça Refratária (×4) | tijolos do Nether nos cantos, chapas de aço nos lados, centro vazio |
+| Bobina de Aquecimento | 8 fios de cobre à volta de um centro vazio |
+| Elétrodo de Grafite | pó de carvão / lingote de aço / pó de carvão (coluna) |
+| Cadinho de Quartzo | 7 blocos de quartzo em forma de U |
+| Painel de Sala Limpa (×8) | chapas de alumínio nos cantos, betão branco nos lados |
+| Vidro de Sala Limpa (×8) | chapas de alumínio nos cantos, vidro nos lados |
+| Filtro HEPA (×2) | chapas de alumínio nos cantos, lã branca nos lados, módulo de ventilação no centro |
+| Lente DUV | Montadora: 4 vidro + 4 ametista + 2 chapas de prata + 2 chapas de aço |
+| Ótica EUV | Montadora: lente DUV + 2 fragmentos de eco + 4 chapas de electrum + 2 olhos de ender + 4 pó de obsidiana |
+
+## Importação / exportação
+
 ### Interface de Máquinas
 ```
 [ferro]    [C]         [ferro]
@@ -157,7 +230,7 @@ A RAM normal rodeada de 4 esmeraldas (em cruz).
 
 ## Arquivo
 
-### Cartucho de Fita LTO
+### Cartucho de Fita LTO *(SIMPLE)*
 ```
 [corante preto] [ferro]    [corante preto]
 [fio]           [redstone] [fio]

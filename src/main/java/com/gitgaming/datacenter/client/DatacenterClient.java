@@ -38,6 +38,8 @@ public class DatacenterClient {
         event.register(ModMenus.IO_BUS.get(), IoBusScreen::new);
         event.register(ModMenus.TAPE_LIBRARY.get(), TapeLibraryScreen::new);
         event.register(ModMenus.STORAGE_ARRAY.get(), StorageArrayScreen::new);
+        event.register(ModMenus.MACHINE.get(), com.gitgaming.datacenter.client.screen.MachineScreen::new);
+        event.register(ModMenus.POWER.get(), com.gitgaming.datacenter.client.screen.PowerScreen::new);
     }
 
     private static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {

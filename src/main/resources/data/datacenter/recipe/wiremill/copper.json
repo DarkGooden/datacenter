@@ -1,0 +1,22 @@
+{
+  "type": "datacenter:processing",
+  "machine": "wiremill",
+  "time": 80,
+  "energy": 16,
+  "inputs": [
+    {
+      "ingredient": {
+        "tag": "c:ingots/copper"
+      },
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "item": {
+        "id": "datacenter:copper_wire",
+        "count": 2
+      }
+    }
+  ]
+}

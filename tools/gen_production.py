@@ -1,0 +1,1149 @@
+"""Production chains (GregTech-style): materials, ores and worldgen, machines, multiblock parts, power blocks,
+silicon/wafer/chip items, and all their recipes, tags, loot tables, models, textures and translations.
+
+Called by generate_assets.py (run(g) receives that module, to reuse its helpers and its EN/PT dictionaries).
+Keep the lists in sync with registry/ModMaterials.java and machine/MachineType.java.
+"""
+import math
+import os
+import random
+
+from PIL import Image, ImageDraw
+
+MODID = "datacenter"
+
+ORE_METALS = ["tin", "silver", "bauxite"]
+INGOTS = ["tin", "silver", "aluminum", "bronze", "steel", "electrum", "solder"]
+DUSTS = ["tin", "silver", "aluminum", "copper", "iron", "gold", "bronze", "electrum", "bauxite", "coal", "quartz",
+         "sulfur", "obsidian"]
+PLATES = ["tin", "silver", "aluminum", "copper", "iron", "gold", "bronze", "steel", "electrum"]
+WIRES = ["copper", "gold", "silver", "aluminum"]
+STORAGE_BLOCKS = ["tin", "silver", "aluminum", "bronze", "steel", "electrum"]
+CHIPS = ["cpu", "gpu", "dram", "nand"]
+INTERMEDIATES = ["metallurgical_silicon", "polysilicon", "silicon_boule", "silicon_wafer", "silicon_scrap",
+                 "sulfuric_acid", "photoresist", "fiberglass_sheet", "copper_clad_board", "blank_photomask",
+                 "heatsink", "fan_module", "psu_module", "hdd_platter", "hdd_motor"]
+PACKAGES = ["cpu_package", "gpu_package", "dram_chip", "dram_chip_ecc", "nand_chip", "controller_chip",
+            "gpu_core_basic", "gpu_core_pro"]
+MACHINES = ["crusher", "alloy_furnace", "metal_press", "wiremill", "assembler", "chemical_reactor", "wafer_saw",
+            "chip_tester"]
+MULTIBLOCKS = ["arc_furnace", "crystal_puller", "lithography"]
+CASINGS = ["machine_casing", "heatproof_casing", "heating_coil", "graphite_electrode", "quartz_crucible",
+           "cleanroom_casing", "cleanroom_glass", "hepa_filter", "duv_lens", "euv_lens"]
+
+COLORS = {
+    "tin": (196, 202, 212), "silver": (226, 232, 242), "aluminum": (186, 198, 212), "bronze": (205, 127, 50),
+    "steel": (112, 118, 128), "electrum": (232, 210, 110), "solder": (158, 164, 170), "copper": (224, 122, 80),
+    "iron": (214, 214, 214), "gold": (250, 214, 70), "bauxite": (176, 88, 48), "coal": (44, 44, 48),
+    "quartz": (236, 230, 224), "sulfur": (230, 218, 60), "obsidian": (52, 32, 78),
+}
+VANILLA_INGOT = {"copper": "minecraft:copper_ingot", "iron": "minecraft:iron_ingot", "gold": "minecraft:gold_ingot"}
+
+EN_NAMES = {
+    "tin": "Tin", "silver": "Silver", "aluminum": "Aluminium", "bronze": "Bronze", "steel": "Steel",
+    "electrum": "Electrum", "solder": "Solder (SAC)", "copper": "Copper", "iron": "Iron", "gold": "Gold",
+    "bauxite": "Bauxite", "coal": "Coal", "quartz": "Quartz", "sulfur": "Sulfur", "obsidian": "Obsidian",
+}
+PT_NAMES = {
+    "tin": "Estanho", "silver": "Prata", "aluminum": "Alumínio", "bronze": "Bronze", "steel": "Aço",
+    "electrum": "Electrum", "solder": "Solda (SAC)", "copper": "Cobre", "iron": "Ferro", "gold": "Ouro",
+    "bauxite": "Bauxite", "coal": "Carvão", "quartz": "Quartzo", "sulfur": "Enxofre", "obsidian": "Obsidiana",
+}
+CHIP_EN = {"cpu": "CPU", "gpu": "GPU", "dram": "DRAM", "nand": "NAND Flash"}
+
+g = None  # generate_assets module
+
+
+def rgba(c, a=255):
+    return tuple(int(v) for v in c) + (a,)
+
+
+def shade(c, f):
+    return tuple(max(0, min(255, int(v * f))) for v in c)
+
+
+def tex_path(kind, name):
+    return os.path.join(g.ASSETS, "textures", kind, name + ".png")
+
+
+# ----------------------------------------------------------------------------- item textures (16 px)
+
+def t_ingot(c):
+    img = Image.new("RGBA", (16, 16))
+    d = ImageDraw.Draw(img)
+    d.polygon([(2, 10), (5, 5), (14, 5), (13, 10)], fill=rgba(shade(c, 1.15)))
+    d.polygon([(2, 10), (13, 10), (13, 12), (2, 12)], fill=rgba(shade(c, 0.8)))
+    d.polygon([(13, 10), (14, 5), (14, 7), (13, 12)], fill=rgba(shade(c, 0.6)))
+    d.line([(6, 6), (12, 6)], fill=rgba(shade(c, 1.4)))
+    d.line([(2, 12), (13, 12)], fill=rgba(shade(c, 0.45)))
+    return img
+
+
+def t_dust(c, seed):
+    img = Image.new("RGBA", (16, 16))
+    r = random.Random(seed)
+    for y in range(6, 14):
+        half = int((y - 5) * 0.9) + 1
+        for x in range(8 - half, 8 + half):
+            if 0 <= x < 16:
+                img.putpixel((x, y), rgba(shade(c, r.uniform(0.7, 1.25))))
+    return img
+
+
+def t_plate(c):
+    img = Image.new("RGBA", (16, 16))
+    d = ImageDraw.Draw(img)
+    d.rectangle([2, 3, 13, 12], fill=rgba(c))
+    d.line([(2, 3), (13, 3)], fill=rgba(shade(c, 1.35)))
+    d.line([(2, 3), (2, 12)], fill=rgba(shade(c, 1.2)))
+    d.line([(3, 12), (13, 12)], fill=rgba(shade(c, 0.55)))
+    d.line([(13, 4), (13, 12)], fill=rgba(shade(c, 0.65)))
+    d.line([(5, 6), (8, 6)], fill=rgba(shade(c, 1.25)))
+    return img
+
+
+def t_wire(c):
+    img = Image.new("RGBA", (16, 16))
+    d = ImageDraw.Draw(img)
+    d.rectangle([3, 2, 12, 3], fill=rgba((90, 70, 50)))
+    d.rectangle([3, 12, 12, 13], fill=rgba((90, 70, 50)))
+    for i, y in enumerate(range(4, 12)):
+        d.line([(4, y), (11, y)], fill=rgba(shade(c, 1.2 if i % 2 else 0.85)))
+    d.line([(11, 8), (14, 10)], fill=rgba(c))
+    return img
+
+
+def t_raw(c, seed):
+    img = Image.new("RGBA", (16, 16))
+    r = random.Random(seed)
+    d = ImageDraw.Draw(img)
+    d.ellipse([3, 4, 12, 12], fill=rgba(shade(c, 0.85)))
+    d.ellipse([6, 3, 13, 10], fill=rgba(c))
+    for _ in range(10):
+        img.putpixel((r.randint(5, 11), r.randint(5, 10)), rgba(shade(c, r.uniform(0.6, 1.3))))
+    return img
+
+
+def stone(seed, deep=False):
+    base = (70, 70, 78) if deep else (125, 125, 125)
+    img = Image.new("RGBA", (16, 16))
+    r = random.Random(seed)
+    for y in range(16):
+        for x in range(16):
+            v = r.randint(-12, 12)
+            img.putpixel((x, y), rgba([b + v for b in base]))
+    if deep:
+        for y in range(0, 16, 4):
+            for x in range(16):
+                img.putpixel((x, y), rgba(shade(base, 0.8)))
+    return img
+
+
+def t_ore(c, seed, deep):
+    img = stone(seed, deep)
+    r = random.Random(seed + 7)
+    for _ in range(6):
+        x, y = r.randint(1, 13), r.randint(1, 13)
+        for dx, dy in ((0, 0), (1, 0), (0, 1), (1, 1)):
+            if r.random() < 0.85:
+                img.putpixel((x + dx, y + dy), rgba(shade(c, r.uniform(0.8, 1.2))))
+    return img
+
+
+def t_storage(c):
+    img = Image.new("RGBA", (16, 16), rgba(c))
+    d = ImageDraw.Draw(img)
+    d.rectangle([0, 0, 15, 15], outline=rgba(shade(c, 0.6)))
+    d.rectangle([1, 1, 14, 14], outline=rgba(shade(c, 1.2)))
+    d.line([(1, 7), (14, 7)], fill=rgba(shade(c, 0.85)))
+    d.line([(7, 1), (7, 14)], fill=rgba(shade(c, 0.85)))
+    return img
+
+
+def t_wafer(tint=None, grid=None, seed=0):
+    img = Image.new("RGBA", (16, 16))
+    d = ImageDraw.Draw(img)
+    d.ellipse([1, 1, 14, 14], fill=rgba((150, 155, 170)), outline=rgba((95, 100, 112)))
+    r = random.Random(seed)
+    for y in range(2, 14):
+        for x in range(2, 14):
+            if (x - 7.5) ** 2 + (y - 7.5) ** 2 < 36:
+                hue = (x + y) / 26
+                base = (140 + 60 * math.sin(hue * 6), 150 + 50 * math.sin(hue * 6 + 2), 175 + 50 * math.sin(hue * 6 + 4))
+                if tint:
+                    base = [(a + b * 2) / 3 for a, b in zip(base, tint)]
+                img.putpixel((x, y), rgba(shade(base, r.uniform(0.92, 1.05))))
+    if grid:
+        for y in range(3, 13, grid):
+            for x in range(3, 13):
+                if (x - 7.5) ** 2 + (y - 7.5) ** 2 < 30:
+                    img.putpixel((x, y), rgba((60, 64, 72)))
+        for x in range(3, 13, grid):
+            for y in range(3, 13):
+                if (x - 7.5) ** 2 + (y - 7.5) ** 2 < 30:
+                    img.putpixel((x, y), rgba((60, 64, 72)))
+    d.line([(6, 14), (9, 14)], fill=(0, 0, 0, 0))  # flat (notch)
+    return img
+
+
+def t_die(tint):
+    img = Image.new("RGBA", (16, 16))
+    d = ImageDraw.Draw(img)
+    d.rectangle([4, 4, 11, 11], fill=rgba((120, 125, 140)), outline=rgba((70, 74, 84)))
+    for i in range(5, 11, 2):
+        d.line([(5, i), (10, i)], fill=rgba(tint))
+    d.rectangle([7, 7, 8, 8], fill=rgba(shade(tint, 1.3)))
+    return img
+
+
+def t_package(ihs, accent, chip_kind="cpu"):
+    img = Image.new("RGBA", (16, 16))
+    d = ImageDraw.Draw(img)
+    if chip_kind == "tsop":
+        d.rectangle([3, 5, 12, 10], fill=rgba((24, 24, 28)))
+        for x in range(3, 13, 2):
+            img.putpixel((x, 4), rgba((200, 200, 205)))
+            img.putpixel((x, 11), rgba((200, 200, 205)))
+        img.putpixel((4, 6), rgba(accent))
+        return img
+    d.rectangle([2, 2, 13, 13], fill=rgba((30, 100, 60)), outline=rgba((15, 60, 30)))
+    d.rectangle([4, 4, 11, 11], fill=rgba(ihs), outline=rgba(shade(ihs, 0.6)))
+    d.line([(5, 5), (9, 5)], fill=rgba(shade(ihs, 1.25)))
+    img.putpixel((10, 10), rgba(accent))
+    return img
+
+
+def t_bottle(liquid):
+    img = Image.new("RGBA", (16, 16))
+    d = ImageDraw.Draw(img)
+    d.rectangle([6, 1, 9, 3], fill=rgba((140, 100, 60)))
+    d.rectangle([6, 4, 9, 5], fill=rgba((200, 220, 230), 200))
+    d.ellipse([3, 5, 12, 14], fill=rgba((200, 220, 230), 160), outline=rgba((230, 240, 245)))
+    d.ellipse([4, 8, 11, 13], fill=rgba(liquid))
+    img.putpixel((5, 7), rgba((255, 255, 255)))
+    return img
+
+
+def item_texture(name):
+    if name == "metallurgical_silicon":
+        return t_raw((110, 112, 120), 11)
+    if name == "polysilicon":
+        img = t_raw((150, 155, 170), 12)
+        img.putpixel((9, 5), rgba((230, 235, 245)))
+        return img
+    if name == "silicon_boule":
+        img = Image.new("RGBA", (16, 16))
+        d = ImageDraw.Draw(img)
+        d.rectangle([5, 2, 10, 13], fill=rgba((120, 126, 140)))
+        d.line([(6, 2), (6, 13)], fill=rgba((190, 196, 210)))
+        d.polygon([(5, 13), (10, 13), (7, 15)], fill=rgba((100, 104, 115)))
+        d.line([(7, 0), (7, 2)], fill=rgba((80, 80, 90)))
+        return img
+    if name == "silicon_wafer":
+        return t_wafer(seed=3)
+    if name == "silicon_scrap":
+        img = t_dust((120, 124, 136), 13)
+        return img
+    if name == "sulfuric_acid":
+        return t_bottle((230, 220, 70))
+    if name == "photoresist":
+        return t_bottle((200, 90, 40))
+    if name == "fiberglass_sheet":
+        img = t_plate((210, 205, 170))
+        for x in range(3, 13, 2):
+            img.putpixel((x, 8), rgba((180, 175, 140)))
+        return img
+    if name == "copper_clad_board":
+        img = t_plate((214, 120, 70))
+        ImageDraw.Draw(img).line([(2, 12), (13, 12)], fill=rgba((40, 110, 60)))
+        return img
+    if name == "blank_photomask":
+        img = Image.new("RGBA", (16, 16))
+        d = ImageDraw.Draw(img)
+        d.rectangle([2, 2, 13, 13], fill=rgba((200, 225, 235), 200), outline=rgba((150, 160, 170)))
+        d.rectangle([4, 4, 11, 11], fill=rgba((110, 116, 126)))
+        return img
+    if name.startswith("photomask_"):
+        tint = {"cpu": (47, 140, 255), "gpu": (60, 220, 110), "dram": (40, 90, 200), "nand": (170, 90, 220)}[name[10:]]
+        img = Image.open(tex_path("item", "blank_photomask")).convert("RGBA")
+        for y in range(4, 12):
+            for x in range(4, 12):
+                if (x + y) % 3 == 0 or x % 4 == 0:
+                    img.putpixel((x, y), rgba(tint))
+        return img
+    if name.startswith("exposed_wafer_") or name.startswith("etched_wafer_"):
+        kind = name.split("_")[-1]
+        tint = {"cpu": (47, 140, 255), "gpu": (60, 220, 110), "dram": (40, 90, 200), "nand": (170, 90, 220)}[kind]
+        if name.startswith("exposed"):
+            return t_wafer(tint=shade(tint, 0.9), seed=4)
+        return t_wafer(tint=tint, grid=3 if kind in ("cpu", "gpu") else 2, seed=5)
+    if name.endswith("_die"):
+        tint = {"cpu": (47, 140, 255), "gpu": (60, 220, 110), "dram": (40, 90, 200), "nand": (170, 90, 220)}[name[:-4]]
+        return t_die(tint)
+    if name == "cpu_package":
+        return t_package((170, 175, 182), (120, 120, 120))
+    if name == "gpu_package":
+        return t_package((60, 62, 68), (120, 120, 120))
+    if name == "gpu_core_basic":
+        return t_package((60, 62, 68), (60, 220, 110))
+    if name == "gpu_core_pro":
+        return t_package((60, 62, 68), (220, 50, 60))
+    if name == "dram_chip":
+        return t_package(None, (200, 200, 200), "tsop")
+    if name == "dram_chip_ecc":
+        return t_package(None, (90, 200, 120), "tsop")
+    if name == "nand_chip":
+        return t_package(None, (170, 90, 220), "tsop")
+    if name == "controller_chip":
+        img = t_package((40, 42, 48), (47, 212, 255))
+        return img
+    if name == "heatsink":
+        img = Image.new("RGBA", (16, 16))
+        d = ImageDraw.Draw(img)
+        d.rectangle([2, 11, 13, 13], fill=rgba((214, 120, 70)))
+        for x in range(2, 14, 2):
+            d.line([(x, 3), (x, 11)], fill=rgba((190, 200, 212)))
+        return img
+    if name == "fan_module":
+        img = Image.new("RGBA", (16, 16))
+        d = ImageDraw.Draw(img)
+        d.rectangle([1, 1, 14, 14], fill=rgba((40, 42, 46)), outline=rgba((70, 74, 80)))
+        d.ellipse([3, 3, 12, 12], fill=rgba((24, 25, 28)))
+        for a in range(0, 360, 72):
+            x = 7.5 + 4 * math.cos(math.radians(a))
+            y = 7.5 + 4 * math.sin(math.radians(a))
+            d.line([(7.5, 7.5), (x, y)], fill=rgba((120, 125, 132)))
+        d.ellipse([6, 6, 9, 9], fill=rgba((90, 94, 100)))
+        return img
+    if name == "psu_module":
+        img = Image.new("RGBA", (16, 16))
+        d = ImageDraw.Draw(img)
+        d.rectangle([1, 3, 14, 12], fill=rgba((52, 55, 60)), outline=rgba((80, 84, 90)))
+        for x in range(3, 9, 2):
+            d.line([(x, 5), (x, 10)], fill=rgba((30, 32, 35)))
+        d.rectangle([10, 5, 12, 7], fill=rgba((20, 20, 22)))
+        img.putpixel((11, 9), rgba((64, 255, 96)))
+        return img
+    if name == "hdd_platter":
+        img = Image.new("RGBA", (16, 16))
+        d = ImageDraw.Draw(img)
+        d.ellipse([1, 1, 14, 14], fill=rgba((200, 205, 215)), outline=rgba((140, 145, 155)))
+        d.ellipse([4, 4, 11, 11], outline=rgba((170, 175, 185)))
+        d.ellipse([6, 6, 9, 9], fill=rgba((90, 94, 100)))
+        return img
+    if name == "hdd_motor":
+        img = Image.new("RGBA", (16, 16))
+        d = ImageDraw.Draw(img)
+        d.ellipse([3, 3, 12, 12], fill=rgba((90, 94, 100)), outline=rgba((60, 62, 66)))
+        d.ellipse([5, 5, 10, 10], fill=rgba((214, 120, 70)))
+        d.ellipse([7, 7, 8, 8], fill=rgba((200, 200, 205)))
+        return img
+    raise KeyError(name)
+
+
+# ----------------------------------------------------------------------------- block textures (32 px)
+
+PANEL = (184, 188, 194)
+DARK = (40, 42, 47)
+
+
+def grain(img, box, base, amount=3, seed=0):
+    g.grain(img, box, base, amount, seed)
+
+
+def machine_side(seed=500):
+    img = Image.new("RGBA", (32, 32))
+    grain(img, (0, 0, 31, 31), PANEL, 2, seed)
+    d = ImageDraw.Draw(img)
+    d.rectangle([0, 0, 31, 31], outline=rgba((120, 124, 130)))
+    d.rectangle([1, 1, 30, 30], outline=rgba((205, 208, 213)))
+    for y in range(6, 26, 3):
+        d.line([(6, y), (25, y)], fill=rgba((130, 134, 140)))
+        d.line([(6, y + 1), (25, y + 1)], fill=rgba((60, 62, 66)))
+    for x, y in ((3, 3), (28, 3), (3, 28), (28, 28)):
+        img.putpixel((x, y), rgba((100, 104, 110)))
+    return img
+
+
+def machine_top(seed=501):
+    img = Image.new("RGBA", (32, 32))
+    grain(img, (0, 0, 31, 31), shade(PANEL, 0.92), 2, seed)
+    d = ImageDraw.Draw(img)
+    d.rectangle([0, 0, 31, 31], outline=rgba((120, 124, 130)))
+    d.rectangle([8, 8, 23, 23], outline=rgba((140, 144, 150)))
+    d.ellipse([12, 12, 19, 19], fill=rgba((70, 74, 80)))
+    for a in range(0, 360, 60):
+        x = 15.5 + 3.5 * math.cos(math.radians(a))
+        y = 15.5 + 3.5 * math.sin(math.radians(a))
+        d.line([(15.5, 15.5), (x, y)], fill=rgba((40, 42, 46)))
+    return img
+
+
+def window(d, box):
+    d.rectangle(box, fill=rgba((24, 26, 30)), outline=rgba((90, 94, 100)))
+
+
+def machine_front(kind, on, seed=600):
+    img = machine_side(seed)
+    d = ImageDraw.Draw(img)
+    d.rectangle([4, 3, 27, 28], fill=rgba(PANEL))
+    d.rectangle([4, 3, 27, 28], outline=rgba((120, 124, 130)))
+    glow = (255, 150, 40) if on else (70, 40, 30)
+    led = (64, 255, 96) if on else (40, 60, 44)
+    if kind == "crusher":
+        window(d, [7, 6, 24, 19])
+        for cx in (11, 20):
+            d.ellipse([cx - 4, 8, cx + 4, 16], fill=rgba((120, 124, 132)), outline=rgba((70, 72, 78)))
+            for a in range(0, 360, 45):
+                x = cx + 4 * math.cos(math.radians(a + (20 if on else 0)))
+                y = 12 + 4 * math.sin(math.radians(a + (20 if on else 0)))
+                img.putpixel((int(x), int(y)), rgba((200, 204, 210)))
+        d.polygon([(10, 19), (21, 19), (18, 24), (13, 24)], fill=rgba((60, 62, 66)))
+    elif kind == "alloy_furnace":
+        d.rectangle([7, 6, 24, 21], fill=rgba((120, 50, 38)))
+        for y in range(6, 22, 3):
+            d.line([(7, y), (24, y)], fill=rgba((90, 36, 28)))
+        d.rectangle([10, 12, 21, 20], fill=rgba(glow))
+        if on:
+            d.rectangle([12, 14, 19, 18], fill=rgba((255, 220, 120)))
+    elif kind == "metal_press":
+        window(d, [7, 5, 24, 21])
+        d.rectangle([13, 6, 18, 12 if not on else 14], fill=rgba((150, 155, 162)))
+        d.rectangle([9, 12 if not on else 14, 22, 14 if not on else 16], fill=rgba((110, 114, 120)))
+        d.rectangle([9, 18, 22, 20], fill=rgba((80, 84, 90)))
+    elif kind == "wiremill":
+        window(d, [7, 6, 24, 21])
+        d.ellipse([9, 9, 16, 16], fill=rgba((214, 120, 70)), outline=rgba((120, 60, 30)))
+        d.rectangle([18, 11, 22, 14], fill=rgba((150, 155, 162)))
+        d.line([(16, 12), (24, 12)], fill=rgba((230, 140, 90)))
+    elif kind == "assembler":
+        window(d, [6, 5, 25, 21])
+        d.line([(9, 20), (13, 12), (19, 10)], fill=rgba((230, 150, 40)), width=2)
+        d.rectangle([18, 9, 21, 12], fill=rgba((90, 94, 100)))
+        d.rectangle([10, 18, 22, 20], fill=rgba((40, 110, 60)))
+    elif kind == "chemical_reactor":
+        d.rectangle([9, 5, 22, 21], fill=rgba((200, 225, 235)), outline=rgba((120, 130, 140)))
+        d.rectangle([10, 11, 21, 20], fill=rgba((220, 200, 60) if on else (150, 140, 60)))
+        if on:
+            for x, y in ((12, 13), (17, 15), (14, 17)):
+                img.putpixel((x, y), rgba((255, 255, 200)))
+    elif kind == "wafer_saw":
+        window(d, [6, 5, 25, 21])
+        d.ellipse([10, 7, 21, 18], fill=rgba((170, 175, 182)), outline=rgba((90, 94, 100)))
+        for a in range(0, 360, 30):
+            x = 15.5 + 6 * math.cos(math.radians(a))
+            y = 12.5 + 6 * math.sin(math.radians(a))
+            img.putpixel((int(x), int(y)), rgba((230, 232, 236)))
+        d.ellipse([14, 11, 17, 14], fill=rgba((60, 62, 66)))
+    elif kind == "chip_tester":
+        d.rectangle([7, 5, 24, 13], fill=rgba((10, 30, 20)))
+        for i, x in enumerate(range(9, 23, 3)):
+            d.line([(x, 12 - (i * 2 + 2) % 6), (x, 12)], fill=rgba((64, 255, 96) if on else (30, 90, 50)))
+        d.rectangle([10, 15, 21, 21], fill=rgba((30, 100, 60)))
+        d.rectangle([13, 16, 18, 20], fill=rgba((170, 175, 182)))
+    elif kind in ("arc_furnace", "crystal_puller", "lithography"):
+        screen = {"arc_furnace": (255, 120, 40), "crystal_puller": (47, 140, 255), "lithography": (170, 90, 220)}[kind]
+        d.rectangle([6, 5, 25, 17], fill=rgba((12, 16, 22)))
+        if on:
+            for y in range(7, 16, 2):
+                d.line([(8, y), (8 + (y * 7) % 14 + 3, y)], fill=rgba(screen))
+        else:
+            d.line([(8, 11), (12, 11)], fill=rgba(shade(screen, 0.4)))
+        for i in range(4):
+            d.rectangle([7 + i * 5, 20, 9 + i * 5, 22], fill=rgba((200, 60, 50) if i == 0 else (70, 74, 80)))
+    elif kind == "generator":
+        d.rectangle([6, 5, 25, 18], fill=rgba((30, 32, 36)))
+        for y in range(6, 18, 2):
+            d.line([(7, y), (24, y)], fill=rgba((70, 74, 80)))
+        d.rectangle([10, 20, 21, 25], fill=rgba(glow))
+    elif kind == "battery":
+        d.rectangle([7, 5, 24, 11], fill=rgba((20, 60, 70)))
+        d.line([(9, 8), (19, 8)], fill=rgba((47, 212, 255)))
+        for i in range(5):
+            d.rectangle([8 + i * 3, 14, 9 + i * 3, 22], fill=rgba((64, 255, 96) if i < 4 else (40, 60, 44)))
+        d.rectangle([24, 14, 25, 16], fill=rgba(led if on else (255, 170, 40)))
+    # status LED, bottom right
+    d.rectangle([23, 25, 25, 26], fill=rgba(led))
+    return img
+
+
+def casing_tex(name):
+    img = Image.new("RGBA", (32, 32))
+    d = ImageDraw.Draw(img)
+    if name == "machine_casing":
+        grain(img, (0, 0, 31, 31), (112, 118, 128), 3, 700)
+        d.rectangle([0, 0, 31, 31], outline=rgba((70, 74, 82)))
+        d.rectangle([2, 2, 29, 29], outline=rgba((150, 156, 166)))
+        for x, y in ((4, 4), (27, 4), (4, 27), (27, 27)):
+            d.rectangle([x - 1, y - 1, x, y], fill=rgba((60, 64, 70)))
+    elif name == "heatproof_casing":
+        grain(img, (0, 0, 31, 31), (130, 60, 44), 6, 701)
+        for y in range(0, 32, 8):
+            d.line([(0, y), (31, y)], fill=rgba((80, 36, 28)))
+            off = 0 if (y // 8) % 2 else 8
+            for x in range(off, 32, 16):
+                d.line([(x, y), (x, y + 7)], fill=rgba((80, 36, 28)))
+        d.rectangle([0, 0, 31, 31], outline=rgba((90, 94, 100)), width=2)
+    elif name == "heating_coil":
+        grain(img, (0, 0, 31, 31), (60, 40, 30), 3, 702)
+        for y in range(3, 30, 4):
+            d.line([(2, y), (29, y)], fill=rgba((230, 130, 60)), width=2)
+        d.rectangle([0, 0, 31, 31], outline=rgba((90, 94, 100)), width=2)
+    elif name == "graphite_electrode":
+        grain(img, (0, 0, 31, 31), (38, 38, 42), 5, 703)
+        d.rectangle([10, 0, 21, 31], fill=rgba((52, 52, 58)))
+        d.line([(12, 0), (12, 31)], fill=rgba((80, 80, 88)))
+    elif name == "quartz_crucible":
+        grain(img, (0, 0, 31, 31), (232, 228, 222), 4, 704)
+        d.rectangle([0, 0, 31, 31], outline=rgba((190, 186, 180)), width=2)
+        d.ellipse([8, 8, 23, 23], outline=rgba((200, 196, 190)))
+    elif name == "cleanroom_casing":
+        grain(img, (0, 0, 31, 31), (232, 236, 240), 2, 705)
+        d.rectangle([0, 0, 31, 31], outline=rgba((170, 176, 184)))
+        d.line([(0, 15), (31, 15)], fill=rgba((200, 205, 212)))
+        d.line([(15, 0), (15, 31)], fill=rgba((200, 205, 212)))
+    elif name == "cleanroom_glass":
+        d.rectangle([0, 0, 31, 31], outline=rgba((220, 224, 230)), width=2)
+        d.rectangle([2, 2, 29, 29], fill=(200, 230, 240, 50))
+        d.line([(5, 26), (12, 19)], fill=(255, 255, 255, 140))
+    elif name == "hepa_filter":
+        grain(img, (0, 0, 31, 31), (236, 238, 240), 2, 706)
+        d.rectangle([0, 0, 31, 31], outline=rgba((170, 176, 184)), width=2)
+        for x in range(4, 28, 2):
+            d.line([(x, 4), (x, 27)], fill=rgba((205, 210, 216)))
+    elif name in ("duv_lens", "euv_lens"):
+        c = (150, 90, 230) if name == "duv_lens" else (47, 212, 255)
+        grain(img, (0, 0, 31, 31), (60, 64, 72), 3, 707)
+        d.rectangle([0, 0, 31, 31], outline=rgba((120, 124, 130)), width=2)
+        d.ellipse([6, 6, 25, 25], fill=rgba(shade(c, 0.6)), outline=rgba((170, 175, 182)), width=2)
+        d.ellipse([11, 11, 20, 20], fill=rgba(c))
+        d.ellipse([13, 12, 15, 14], fill=rgba((255, 255, 255)))
+    return img
+
+
+def cable_tex():
+    img = Image.new("RGBA", (16, 16), rgba((26, 26, 28)))
+    for x in range(16):
+        img.putpixel((x, 6), rgba((44, 44, 48)))
+    for y in range(16):
+        for x in range(16):
+            if 6 <= x <= 9 and 6 <= y <= 9:
+                img.putpixel((x, y), rgba((214, 120, 70)))
+    return img
+
+
+# ----------------------------------------------------------------------------- data helpers
+
+def ing(s):
+    return {"tag": s[1:]} if s.startswith("#") else {"item": s}
+
+
+def ingot_ref(m):
+    return f"#c:ingots/{m}"
+
+
+def recipe_path(name):
+    return os.path.join(g.DATA, MODID, "recipe", name + ".json")
+
+
+def write_recipe(name, obj, mode=None):
+    if mode:
+        obj = dict(obj)
+        obj["neoforge:conditions"] = [{"type": f"{MODID}:mode", "mode": mode}]
+    g.write_json(recipe_path(name), obj)
+
+
+def shaped(name, pattern, key, result=None, count=1, mode=None):
+    write_recipe(name, {"type": "minecraft:crafting_shaped", "category": "misc", "pattern": pattern,
+                        "key": {k: ing(v) for k, v in key.items()},
+                        "result": {"id": result or f"{MODID}:{name}", "count": count}}, mode)
+
+
+def smelt(name, inp, out, xp=0.3, blast=True):
+    for kind, time in [("smelting", 200)] + ([("blasting", 100)] if blast else []):
+        write_recipe(f"{name}_{kind}", {"type": f"minecraft:{kind}", "category": "misc", "ingredient": ing(inp),
+                                         "result": {"id": out}, "experience": xp, "cookingtime": time})
+
+
+def proc(name, machine, inputs, outputs, time=100, energy=16, tool=None, mode=None, **flags):
+    obj = {"type": f"{MODID}:processing", "machine": machine, "time": time, "energy": energy,
+           "inputs": [{"ingredient": ing(i), "count": c} for i, c in inputs],
+           "outputs": []}
+    for o in outputs:
+        item, count = o[0], o[1]
+        e = {"item": {"id": item, "count": count}}
+        if len(o) > 2 and o[2] != 1:
+            e["chance"] = o[2]
+        if len(o) > 3:
+            e["weight"] = o[3]
+            e["bonus"] = o[4]
+        obj["outputs"].append(e)
+    if tool:
+        obj["tool"] = ing(tool)
+    for k, v in flags.items():
+        obj[k] = v
+    write_recipe(f"{machine}/{name}", obj, mode)
+
+
+def dc(n):
+    return f"{MODID}:{n}"
+
+
+# ----------------------------------------------------------------------------- generation
+
+def textures():
+    for m in INGOTS:
+        g.save(t_ingot(COLORS[m]), "item", m + "_ingot")
+    for i, m in enumerate(DUSTS):
+        g.save(t_dust(COLORS[m], 100 + i), "item", m + "_dust")
+    for m in PLATES:
+        g.save(t_plate(COLORS[m]), "item", m + "_plate")
+    for m in WIRES:
+        g.save(t_wire(COLORS[m]), "item", m + "_wire")
+    for i, m in enumerate(ORE_METALS):
+        g.save(t_raw(COLORS[m], 200 + i), "item", "raw_" + m)
+        g.save(t_ore(COLORS[m], 300 + i, False), "block", m + "_ore")
+        g.save(t_ore(COLORS[m], 310 + i, True), "block", "deepslate_" + m + "_ore")
+    for m in STORAGE_BLOCKS:
+        g.save(t_storage(COLORS[m]), "block", m + "_block")
+    for n in INTERMEDIATES:
+        g.save(item_texture(n), "item", n)
+    for c in CHIPS:
+        for n in (f"photomask_{c}", f"exposed_wafer_{c}", f"etched_wafer_{c}", f"{c}_die"):
+            g.save(item_texture(n), "item", n)
+    for n in PACKAGES:
+        g.save(item_texture(n), "item", n)
+    g.save(machine_side(), "block", "machine_side")
+    g.save(machine_top(), "block", "machine_top")
+    for i, kind in enumerate(MACHINES + MULTIBLOCKS + ["generator", "battery"]):
+        g.save(machine_front(kind, False, 600 + i), "block", f"{kind}_front")
+        g.save(machine_front(kind, True, 600 + i), "block", f"{kind}_front_on")
+    for n in CASINGS:
+        g.save(casing_tex(n), "block", n)
+    g.save(cable_tex(), "block", "power_cable")
+
+
+def models():
+    gen_items = ([m + "_ingot" for m in INGOTS] + [m + "_dust" for m in DUSTS] + [m + "_plate" for m in PLATES]
+                 + [m + "_wire" for m in WIRES] + ["raw_" + m for m in ORE_METALS] + INTERMEDIATES + PACKAGES
+                 + [f"{p}_{c}" for c in CHIPS for p in ("photomask", "exposed_wafer", "etched_wafer")]
+                 + [f"{c}_die" for c in CHIPS])
+    for n in gen_items:
+        g.item_model(n, {"parent": "minecraft:item/generated", "textures": {"layer0": f"{MODID}:item/{n}"}})
+    simple_blocks = ([f"{m}_ore" for m in ORE_METALS] + [f"deepslate_{m}_ore" for m in ORE_METALS]
+                     + [f"{m}_block" for m in STORAGE_BLOCKS] + CASINGS)
+    for n in simple_blocks:
+        model = {"parent": "minecraft:block/cube_all", "textures": {"all": f"{MODID}:block/{n}"}}
+        if n == "cleanroom_glass":
+            model["render_type"] = "minecraft:cutout"
+        if n == "graphite_electrode":
+            model = {"parent": "minecraft:block/cube_column", "textures": {
+                "side": f"{MODID}:block/graphite_electrode", "end": f"{MODID}:block/machine_casing"}}
+        g.block_model(n, model)
+        g.blockstate(n, {"variants": {"": {"model": f"{MODID}:block/{n}"}}})
+        g.item_model(n, {"parent": f"{MODID}:block/{n}"})
+    # machines, multiblock controllers, generator and battery: orientable with an "on" front
+    for kind in MACHINES + MULTIBLOCKS + ["generator", "battery"]:
+        block = {"generator": "combustion_generator", "battery": "battery_bank"}.get(kind, kind)
+        if kind in MULTIBLOCKS:
+            block = kind + "_controller"
+        for suffix in ("", "_on"):
+            g.block_model(block + suffix, {"parent": "minecraft:block/orientable", "textures": {
+                "front": f"{MODID}:block/{kind}_front{suffix}", "side": f"{MODID}:block/machine_side",
+                "top": f"{MODID}:block/machine_top"}})
+        variants = {}
+        for facing, y in [("north", 0), ("east", 90), ("south", 180), ("west", 270)]:
+            for active in ("false", "true"):
+                v = {"model": f"{MODID}:block/{block}" + ("_on" if active == "true" else "")}
+                if y:
+                    v["y"] = y
+                variants[f"active={active},facing={facing}"] = v
+        g.blockstate(block, {"variants": variants})
+        g.item_model(block, {"parent": f"{MODID}:block/{block}"})
+    # power cable (4 px, black jacket with copper core)
+    tex = f"{MODID}:block/power_cable"
+    g.block_model("power_cable_core", {"parent": "minecraft:block/block", "textures": {"particle": tex, "c": tex},
+                                       "elements": [{"from": [6, 6, 6], "to": [10, 10, 10], "faces": g.faces("#c")}]})
+    g.block_model("power_cable_side", {"parent": "minecraft:block/block", "textures": {"particle": tex, "c": tex},
+                                       "elements": [{"from": [6, 6, 0], "to": [10, 10, 6], "faces": {
+                                           f: {"texture": "#c", "uv": [0, 0, 16, 4] if f != "north" else [6, 6, 10, 10]}
+                                           for f in ["north", "east", "west", "up", "down"]}}]})
+    rotations = {"north": {}, "east": {"y": 90}, "south": {"y": 180}, "west": {"y": 270},
+                 "up": {"x": 270}, "down": {"x": 90}}
+    parts = [{"apply": {"model": f"{MODID}:block/power_cable_core"}}]
+    for d, rot in rotations.items():
+        parts.append({"when": {d: "true"}, "apply": dict({"model": f"{MODID}:block/power_cable_side"}, **rot)})
+    g.blockstate("power_cable", {"multipart": parts})
+    g.item_model("power_cable", {"parent": "minecraft:item/generated", "textures": {"layer0": tex}})
+
+
+def block_ids():
+    return ([f"{m}_ore" for m in ORE_METALS] + [f"deepslate_{m}_ore" for m in ORE_METALS]
+            + [f"{m}_block" for m in STORAGE_BLOCKS] + CASINGS + MACHINES + [m + "_controller" for m in MULTIBLOCKS]
+            + ["combustion_generator", "battery_bank", "power_cable"])
+
+
+def loot_and_tags():
+    for b in block_ids():
+        entry = {"type": "minecraft:item", "name": dc(b)}
+        if b.endswith("_ore"):
+            metal = b.replace("deepslate_", "").replace("_ore", "")
+            entry = {"type": "minecraft:alternatives", "children": [
+                {"type": "minecraft:item", "name": dc(b), "conditions": [{"condition": "minecraft:match_tool", "predicate": {
+                    "predicates": {"minecraft:enchantments": [{"enchantments": "minecraft:silk_touch",
+                                                               "levels": {"min": 1}}]}}}]},
+                {"type": "minecraft:item", "name": dc("raw_" + metal), "functions": [
+                    {"function": "minecraft:apply_bonus", "enchantment": "minecraft:fortune", "formula": "minecraft:ore_drops"},
+                    {"function": "minecraft:explosion_decay"}]}]}
+            pool = {"rolls": 1, "bonus_rolls": 0, "entries": [entry]}
+        else:
+            pool = {"rolls": 1, "bonus_rolls": 0, "entries": [entry], "conditions": [{"condition": "minecraft:survives_explosion"}]}
+        g.write_json(os.path.join(g.DATA, MODID, "loot_table", "blocks", b + ".json"),
+                     {"type": "minecraft:block", "pools": [pool]})
+    # mineable
+    p = os.path.join(g.DATA, "minecraft", "tags", "block", "mineable", "pickaxe.json")
+    import json
+    cur = json.load(open(p, encoding="utf-8"))["values"]
+    g.write_json(p, {"values": cur + [dc(b) for b in block_ids() if b != "power_cable"]})
+    g.write_json(os.path.join(g.DATA, "minecraft", "tags", "block", "needs_stone_tool.json"),
+                 {"values": [dc(f"{p}{m}_ore") for m in ("tin", "bauxite") for p in ("", "deepslate_")]})
+    g.write_json(os.path.join(g.DATA, "minecraft", "tags", "block", "needs_iron_tool.json"),
+                 {"values": [dc(f"{p}silver_ore") for p in ("", "deepslate_")]})
+
+    def tag(kind, path, values):
+        g.write_json(os.path.join(g.DATA, "c", "tags", kind, path + ".json"), {"values": values})
+
+    for m in ORE_METALS:
+        ores = [dc(f"{m}_ore"), dc(f"deepslate_{m}_ore")]
+        for kind in ("block", "item"):
+            tag(kind, f"ores/{m}", ores)
+        tag("item", f"raw_materials/{m}", [dc("raw_" + m)])
+    for kind in ("block", "item"):
+        tag(kind, "ores", [f"#c:ores/{m}" for m in ORE_METALS])
+    tag("item", "raw_materials", [f"#c:raw_materials/{m}" for m in ORE_METALS])
+    for m in INGOTS:
+        tag("item", f"ingots/{m}", [dc(m + "_ingot")])
+    tag("item", "ingots", [f"#c:ingots/{m}" for m in INGOTS])
+    for m in DUSTS:
+        tag("item", f"dusts/{m}", [dc(m + "_dust")])
+    tag("item", "dusts", [f"#c:dusts/{m}" for m in DUSTS])
+    for m in PLATES:
+        tag("item", f"plates/{m}", [dc(m + "_plate")])
+    tag("item", "plates", [f"#c:plates/{m}" for m in PLATES])
+    for m in WIRES:
+        tag("item", f"wires/{m}", [dc(m + "_wire")])
+    tag("item", "wires", [f"#c:wires/{m}" for m in WIRES])
+    for m in STORAGE_BLOCKS:
+        for kind in ("block", "item"):
+            tag(kind, f"storage_blocks/{m}", [dc(m + "_block")])
+    for kind in ("block", "item"):
+        tag(kind, "storage_blocks", [f"#c:storage_blocks/{m}" for m in STORAGE_BLOCKS])
+
+
+def worldgen():
+    ores = {"tin": (9, 12, {"type": "minecraft:trapezoid", "min_inclusive": {"absolute": -24}, "max_inclusive": {"absolute": 96}}),
+            "silver": (7, 4, {"type": "minecraft:trapezoid", "min_inclusive": {"absolute": -64}, "max_inclusive": {"absolute": 32}}),
+            "bauxite": (12, 6, {"type": "minecraft:uniform", "min_inclusive": {"absolute": 32}, "max_inclusive": {"absolute": 128}})}
+    wg = os.path.join(g.DATA, MODID, "worldgen")
+    for m, (size, count, height) in ores.items():
+        g.write_json(os.path.join(wg, "configured_feature", f"ore_{m}.json"), {
+            "type": "minecraft:ore", "config": {"size": size, "discard_chance_on_air_exposure": 0.0, "targets": [
+                {"target": {"predicate_type": "minecraft:tag_match", "tag": "minecraft:stone_ore_replaceables"},
+                 "state": {"Name": dc(f"{m}_ore")}},
+                {"target": {"predicate_type": "minecraft:tag_match", "tag": "minecraft:deepslate_ore_replaceables"},
+                 "state": {"Name": dc(f"deepslate_{m}_ore")}}]}})
+        g.write_json(os.path.join(wg, "placed_feature", f"ore_{m}.json"), {
+            "feature": dc(f"ore_{m}"), "placement": [
+                {"type": "minecraft:count", "count": count}, {"type": "minecraft:in_square"},
+                {"type": "minecraft:height_range", "height": height}, {"type": "minecraft:biome"}]})
+        g.write_json(os.path.join(g.DATA, MODID, "neoforge", "biome_modifier", f"ore_{m}.json"), {
+            "type": "neoforge:add_features", "biomes": "#minecraft:is_overworld", "features": dc(f"ore_{m}"),
+            "step": "underground_ores"})
+
+
+def recipes():
+    # ---- smelting: ores, raw metal and dusts (aluminium needs the arc furnace)
+    for m in ("tin", "silver"):
+        smelt(f"{m}_ingot_from_raw", dc("raw_" + m), dc(m + "_ingot"), 0.7)
+        smelt(f"{m}_ingot_from_ore", f"#c:ores/{m}", dc(m + "_ingot"), 0.7)
+    for m in ("tin", "silver", "bronze", "electrum"):
+        smelt(f"{m}_ingot_from_dust", f"#c:dusts/{m}", dc(m + "_ingot"), 0.1)
+    for m in ("copper", "iron", "gold"):
+        smelt(f"{m}_ingot_from_dust", f"#c:dusts/{m}", VANILLA_INGOT[m], 0.1)
+    # ---- storage blocks
+    for m in STORAGE_BLOCKS:
+        shaped(f"{m}_block", ["###", "###", "###"], {"#": ingot_ref(m)})
+        write_recipe(f"{m}_ingot_from_block", {"type": "minecraft:crafting_shapeless", "category": "misc",
+                                               "ingredients": [ing(f"#c:storage_blocks/{m}")],
+                                               "result": {"id": dc(m + "_ingot"), "count": 9}})
+
+    # ---- machines (crafted by hand in both modes: this is how the production chain bootstraps)
+    shaped("machine_casing", ["ITI", "T T", "ITI"], {"I": "minecraft:iron_ingot", "T": ingot_ref("tin")}, count=2)
+    shaped("combustion_generator", ["III", "CFC", "IMI"], {"I": "minecraft:iron_ingot", "C": ingot_ref("copper"),
+                                                           "F": "minecraft:furnace", "M": dc("machine_casing")})
+    shaped("power_cable", ["KKK", "CCC", "KKK"], {"K": "minecraft:dried_kelp", "C": ingot_ref("copper")}, count=12)
+    shaped("battery_bank", ["TRT", "RMR", "TCT"], {"T": ingot_ref("tin"), "R": "minecraft:redstone_block",
+                                                   "M": dc("machine_casing"), "C": ingot_ref("copper")})
+    shaped("crusher", ["FFF", "PMP", "CRC"], {"F": "minecraft:flint", "P": "minecraft:piston", "M": dc("machine_casing"),
+                                              "C": ingot_ref("copper"), "R": "minecraft:redstone"})
+    shaped("alloy_furnace", ["BBB", "FMF", "CRC"], {"B": "minecraft:bricks", "F": "minecraft:furnace",
+                                                    "M": dc("machine_casing"), "C": ingot_ref("copper"), "R": "minecraft:redstone"})
+    shaped("metal_press", ["IAI", "PMP", "CRC"], {"I": "minecraft:iron_ingot", "A": "minecraft:anvil", "P": "minecraft:piston",
+                                                  "M": dc("machine_casing"), "C": ingot_ref("copper"), "R": "minecraft:redstone"})
+    shaped("wiremill", ["ISI", "BMB", "CRC"], {"I": "minecraft:iron_ingot", "S": "minecraft:shears", "B": "minecraft:iron_bars",
+                                               "M": dc("machine_casing"), "C": ingot_ref("copper"), "R": "minecraft:redstone"})
+    shaped("assembler", ["BXB", "PMP", "BRB"], {"B": ingot_ref("bronze"), "X": "minecraft:crafter", "P": "minecraft:piston",
+                                                "M": dc("machine_casing"), "R": "minecraft:redstone"})
+    shaped("chemical_reactor", ["GCG", "BMB", "TRT"], {"G": "minecraft:glass", "C": "minecraft:cauldron",
+                                                       "B": "minecraft:brewing_stand", "M": dc("machine_casing"),
+                                                       "T": ingot_ref("bronze"), "R": "minecraft:redstone"})
+    shaped("wafer_saw", ["DSD", "PMP", "TRT"], {"D": "minecraft:diamond", "S": "minecraft:stonecutter", "P": "#c:plates/steel",
+                                                "M": dc("machine_casing"), "T": ingot_ref("bronze"), "R": "minecraft:redstone"})
+    shaped("chip_tester", ["GOG", "EME", "TCT"], {"G": "#c:plates/gold", "O": "minecraft:observer", "E": "#c:wires/gold",
+                                                  "M": dc("machine_casing"), "T": ingot_ref("bronze"), "C": "minecraft:comparator"})
+    shaped("arc_furnace_controller", ["SGS", "EME", "SRS"], {"S": "#c:plates/steel", "G": "minecraft:observer",
+                                                              "E": dc("graphite_electrode"), "M": dc("machine_casing"),
+                                                              "R": "minecraft:redstone_block"})
+    shaped("crystal_puller_controller", ["SQS", "KMK", "SRS"], {"S": "#c:plates/steel", "Q": dc("quartz_crucible"),
+                                                                "K": dc("heating_coil"), "M": dc("machine_casing"),
+                                                                "R": "minecraft:comparator"})
+    shaped("lithography_controller", ["ALA", "BMB", "AXA"], {"A": "#c:plates/aluminum", "L": dc("duv_lens"),
+                                                             "B": dc("circuit_board"), "M": dc("machine_casing"),
+                                                             "X": "minecraft:comparator"})
+    # ---- multiblock parts
+    shaped("heatproof_casing", ["BSB", "S S", "BSB"], {"B": "minecraft:nether_bricks", "S": "#c:plates/steel"}, count=4)
+    shaped("heating_coil", ["WWW", "W W", "WWW"], {"W": "#c:wires/copper"})
+    shaped("graphite_electrode", ["D", "S", "D"], {"D": "#c:dusts/coal", "S": ingot_ref("steel")})
+    shaped("quartz_crucible", ["Q Q", "Q Q", "QQQ"], {"Q": "minecraft:quartz_block"})
+    shaped("cleanroom_casing", ["AWA", "W W", "AWA"], {"A": "#c:plates/aluminum", "W": "minecraft:white_concrete"}, count=8)
+    shaped("cleanroom_glass", ["AGA", "G G", "AGA"], {"A": "#c:plates/aluminum", "G": "minecraft:glass"}, count=8)
+    shaped("hepa_filter", ["AWA", "WFW", "AWA"], {"A": "#c:plates/aluminum", "W": "minecraft:white_wool",
+                                                  "F": dc("fan_module")}, count=2)
+
+    # ---- crusher
+    C = "crusher"
+    for m in ("tin", "silver", "bauxite"):
+        extra = [(dc("silver_dust"), 1, 0.1)] if m == "tin" else []
+        proc(f"raw_{m}", C, [(f"#c:raw_materials/{m}", 1)], [(dc(m + "_dust"), 2)] + extra)
+        proc(f"{m}_ore", C, [(f"#c:ores/{m}", 1)], [(dc(m + "_dust"), 2)] + extra)
+    proc("raw_iron", C, [("#c:raw_materials/iron", 1)], [(dc("iron_dust"), 2), (dc("tin_dust"), 1, 0.1)])
+    proc("raw_copper", C, [("#c:raw_materials/copper", 1)], [(dc("copper_dust"), 2), (dc("gold_dust"), 1, 0.1)])
+    proc("raw_gold", C, [("#c:raw_materials/gold", 1)], [(dc("gold_dust"), 2), (dc("silver_dust"), 1, 0.15)])
+    for m in ("tin", "silver", "aluminum", "copper", "iron", "gold", "bronze", "electrum"):
+        proc(f"{m}_ingot", C, [(ingot_ref(m), 1)], [(dc(m + "_dust"), 1)], time=60)
+    proc("coal", C, [("minecraft:coal", 1)], [(dc("coal_dust"), 1), (dc("sulfur_dust"), 1, 0.15)])
+    proc("charcoal", C, [("minecraft:charcoal", 1)], [(dc("coal_dust"), 1)])
+    proc("quartz", C, [("minecraft:quartz", 1)], [(dc("quartz_dust"), 1)], time=60)
+    proc("gunpowder", C, [("minecraft:gunpowder", 1)], [(dc("sulfur_dust"), 1), (dc("coal_dust"), 1, 0.25)])
+    proc("obsidian", C, [("minecraft:obsidian", 1)], [(dc("obsidian_dust"), 4)], time=200, energy=32)
+    proc("cobblestone", C, [("minecraft:cobblestone", 1)], [("minecraft:gravel", 1)], time=60)
+    proc("gravel", C, [("minecraft:gravel", 1)], [("minecraft:sand", 1), ("minecraft:flint", 1, 0.1)], time=60)
+    proc("silicon_scrap", C, [(dc("silicon_scrap"), 4)], [(dc("metallurgical_silicon"), 1)], time=100)
+
+    # ---- alloy furnace
+    A = "alloy_furnace"
+    for src in ("ingots", "dusts"):
+        proc(f"bronze_{src}", A, [(f"#c:{src}/copper", 3), (f"#c:{src}/tin", 1)], [(dc("bronze_ingot"), 4)], time=160, energy=24)
+        proc(f"electrum_{src}", A, [(f"#c:{src}/gold", 1), (f"#c:{src}/silver", 1)], [(dc("electrum_ingot"), 2)], time=160, energy=24)
+        proc(f"solder_{src}", A, [(f"#c:{src}/tin", 3), (f"#c:{src}/silver", 1), (f"#c:{src}/copper", 1)],
+             [(dc("solder_ingot"), 5)], time=160, energy=24)
+    proc("steel", A, [(ingot_ref("iron"), 1), ("#c:dusts/coal", 2)], [(dc("steel_ingot"), 1)], time=300, energy=32)
+    proc("fiberglass", A, [("minecraft:sand", 2), ("#c:dusts/quartz", 1)], [(dc("fiberglass_sheet"), 2)], time=160, energy=24)
+
+    # ---- press and wiremill
+    for m in PLATES:
+        proc(m, "metal_press", [(ingot_ref(m), 1)], [(dc(m + "_plate"), 1)], time=60, energy=20)
+    for m in WIRES:
+        proc(m, "wiremill", [(ingot_ref(m), 1)], [(dc(m + "_wire"), 2)], time=80, energy=16)
+
+    # ---- arc furnace (multiblock)
+    R = "arc_furnace"
+    proc("metallurgical_silicon", R, [("#c:dusts/quartz", 2), ("#c:dusts/coal", 2)], [(dc("metallurgical_silicon"), 1)],
+         time=400, energy=120)
+    proc("aluminum", R, [("#c:dusts/bauxite", 2), ("#c:dusts/coal", 1)], [(dc("aluminum_ingot"), 1)], time=300, energy=120)
+    proc("steel", R, [("#c:dusts/iron", 4), ("#c:dusts/coal", 1)], [(dc("steel_ingot"), 4)], time=300, energy=120)
+
+    # ---- chemical reactor
+    X = "chemical_reactor"
+    proc("sulfuric_acid", X, [("#c:dusts/sulfur", 1), ("minecraft:glass_bottle", 1)], [(dc("sulfuric_acid"), 1)], time=160, energy=30)
+    proc("polysilicon", X, [(dc("metallurgical_silicon"), 2), (dc("sulfuric_acid"), 1)],
+         [(dc("polysilicon"), 2), ("minecraft:glass_bottle", 1)], time=240, energy=30)
+    proc("photoresist", X, [("minecraft:slime_ball", 1), ("#c:dusts/coal", 1), ("minecraft:glass_bottle", 1)],
+         [(dc("photoresist"), 2)], time=200, energy=30)
+    proc("circuit_board", X, [(dc("copper_clad_board"), 1), (dc("sulfuric_acid"), 1)],
+         [(dc("circuit_board"), 2), ("minecraft:glass_bottle", 1)], time=200, energy=30)
+    for c in CHIPS:
+        proc(f"etch_{c}", X, [(dc(f"exposed_wafer_{c}"), 1), (dc("sulfuric_acid"), 1)],
+             [(dc(f"etched_wafer_{c}"), 1), ("minecraft:glass_bottle", 1)], time=200, energy=40, carry_quality=True)
+    proc("hdd_platter", X, [("#c:plates/aluminum", 1), ("#c:dusts/iron", 1)], [(dc("hdd_platter"), 1)], time=160, energy=30)
+
+    # ---- crystal puller and lithography (multiblocks)
+    proc("silicon_boule", "crystal_puller", [(dc("polysilicon"), 8), ("minecraft:redstone", 1)], [(dc("silicon_boule"), 1)],
+         time=1200, energy=200)
+    masks = {"cpu": ("minecraft:redstone", "#c:wires/gold"), "gpu": ("minecraft:glowstone_dust", "#c:wires/gold"),
+             "dram": ("minecraft:lapis_lazuli", "#c:wires/copper"), "nand": ("minecraft:amethyst_shard", "#c:wires/copper")}
+    for c, (pattern, wire) in masks.items():
+        proc(f"photomask_{c}", "assembler", [(dc("blank_photomask"), 1), (pattern, 4), (wire, 2)], [(dc(f"photomask_{c}"), 1)],
+             time=300, energy=32)
+        proc(c, "lithography", [(dc("silicon_wafer"), 1), (dc("photoresist"), 1)], [(dc(f"exposed_wafer_{c}"), 1)],
+             tool=dc(f"photomask_{c}"), time=600, energy=400, stamp_quality=True)
+
+    # ---- wafer saw
+    W = "wafer_saw"
+    proc("silicon_boule", W, [(dc("silicon_boule"), 1)], [(dc("silicon_wafer"), 8), (dc("silicon_scrap"), 2, 0.5)],
+         time=240, energy=24)
+    for c, n in {"cpu": 4, "gpu": 2, "dram": 8, "nand": 8}.items():
+        proc(f"dice_{c}", W, [(dc(f"etched_wafer_{c}"), 1)], [(dc(f"{c}_die"), n), (dc("silicon_scrap"), 1, 0.5)],
+             time=160, energy=24, carry_quality=True)
+
+    # ---- assembler
+    S = "assembler"
+    proc("copper_clad_board", S, [(dc("fiberglass_sheet"), 1), ("#c:plates/copper", 1)], [(dc("copper_clad_board"), 1)],
+         time=100, energy=24)
+    proc("blank_photomask", S, [("minecraft:glass", 1), ("#c:plates/silver", 1)], [(dc("blank_photomask"), 1)], time=160, energy=32)
+    proc("cpu_package", S, [(dc("cpu_die"), 1), (dc("circuit_board"), 1), ("#c:wires/gold", 2), ("#c:ingots/solder", 1),
+                            ("#c:plates/copper", 1)], [(dc("cpu_package"), 1)], time=200, energy=32, carry_quality=True)
+    proc("gpu_package", S, [(dc("gpu_die"), 1), (dc("circuit_board"), 1), ("#c:wires/gold", 2), ("#c:ingots/solder", 1),
+                            ("#c:plates/copper", 1)], [(dc("gpu_package"), 1)], time=200, energy=32, carry_quality=True)
+    proc("heatsink", S, [("#c:plates/aluminum", 3), ("#c:plates/copper", 1)], [(dc("heatsink"), 2)], time=100, energy=24)
+    proc("fan_module", S, [("#c:plates/aluminum", 2), ("#c:wires/copper", 2), ("#c:ingots/steel", 1)], [(dc("fan_module"), 1)],
+         time=120, energy=24)
+    proc("psu_module", S, [("#c:wires/copper", 4), (dc("circuit_board"), 1), ("#c:plates/steel", 2), (dc("fan_module"), 1)],
+         [(dc("psu_module"), 1)], time=200, energy=32)
+    proc("hdd_motor", S, [("#c:wires/copper", 4), ("#c:plates/steel", 1), ("minecraft:iron_ingot", 1)], [(dc("hdd_motor"), 1)],
+         time=120, energy=24)
+    proc("duv_lens", S, [("minecraft:glass", 4), ("minecraft:amethyst_shard", 4), ("#c:plates/silver", 2),
+                         ("#c:plates/steel", 2)], [(dc("duv_lens"), 1)], time=600, energy=64)
+    proc("euv_lens", S, [(dc("duv_lens"), 1), ("minecraft:echo_shard", 2), ("#c:plates/electrum", 4),
+                         ("minecraft:ender_eye", 2), ("#c:dusts/obsidian", 4)], [(dc("euv_lens"), 1)], time=1200, energy=128)
+    # components (REALISTIC mode replaces the crafting-table recipes with these; they also work in SIMPLE mode)
+    proc("ram_16gb", S, [(dc("dram_chip"), 8), (dc("circuit_board"), 1), ("#c:wires/gold", 1)], [(dc("ram_16gb"), 1)],
+         time=200, energy=32)
+    proc("ram_16gb_ecc", S, [(dc("dram_chip_ecc"), 9), (dc("circuit_board"), 1), ("#c:wires/gold", 1)],
+         [(dc("ram_16gb_ecc"), 1)], time=200, energy=32)
+    proc("ram_64gb", S, [(dc("dram_chip"), 32), (dc("circuit_board"), 1), ("#c:wires/gold", 2), ("#c:ingots/solder", 1)],
+         [(dc("ram_64gb"), 1)], time=300, energy=32)
+    proc("ram_64gb_ecc", S, [(dc("dram_chip_ecc"), 36), (dc("circuit_board"), 1), ("#c:wires/gold", 2), ("#c:ingots/solder", 1)],
+         [(dc("ram_64gb_ecc"), 1)], time=300, energy=32)
+    for tier in ("basic", "pro"):
+        proc(f"gpu_{tier}", S, [(dc(f"gpu_core_{tier}"), 1), (dc("circuit_board"), 1), (dc("dram_chip"), 8),
+                                (dc("fan_module"), 1 if tier == "basic" else 2), (dc("heatsink"), 1)], [(dc(f"gpu_{tier}"), 1)],
+             time=300, energy=48)
+    proc("hdd_drive", S, [(dc("hdd_platter"), 3), (dc("hdd_motor"), 1), (dc("controller_chip"), 1), ("#c:plates/aluminum", 2)],
+         [(dc("hdd_drive"), 1)], time=240, energy=32)
+    proc("ssd_drive", S, [(dc("nand_chip"), 4), (dc("controller_chip"), 1), (dc("circuit_board"), 1), ("#c:plates/aluminum", 1)],
+         [(dc("ssd_drive"), 1)], time=200, energy=32)
+    proc("nvme_drive", S, [(dc("nand_chip"), 16), (dc("controller_chip"), 1), (dc("circuit_board"), 1), (dc("heatsink"), 1),
+                           ("#c:wires/gold", 2)], [(dc("nvme_drive"), 1)], time=300, energy=48)
+    proc("nand_chip", S, [(dc("nand_die"), 1), ("#c:wires/gold", 1)], [(dc("nand_chip"), 1)], time=80, energy=24)
+    proc("lto_tape", S, [("#c:dusts/iron", 2), ("minecraft:string", 4), ("minecraft:black_dye", 1), (dc("controller_chip"), 1)],
+         [(dc("lto_tape"), 1)], time=160, energy=24)
+
+    # ---- chip tester: binning by lithography quality (weight + bonus * quality / 100)
+    T = "chip_tester"
+    proc("cpu", T, [(dc("cpu_package"), 1)], [
+        (dc("silicon_scrap"), 1, 1, 30, -25), (dc("controller_chip"), 2, 1, 20, -15), (dc("cpu_basic"), 1, 1, 40, -20),
+        (dc("cpu_pro"), 1, 1, 10, 30), (dc("cpu_extreme"), 1, 1, 1, 20)], time=160, energy=20, binning=True)
+    proc("gpu", T, [(dc("gpu_package"), 1)], [
+        (dc("silicon_scrap"), 1, 1, 30, -25), (dc("gpu_core_basic"), 1, 1, 55, -20), (dc("gpu_core_pro"), 1, 1, 15, 45)],
+         time=160, energy=20, binning=True)
+    proc("dram", T, [(dc("dram_die"), 1)], [
+        (dc("silicon_scrap"), 1, 1, 20, -15), (dc("dram_chip"), 1, 1, 65, -20), (dc("dram_chip_ecc"), 1, 1, 15, 40)],
+         time=60, energy=20, binning=True)
+
+
+def lang():
+    EN, PT = g.EN, g.PT
+    for m in ORE_METALS:
+        n_en, n_pt = EN_NAMES[m], PT_NAMES[m]
+        if m == "bauxite":
+            EN[f"block.{MODID}.bauxite_ore"], PT[f"block.{MODID}.bauxite_ore"] = "Bauxite Ore", "Minério de Bauxite"
+            EN[f"block.{MODID}.deepslate_bauxite_ore"] = "Deepslate Bauxite Ore"
+            PT[f"block.{MODID}.deepslate_bauxite_ore"] = "Minério de Bauxite de Ardósia"
+            EN[f"item.{MODID}.raw_bauxite"], PT[f"item.{MODID}.raw_bauxite"] = "Raw Bauxite", "Bauxite em Bruto"
+            continue
+        EN[f"block.{MODID}.{m}_ore"], PT[f"block.{MODID}.{m}_ore"] = f"{n_en} Ore", f"Minério de {n_pt}"
+        EN[f"block.{MODID}.deepslate_{m}_ore"] = f"Deepslate {n_en} Ore"
+        PT[f"block.{MODID}.deepslate_{m}_ore"] = f"Minério de {n_pt} de Ardósia"
+        EN[f"item.{MODID}.raw_{m}"], PT[f"item.{MODID}.raw_{m}"] = f"Raw {n_en}", f"{n_pt} em Bruto"
+    for m in INGOTS:
+        EN[f"item.{MODID}.{m}_ingot"], PT[f"item.{MODID}.{m}_ingot"] = f"{EN_NAMES[m]} Ingot", f"Lingote de {PT_NAMES[m]}"
+    for m in DUSTS:
+        EN[f"item.{MODID}.{m}_dust"], PT[f"item.{MODID}.{m}_dust"] = f"{EN_NAMES[m]} Dust", f"Pó de {PT_NAMES[m]}"
+    for m in PLATES:
+        EN[f"item.{MODID}.{m}_plate"], PT[f"item.{MODID}.{m}_plate"] = f"{EN_NAMES[m]} Plate", f"Chapa de {PT_NAMES[m]}"
+    for m in WIRES:
+        EN[f"item.{MODID}.{m}_wire"], PT[f"item.{MODID}.{m}_wire"] = f"{EN_NAMES[m]} Wire", f"Fio de {PT_NAMES[m]}"
+    for m in STORAGE_BLOCKS:
+        EN[f"block.{MODID}.{m}_block"], PT[f"block.{MODID}.{m}_block"] = f"Block of {EN_NAMES[m]}", f"Bloco de {PT_NAMES[m]}"
+    items_en = {
+        "metallurgical_silicon": "Metallurgical Silicon", "polysilicon": "Polysilicon", "silicon_boule": "Monocrystalline Silicon Boule",
+        "silicon_wafer": "Silicon Wafer", "silicon_scrap": "Silicon Scrap", "sulfuric_acid": "Sulfuric Acid",
+        "photoresist": "Photoresist", "fiberglass_sheet": "Fiberglass Sheet (FR-4)", "copper_clad_board": "Copper-Clad Board",
+        "blank_photomask": "Blank Photomask", "heatsink": "Heatsink", "fan_module": "Fan Module", "psu_module": "PSU Module",
+        "hdd_platter": "HDD Platter", "hdd_motor": "HDD Spindle Motor", "cpu_package": "CPU Package (untested)",
+        "gpu_package": "GPU Package (untested)", "dram_chip": "DRAM Chip", "dram_chip_ecc": "DRAM Chip (ECC grade)",
+        "nand_chip": "NAND Flash Chip", "controller_chip": "Embedded Controller", "gpu_core_basic": "GPU Core",
+        "gpu_core_pro": "GPU Core (Pro bin)"}
+    items_pt = {
+        "metallurgical_silicon": "Silício Metalúrgico", "polysilicon": "Polissilício", "silicon_boule": "Lingote de Silício Monocristalino",
+        "silicon_wafer": "Wafer de Silício", "silicon_scrap": "Sucata de Silício", "sulfuric_acid": "Ácido Sulfúrico",
+        "photoresist": "Fotorresiste", "fiberglass_sheet": "Folha de Fibra de Vidro (FR-4)", "copper_clad_board": "Placa Revestida a Cobre",
+        "blank_photomask": "Fotomáscara Virgem", "heatsink": "Dissipador", "fan_module": "Módulo de Ventilação", "psu_module": "Fonte de Alimentação",
+        "hdd_platter": "Prato de HDD", "hdd_motor": "Motor de HDD", "cpu_package": "Encapsulamento de CPU (por testar)",
+        "gpu_package": "Encapsulamento de GPU (por testar)", "dram_chip": "Chip DRAM", "dram_chip_ecc": "Chip DRAM (grau ECC)",
+        "nand_chip": "Chip NAND Flash", "controller_chip": "Controlador Embebido", "gpu_core_basic": "Núcleo de GPU",
+        "gpu_core_pro": "Núcleo de GPU (bin Pro)"}
+    chip_pt = {"cpu": "CPU", "gpu": "GPU", "dram": "DRAM", "nand": "NAND Flash"}
+    for c in CHIPS:
+        items_en[f"photomask_{c}"], items_pt[f"photomask_{c}"] = f"Photomask: {CHIP_EN[c]}", f"Fotomáscara: {chip_pt[c]}"
+        items_en[f"exposed_wafer_{c}"], items_pt[f"exposed_wafer_{c}"] = f"Exposed Wafer ({CHIP_EN[c]})", f"Wafer Exposto ({chip_pt[c]})"
+        items_en[f"etched_wafer_{c}"], items_pt[f"etched_wafer_{c}"] = f"Etched Wafer ({CHIP_EN[c]})", f"Wafer Gravado ({chip_pt[c]})"
+        items_en[f"{c}_die"], items_pt[f"{c}_die"] = f"{CHIP_EN[c]} Die", f"Die de {chip_pt[c]}"
+    for k, v in items_en.items():
+        EN[f"item.{MODID}.{k}"] = v
+        PT[f"item.{MODID}.{k}"] = items_pt[k]
+    blocks_en = {
+        "crusher": "Crusher", "alloy_furnace": "Electric Alloy Furnace", "metal_press": "Metal Press", "wiremill": "Wiremill",
+        "assembler": "Assembler", "chemical_reactor": "Chemical Reactor", "wafer_saw": "Wafer Saw", "chip_tester": "Chip Tester",
+        "arc_furnace_controller": "Electric Arc Furnace Controller", "crystal_puller_controller": "Crystal Puller Controller",
+        "lithography_controller": "Lithography Cleanroom Controller", "combustion_generator": "Combustion Generator",
+        "battery_bank": "Battery Bank (UPS)", "power_cable": "Copper Power Cable", "machine_casing": "Machine Casing",
+        "heatproof_casing": "Heat-Proof Casing", "heating_coil": "Heating Coil", "graphite_electrode": "Graphite Electrode",
+        "quartz_crucible": "Quartz Crucible", "cleanroom_casing": "Cleanroom Panel", "cleanroom_glass": "Cleanroom Glass",
+        "hepa_filter": "HEPA Filter Unit", "duv_lens": "DUV Projection Lens", "euv_lens": "EUV Projection Optics"}
+    blocks_pt = {
+        "crusher": "Triturador", "alloy_furnace": "Forno de Ligas Elétrico", "metal_press": "Prensa", "wiremill": "Trefiladora",
+        "assembler": "Montadora", "chemical_reactor": "Reator Químico", "wafer_saw": "Serra de Wafers", "chip_tester": "Testador de Chips",
+        "arc_furnace_controller": "Controlador do Forno de Arco Elétrico", "crystal_puller_controller": "Controlador do Puxador de Cristais",
+        "lithography_controller": "Controlador da Sala Limpa de Litografia", "combustion_generator": "Gerador a Combustão",
+        "battery_bank": "Banco de Baterias (UPS)", "power_cable": "Cabo de Energia de Cobre", "machine_casing": "Carcaça de Máquina",
+        "heatproof_casing": "Carcaça Refratária", "heating_coil": "Bobina de Aquecimento", "graphite_electrode": "Elétrodo de Grafite",
+        "quartz_crucible": "Cadinho de Quartzo", "cleanroom_casing": "Painel de Sala Limpa", "cleanroom_glass": "Vidro de Sala Limpa",
+        "hepa_filter": "Unidade de Filtro HEPA", "duv_lens": "Lente de Projeção DUV", "euv_lens": "Ótica de Projeção EUV"}
+    for k, v in blocks_en.items():
+        EN[f"block.{MODID}.{k}"] = v
+        PT[f"block.{MODID}.{k}"] = blocks_pt[k]
+    tips_en = {
+        "crusher": "Ores to 2x dust, ingots to dust, coal to coal dust",
+        "alloy_furnace": "Bronze, electrum, SAC solder, steel and fiberglass",
+        "metal_press": "Ingots to plates", "wiremill": "Ingots to 2x wire",
+        "assembler": "Up to 6 ingredients: boards, chip packages, RAM, drives, GPUs, photomasks",
+        "chemical_reactor": "Acids, polysilicon, photoresist, PCB and wafer etching",
+        "wafer_saw": "Slices boules into wafers and dices wafers into dies",
+        "chip_tester": "Bins packaged chips into tiers (better lithography, better bins)",
+        "arc_furnace": "Metallurgical silicon, aluminium and steel",
+        "crystal_puller": "Grows monocrystalline silicon boules (Czochralski)",
+        "lithography": "Exposes wafers through a photomask"}
+    tips_pt = {
+        "crusher": "Minérios para 2x pó, lingotes para pó, carvão para pó de carvão",
+        "alloy_furnace": "Bronze, electrum, solda SAC, aço e fibra de vidro",
+        "metal_press": "Lingotes para chapas", "wiremill": "Lingotes para 2x fio",
+        "assembler": "Até 6 ingredientes: placas, encapsulamentos, RAM, discos, GPUs, fotomáscaras",
+        "chemical_reactor": "Ácidos, polissilício, fotorresiste, PCB e gravação de wafers",
+        "wafer_saw": "Corta lingotes em wafers e wafers em dies",
+        "chip_tester": "Classifica os chips por tier (melhor litografia, melhores bins)",
+        "arc_furnace": "Silício metalúrgico, alumínio e aço",
+        "crystal_puller": "Faz crescer lingotes de silício monocristalino (Czochralski)",
+        "lithography": "Expõe wafers através de uma fotomáscara"}
+    for k in tips_en:
+        EN[f"tooltip.{MODID}.machine.{k}"] = tips_en[k]
+        PT[f"tooltip.{MODID}.machine.{k}"] = tips_pt[k]
+    EN.update({
+        "tooltip.datacenter.multiblock": "Multiblock controller · %sx%sx%s structure",
+        "tooltip.datacenter.chip.quality": "Lithography quality: %s%% (%s)",
+        "gui.datacenter.machine.energy": "%s / %s FE",
+        "gui.datacenter.machine.usage": "Draws %s FE/t while running",
+        "gui.datacenter.machine.tool": "Mask",
+        "gui.datacenter.machine.tool_hint": "Photomask slot (worn by each exposure)",
+        "gui.datacenter.machine.state.idle": "Idle: no matching recipe",
+        "gui.datacenter.machine.state.running": "Running · %s%%",
+        "gui.datacenter.machine.state.no_power": "No power (needs %s FE/t)",
+        "gui.datacenter.machine.state.output_full": "Output full",
+        "gui.datacenter.machine.state.incomplete": "Structure incomplete",
+        "gui.datacenter.machine.quality": "Process: %s%% quality (%s)",
+        "gui.datacenter.multiblock.missing": "%s: layer %s, row %s, col %s",
+        "gui.datacenter.multiblock.air": "Air",
+        "gui.datacenter.multiblock.wall": "Cleanroom wall/glass/door",
+        "gui.datacenter.multiblock.lens": "DUV or EUV lens",
+        "gui.datacenter.power.stored": "Stored: %s / %s FE",
+        "gui.datacenter.power.fuel": "Fuel",
+        "gui.datacenter.power.burning": "Burning",
+        "gui.datacenter.power.no_fuel": "No fuel",
+        "gui.datacenter.power.in": "Charging: %s FE/t",
+        "gui.datacenter.power.out": "Output: %s FE/t",
+        "datacenter.configuration.recipeMode": "Recipe mode",
+        "datacenter.configuration.power": "Power",
+        "datacenter.configuration.generatorOutput": "Generator output (FE/t)",
+        "datacenter.configuration.generatorCapacity": "Generator buffer (FE)",
+        "datacenter.configuration.batteryCapacity": "Battery capacity (FE)",
+        "datacenter.configuration.batteryTransfer": "Battery transfer (FE/t)",
+        "datacenter.configuration.cableRange": "Cable search range",
+        "datacenter.configuration.machines": "Machines",
+        "datacenter.configuration.machineCapacity": "Machine buffer (FE)",
+        "datacenter.configuration.machineSpeed": "Machine speed",
+        "datacenter.configuration.duvQuality": "DUV lithography quality",
+        "datacenter.configuration.euvQuality": "EUV lithography quality",
+    })
+    PT.update({
+        "tooltip.datacenter.multiblock": "Controlador de multibloco · estrutura %sx%sx%s",
+        "tooltip.datacenter.chip.quality": "Qualidade de litografia: %s%% (%s)",
+        "gui.datacenter.machine.energy": "%s / %s FE",
+        "gui.datacenter.machine.usage": "Consome %s FE/t a trabalhar",
+        "gui.datacenter.machine.tool": "Máscara",
+        "gui.datacenter.machine.tool_hint": "Ranhura da fotomáscara (gasta-se a cada exposição)",
+        "gui.datacenter.machine.state.idle": "Parada: sem receita",
+        "gui.datacenter.machine.state.running": "A trabalhar · %s%%",
+        "gui.datacenter.machine.state.no_power": "Sem energia (precisa de %s FE/t)",
+        "gui.datacenter.machine.state.output_full": "Saída cheia",
+        "gui.datacenter.machine.state.incomplete": "Estrutura incompleta",
+        "gui.datacenter.machine.quality": "Processo: qualidade %s%% (%s)",
+        "gui.datacenter.multiblock.missing": "%s: camada %s, linha %s, coluna %s",
+        "gui.datacenter.multiblock.air": "Ar",
+        "gui.datacenter.multiblock.wall": "Parede/vidro/porta de sala limpa",
+        "gui.datacenter.multiblock.lens": "Lente DUV ou EUV",
+        "gui.datacenter.power.stored": "Armazenado: %s / %s FE",
+        "gui.datacenter.power.fuel": "Combustível",
+        "gui.datacenter.power.burning": "A queimar",
+        "gui.datacenter.power.no_fuel": "Sem combustível",
+        "gui.datacenter.power.in": "A carregar: %s FE/t",
+        "gui.datacenter.power.out": "Saída: %s FE/t",
+        "datacenter.configuration.recipeMode": "Modo de receitas",
+        "datacenter.configuration.power": "Energia",
+        "datacenter.configuration.generatorOutput": "Produção do gerador (FE/t)",
+        "datacenter.configuration.generatorCapacity": "Buffer do gerador (FE)",
+        "datacenter.configuration.batteryCapacity": "Capacidade da bateria (FE)",
+        "datacenter.configuration.batteryTransfer": "Transferência da bateria (FE/t)",
+        "datacenter.configuration.cableRange": "Alcance da pesquisa de cabos",
+        "datacenter.configuration.machines": "Máquinas",
+        "datacenter.configuration.machineCapacity": "Buffer das máquinas (FE)",
+        "datacenter.configuration.machineSpeed": "Velocidade das máquinas",
+        "datacenter.configuration.duvQuality": "Qualidade da litografia DUV",
+        "datacenter.configuration.euvQuality": "Qualidade da litografia EUV",
+    })
+
+
+SIMPLE_ONLY = ["circuit_board", "hdd_drive", "ssd_drive", "nvme_drive", "cpu_basic", "cpu_pro", "cpu_extreme", "ram_16gb",
+               "ram_64gb", "ram_16gb_ecc", "ram_64gb_ecc", "gpu_basic", "gpu_pro", "lto_tape"]
+
+
+def restrict_simple():
+    """The old crafting-table recipes of components only exist in SIMPLE mode."""
+    import json
+    for name in SIMPLE_ONLY:
+        p = recipe_path(name)
+        obj = json.load(open(p, encoding="utf-8"))
+        obj["neoforge:conditions"] = [{"type": f"{MODID}:mode", "mode": "simple"}]
+        g.write_json(p, obj)
+
+
+def run(module):
+    global g
+    g = module
+    textures()
+    models()
+    loot_and_tags()
+    worldgen()
+    recipes()
+    restrict_simple()
+    lang()

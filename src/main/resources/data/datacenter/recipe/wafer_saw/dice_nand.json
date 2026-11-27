@@ -1,0 +1,30 @@
+{
+  "type": "datacenter:processing",
+  "machine": "wafer_saw",
+  "time": 160,
+  "energy": 24,
+  "inputs": [
+    {
+      "ingredient": {
+        "item": "datacenter:etched_wafer_nand"
+      },
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "item": {
+        "id": "datacenter:nand_die",
+        "count": 8
+      }
+    },
+    {
+      "item": {
+        "id": "datacenter:silicon_scrap",
+        "count": 1
+      },
+      "chance": 0.5
+    }
+  ],
+  "carry_quality": true
+}

@@ -19,4 +19,13 @@ execute if data block 7 100 0 {rebuild:[I;-1,-1,-1,-1]} run say DCTEST_ARRAY_REB
 execute if data block 7 100 0 volume[{item:{id:"minecraft:string"},count:197L}] run say DCTEST_ARRAY_READ
 execute if data block 8 100 0 {members:3} run say DCTEST_ARRAY_INIT
 execute if data block 8 100 0 bays.Items[{Slot:2}].components."datacenter:array_member"{role:2} run say DCTEST_ARRAY_STAMPED
+execute if data block 22 100 0 items.Items[{Slot:1,id:"datacenter:tin_dust"}] run say DCTEST_CRUSHER_OK
+execute store result score #b dc run data get block 21 100 1 energy 1
+execute if score #b dc matches 1.. run say DCTEST_BATTERY_CHARGED
+execute if data block 26 100 0 items.Items[{Slot:3,id:"datacenter:bronze_ingot",count:4}] run say DCTEST_ALLOY_OK
+execute if data block 24 100 0 items.Items[{Slot:1}] run say DCTEST_BINNING_OK
+execute if data block 30 101 0 items.Items[{Slot:3,id:"datacenter:metallurgical_silicon"}] run say DCTEST_ARC_OK
+execute if data block 38 101 0 items.Items[{Slot:3,id:"datacenter:exposed_wafer_cpu",components:{"datacenter:chip_quality":85}}] run say DCTEST_LITHO_OK
+execute if data block 38 101 0 items.Items[{Slot:2,components:{"minecraft:damage":1}}] run say DCTEST_MASK_WORN
+execute if data block 34 101 0 items.Items[{Slot:0,count:8}] run say DCTEST_PULLER_IDLE
 say DCTEST_DONE

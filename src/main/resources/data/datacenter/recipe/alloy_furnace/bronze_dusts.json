@@ -1,0 +1,28 @@
+{
+  "type": "datacenter:processing",
+  "machine": "alloy_furnace",
+  "time": 160,
+  "energy": 24,
+  "inputs": [
+    {
+      "ingredient": {
+        "tag": "c:dusts/copper"
+      },
+      "count": 3
+    },
+    {
+      "ingredient": {
+        "tag": "c:dusts/tin"
+      },
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "item": {
+        "id": "datacenter:bronze_ingot",
+        "count": 4
+      }
+    }
+  ]
+}

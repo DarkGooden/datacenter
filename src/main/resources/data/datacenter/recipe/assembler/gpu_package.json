@@ -1,0 +1,47 @@
+{
+  "type": "datacenter:processing",
+  "machine": "assembler",
+  "time": 200,
+  "energy": 32,
+  "inputs": [
+    {
+      "ingredient": {
+        "item": "datacenter:gpu_die"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "datacenter:circuit_board"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "tag": "c:wires/gold"
+      },
+      "count": 2
+    },
+    {
+      "ingredient": {
+        "tag": "c:ingots/solder"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "tag": "c:plates/copper"
+      },
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "item": {
+        "id": "datacenter:gpu_package",
+        "count": 1
+      }
+    }
+  ],
+  "carry_quality": true
+}

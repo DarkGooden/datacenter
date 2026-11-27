@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "AWA",
+    "WFW",
+    "AWA"
+  ],
+  "key": {
+    "A": {
+      "tag": "c:plates/aluminum"
+    },
+    "W": {
+      "item": "minecraft:white_wool"
+    },
+    "F": {
+      "item": "datacenter:fan_module"
+    }
+  },
+  "result": {
+    "id": "datacenter:hepa_filter",
+    "count": 2
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SQS",
+    "KMK",
+    "SRS"
+  ],
+  "key": {
+    "S": {
+      "tag": "c:plates/steel"
+    },
+    "Q": {
+      "item": "datacenter:quartz_crucible"
+    },
+    "K": {
+      "item": "datacenter:heating_coil"
+    },
+    "M": {
+      "item": "datacenter:machine_casing"
+    },
+    "R": {
+      "item": "minecraft:comparator"
+    }
+  },
+  "result": {
+    "id": "datacenter:crystal_puller_controller",
+    "count": 1
+  }
+}

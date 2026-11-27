@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SGS",
+    "EME",
+    "SRS"
+  ],
+  "key": {
+    "S": {
+      "tag": "c:plates/steel"
+    },
+    "G": {
+      "item": "minecraft:observer"
+    },
+    "E": {
+      "item": "datacenter:graphite_electrode"
+    },
+    "M": {
+      "item": "datacenter:machine_casing"
+    },
+    "R": {
+      "item": "minecraft:redstone_block"
+    }
+  },
+  "result": {
+    "id": "datacenter:arc_furnace_controller",
+    "count": 1
+  }
+}

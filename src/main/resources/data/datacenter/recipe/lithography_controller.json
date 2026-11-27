@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ALA",
+    "BMB",
+    "AXA"
+  ],
+  "key": {
+    "A": {
+      "tag": "c:plates/aluminum"
+    },
+    "L": {
+      "item": "datacenter:duv_lens"
+    },
+    "B": {
+      "item": "datacenter:circuit_board"
+    },
+    "M": {
+      "item": "datacenter:machine_casing"
+    },
+    "X": {
+      "item": "minecraft:comparator"
+    }
+  },
+  "result": {
+    "id": "datacenter:lithography_controller",
+    "count": 1
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "type": "datacenter:processing",
+  "machine": "assembler",
+  "time": 200,
+  "energy": 32,
+  "inputs": [
+    {
+      "ingredient": {
+        "item": "datacenter:nand_chip"
+      },
+      "count": 4
+    },
+    {
+      "ingredient": {
+        "item": "datacenter:controller_chip"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "datacenter:circuit_board"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "tag": "c:plates/aluminum"
+      },
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "item": {
+        "id": "datacenter:ssd_drive",
+        "count": 1
+      }
+    }
+  ]
+}

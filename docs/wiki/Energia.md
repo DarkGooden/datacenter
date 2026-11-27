@@ -27,6 +27,36 @@ Só o **Network Controller** recebe energia, por qualquer face. Os cabos de fibr
 
 Se o buffer não tiver energia para o tick, a rede fica **offline**: o controlador apaga-se, os racks mostram LEDs vermelho escuro e o terminal mostra *REDE OFFLINE*. Nada se perde.
 
+## Produzir e transportar energia
+
+O mod traz a sua própria infraestrutura elétrica (e funciona com geradores e cabos de outros mods, porque tudo é FE):
+
+| Bloco | O que faz |
+|---|---|
+| **Gerador a Combustão** | Queima qualquer combustível de fornalha e produz **60 FE/t** (`generatorOutput`). Um carvão dá 1600 ticks = 96 000 FE. Empurra a energia pelos cabos. |
+| **Cabo de Energia de Cobre** | Liga geradores e baterias às máquinas e ao controlador da rede. Liga-se sozinho a tudo o que aceita FE. |
+| **Banco de Baterias (UPS)** | Guarda **2 M FE**, recebe e dá até **2000 FE/t**. Carrega com o que sobra dos geradores e alimenta a rede quando estes não chegam (falta de combustível = o datacenter continua ligado). O LED acende enquanto descarrega. |
+
+Regras de distribuição:
+- Os geradores dão primeiro às **máquinas e controladores** e só o que sobra vai para as **baterias**.
+- As baterias nunca se carregam umas às outras.
+- Uma máquina ou controlador encostado a um gerador também recebe, sem cabo.
+
+## Máquinas
+
+Cada máquina de produção tem um buffer próprio de **20 000 FE** (os controladores de multibloco têm 160 000) e gasta FE por tick só enquanto trabalha:
+
+| Máquina | FE/t |
+|---|---|
+| Triturador, Trefiladora | 16 |
+| Prensa, Testador de Chips | 20 |
+| Forno de Ligas, Serra de Wafers | 24 |
+| Reator Químico | 30–40 |
+| Montadora | 24–128 (conforme a receita) |
+| Forno de Arco | 120 |
+| Puxador de Cristais | 200 |
+| Sala Limpa de Litografia | 400 |
+
 ## Sem mods de energia?
 
 Na [configuração](Configuracao.md), põe `requireEnergy = false` e a rede funciona sem FE.

@@ -1,0 +1,28 @@
+{
+  "type": "datacenter:processing",
+  "machine": "alloy_furnace",
+  "time": 160,
+  "energy": 24,
+  "inputs": [
+    {
+      "ingredient": {
+        "tag": "c:dusts/gold"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "tag": "c:dusts/silver"
+      },
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "item": {
+        "id": "datacenter:electrum_ingot",
+        "count": 2
+      }
+    }
+  ]
+}

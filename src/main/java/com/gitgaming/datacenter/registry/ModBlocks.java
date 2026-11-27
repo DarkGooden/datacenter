@@ -12,11 +12,21 @@ import com.gitgaming.datacenter.block.ServerRackBlock;
 import com.gitgaming.datacenter.block.StorageArrayBlock;
 import com.gitgaming.datacenter.block.TapeLibraryBlock;
 import com.gitgaming.datacenter.block.TerminalBlock;
+import com.gitgaming.datacenter.machine.MachineBlock;
+import com.gitgaming.datacenter.machine.MachineType;
+import com.gitgaming.datacenter.power.BatteryBlock;
+import com.gitgaming.datacenter.power.GeneratorBlock;
+import com.gitgaming.datacenter.power.PowerCableBlock;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.TransparentBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredRegister;
+
+import java.util.EnumMap;
+import java.util.Map;
 
 public final class ModBlocks {
     public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(Datacenter.MODID);
@@ -72,6 +82,51 @@ public final class ModBlocks {
 
     public static final DeferredBlock<StorageArrayBlock> STORAGE_ARRAY = BLOCKS.register("storage_array",
             () -> new StorageArrayBlock(machine()));
+
+    // ---------------------------------------------------------------- production
+
+    public static final Map<MachineType, DeferredBlock<MachineBlock>> MACHINES = new EnumMap<>(MachineType.class);
+
+    static {
+        for (MachineType t : MachineType.values()) {
+            MACHINES.put(t, BLOCKS.register(t.blockId(), () -> new MachineBlock(machine()
+                    .lightLevel(s -> s.getValue(MachineBlock.ACTIVE) ? 8 : 0), t)));
+        }
+    }
+
+    public static final DeferredBlock<GeneratorBlock> GENERATOR = BLOCKS.register("combustion_generator",
+            () -> new GeneratorBlock(machine().lightLevel(s -> s.getValue(MachineBlock.ACTIVE) ? 10 : 0)));
+    public static final DeferredBlock<BatteryBlock> BATTERY = BLOCKS.register("battery_bank",
+            () -> new BatteryBlock(machine()));
+    public static final DeferredBlock<PowerCableBlock> POWER_CABLE = BLOCKS.register("power_cable",
+            () -> new PowerCableBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(0.4f)
+                    .sound(SoundType.WOOL).noOcclusion()));
+
+    private static BlockBehaviour.Properties casing() {
+        return BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(4f, 8f).sound(SoundType.METAL)
+                .requiresCorrectToolForDrops();
+    }
+
+    public static final DeferredBlock<Block> MACHINE_CASING = BLOCKS.register("machine_casing", () -> new Block(casing()));
+    public static final DeferredBlock<Block> HEATPROOF_CASING = BLOCKS.register("heatproof_casing", () -> new Block(casing()));
+    public static final DeferredBlock<Block> HEATING_COIL = BLOCKS.register("heating_coil",
+            () -> new Block(casing().lightLevel(s -> 6)));
+    public static final DeferredBlock<Block> GRAPHITE_ELECTRODE = BLOCKS.register("graphite_electrode",
+            () -> new Block(casing().mapColor(MapColor.COLOR_BLACK)));
+    public static final DeferredBlock<Block> QUARTZ_CRUCIBLE = BLOCKS.register("quartz_crucible",
+            () -> new Block(casing().mapColor(MapColor.QUARTZ).sound(SoundType.GLASS).noOcclusion()));
+    public static final DeferredBlock<Block> CLEANROOM_CASING = BLOCKS.register("cleanroom_casing",
+            () -> new Block(casing().mapColor(MapColor.SNOW)));
+    public static final DeferredBlock<TransparentBlock> CLEANROOM_GLASS = BLOCKS.register("cleanroom_glass",
+            () -> new TransparentBlock(BlockBehaviour.Properties.of().mapColor(MapColor.NONE).strength(1.5f)
+                    .sound(SoundType.GLASS).noOcclusion().isViewBlocking((s, l, p) -> false)
+                    .isSuffocating((s, l, p) -> false).isRedstoneConductor((s, l, p) -> false)));
+    public static final DeferredBlock<Block> HEPA_FILTER = BLOCKS.register("hepa_filter",
+            () -> new Block(casing().mapColor(MapColor.SNOW).lightLevel(s -> 12)));
+    public static final DeferredBlock<Block> DUV_LENS = BLOCKS.register("duv_lens",
+            () -> new Block(casing().noOcclusion().lightLevel(s -> 7)));
+    public static final DeferredBlock<Block> EUV_LENS = BLOCKS.register("euv_lens",
+            () -> new Block(casing().noOcclusion().lightLevel(s -> 10)));
 
     private ModBlocks() {}
 }

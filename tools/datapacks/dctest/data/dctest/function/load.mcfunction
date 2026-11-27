@@ -1,4 +1,4 @@
-forceload add 0 0
+forceload add 0 0 48 8
 scoreboard objectives add dc dummy
 setblock 0 100 0 datacenter:creative_power
 setblock 1 100 0 datacenter:controller
@@ -19,6 +19,27 @@ setblock 0 100 3 minecraft:blast_furnace
 setblock 6 100 0 datacenter:tape_library{tapes:{Size:6,Items:[{Slot:0,id:"datacenter:lto_tape",count:1,components:{"datacenter:drive_contents":[{item:{id:"minecraft:clay_ball"},count:64L}]}}]}}
 setblock 7 100 0 datacenter:storage_array[facing=north]{bays:{Size:12,Items:[{Slot:0,id:"datacenter:hdd_drive",count:1,components:{"datacenter:array_member":{array:[I;7,1,2,3],role:0,level:2}}},{Slot:1,id:"datacenter:hdd_drive",count:1,components:{"datacenter:array_member":{array:[I;7,1,2,3],role:1,level:2}}},{Slot:2,id:"datacenter:hdd_drive",count:1,components:{"datacenter:array_member":{array:[I;7,1,2,3],role:2,level:2}}},{Slot:4,id:"datacenter:hdd_drive",count:1}]},level:"RAID5",arrayId:[I;7,1,2,3],members:4,memberCapacity:8192L,memberTypes:32,rebuild:[I;-1,-1,-1,-1],volume:[{item:{id:"minecraft:bone"},count:64L},{item:{id:"minecraft:string"},count:200L}]}
 setblock 8 100 0 datacenter:storage_array[facing=north]{bays:{Size:12,Items:[{Slot:0,id:"datacenter:ssd_drive",count:1},{Slot:1,id:"datacenter:ssd_drive",count:1},{Slot:2,id:"datacenter:ssd_drive",count:1}]},level:"RAID0"}
+setblock 20 100 0 datacenter:combustion_generator{energy:50000,fuel:{Size:1,Items:[{Slot:0,id:"minecraft:coal",count:16}]}}
+setblock 21 100 0 datacenter:power_cable
+setblock 22 100 0 datacenter:crusher[facing=north]{items:{Size:12,Items:[{Slot:0,id:"datacenter:raw_tin",count:4}]},energy:0}
+setblock 21 100 1 datacenter:battery_bank
+setblock 25 100 0 datacenter:creative_power
+setblock 26 100 0 datacenter:alloy_furnace[facing=north]{items:{Size:12,Items:[{Slot:0,id:"minecraft:copper_ingot",count:3},{Slot:1,id:"datacenter:tin_ingot",count:1}]},energy:0}
+setblock 24 100 0 datacenter:chip_tester[facing=north]{items:{Size:12,Items:[{Slot:0,id:"datacenter:cpu_package",count:4,components:{"datacenter:chip_quality":85}}]},energy:0}
+fill 29 100 0 31 102 2 datacenter:heatproof_casing
+setblock 30 101 1 minecraft:air
+fill 29 102 1 31 102 1 datacenter:graphite_electrode
+setblock 30 101 0 datacenter:arc_furnace_controller[facing=north]{items:{Size:12,Items:[{Slot:0,id:"datacenter:quartz_dust",count:2},{Slot:1,id:"datacenter:coal_dust",count:2}]},energy:0}
+setblock 30 101 -1 datacenter:creative_power
+fill 36 100 0 40 103 4 datacenter:cleanroom_casing
+fill 37 101 1 39 102 3 minecraft:air
+fill 37 103 1 39 103 3 datacenter:hepa_filter
+setblock 38 101 2 datacenter:euv_lens
+setblock 36 101 2 datacenter:cleanroom_glass
+setblock 38 101 0 datacenter:lithography_controller[facing=north]{items:{Size:12,Items:[{Slot:0,id:"datacenter:silicon_wafer",count:1},{Slot:1,id:"datacenter:photoresist",count:1},{Slot:2,id:"datacenter:photomask_cpu",count:1}]},energy:0}
+setblock 38 101 -1 datacenter:creative_power
+setblock 34 101 0 datacenter:crystal_puller_controller[facing=north]{items:{Size:12,Items:[{Slot:0,id:"datacenter:polysilicon",count:8},{Slot:1,id:"minecraft:redstone",count:1}]},energy:0}
+setblock 34 101 -1 datacenter:creative_power
 say DCTEST_PLACED
 schedule function dctest:craft 60t
 schedule function dctest:smelt 160t

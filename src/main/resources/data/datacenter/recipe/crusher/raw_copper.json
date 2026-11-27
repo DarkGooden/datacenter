@@ -1,0 +1,29 @@
+{
+  "type": "datacenter:processing",
+  "machine": "crusher",
+  "time": 100,
+  "energy": 16,
+  "inputs": [
+    {
+      "ingredient": {
+        "tag": "c:raw_materials/copper"
+      },
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "item": {
+        "id": "datacenter:copper_dust",
+        "count": 2
+      }
+    },
+    {
+      "item": {
+        "id": "datacenter:gold_dust",
+        "count": 1
+      },
+      "chance": 0.1
+    }
+  ]
+}

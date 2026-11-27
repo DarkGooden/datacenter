@@ -1,0 +1,22 @@
+{
+  "type": "datacenter:processing",
+  "machine": "crusher",
+  "time": 100,
+  "energy": 16,
+  "inputs": [
+    {
+      "ingredient": {
+        "item": "datacenter:silicon_scrap"
+      },
+      "count": 4
+    }
+  ],
+  "outputs": [
+    {
+      "item": {
+        "id": "datacenter:metallurgical_silicon",
+        "count": 1
+      }
+    }
+  ]
+}

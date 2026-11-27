@@ -23,5 +23,11 @@
   "result": {
     "id": "datacenter:lto_tape",
     "count": 1
-  }
+  },
+  "neoforge:conditions": [
+    {
+      "type": "datacenter:mode",
+      "mode": "simple"
+    }
+  ]
 }

@@ -31,5 +31,12 @@ public final class ModComponents {
                     .networkSynchronized(ArrayMember.STREAM_CODEC)
                     .build());
 
+    /** Lithography quality of wafers, dies and chip packages (0-100). */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> CHIP_QUALITY =
+            REGISTER.register("chip_quality", () -> DataComponentType.<Integer>builder()
+                    .persistent(com.mojang.serialization.Codec.intRange(0, 100))
+                    .networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.VAR_INT)
+                    .build());
+
     private ModComponents() {}
 }

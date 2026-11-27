@@ -1,0 +1,28 @@
+{
+  "type": "datacenter:processing",
+  "machine": "alloy_furnace",
+  "time": 160,
+  "energy": 24,
+  "inputs": [
+    {
+      "ingredient": {
+        "item": "minecraft:sand"
+      },
+      "count": 2
+    },
+    {
+      "ingredient": {
+        "tag": "c:dusts/quartz"
+      },
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "item": {
+        "id": "datacenter:fiberglass_sheet",
+        "count": 2
+      }
+    }
+  ]
+}

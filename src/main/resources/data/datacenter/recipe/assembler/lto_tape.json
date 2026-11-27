@@ -1,0 +1,40 @@
+{
+  "type": "datacenter:processing",
+  "machine": "assembler",
+  "time": 160,
+  "energy": 24,
+  "inputs": [
+    {
+      "ingredient": {
+        "tag": "c:dusts/iron"
+      },
+      "count": 2
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:string"
+      },
+      "count": 4
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:black_dye"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "datacenter:controller_chip"
+      },
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "item": {
+        "id": "datacenter:lto_tape",
+        "count": 1
+      }
+    }
+  ]
+}

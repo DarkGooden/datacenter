@@ -1,0 +1,41 @@
+{
+  "type": "datacenter:processing",
+  "machine": "chip_tester",
+  "time": 160,
+  "energy": 20,
+  "inputs": [
+    {
+      "ingredient": {
+        "item": "datacenter:gpu_package"
+      },
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "item": {
+        "id": "datacenter:silicon_scrap",
+        "count": 1
+      },
+      "weight": 30,
+      "bonus": -25
+    },
+    {
+      "item": {
+        "id": "datacenter:gpu_core_basic",
+        "count": 1
+      },
+      "weight": 55,
+      "bonus": -20
+    },
+    {
+      "item": {
+        "id": "datacenter:gpu_core_pro",
+        "count": 1
+      },
+      "weight": 15,
+      "bonus": 45
+    }
+  ],
+  "binning": true
+}

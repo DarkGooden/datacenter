@@ -273,5 +273,51 @@ def main():
     print("rendered", len(entries), "icons")
 
 
+def production_entries():
+    """Machines, multiblock parts, power blocks, materials and chip-chain items (second gallery)."""
+    import gen_production as gp
+    top, side = tex("block", "machine_top"), tex("block", "machine_side")
+    out = []
+    for kind in gp.MACHINES + gp.MULTIBLOCKS + ["generator", "battery"]:
+        block = {"generator": "combustion_generator", "battery": "battery_bank"}.get(kind, kind)
+        if kind in gp.MULTIBLOCKS:
+            block += "_controller"
+        out.append((block, iso_block(top, tex("block", kind + "_front_on"), side)))
+    for c in gp.CASINGS + [m + "_ore" for m in gp.ORE_METALS]:
+        t = tex("block", c)
+        out.append((c, iso_block(t, t, t)))
+    flat = (["raw_" + m for m in gp.ORE_METALS] + [m + "_ingot" for m in gp.INGOTS] + [m + "_plate" for m in ("steel", "aluminum")]
+            + ["copper_wire", "gold_wire"] + gp.INTERMEDIATES[:6] + ["photomask_cpu", "exposed_wafer_cpu", "etched_wafer_cpu",
+            "cpu_die", "cpu_package", "dram_chip", "nand_chip", "controller_chip", "gpu_core_pro"])
+    for n in flat:
+        out.append((n, flat_item(n)))
+    return out
+
+
+def production_gallery():
+    import sys
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    entries = production_entries()
+    for key, img in entries:
+        img.save(os.path.join(OUT, key + ".png"))
+    cols, cell = 8, 170
+    rows = (len(entries) + cols - 1) // cols
+    gallery = Image.new("RGBA", (cols * cell, rows * cell + 50), (28, 33, 40, 255))
+    d = ImageDraw.Draw(gallery)
+    try:
+        title = ImageFont.truetype("segoeuib.ttf", 24)
+    except OSError:
+        title = ImageFont.load_default()
+    d.rectangle([0, 0, gallery.width, 3], fill=(47, 212, 255, 255))
+    d.text((16, 12), "Datacenter v0.5 — production chains", font=title, fill=(227, 232, 238, 255))
+    for i, (key, img) in enumerate(entries):
+        x, y = (i % cols) * cell, (i // cols) * cell + 50
+        d.rounded_rectangle([x + 6, y + 4, x + cell - 6, y + cell - 6], 10, fill=(16, 20, 25, 255))
+        gallery.alpha_composite(img.resize((150, 150), Image.LANCZOS), (x + 10, y + 8))
+    gallery.save(os.path.join(ROOT, "docs", "wiki", "images", "gallery_production.png"))
+    print("rendered", len(entries), "production icons")
+
+
 if __name__ == "__main__":
     main()
+    production_gallery()

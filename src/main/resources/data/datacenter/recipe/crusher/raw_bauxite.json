@@ -1,0 +1,22 @@
+{
+  "type": "datacenter:processing",
+  "machine": "crusher",
+  "time": 100,
+  "energy": 16,
+  "inputs": [
+    {
+      "ingredient": {
+        "tag": "c:raw_materials/bauxite"
+      },
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "item": {
+        "id": "datacenter:bauxite_dust",
+        "count": 2
+      }
+    }
+  ]
+}

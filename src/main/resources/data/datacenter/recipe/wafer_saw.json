@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "DSD",
+    "PMP",
+    "TRT"
+  ],
+  "key": {
+    "D": {
+      "item": "minecraft:diamond"
+    },
+    "S": {
+      "item": "minecraft:stonecutter"
+    },
+    "P": {
+      "tag": "c:plates/steel"
+    },
+    "M": {
+      "item": "datacenter:machine_casing"
+    },
+    "T": {
+      "tag": "c:ingots/bronze"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    }
+  },
+  "result": {
+    "id": "datacenter:wafer_saw",
+    "count": 1
+  }
+}

@@ -5,12 +5,31 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 public final class Config {
     public enum Difficulty { CASUAL, HARDCORE }
 
+    /** SIMPLE: components are crafted on a crafting table. REALISTIC: they come out of the production chains. */
+    public enum RecipeMode implements net.minecraft.util.StringRepresentable {
+        SIMPLE, REALISTIC;
+
+        public static final com.mojang.serialization.Codec<RecipeMode> CODEC =
+                net.minecraft.util.StringRepresentable.fromEnum(RecipeMode::values);
+
+        @Override
+        public String getSerializedName() {
+            return name().toLowerCase(java.util.Locale.ROOT);
+        }
+    }
+
     private static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();
 
     public static final ModConfigSpec.EnumValue<Difficulty> DIFFICULTY = BUILDER
             .comment("CASUAL: overheating only throttles and shuts racks down. Items are never lost.",
                     "HARDCORE: racks keep running at critical temperature and can corrupt drives, destroying stored items.")
             .defineEnum("difficulty", Difficulty.CASUAL);
+
+    public static final ModConfigSpec.EnumValue<RecipeMode> RECIPE_MODE = BUILDER
+            .comment("SIMPLE: CPUs, RAM, drives, boards and servers are crafted on a crafting table.",
+                    "REALISTIC: they must be produced with the mod's machines (crushers, alloy furnace, arc furnace,",
+                    "crystal puller, lithography cleanroom, chip tester...). Needs a world reload (/reload) to apply.")
+            .defineEnum("recipeMode", RecipeMode.REALISTIC);
 
     static { BUILDER.push("energy"); }
 
@@ -129,11 +148,52 @@ public final class Config {
             .comment("Extra FE/t while a storage array is rebuilding.")
             .defineInRange("arrayRebuildUsage", 20, 0, 1_000_000);
 
+    static { BUILDER.pop(); BUILDER.push("power"); }
+
+    public static final ModConfigSpec.IntValue GENERATOR_OUTPUT = BUILDER
+            .comment("FE/t produced by a combustion generator while it burns fuel.")
+            .defineInRange("generatorOutput", 60, 1, 1_000_000);
+    public static final ModConfigSpec.IntValue GENERATOR_CAPACITY = BUILDER
+            .comment("FE buffer of a combustion generator.")
+            .defineInRange("generatorCapacity", 50_000, 1_000, Integer.MAX_VALUE);
+    public static final ModConfigSpec.IntValue BATTERY_CAPACITY = BUILDER
+            .comment("FE stored by a battery bank (UPS).")
+            .defineInRange("batteryCapacity", 2_000_000, 1_000, Integer.MAX_VALUE);
+    public static final ModConfigSpec.IntValue BATTERY_TRANSFER = BUILDER
+            .comment("FE/t a battery bank can take in or give out.")
+            .defineInRange("batteryTransfer", 2_000, 1, Integer.MAX_VALUE);
+    public static final ModConfigSpec.IntValue CABLE_RANGE = BUILDER
+            .comment("Maximum number of power cable blocks a generator or battery searches through.")
+            .defineInRange("cableRange", 512, 1, 65_536);
+
+    static { BUILDER.pop(); BUILDER.push("machines"); }
+
+    public static final ModConfigSpec.IntValue MACHINE_CAPACITY = BUILDER
+            .comment("FE buffer of a single-block machine (multiblock controllers hold 8x this).")
+            .defineInRange("machineCapacity", 20_000, 100, Integer.MAX_VALUE);
+    public static final ModConfigSpec.DoubleValue MACHINE_SPEED = BUILDER
+            .comment("Speed multiplier of every machine recipe (2.0 = twice as fast, same total energy).")
+            .defineInRange("machineSpeed", 1.0, 0.01, 100.0);
+    public static final ModConfigSpec.IntValue DUV_QUALITY = BUILDER
+            .comment("Lithography quality (0-100) of a cleanroom with a DUV lens. Better quality bins more chips into high tiers.")
+            .defineInRange("duvQuality", 40, 0, 100);
+    public static final ModConfigSpec.IntValue EUV_QUALITY = BUILDER
+            .comment("Lithography quality (0-100) of a cleanroom with an EUV lens.")
+            .defineInRange("euvQuality", 85, 0, 100);
+
     static { BUILDER.pop(); }
 
     public static final ModConfigSpec SPEC = BUILDER.build();
 
     private Config() {}
+
+    public static RecipeMode recipeMode() {
+        try {
+            return RECIPE_MODE.get();
+        } catch (IllegalStateException e) {
+            return RecipeMode.REALISTIC;
+        }
+    }
 
     public static boolean hardcore() {
         return DIFFICULTY.get() == Difficulty.HARDCORE;

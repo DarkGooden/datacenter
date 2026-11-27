@@ -1,0 +1,22 @@
+{
+  "type": "datacenter:processing",
+  "machine": "metal_press",
+  "time": 60,
+  "energy": 20,
+  "inputs": [
+    {
+      "ingredient": {
+        "tag": "c:ingots/gold"
+      },
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "item": {
+        "id": "datacenter:gold_plate",
+        "count": 1
+      }
+    }
+  ]
+}

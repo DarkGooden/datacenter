@@ -1,0 +1,22 @@
+{
+  "type": "datacenter:processing",
+  "machine": "crusher",
+  "time": 100,
+  "energy": 16,
+  "inputs": [
+    {
+      "ingredient": {
+        "item": "minecraft:charcoal"
+      },
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "item": {
+        "id": "datacenter:coal_dust",
+        "count": 1
+      }
+    }
+  ]
+}

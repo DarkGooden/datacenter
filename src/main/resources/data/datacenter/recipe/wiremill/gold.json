@@ -1,0 +1,22 @@
+{
+  "type": "datacenter:processing",
+  "machine": "wiremill",
+  "time": 80,
+  "energy": 16,
+  "inputs": [
+    {
+      "ingredient": {
+        "tag": "c:ingots/gold"
+      },
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "item": {
+        "id": "datacenter:gold_wire",
+        "count": 2
+      }
+    }
+  ]
+}

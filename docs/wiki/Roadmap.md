@@ -34,9 +34,18 @@
 - [x] Storage Array: prateleira de 12 discos com RAID 0/1/5/6/10, hot spares e reconstrução
 - [ ] JEI/EMI: transferir receitas para o terminal
 
+## 🚧 v0.5 — Datacenter real (à GregTech)
+- [x] Minérios, ligas e formas de metal com tags `c:` (estanho, prata, bauxite, bronze, aço, electrum, solda)
+- [x] Máquinas a FE e três multiblocos (forno de arco, puxador de cristais, sala limpa de litografia)
+- [x] Fabrico de chips: wafers, fotomáscaras, gravação, dies, binning por qualidade (DUV/EUV)
+- [x] Energia própria: gerador a combustão, cabos de cobre, banco de baterias (UPS)
+- [x] Modo de receitas SIMPLE / REALISTIC
+- [ ] Servidores bare-metal: chassis 1U/2U/4U, placas-mãe single/dual socket
+- [ ] Sistema operativo: instalação a partir de media, papéis (computação, armazenamento, hipervisor)
+- [ ] SAN: volumes (LUNs) com nome, mapeamento obrigatório a terminais, módulos e autocrafting
+
 ## 🔭 Mais tarde
 - [ ] Refrigeração a água: chiller, torre de arrefecimento, imersão
 - [ ] Corredor quente/frio (direção das unidades de refrigeração importa)
-- [ ] UPS e gerador de backup reais (não criativos)
 - [ ] Acesso "cloud" entre dimensões com latência
 - [ ] Métrica PUE do datacenter

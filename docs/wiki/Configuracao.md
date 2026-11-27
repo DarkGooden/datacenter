@@ -7,6 +7,7 @@ Ficheiro: `config/datacenter-common.toml`. Também editável no jogo em **Mods �
 | Opção | Padrão | Descrição |
 |---|---|---|
 | `difficulty` | `CASUAL` | `CASUAL`: sobreaquecimento só limita e desliga. `HARDCORE`: racks críticos corrompem discos. Ver [Calor](Calor-e-Refrigeracao.md). |
+| `recipeMode` | `REALISTIC` | `REALISTIC`: CPUs, GPUs, RAM, discos, fitas e placas só saem das máquinas. `SIMPLE`: voltam as receitas de mesa de crafting. Precisa de `/reload`. Ver [Produção](Producao.md). |
 
 ## `[energy]`
 
@@ -72,6 +73,25 @@ Ficheiro: `config/datacenter-common.toml`. Também editável no jogo em **Mods �
 | `arrayRebuildUsage` | 20 | FE/t extra durante uma reconstrução |
 
 O calor do array usa as opções de `[heat]` (`heatPerDrive`, `activityHeat`, `fanCooling`, temperaturas) e, em HARDCORE, `corruptionChance` é a probabilidade por segundo de cada disco membro morrer.
+
+## `[power]`
+
+| Opção | Padrão | Descrição |
+|---|---|---|
+| `generatorOutput` | 60 | FE/t de um gerador a combustão enquanto queima |
+| `generatorCapacity` | 50 000 | Buffer de FE do gerador |
+| `batteryCapacity` | 2 000 000 | FE guardados por um banco de baterias (UPS) |
+| `batteryTransfer` | 2 000 | FE/t que um banco de baterias recebe ou dá |
+| `cableRange` | 512 | Número máximo de cabos de energia que um gerador ou bateria percorre |
+
+## `[machines]`
+
+| Opção | Padrão | Descrição |
+|---|---|---|
+| `machineCapacity` | 20 000 | Buffer de FE de uma máquina (os controladores de multibloco guardam 8×) |
+| `machineSpeed` | 1.0 | Multiplicador de velocidade de todas as receitas (a energia total mantém-se) |
+| `duvQuality` | 40 | Qualidade (0-100) da litografia com lente DUV |
+| `euvQuality` | 85 | Qualidade (0-100) da litografia com ótica EUV |
 
 > Os valores padrão só se aplicam a ficheiros novos: depois de atualizar o mod, apaga `config/datacenter-common.toml` se quiseres os valores novos.
 

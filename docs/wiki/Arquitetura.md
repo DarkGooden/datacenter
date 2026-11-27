@@ -15,6 +15,9 @@ storage/                   modelo de dados (sem dependências de blocos)
   NetworkEnergyStorage     EnergyStorage com consumo interno
   NetworkNode              interface marcador para blocos da rede
 item/DriveItem             operações insert/extract/count/corrupt sobre o componente
+machine/                   produção: MachineType, ProcessingRecipe (datacenter:processing), MachineBlockEntity,
+                           Multiblock/Multiblocks (estruturas), ModeCondition (receitas SIMPLE/REALISTIC)
+power/                     gerador, banco de baterias, cabo de energia, PowerGrid (distribuição de FE)
 block/                     blocos (rack, cabo, controlador, terminal, ventoinha, fonte criativa)
 block/entity/              lógica: rack (calor, LEDs), controlador (rede), terminal
 menu/                      TerminalMenu (grelha virtual), RackMenu (slots + ContainerData)

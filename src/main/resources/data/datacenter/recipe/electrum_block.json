@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "tag": "c:ingots/electrum"
+    }
+  },
+  "result": {
+    "id": "datacenter:electrum_block",
+    "count": 1
+  }
+}

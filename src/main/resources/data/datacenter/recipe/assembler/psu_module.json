@@ -1,0 +1,40 @@
+{
+  "type": "datacenter:processing",
+  "machine": "assembler",
+  "time": 200,
+  "energy": 32,
+  "inputs": [
+    {
+      "ingredient": {
+        "tag": "c:wires/copper"
+      },
+      "count": 4
+    },
+    {
+      "ingredient": {
+        "item": "datacenter:circuit_board"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "tag": "c:plates/steel"
+      },
+      "count": 2
+    },
+    {
+      "ingredient": {
+        "item": "datacenter:fan_module"
+      },
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "item": {
+        "id": "datacenter:psu_module",
+        "count": 1
+      }
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "type": "datacenter:processing",
+  "machine": "crusher",
+  "time": 60,
+  "energy": 16,
+  "inputs": [
+    {
+      "ingredient": {
+        "item": "minecraft:cobblestone"
+      },
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "item": {
+        "id": "minecraft:gravel",
+        "count": 1
+      }
+    }
+  ]
+}

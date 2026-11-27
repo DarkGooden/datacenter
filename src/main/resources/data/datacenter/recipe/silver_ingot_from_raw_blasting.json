@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:blasting",
+  "category": "misc",
+  "ingredient": {
+    "item": "datacenter:raw_silver"
+  },
+  "result": {
+    "id": "datacenter:silver_ingot"
+  },
+  "experience": 0.7,
+  "cookingtime": 100
+}

@@ -1,0 +1,35 @@
+{
+  "type": "datacenter:processing",
+  "machine": "chemical_reactor",
+  "time": 200,
+  "energy": 40,
+  "inputs": [
+    {
+      "ingredient": {
+        "item": "datacenter:exposed_wafer_gpu"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "datacenter:sulfuric_acid"
+      },
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "item": {
+        "id": "datacenter:etched_wafer_gpu",
+        "count": 1
+      }
+    },
+    {
+      "item": {
+        "id": "minecraft:glass_bottle",
+        "count": 1
+      }
+    }
+  ],
+  "carry_quality": true
+}

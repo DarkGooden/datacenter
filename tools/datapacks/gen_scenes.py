@@ -81,6 +81,64 @@ def rack(x, y, z, servers, open_=False, facing="north"):
             f"setblock {x} {y + 1} {z} datacenter:server_rack[facing={facing},half=upper,open={o}]"]
 
 
+def machine(x, y, z, block, slots, facing="north", energy=0, size=None):
+    """slots: {slot: (item id, count[, components])}; block e.g. 'crusher' or 'arc_furnace_controller'."""
+    items = []
+    for slot, v in slots.items():
+        it = f'{{Slot:{slot},id:"{v[0]}",count:{v[1]}'
+        if len(v) > 2:
+            it += f',components:{{{v[2]}}}'
+        items.append(it + "}")
+    nbt = f'items:{{Size:{size or 12},Items:[{",".join(items)}]}},energy:{energy}'
+    return f"setblock {x} {y} {z} datacenter:{block}[facing={facing}]{{{nbt}}}"
+
+
+def production_test():
+    """Generator -> cable -> crusher + battery; creative-powered alloy furnace and chip tester;
+    a complete arc furnace and an EUV lithography cleanroom."""
+    L = [
+        'setblock 20 100 0 datacenter:combustion_generator{energy:50000,fuel:{Size:1,Items:[{Slot:0,id:"minecraft:coal",count:16}]}}',
+        "setblock 21 100 0 datacenter:power_cable",
+        machine(22, 100, 0, "crusher", {0: ("datacenter:raw_tin", 4)}),
+        "setblock 21 100 1 datacenter:battery_bank",
+        "setblock 25 100 0 datacenter:creative_power",
+        machine(26, 100, 0, "alloy_furnace", {0: ("minecraft:copper_ingot", 3), 1: ("datacenter:tin_ingot", 1)}),
+        machine(24, 100, 0, "chip_tester", {0: ("datacenter:cpu_package", 4, '"datacenter:chip_quality":85')}),
+        # arc furnace 3x3x3, controller facing north at its front centre (30,101,0)
+        "fill 29 100 0 31 102 2 datacenter:heatproof_casing",
+        "setblock 30 101 1 minecraft:air",
+        "fill 29 102 1 31 102 1 datacenter:graphite_electrode",
+        machine(30, 101, 0, "arc_furnace_controller", {0: ("datacenter:quartz_dust", 2), 1: ("datacenter:coal_dust", 2)}),
+        "setblock 30 101 -1 datacenter:creative_power",
+        # lithography cleanroom 5x4x5 with an EUV lens, controller at (38,101,0)
+        "fill 36 100 0 40 103 4 datacenter:cleanroom_casing",
+        "fill 37 101 1 39 102 3 minecraft:air",
+        "fill 37 103 1 39 103 3 datacenter:hepa_filter",
+        "setblock 38 101 2 datacenter:euv_lens",
+        "setblock 36 101 2 datacenter:cleanroom_glass",
+        machine(38, 101, 0, "lithography_controller", {0: ("datacenter:silicon_wafer", 1), 1: ("datacenter:photoresist", 1),
+                                                       2: ("datacenter:photomask_cpu", 1)}),
+        "setblock 38 101 -1 datacenter:creative_power",
+        # incomplete crystal puller: must stay idle
+        machine(34, 101, 0, "crystal_puller_controller", {0: ("datacenter:polysilicon", 8), 1: ("minecraft:redstone", 1)}),
+        "setblock 34 101 -1 datacenter:creative_power",
+    ]
+    return L
+
+
+PRODUCTION_CHECKS = [
+    'execute if data block 22 100 0 items.Items[{Slot:1,id:"datacenter:tin_dust"}] run say DCTEST_CRUSHER_OK',
+    "execute store result score #b dc run data get block 21 100 1 energy 1",
+    "execute if score #b dc matches 1.. run say DCTEST_BATTERY_CHARGED",
+    'execute if data block 26 100 0 items.Items[{Slot:3,id:"datacenter:bronze_ingot",count:4}] run say DCTEST_ALLOY_OK',
+    'execute if data block 24 100 0 items.Items[{Slot:1}] run say DCTEST_BINNING_OK',
+    'execute if data block 30 101 0 items.Items[{Slot:3,id:"datacenter:metallurgical_silicon"}] run say DCTEST_ARC_OK',
+    'execute if data block 38 101 0 items.Items[{Slot:3,id:"datacenter:exposed_wafer_cpu",components:{"datacenter:chip_quality":85}}] run say DCTEST_LITHO_OK',
+    'execute if data block 38 101 0 items.Items[{Slot:2,components:{"minecraft:damage":1}}] run say DCTEST_MASK_WORN',
+    'execute if data block 34 101 0 items.Items[{Slot:0,count:8}] run say DCTEST_PULLER_IDLE',
+]
+
+
 def write(path, lines):
     with open(os.path.join(HERE, path), "w", newline="\n") as f:
         f.write("\n".join(lines) + "\n")
@@ -96,7 +154,7 @@ test_rack = [
     server(**basic, drives=["Hlogs", "H"], raid=True),  # RAID 1: the blank second drive must be rebuilt
 ]
 write("dctest/data/dctest/function/load.mcfunction", [
-    "forceload add 0 0",
+    "forceload add 0 0 48 8",
     "scoreboard objectives add dc dummy",
     "setblock 0 100 0 datacenter:creative_power",
     "setblock 1 100 0 datacenter:controller",
@@ -122,6 +180,7 @@ write("dctest/data/dctest/function/load.mcfunction", [
     storage_array(7, 100, 0, "RAID5", ["H0", "H1", "H2", None, "H"], 7, volume="bones", rebuild=[-1, -1, -1, -1]),
     # RAID 0 array built from blank drives: must initialise itself
     storage_array(8, 100, 0, "RAID0", ["S", "S", "S"], 8),
+    *production_test(),
     "say DCTEST_PLACED",
     "schedule function dctest:craft 60t",
     "schedule function dctest:smelt 160t",
@@ -159,6 +218,7 @@ write("dctest/data/dctest/function/check.mcfunction", [
     'execute if data block 7 100 0 volume[{item:{id:"minecraft:string"},count:197L}] run say DCTEST_ARRAY_READ',
     "execute if data block 8 100 0 {members:3} run say DCTEST_ARRAY_INIT",
     'execute if data block 8 100 0 bays.Items[{Slot:2}].components."datacenter:array_member"{role:2} run say DCTEST_ARRAY_STAMPED',
+    *PRODUCTION_CHECKS,
     "say DCTEST_DONE",
 ])
 

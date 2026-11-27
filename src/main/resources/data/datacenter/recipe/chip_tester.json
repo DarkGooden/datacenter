@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GOG",
+    "EME",
+    "TCT"
+  ],
+  "key": {
+    "G": {
+      "tag": "c:plates/gold"
+    },
+    "O": {
+      "item": "minecraft:observer"
+    },
+    "E": {
+      "tag": "c:wires/gold"
+    },
+    "M": {
+      "item": "datacenter:machine_casing"
+    },
+    "T": {
+      "tag": "c:ingots/bronze"
+    },
+    "C": {
+      "item": "minecraft:comparator"
+    }
+  },
+  "result": {
+    "id": "datacenter:chip_tester",
+    "count": 1
+  }
+}

@@ -33,5 +33,10 @@ public final class ModMenus {
     public static final DeferredHolder<MenuType<?>, MenuType<StorageArrayMenu>> STORAGE_ARRAY =
             MENUS.register("storage_array", () -> IMenuTypeExtension.create(StorageArrayMenu::new));
 
+    public static final DeferredHolder<MenuType<?>, MenuType<com.gitgaming.datacenter.machine.MachineMenu>> MACHINE =
+            MENUS.register("machine", () -> IMenuTypeExtension.create(com.gitgaming.datacenter.machine.MachineMenu::new));
+    public static final DeferredHolder<MenuType<?>, MenuType<com.gitgaming.datacenter.power.PowerMenu>> POWER =
+            MENUS.register("power", () -> IMenuTypeExtension.create(com.gitgaming.datacenter.power.PowerMenu::new));
+
     private ModMenus() {}
 }

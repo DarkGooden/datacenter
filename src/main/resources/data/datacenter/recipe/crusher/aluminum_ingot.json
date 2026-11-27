@@ -1,0 +1,22 @@
+{
+  "type": "datacenter:processing",
+  "machine": "crusher",
+  "time": 60,
+  "energy": 16,
+  "inputs": [
+    {
+      "ingredient": {
+        "tag": "c:ingots/aluminum"
+      },
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "item": {
+        "id": "datacenter:aluminum_dust",
+        "count": 1
+      }
+    }
+  ]
+}

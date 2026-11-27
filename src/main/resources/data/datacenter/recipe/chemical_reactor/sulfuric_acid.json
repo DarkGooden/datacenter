@@ -1,0 +1,28 @@
+{
+  "type": "datacenter:processing",
+  "machine": "chemical_reactor",
+  "time": 160,
+  "energy": 30,
+  "inputs": [
+    {
+      "ingredient": {
+        "tag": "c:dusts/sulfur"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:glass_bottle"
+      },
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "item": {
+        "id": "datacenter:sulfuric_acid",
+        "count": 1
+      }
+    }
+  ]
+}

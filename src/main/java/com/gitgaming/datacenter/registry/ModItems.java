@@ -14,6 +14,10 @@ import net.minecraft.world.item.Rarity;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
+import com.gitgaming.datacenter.machine.MachineType;
+
+import java.util.EnumMap;
+import java.util.Map;
 
 public final class ModItems {
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(Datacenter.MODID);
@@ -66,6 +70,27 @@ public final class ModItems {
             () -> new GpuItem(GpuItem.Tier.BASIC, new Item.Properties().rarity(Rarity.UNCOMMON)));
     public static final DeferredItem<GpuItem> GPU_PRO = ITEMS.register("gpu_pro",
             () -> new GpuItem(GpuItem.Tier.PRO, new Item.Properties().rarity(Rarity.RARE)));
+
+    public static final Map<MachineType, DeferredItem<BlockItem>> MACHINES = new EnumMap<>(MachineType.class);
+
+    static {
+        for (MachineType t : MachineType.values()) MACHINES.put(t, block(ModBlocks.MACHINES.get(t)));
+    }
+
+    public static final DeferredItem<BlockItem> GENERATOR = block(ModBlocks.GENERATOR);
+    public static final DeferredItem<BlockItem> BATTERY = block(ModBlocks.BATTERY);
+    public static final DeferredItem<BlockItem> POWER_CABLE = block(ModBlocks.POWER_CABLE);
+    public static final DeferredItem<BlockItem> MACHINE_CASING = block(ModBlocks.MACHINE_CASING);
+    public static final DeferredItem<BlockItem> HEATPROOF_CASING = block(ModBlocks.HEATPROOF_CASING);
+    public static final DeferredItem<BlockItem> HEATING_COIL = block(ModBlocks.HEATING_COIL);
+    public static final DeferredItem<BlockItem> GRAPHITE_ELECTRODE = block(ModBlocks.GRAPHITE_ELECTRODE);
+    public static final DeferredItem<BlockItem> QUARTZ_CRUCIBLE = block(ModBlocks.QUARTZ_CRUCIBLE);
+    public static final DeferredItem<BlockItem> CLEANROOM_CASING = block(ModBlocks.CLEANROOM_CASING);
+    public static final DeferredItem<BlockItem> CLEANROOM_GLASS = block(ModBlocks.CLEANROOM_GLASS);
+    public static final DeferredItem<BlockItem> HEPA_FILTER = block(ModBlocks.HEPA_FILTER);
+    public static final DeferredItem<BlockItem> DUV_LENS = block(ModBlocks.DUV_LENS);
+    public static final DeferredItem<BlockItem> EUV_LENS = ITEMS.register("euv_lens",
+            () -> new BlockItem(ModBlocks.EUV_LENS.get(), new Item.Properties().rarity(Rarity.RARE)));
 
     private static DeferredItem<BlockItem> block(DeferredBlock<?> block) {
         return ITEMS.register(block.getId().getPath(), () -> new BlockItem(block.get(), new Item.Properties()));

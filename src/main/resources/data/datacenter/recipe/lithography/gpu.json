@@ -1,0 +1,32 @@
+{
+  "type": "datacenter:processing",
+  "machine": "lithography",
+  "time": 600,
+  "energy": 400,
+  "inputs": [
+    {
+      "ingredient": {
+        "item": "datacenter:silicon_wafer"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "datacenter:photoresist"
+      },
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "item": {
+        "id": "datacenter:exposed_wafer_gpu",
+        "count": 1
+      }
+    }
+  ],
+  "tool": {
+    "item": "datacenter:photomask_gpu"
+  },
+  "stamp_quality": true
+}

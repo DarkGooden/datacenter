@@ -1,0 +1,46 @@
+{
+  "type": "datacenter:processing",
+  "machine": "assembler",
+  "time": 1200,
+  "energy": 128,
+  "inputs": [
+    {
+      "ingredient": {
+        "item": "datacenter:duv_lens"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:echo_shard"
+      },
+      "count": 2
+    },
+    {
+      "ingredient": {
+        "tag": "c:plates/electrum"
+      },
+      "count": 4
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:ender_eye"
+      },
+      "count": 2
+    },
+    {
+      "ingredient": {
+        "tag": "c:dusts/obsidian"
+      },
+      "count": 4
+    }
+  ],
+  "outputs": [
+    {
+      "item": {
+        "id": "datacenter:euv_lens",
+        "count": 1
+      }
+    }
+  ]
+}

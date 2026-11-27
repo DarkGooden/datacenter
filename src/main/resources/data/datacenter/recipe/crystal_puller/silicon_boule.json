@@ -1,0 +1,28 @@
+{
+  "type": "datacenter:processing",
+  "machine": "crystal_puller",
+  "time": 1200,
+  "energy": 200,
+  "inputs": [
+    {
+      "ingredient": {
+        "item": "datacenter:polysilicon"
+      },
+      "count": 8
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:redstone"
+      },
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "item": {
+        "id": "datacenter:silicon_boule",
+        "count": 1
+      }
+    }
+  ]
+}

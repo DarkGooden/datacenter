@@ -1,0 +1,28 @@
+{
+  "type": "datacenter:processing",
+  "machine": "assembler",
+  "time": 80,
+  "energy": 24,
+  "inputs": [
+    {
+      "ingredient": {
+        "item": "datacenter:nand_die"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "tag": "c:wires/gold"
+      },
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "item": {
+        "id": "datacenter:nand_chip",
+        "count": 1
+      }
+    }
+  ]
+}

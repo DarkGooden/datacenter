@@ -20,5 +20,11 @@
   "result": {
     "id": "datacenter:ssd_drive",
     "count": 1
-  }
+  },
+  "neoforge:conditions": [
+    {
+      "type": "datacenter:mode",
+      "mode": "simple"
+    }
+  ]
 }

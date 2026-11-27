@@ -27,6 +27,10 @@ public class Datacenter {
         ModComponents.REGISTER.register(modBus);
         ModBlocks.BLOCKS.register(modBus);
         ModItems.ITEMS.register(modBus);
+        com.gitgaming.datacenter.registry.ModMaterials.init();
+        com.gitgaming.datacenter.registry.ModRecipes.TYPES.register(modBus);
+        com.gitgaming.datacenter.registry.ModRecipes.SERIALIZERS.register(modBus);
+        com.gitgaming.datacenter.registry.ModRecipes.CONDITIONS.register(modBus);
         ModBlockEntities.BLOCK_ENTITIES.register(modBus);
         ModMenus.MENUS.register(modBus);
         ModCreativeTabs.TABS.register(modBus);
@@ -39,6 +43,11 @@ public class Datacenter {
     private static void registerCapabilities(RegisterCapabilitiesEvent event) {
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, ModBlockEntities.CONTROLLER.get(),
                 (be, side) -> be.getEnergyStorage());
+        event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, ModBlockEntities.MACHINE.get(), (be, side) -> be.energy());
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.MACHINE.get(), (be, side) -> be.automation);
+        event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, ModBlockEntities.GENERATOR.get(), (be, side) -> be.external());
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.GENERATOR.get(), (be, side) -> be.fuel());
+        event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, ModBlockEntities.BATTERY.get(), (be, side) -> be.storage());
     }
 
     public static ResourceLocation id(String path) {
