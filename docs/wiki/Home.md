@@ -14,6 +14,7 @@ Bem-vindo à wiki do **Datacenter**, um mod de armazenamento digital para Minecr
 | [Energia](Energia.md) | Consumo de FE e como alimentar a rede |
 | [Servidores e computação](Servidores-e-Computacao.md) | Chassis, placas-mãe, instalação do SO, CPU, RAM, GPU |
 | [Storage Array](Storage-Array.md) | Prateleiras de 12 discos com RAID 0/1/5/6/10 |
+| [SAN](SAN.md) | Volumes (LUNs) e mapeamento de terminais, módulos e autocrafting |
 | [Produção](Producao.md) | Minérios, ligas, máquinas e o modo simples/realista |
 | [Multiblocos](Multiblocos.md) | Forno de arco, puxador de cristais e sala limpa |
 | [Fabrico de chips](Fabrico-de-Chips.md) | Do quartzo ao CPU: litografia e binning |
@@ -32,4 +33,4 @@ Bem-vindo à wiki do **Datacenter**, um mod de armazenamento digital para Minecr
 
 ## Estado atual
 
-**Versão 0.3.0 (em desenvolvimento)** — servidores com CPU/RAM, cache, autocrafting, ecrã NOC, equipamento com aspeto real.
+**Versão 0.5.0 (em desenvolvimento)** — datacenter real à GregTech: minérios e ligas, máquinas e multiblocos, fabrico de chips com litografia e binning, servidores bare metal com instalação de SO, SAN com volumes e mapeamento, energia própria. Antes disso: RAID, fitas, autocrafting, NOC.

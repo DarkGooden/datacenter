@@ -34,7 +34,7 @@ def item(slot, name, contents=None):
 
 
 def server(cpus=(), rams=(), drives=(), oc=False, gpu=None, raid=False, os_="hypervisor", chassis="server_2u",
-           board=None, media=None, installing=False):
+           board=None, media=None, installing=False, lun=0):
     """drives: codes like 'H', 'Sa' (tier letter + optional contents key) or 'Hlogs'. gpu goes in PCIe slot 18.
     The server gets a motherboard (dual when it has 2 CPUs or more than 4 DIMMs) and an SSD boot drive with os_
     installed (os_=None: blank boot drive). Returns (chassis item, parts NBT)."""
@@ -51,7 +51,7 @@ def server(cpus=(), rams=(), drives=(), oc=False, gpu=None, raid=False, os_="hyp
     items.append(boot + "}")
     if media:
         items.append(item(22, media))
-    flags = f'overclock:{"1b" if oc else "0b"},raid:{"1b" if raid else "0b"},install:{0 if installing else -1}'
+    flags = f'overclock:{"1b" if oc else "0b"},raid:{"1b" if raid else "0b"},install:{0 if installing else -1},lun:{lun}'
     return chassis, f'{{Size:23,Items:[{",".join(items)}],{flags}}}'
 
 
@@ -59,7 +59,7 @@ LEVELS = ["RAID0", "RAID1", "RAID5", "RAID6", "RAID10"]
 TIER_CAP = {"H": (8192, 32), "S": (32768, 63), "N": (131072, 63)}
 
 
-def storage_array(x, y, z, level, bays, uid, volume=None, rebuild=None, facing="north"):
+def storage_array(x, y, z, level, bays, uid, volume=None, rebuild=None, facing="north", lun=0):
     """bays: up to 12 codes: 'H0' = HDD that is member role 0, 'H' = blank drive (hot spare), None = empty bay.
     volume: contents key of the array's data (a pre-built array needs members, so give member codes)."""
     items, roles, caps = [], [], []
@@ -73,7 +73,7 @@ def storage_array(x, y, z, level, bays, uid, volume=None, rebuild=None, facing="
             caps.append(TIER_CAP[code[0]])
             it += f',components:{{"datacenter:array_member":{{array:[I;{uid},1,2,3],role:{role},level:{LEVELS.index(level)}}}}}'
         items.append(it + "}")
-    nbt = f'bays:{{Size:12,Items:[{",".join(items)}]}},level:"{level}"'
+    nbt = f'bays:{{Size:12,Items:[{",".join(items)}]}},level:"{level}",lun:{lun}'
     if volume:
         n = len(rebuild) if rebuild else max(roles) + 1
         rb = rebuild or [-1] * n
@@ -115,6 +115,8 @@ def production_test():
         "setblock 21 100 1 datacenter:battery_bank",
         "setblock 25 100 0 datacenter:creative_power",
         machine(26, 100, 0, "alloy_furnace", {0: ("minecraft:copper_ingot", 3), 1: ("datacenter:tin_ingot", 1)}),
+        # regression: chip outputs carry their quality and must keep stacking in a single output slot
+        machine(25, 100, 1, "wafer_saw", {0: ("datacenter:etched_wafer_cpu", 2, '"datacenter:chip_quality":85')}),
         machine(24, 100, 0, "chip_tester", {0: ("datacenter:cpu_package", 4, '"datacenter:chip_quality":85')}),
         # arc furnace 3x3x3, controller facing north at its front centre (30,101,0)
         "fill 29 100 0 31 102 2 datacenter:heatproof_casing",
@@ -148,6 +150,7 @@ PRODUCTION_CHECKS = [
     'execute if data block 38 101 0 items.Items[{Slot:3,id:"datacenter:exposed_wafer_cpu",components:{"datacenter:chip_quality":85}}] run say DCTEST_LITHO_OK',
     'execute if data block 38 101 0 items.Items[{Slot:2,components:{"minecraft:damage":1}}] run say DCTEST_MASK_WORN',
     'execute if data block 34 101 0 items.Items[{Slot:0,count:8}] run say DCTEST_PULLER_IDLE',
+    'execute if data block 25 100 1 items.Items[{Slot:1,id:"datacenter:cpu_die",count:8,components:{"datacenter:chip_quality":85}}] run say DCTEST_QUALITY_STACKS',
 ]
 
 
@@ -173,9 +176,9 @@ write("dctest/data/dctest/function/load.mcfunction", [
     "forceload add 0 0 48 8",
     "scoreboard objectives add dc dummy",
     "setblock 0 100 0 datacenter:creative_power",
-    "setblock 1 100 0 datacenter:controller",
+    "setblock 1 100 0 datacenter:controller{craftMask:127}",
     *rack(3, 100, 0, test_rack),
-    "setblock 4 100 0 datacenter:terminal",
+    "setblock 4 100 0 datacenter:terminal{lunMask:255}",
     "setblock 5 100 0 datacenter:noc_display[facing=north]",
     "setblock 2 100 0 datacenter:fiber_cable",
     # import module pulls a chest into the network; export module sends cobblestone to another chest
@@ -183,19 +186,21 @@ write("dctest/data/dctest/function/load.mcfunction", [
     "setblock 1 100 2 datacenter:fiber_cable",
     'setblock 3 100 2 minecraft:chest{Items:[{Slot:0b,id:"minecraft:cobblestone",count:20},'
     '{Slot:1b,id:"minecraft:raw_iron",count:8},{Slot:2b,id:"minecraft:coal",count:8}]}',
-    "setblock 2 100 2 datacenter:import_bus[facing=east]",
+    "setblock 2 100 2 datacenter:import_bus[facing=east]{lunMask:255}",
     "setblock -1 100 2 minecraft:chest",
-    'setblock 0 100 2 datacenter:export_bus[facing=west]{filter:{Items:[{Slot:0b,id:"minecraft:cobblestone",count:1}]}}',
+    'setblock 0 100 2 datacenter:export_bus[facing=west]{lunMask:255,filter:{Items:[{Slot:0b,id:"minecraft:cobblestone",count:1}]}}',
     # machine interface with a furnace: autocrafting smelts raw iron
     "setblock 1 100 3 datacenter:machine_interface",
     "setblock 1 100 4 minecraft:furnace",
     "setblock 0 100 3 minecraft:blast_furnace",
     # tape library with a cartridge of clay balls (archive), read back by a craft request
-    'setblock 6 100 0 datacenter:tape_library{tapes:{Size:6,Items:[{Slot:0,id:"datacenter:lto_tape",count:1,'
+    'setblock 6 100 0 datacenter:tape_library{lun:0,tapes:{Size:6,Items:[{Slot:0,id:"datacenter:lto_tape",count:1,'
     'components:{"datacenter:drive_contents":[{item:{id:"minecraft:clay_ball"},count:64L}]}}]}}',
     storage_array(7, 100, 0, "RAID5", ["H0", "H1", "H2", None, "H"], 7, volume="bones", rebuild=[-1, -1, -1, -1]),
     # RAID 0 array built from blank drives: must initialise itself
     storage_array(8, 100, 0, "RAID0", ["S", "S", "S"], 8),
+    # SAN: an array on LUN 7, which the autocrafting engine is not mapped to: its string must stay untouched
+    storage_array(9, 100, 0, "RAID1", ["H0", "H1"], 9, volume="bones", lun=7),
     *production_test(),
     "say DCTEST_PLACED",
     "schedule function dctest:craft 60t",
@@ -235,6 +240,7 @@ write("dctest/data/dctest/function/check.mcfunction", [
     "execute if data block 8 100 0 {members:3} run say DCTEST_ARRAY_INIT",
     'execute if data block 8 100 0 bays.Items[{Slot:2}].components."datacenter:array_member"{role:2} run say DCTEST_ARRAY_STAMPED',
     *PRODUCTION_CHECKS,
+    'execute if data block 9 100 0 volume[{item:{id:"minecraft:string"},count:200L}] run say DCTEST_LUN_ISOLATED',
     'execute if data block 3 100 0 parts[5].Items[{Slot:21,components:{"datacenter:installed_os":"storage"}}] run say DCTEST_OS_INSTALLED',
     'execute if data block 3 100 0 parts[6].Items[{Slot:10}].components."datacenter:drive_contents"[{item:{id:"minecraft:clay_ball"},count:64L}] run say DCTEST_COMPUTE_NODE_PRIVATE',
     "say DCTEST_DONE",
@@ -269,6 +275,7 @@ fill -6 200 -10 18 212 11 minecraft:air
 fill -6 200 8 18 206 8 minecraft:gray_concrete
 fill -6 200 -10 -6 206 8 minecraft:gray_concrete
 fill 18 200 -10 18 206 8 minecraft:gray_concrete""".splitlines()
+scene_racks[1] = [(s[0], s[1].replace("lun:0", "lun:3")) if s else None for s in scene_racks[1]]
 for i, servers_ in enumerate(scene_racks):
     lines += rack(1 + i, 200, 4, servers_, open_=(i == 2))
 # rear cooling (hot aisle) for every rack except the last one, which overheats on purpose
@@ -277,8 +284,8 @@ for x in range(1, 6):
               f"setblock {x} 201 5 datacenter:cooling_fan[facing=south]"]
 lines += [
     "setblock 7 200 4 datacenter:fiber_cable[east=true,west=true]",
-    "setblock 8 200 4 datacenter:terminal[facing=north]",
-    "setblock 9 200 4 datacenter:controller[facing=north]",
+    "setblock 8 200 4 datacenter:terminal[facing=north]{lunMask:255}",
+    "setblock 9 200 4 datacenter:controller[facing=north]{craftMask:255,lunNames:[\"Production\",\"Archive\",\"Tape vault\",\"Backups\",\"\",\"\",\"\",\"Quarantine\"]}",
     "setblock 10 200 4 datacenter:creative_power[facing=north]",
     "setblock 9 201 4 datacenter:fiber_cable[up=true,down=true]",
     "setblock 9 202 4 datacenter:fiber_cable[down=true,west=true,east=true]",
@@ -293,14 +300,14 @@ lines += [
     "setblock 13 201 4 datacenter:fiber_cable[west=true,east=true]",
     'setblock 14 200 4 minecraft:chest[facing=north]{Items:[{Slot:0b,id:"minecraft:cobblestone",count:64},'
     '{Slot:1b,id:"minecraft:oak_log",count:32}]}',
-    "setblock 14 201 4 datacenter:import_bus[facing=down]",
+    "setblock 14 201 4 datacenter:import_bus[facing=down]{lunMask:1}",
     "setblock 15 200 4 minecraft:barrel[facing=north]",
-    'setblock 15 201 4 datacenter:export_bus[facing=down]{filter:{Items:[{Slot:0b,id:"minecraft:iron_ingot",count:1}]}}',
+    'setblock 15 201 4 datacenter:export_bus[facing=down]{lunMask:3,filter:{Items:[{Slot:0b,id:"minecraft:iron_ingot",count:1}]}}',
     "setblock 16 201 4 datacenter:fiber_cable[west=true,down=true]",
-    'setblock 16 200 4 datacenter:tape_library[facing=north]{tapes:{Size:6,Items:[{Slot:0,id:"datacenter:lto_tape",count:1,'
+    'setblock 16 200 4 datacenter:tape_library[facing=north]{lun:2,tapes:{Size:6,Items:[{Slot:0,id:"datacenter:lto_tape",count:1,'
     'components:{"datacenter:drive_contents":[{item:{id:"minecraft:clay_ball"},count:20000L},{item:{id:"minecraft:bone"},count:9000L}]}},'
     '{Slot:1,id:"datacenter:lto_tape",count:1},{Slot:2,id:"datacenter:lto_tape",count:1}]}}',
-    storage_array(17, 200, 4, "RAID6", [f"S{i}" for i in range(12)], 61, volume="arr6"),
+    storage_array(17, 200, 4, "RAID6", [f"S{i}" for i in range(12)], 61, volume="arr6", lun=1),
     storage_array(17, 201, 4, "RAID5", [f"H{i}" for i in range(9)], 51, volume="arr5",
                   rebuild=[-1] * 10),
     "fill 11 200 5 11 202 5 minecraft:gray_concrete",
@@ -308,7 +315,59 @@ lines += [
     "fill 7 202 4 8 202 4 datacenter:fiber_cable[east=true,west=true]",
     "fill 1 202 4 6 202 4 datacenter:fiber_cable[east=true,west=true,down=true]",
     "setblock 0 202 4 datacenter:fiber_cable[east=true]",
+    "setblock 7 201 4 datacenter:san_console[facing=north]",
     "kill @e[type=item]",
+]
+# production hall behind the camera of the front shots: a row of machines (facing south) and two multiblocks
+Q = '"datacenter:chip_quality":85'
+row = [
+    ("crusher", {0: ("datacenter:raw_tin", 64)}),
+    ("alloy_furnace", {0: ("minecraft:copper_ingot", 48), 1: ("datacenter:tin_ingot", 16)}),
+    ("metal_press", {0: ("datacenter:steel_ingot", 64)}),
+    ("wiremill", {0: ("minecraft:copper_ingot", 64)}),
+    ("assembler", {0: ("datacenter:aluminum_plate", 48), 1: ("datacenter:copper_plate", 16)}),
+    ("chemical_reactor", {0: ("datacenter:sulfur_dust", 64), 1: ("minecraft:glass_bottle", 16)}),
+    ("wafer_saw", {0: ("datacenter:silicon_boule", 16)}),
+    ("chip_tester", {0: ("datacenter:cpu_package", 16, Q)}),
+]
+refill = []
+for i, (block, slots) in enumerate(row):
+    x = -4 + i
+    refill += [f"setblock {x} 200 -5 minecraft:air", machine(x, 200, -5, block, slots, facing="south", energy=20000)]
+    lines += [f"setblock {x} 200 -6 datacenter:creative_power"]
+lines += refill
+write("dcshow/data/dcshow/function/refill.mcfunction", refill)
+lines += [
+    'setblock 4 200 -5 datacenter:combustion_generator[facing=south]{fuel:{Size:1,Items:[{Slot:0,id:"minecraft:coal_block",count:64}]}}',
+    "setblock 5 200 -5 datacenter:battery_bank[facing=south]{energy:1500000}",
+    "fill -4 201 -5 5 201 -5 datacenter:power_cable",
+    # arc furnace, controller facing south at (8,201,-5), structure behind it (towards -z)
+    "fill 7 200 -7 9 202 -5 datacenter:heatproof_casing",
+    "setblock 8 201 -6 minecraft:air",
+    "fill 7 202 -6 9 202 -6 datacenter:graphite_electrode",
+    machine(8, 201, -5, "arc_furnace_controller", {0: ("datacenter:quartz_dust", 64), 1: ("datacenter:coal_dust", 64)},
+            facing="south", energy=160000),
+    "setblock 8 200 -2 datacenter:battery_bank[facing=south]{energy:2000000}",
+    "setblock 8 200 -3 datacenter:power_cable",
+    "setblock 8 200 -4 datacenter:power_cable",
+    "setblock 8 201 -4 datacenter:power_cable",
+    # lithography cleanroom 5x4x5, controller facing south at (14,201,-5)
+    "fill 12 200 -9 16 203 -5 datacenter:cleanroom_casing",
+    "fill 13 201 -8 15 202 -6 minecraft:air",
+    "fill 13 203 -8 15 203 -6 datacenter:hepa_filter",
+    "setblock 14 201 -7 datacenter:euv_lens",
+    "fill 12 201 -8 12 202 -6 datacenter:cleanroom_glass",
+    "fill 16 201 -8 16 202 -6 datacenter:cleanroom_glass",
+    "setblock 13 202 -5 datacenter:cleanroom_glass",
+    "setblock 15 202 -5 datacenter:cleanroom_glass",
+    "setblock 12 201 -5 minecraft:iron_door[facing=south,half=lower]",
+    "setblock 12 202 -5 minecraft:iron_door[facing=south,half=upper]",
+    machine(14, 201, -5, "lithography_controller", {0: ("datacenter:silicon_wafer", 32), 1: ("datacenter:photoresist", 32),
+                                                    2: ("datacenter:photomask_cpu", 1)}, facing="south", energy=160000),
+    "setblock 14 200 -2 datacenter:battery_bank[facing=south]{energy:2000000}",
+    "setblock 14 200 -3 datacenter:power_cable",
+    "setblock 14 200 -4 datacenter:power_cable",
+    "setblock 14 201 -4 datacenter:power_cable",
 ]
 write("dcshow/data/dcshow/function/load.mcfunction", lines)
 print("scenes written")

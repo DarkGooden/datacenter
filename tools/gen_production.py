@@ -1243,7 +1243,7 @@ def baremetal_lang():
         "tooltip.datacenter.drive.os": "Boot drive · %s",
         "gui.datacenter.os.compute": "Compute OS", "gui.datacenter.os.storage": "Storage OS", "gui.datacenter.os.hypervisor": "Hypervisor",
         "gui.datacenter.server.title": "Server %s (%s)",
-        "gui.datacenter.server.board": "Board",
+        "gui.datacenter.server.board": "MB", "gui.datacenter.server.cores": "%s cores",
         "gui.datacenter.server.dimms": "Memory · %s GB",
         "gui.datacenter.server.bays": "Data bays (%s)",
         "gui.datacenter.server.install": "Install OS",
@@ -1286,7 +1286,7 @@ def baremetal_lang():
         "tooltip.datacenter.drive.os": "Disco de arranque · %s",
         "gui.datacenter.os.compute": "SO de Computação", "gui.datacenter.os.storage": "SO de Armazenamento", "gui.datacenter.os.hypervisor": "Hipervisor",
         "gui.datacenter.server.title": "Servidor %s (%s)",
-        "gui.datacenter.server.board": "Placa",
+        "gui.datacenter.server.board": "MB", "gui.datacenter.server.cores": "%s núcleos",
         "gui.datacenter.server.dimms": "Memória · %s GB",
         "gui.datacenter.server.bays": "Baías de dados (%s)",
         "gui.datacenter.server.install": "Instalar SO",
@@ -1317,6 +1317,103 @@ def baremetal_lang():
     })
 
 
+# ----------------------------------------------------------------------------- SAN console
+
+def t_san_front():
+    """Rack-mount SAN management appliance: LCD with eight coloured LUN usage bars, status LEDs, FC ports."""
+    img = Image.new("RGBA", (32, 32))
+    grain(img, (0, 0, 31, 31), (34, 36, 40), 2, 900)
+    d = ImageDraw.Draw(img)
+    d.rectangle([0, 0, 31, 31], outline=rgba((60, 63, 69)))
+    d.rectangle([3, 4, 28, 19], fill=rgba((8, 14, 20)), outline=rgba((80, 84, 90)))
+    colors = [(47, 212, 255), (63, 212, 106), (224, 194, 63), (255, 138, 47), (200, 107, 255), (255, 92, 138),
+              (127, 168, 255), (176, 184, 192)]
+    fills = [10, 6, 12, 3, 8, 0, 5, 2]
+    for i, (c, f) in enumerate(zip(colors, fills)):
+        y = 6 + i * 1.6
+        d.line([(5, int(y)), (5 + f + 2, int(y))], fill=rgba(c))
+    d.text((0, 0), "", fill=(0, 0, 0, 0))
+    for i in range(6):
+        d.rectangle([4 + i * 4, 23, 6 + i * 4, 25], fill=rgba((12, 13, 15)))
+        img.putpixel((5 + i * 4, 22), rgba((64, 255, 96) if i % 3 else (255, 170, 40)))
+    d.rectangle([4, 28, 27, 29], fill=rgba((44, 46, 50)))
+    return img
+
+
+def san_lang_late():
+    pass
+
+
+def san():
+    g.save(t_san_front(), "block", "san_console_front")
+    g.block_model("san_console", {"parent": "minecraft:block/orientable", "textures": {
+        "front": f"{MODID}:block/san_console_front", "side": f"{MODID}:block/storage_array_side",
+        "top": f"{MODID}:block/rack_top"}})
+    g.blockstate("san_console", g.horizontal_variants(f"{MODID}:block/san_console"))
+    g.item_model("san_console", {"parent": f"{MODID}:block/san_console"})
+    shaped("san_console", ["GGG", "CNC", "IRI"], {"G": "minecraft:glass_pane", "C": dc("circuit_board"),
+                                                  "N": "minecraft:comparator", "I": "minecraft:iron_ingot",
+                                                  "R": "minecraft:redstone"})
+    g.write_json(os.path.join(g.DATA, MODID, "loot_table", "blocks", "san_console.json"), {
+        "type": "minecraft:block", "pools": [{"rolls": 1, "bonus_rolls": 0,
+                                              "entries": [{"type": "minecraft:item", "name": dc("san_console")}],
+                                              "conditions": [{"condition": "minecraft:survives_explosion"}]}]})
+    import json
+    p = os.path.join(g.DATA, "minecraft", "tags", "block", "mineable", "pickaxe.json")
+    cur = json.load(open(p, encoding="utf-8"))["values"]
+    g.write_json(p, {"values": cur + [dc("san_console")]})
+    g.EN.update({
+        "block.datacenter.san_console": "SAN Console",
+        "gui.datacenter.san.tab.volumes": "Volumes", "gui.datacenter.san.tab.storage": "Storage", "gui.datacenter.san.tab.hosts": "Hosts",
+        "gui.datacenter.san.lun_info": "%s · %s dev · %s hosts",
+        "gui.datacenter.san.dev.server": "Server %s (%s) · %s",
+        "gui.datacenter.san.dev.array": "Storage Array %s · %s",
+        "gui.datacenter.san.dev.tape": "Tape Library · %s",
+        "gui.datacenter.san.host.terminal": "Storage Terminal", "gui.datacenter.san.host.import": "Import Module",
+        "gui.datacenter.san.host.export": "Export Module", "gui.datacenter.san.host.crafting": "Autocrafting engine",
+        "gui.datacenter.san.unmapped": "no LUN",
+        "gui.datacenter.san.lun_hint": "Left click: next LUN · right click: previous · — = unassigned",
+        "gui.datacenter.san.host_hint": "Click a LUN to map or unmap it for this host",
+        "gui.datacenter.san.rename_hint": "Click to rename the volume",
+        "gui.datacenter.san.offline": "Not linked to a network controller",
+        "gui.datacenter.san.empty.volumes": "No volumes",
+        "gui.datacenter.san.empty.storage": "No storage servers, arrays or tape libraries",
+        "gui.datacenter.san.empty.hosts": "No hosts",
+        "gui.datacenter.san.footer.volumes": "Assign devices in Storage, then map hosts in Hosts",
+        "gui.datacenter.san.footer.storage": "Unassigned devices (—) are invisible to every host",
+        "gui.datacenter.san.footer.hosts": "A host only sees and writes to its mapped LUNs",
+        "gui.datacenter.san.mapping_off": "Mapping disabled (config): every host sees everything",
+        "message.datacenter.san.unmapped": "No SAN volume mapped to this terminal: map one in a SAN Console",
+        "datacenter.configuration.san": "SAN",
+        "datacenter.configuration.requireMapping": "Require LUN mapping",
+    })
+    g.PT.update({
+        "block.datacenter.san_console": "Consola SAN",
+        "gui.datacenter.san.tab.volumes": "Volumes", "gui.datacenter.san.tab.storage": "Armazenamento", "gui.datacenter.san.tab.hosts": "Hosts",
+        "gui.datacenter.san.lun_info": "%s · %s disp. · %s hosts",
+        "gui.datacenter.san.dev.server": "Servidor %s (%s) · %s",
+        "gui.datacenter.san.dev.array": "Storage Array %s · %s",
+        "gui.datacenter.san.dev.tape": "Biblioteca de Fitas · %s",
+        "gui.datacenter.san.host.terminal": "Terminal de Armazenamento", "gui.datacenter.san.host.import": "Módulo de Importação",
+        "gui.datacenter.san.host.export": "Módulo de Exportação", "gui.datacenter.san.host.crafting": "Motor de autocrafting",
+        "gui.datacenter.san.unmapped": "sem LUN",
+        "gui.datacenter.san.lun_hint": "Clique esquerdo: LUN seguinte · direito: anterior · — = sem volume",
+        "gui.datacenter.san.host_hint": "Clica num LUN para o mapear ou desmapear neste host",
+        "gui.datacenter.san.rename_hint": "Clica para mudar o nome do volume",
+        "gui.datacenter.san.offline": "Sem ligação a um controlador de rede",
+        "gui.datacenter.san.empty.volumes": "Sem volumes",
+        "gui.datacenter.san.empty.storage": "Sem servidores de armazenamento, arrays ou bibliotecas",
+        "gui.datacenter.san.empty.hosts": "Sem hosts",
+        "gui.datacenter.san.footer.volumes": "Atribui dispositivos em Armazenamento e mapeia hosts em Hosts",
+        "gui.datacenter.san.footer.storage": "Dispositivos sem volume (—) não são vistos por nenhum host",
+        "gui.datacenter.san.footer.hosts": "Um host só vê e escreve nos LUNs mapeados",
+        "gui.datacenter.san.mapping_off": "Mapeamento desligado (config): todos veem tudo",
+        "message.datacenter.san.unmapped": "Nenhum volume SAN mapeado neste terminal: mapeia um numa Consola SAN",
+        "datacenter.configuration.san": "SAN",
+        "datacenter.configuration.requireMapping": "Exigir mapeamento de LUNs",
+    })
+
+
 def run(module):
     global g
     g = module
@@ -1326,6 +1423,8 @@ def run(module):
     worldgen()
     recipes()
     baremetal()
+    san()
     restrict_simple()
     lang()
     baremetal_lang()
+    san_lang_late()

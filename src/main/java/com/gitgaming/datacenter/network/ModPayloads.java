@@ -14,6 +14,8 @@ public final class ModPayloads {
                 TerminalMessagePayload::handle);
         registrar.playToServer(TerminalActionPayload.TYPE, TerminalActionPayload.STREAM_CODEC,
                 TerminalActionPayload::handle);
+        registrar.playToClient(SanStatePayload.TYPE, SanStatePayload.STREAM_CODEC, SanStatePayload::handle);
+        registrar.playToServer(SanActionPayload.TYPE, SanActionPayload.STREAM_CODEC, SanActionPayload::handle);
         registrar.playToServer(OpenServerPayload.TYPE, OpenServerPayload.STREAM_CODEC, OpenServerPayload::handle);
     }
 }

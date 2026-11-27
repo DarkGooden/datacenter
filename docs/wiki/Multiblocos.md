@@ -9,6 +9,8 @@ Se faltar alguma coisa, o ecrã mostra **"Estrutura incompleta"** e o primeiro b
 - **Linhas:** a linha 1 é a da frente, onde fica a cara do controlador.
 - **Colunas:** contam da esquerda para a direita, para quem está de frente para o controlador.
 
+![Forno de arco e sala limpa](images/screenshots/shot_multiblocks.png)
+
 Os itens entram e saem pelo controlador (à mão, ou com funis e tubos), e a energia chega também ao controlador. As receitas destes blocos estão em [Receitas](Receitas.md#peças-de-multiblocos).
 
 ## Forno de Arco Elétrico (3×3×3)
@@ -58,6 +60,8 @@ R R R R R         W W W W W         W W W W W         R R R R R
 ```
 
 O interior (3×2×3) é livre e podes entrar pela porta.
+
+![Ecrã da sala limpa](images/screenshots/gui_lithography.png)
 
 ### Qualidade do processo
 

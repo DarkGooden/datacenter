@@ -64,5 +64,9 @@ public final class ModBlockEntities {
             BLOCK_ENTITIES.register("battery_bank", () -> BlockEntityType.Builder
                     .of(com.gitgaming.datacenter.power.BatteryBlockEntity::new, ModBlocks.BATTERY.get()).build(null));
 
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.gitgaming.datacenter.san.SanConsoleBlockEntity>> SAN_CONSOLE =
+            BLOCK_ENTITIES.register("san_console", () -> BlockEntityType.Builder
+                    .of(com.gitgaming.datacenter.san.SanConsoleBlockEntity::new, ModBlocks.SAN_CONSOLE.get()).build(null));
+
     private ModBlockEntities() {}
 }

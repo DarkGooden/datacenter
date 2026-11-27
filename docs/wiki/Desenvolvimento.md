@@ -30,7 +30,7 @@ Para mudar uma receita, tradução ou textura, edita o script e volta a correr. 
 ## Testes
 
 ### Smoke test no servidor
-O datapack `tools/datapacks/dctest` monta uma rede e verifica que o controlador liga e o rack aquece. Ver [tools/datapacks/README.md](../../tools/datapacks/README.md).
+O datapack `tools/datapacks/dctest` monta uma rede e verifica dezenas de comportamentos (rede, RAID, fitas, arrays, autocrafting, máquinas, multiblocos, litografia, instalação de SO, isolamento de LUNs). Corre tudo com `JAVA_HOME=<jdk21> tools/dctest.sh`: cria um mundo novo, espera por `DCTEST_DONE` e lista as linhas `DCTEST_*`. Ver [tools/datapacks/README.md](../../tools/datapacks/README.md).
 
 ### Screenshots da wiki (automático)
 ```bash

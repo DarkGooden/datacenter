@@ -99,16 +99,16 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
                 color = GuiDraw.TEXT_DIM;
             }
         }
-        g.drawString(font, status, 20, 70, color, false);
+        g.drawString(font, status, 20, 68, color, false);
         if (st == MachineBlockEntity.State.INCOMPLETE && menu.errY() >= 0) {
             Multiblock m = menu.type().structure();
             Multiblock.Key key = m == null ? null : m.keys().get(menu.errKey());
             Component name = key == null ? Component.literal("?") : key.name();
             g.drawString(font, Component.translatable("gui.datacenter.multiblock.missing", name,
-                    menu.errY() + 1, menu.errZ() + 1, menu.errX() + 1), 20, 80, 0xFF5E6B78, false);
+                    menu.errY() + 1, menu.errZ() + 1, menu.errX() + 1), 20, 77, 0xFF5E6B78, false);
         } else if (menu.quality() >= 0) {
             g.drawString(font, Component.translatable("gui.datacenter.machine.quality", menu.quality(),
-                    ChipItem.node(menu.quality())), 20, 80, GuiDraw.ACCENT, false);
+                    ChipItem.node(menu.quality())), 20, 77, GuiDraw.ACCENT, false);
         }
     }
 }

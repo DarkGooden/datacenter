@@ -1,0 +1,16 @@
+setblock -4 200 -5 minecraft:air
+setblock -4 200 -5 datacenter:crusher[facing=south]{items:{Size:12,Items:[{Slot:0,id:"datacenter:raw_tin",count:64}]},energy:20000}
+setblock -3 200 -5 minecraft:air
+setblock -3 200 -5 datacenter:alloy_furnace[facing=south]{items:{Size:12,Items:[{Slot:0,id:"minecraft:copper_ingot",count:48},{Slot:1,id:"datacenter:tin_ingot",count:16}]},energy:20000}
+setblock -2 200 -5 minecraft:air
+setblock -2 200 -5 datacenter:metal_press[facing=south]{items:{Size:12,Items:[{Slot:0,id:"datacenter:steel_ingot",count:64}]},energy:20000}
+setblock -1 200 -5 minecraft:air
+setblock -1 200 -5 datacenter:wiremill[facing=south]{items:{Size:12,Items:[{Slot:0,id:"minecraft:copper_ingot",count:64}]},energy:20000}
+setblock 0 200 -5 minecraft:air
+setblock 0 200 -5 datacenter:assembler[facing=south]{items:{Size:12,Items:[{Slot:0,id:"datacenter:aluminum_plate",count:48},{Slot:1,id:"datacenter:copper_plate",count:16}]},energy:20000}
+setblock 1 200 -5 minecraft:air
+setblock 1 200 -5 datacenter:chemical_reactor[facing=south]{items:{Size:12,Items:[{Slot:0,id:"datacenter:sulfur_dust",count:64},{Slot:1,id:"minecraft:glass_bottle",count:16}]},energy:20000}
+setblock 2 200 -5 minecraft:air
+setblock 2 200 -5 datacenter:wafer_saw[facing=south]{items:{Size:12,Items:[{Slot:0,id:"datacenter:silicon_boule",count:16}]},energy:20000}
+setblock 3 200 -5 minecraft:air
+setblock 3 200 -5 datacenter:chip_tester[facing=south]{items:{Size:12,Items:[{Slot:0,id:"datacenter:cpu_package",count:16,components:{"datacenter:chip_quality":85}}]},energy:20000}

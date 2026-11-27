@@ -38,5 +38,8 @@ public final class ModMenus {
     public static final DeferredHolder<MenuType<?>, MenuType<com.gitgaming.datacenter.power.PowerMenu>> POWER =
             MENUS.register("power", () -> IMenuTypeExtension.create(com.gitgaming.datacenter.power.PowerMenu::new));
 
+    public static final DeferredHolder<MenuType<?>, MenuType<com.gitgaming.datacenter.san.SanMenu>> SAN =
+            MENUS.register("san_console", () -> IMenuTypeExtension.create(com.gitgaming.datacenter.san.SanMenu::new));
+
     private ModMenus() {}
 }

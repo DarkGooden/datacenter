@@ -12,6 +12,7 @@ Produção à GregTech: o datacenter fabrica o seu próprio hardware.
 - **Servidores bare metal**: chassis **1U / 2U / 4U** (2/4/8 baías, 0/1/2 PCIe, calor ×1.3/1.0/0.8), **placas-mãe** single-socket (1 CPU, 4 DIMM) e dual-socket (2 CPU, 8 DIMM), disco de arranque
 - **Sistema operativo**: instala-se a partir de uma **pen USB** (20 s, `osInstallSeconds`); **SO de Computação** (CPU/RAM/GPU para o autocrafting), **SO de Armazenamento** (serve os discos) ou **Hipervisor** (ambos a 75 %); todos os servidores contam para o orçamento de I/O
 - ⚠️ O item `server` passou a `server_2u` e o layout das peças mudou: mundos antigos perdem os servidores montados
+- **SAN**: **Consola SAN** com volumes (8 LUNs com nome), atribuição de cada servidor de armazenamento, array e biblioteca a um LUN, e mapeamento de LUNs a terminais, módulos de importação/exportação e ao motor de autocrafting; `[san] requireMapping` (padrão `true`: o que não está mapeado não se vê)
 - **`recipeMode`**: `REALISTIC` (padrão) ou `SIMPLE` (receitas antigas de mesa de crafting)
 - Novas secções de config `[power]` e `[machines]`; teste automático cobre máquinas, binning, multiblocos e litografia
 

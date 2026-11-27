@@ -75,6 +75,10 @@ public class ControllerBlockEntity extends BlockEntity {
     private final List<BlockPos> libraries = new ArrayList<>();
     private final List<BlockPos> arrays = new ArrayList<>();
     private final List<BlockPos> furnaces = new ArrayList<>();
+    private final List<BlockPos> consoles = new ArrayList<>();
+    /** SAN: names of the 8 volumes and the LUNs the autocrafting engine may use. */
+    private final String[] lunNames = new String[StorageProvider.LUNS];
+    private int craftMask;
     private boolean online;
     private boolean conflict;
     private int scanCooldown;
@@ -161,6 +165,9 @@ public class ControllerBlockEntity extends BlockEntity {
         for (BlockPos p : buses) {
             if (level.getBlockEntity(p) instanceof IoBusBlockEntity b) b.link(worldPosition, now);
         }
+        for (BlockPos p : consoles) {
+            if (level.getBlockEntity(p) instanceof com.gitgaming.datacenter.san.SanConsoleBlockEntity s) s.link(worldPosition, now);
+        }
 
         // compute resources of the booted servers
         double c = 0, gpu = 0, io = 0;
@@ -198,6 +205,7 @@ public class ControllerBlockEntity extends BlockEntity {
         displays.clear();
         buses.clear();
         furnaces.clear();
+        consoles.clear();
         libraries.clear();
         arrays.clear();
         conflict = false;
@@ -224,6 +232,7 @@ public class ControllerBlockEntity extends BlockEntity {
                 else if (be instanceof IoBusBlockEntity) buses.add(next);
                 else if (be instanceof TapeLibraryBlockEntity) libraries.add(next);
                 else if (be instanceof StorageArrayBlockEntity) arrays.add(next);
+                else if (be instanceof com.gitgaming.datacenter.san.SanConsoleBlockEntity) consoles.add(next);
                 if (s.getBlock() instanceof MachineInterfaceBlock) {
                     for (Direction md : Direction.values()) {
                         BlockPos mp = next.relative(md);
@@ -342,12 +351,22 @@ public class ControllerBlockEntity extends BlockEntity {
         return cores > 0;
     }
 
-    /** @return how many items were (or would be) stored. Limited by this tick's CPU budget. */
-    public long insert(ItemStack stack, long amount, boolean simulate) {
+    /** The mask actually applied: everything when SAN mapping is disabled in the config. */
+    private static int effective(int mask) {
+        return Config.SAN_REQUIRE_MAPPING.get() ? mask : StorageProvider.ALL;
+    }
+
+    /** LUNs the autocrafting engine reads from and writes to. */
+    public int craftMask() {
+        return effective(craftMask);
+    }
+
+    /** @return how many items were (or would be) stored on the host's LUNs. Limited by this tick's CPU budget. */
+    public long insert(ItemStack stack, long amount, boolean simulate, int mask) {
         if (stack.getItem() instanceof DriveItem && DriveItem.contents(stack).types() > 0) return 0;
         amount = Math.min(amount, budget);
         if (amount <= 0) return 0;
-        long done = insertInternal(stack, amount, simulate);
+        long done = insertInternal(stack, amount, simulate, effective(mask));
         if (!simulate) {
             budget -= done;
             movedThisTick += done;
@@ -355,11 +374,11 @@ public class ControllerBlockEntity extends BlockEntity {
         return done;
     }
 
-    /** @return how many items were (or would be) removed. Limited by this tick's CPU budget. */
-    public long extract(ItemStack template, long amount, boolean simulate) {
+    /** @return how many items were (or would be) removed from the host's LUNs. Limited by this tick's CPU budget. */
+    public long extract(ItemStack template, long amount, boolean simulate, int mask) {
         amount = Math.min(amount, budget);
         if (amount <= 0) return 0;
-        long done = extractInternal(template, amount, simulate);
+        long done = extractInternal(template, amount, simulate, effective(mask));
         if (!simulate) {
             budget -= done;
             movedThisTick += done;
@@ -367,7 +386,12 @@ public class ControllerBlockEntity extends BlockEntity {
         return done;
     }
 
+    /** Autocrafting: uses the crafting LUNs. */
     private long insertInternal(ItemStack stack, long amount, boolean simulate) {
+        return insertInternal(stack, amount, simulate, craftMask());
+    }
+
+    private long insertInternal(ItemStack stack, long amount, boolean simulate, int mask) {
         if (!online || stack.isEmpty() || amount <= 0) return 0;
         boolean cached = !simulate && touchCache(stack);
         if (!canPay(operationCost(cached))) return 0;
@@ -376,7 +400,7 @@ public class ControllerBlockEntity extends BlockEntity {
         for (List<? extends StorageProvider> tier : tiers) {
             for (int pass = 0; pass < 2 && done < amount; pass++) {
                 for (StorageProvider p : tier) {
-                    done += p.insert(stack, amount - done, simulate, pass == 0, cached);
+                    done += p.insert(stack, amount - done, simulate, pass == 0, cached, mask);
                     if (done >= amount) break;
                 }
             }
@@ -386,34 +410,44 @@ public class ControllerBlockEntity extends BlockEntity {
     }
 
     private long extractInternal(ItemStack template, long amount, boolean simulate) {
+        return extractInternal(template, amount, simulate, craftMask());
+    }
+
+    private long extractInternal(ItemStack template, long amount, boolean simulate, int mask) {
         if (!online || template.isEmpty() || amount <= 0) return 0;
         boolean cached = !simulate && touchCache(template);
         if (!canPay(operationCost(cached))) return 0;
         long done = 0;
         for (StorageProvider p : providers()) {
-            done += p.extract(template, amount - done, simulate, cached);
+            done += p.extract(template, amount - done, simulate, cached, mask);
             if (done >= amount) break;
         }
         if (done > 0 && !simulate) pay(operationCost(cached));
         return done;
     }
 
-    public long count(ItemStack template) {
+    public long count(ItemStack template, int mask) {
         if (!online) return 0;
         long total = 0;
-        for (StorageProvider p : providers()) total += p.count(template);
+        for (StorageProvider p : providers()) total += p.count(template, effective(mask));
         return total;
     }
 
+    /** Autocrafting stock: what the crafting LUNs hold. */
     private Map<ItemKey, Long> merged() {
+        return merged(craftMask());
+    }
+
+    private Map<ItemKey, Long> merged(int mask) {
         Map<ItemKey, Long> merged = new LinkedHashMap<>();
         if (!online) return merged;
-        for (StorageProvider p : providers()) p.collect(merged);
+        for (StorageProvider p : providers()) p.collect(merged, mask);
         return merged;
     }
 
-    public List<StoredStack> snapshot() {
-        Map<ItemKey, Long> merged = merged();
+    /** Contents of the host's LUNs. */
+    public List<StoredStack> snapshot(int mask) {
+        Map<ItemKey, Long> merged = merged(effective(mask));
         List<StoredStack> list = new ArrayList<>(merged.size());
         merged.forEach((key, count) -> list.add(new StoredStack(key.stack(), count)));
         return list;
@@ -453,6 +487,98 @@ public class ControllerBlockEntity extends BlockEntity {
                 servers, (int) Math.round(cores), ramGb, (int) Math.round(cacheHitRate * 100),
                 (int) Math.round(cpuLoad * 100), jobs.size(), job == null ? 0 : job.progressPercent(),
                 (int) Math.round(maxTemp));
+    }
+
+    // ---------------------------------------------------------------- SAN
+
+    public String lunName(int lun) {
+        return lunNames[lun] == null ? "LUN " + lun : lunNames[lun];
+    }
+
+    /** Everything the SAN console shows. */
+    public com.gitgaming.datacenter.san.SanState sanState() {
+        List<com.gitgaming.datacenter.san.SanState.Device> devices = new ArrayList<>();
+        List<com.gitgaming.datacenter.san.SanState.Device> servers = new ArrayList<>();
+        for (ServerRackBlockEntity rack : rackEntities()) {
+            for (int s = 0; s < ServerRackBlockEntity.SLOTS; s++) {
+                if (!rack.hasServer(s) || !rack.isStorageServer(s)) continue;
+                long[] info = rack.serverCapacity(s);
+                servers.add(new com.gitgaming.datacenter.san.SanState.Device(com.gitgaming.datacenter.san.SanState.DEV_SERVER,
+                        rack.getBlockPos(), s, rack.lun(s), info[0], info[1], rack.chassis(s).label));
+            }
+        }
+        for (StorageArrayBlockEntity a : arrayEntities()) {
+            long[] info = a.capacityInfo();
+            devices.add(new com.gitgaming.datacenter.san.SanState.Device(com.gitgaming.datacenter.san.SanState.DEV_ARRAY,
+                    a.getBlockPos(), -1, a.lun(), info[0], info[1], a.raidLabel()));
+        }
+        for (TapeLibraryBlockEntity t : libraryEntities()) {
+            long[] info = t.capacityInfo();
+            devices.add(new com.gitgaming.datacenter.san.SanState.Device(com.gitgaming.datacenter.san.SanState.DEV_TAPE,
+                    t.getBlockPos(), -1, t.lun(), info[0], info[1], "LTO"));
+        }
+        devices.addAll(servers); // arrays and libraries first: a rack can list up to 8 servers
+        List<com.gitgaming.datacenter.san.SanState.Host> hosts = new ArrayList<>();
+        hosts.add(new com.gitgaming.datacenter.san.SanState.Host(com.gitgaming.datacenter.san.SanState.HOST_CRAFTING, worldPosition, craftMask));
+        if (level != null) {
+            for (BlockPos p : terminals) {
+                if (level.getBlockEntity(p) instanceof TerminalBlockEntity t) {
+                    hosts.add(new com.gitgaming.datacenter.san.SanState.Host(com.gitgaming.datacenter.san.SanState.HOST_TERMINAL, p, t.lunMask()));
+                }
+            }
+            for (BlockPos p : buses) {
+                if (level.getBlockEntity(p) instanceof IoBusBlockEntity b) {
+                    hosts.add(new com.gitgaming.datacenter.san.SanState.Host(b.isExport() ? com.gitgaming.datacenter.san.SanState.HOST_EXPORT
+                            : com.gitgaming.datacenter.san.SanState.HOST_IMPORT, p, b.lunMask()));
+                }
+            }
+        }
+        List<com.gitgaming.datacenter.san.SanState.Lun> luns = new ArrayList<>();
+        for (int i = 0; i < StorageProvider.LUNS; i++) {
+            long used = 0, cap = 0;
+            int devs = 0, hs = 0;
+            for (var d : devices) {
+                if (d.lun() == i) {
+                    used += d.used();
+                    cap += d.capacity();
+                    devs++;
+                }
+            }
+            for (var h : hosts) if ((h.mask() & (1 << i)) != 0) hs++;
+            luns.add(new com.gitgaming.datacenter.san.SanState.Lun(lunName(i), used, cap, devs, hs));
+        }
+        return new com.gitgaming.datacenter.san.SanState(luns, devices, hosts, Config.SAN_REQUIRE_MAPPING.get());
+    }
+
+    /** Assigns a storage device (rack server slot, array or tape library) to a LUN (-1 = unassigned). */
+    public void sanSetDeviceLun(BlockPos pos, int slot, int lun) {
+        if (level == null || lun < -1 || lun >= StorageProvider.LUNS) return;
+        BlockEntity be = level.getBlockEntity(pos);
+        if (be instanceof ServerRackBlockEntity r && racks.contains(pos) && slot >= 0 && slot < ServerRackBlockEntity.SLOTS) r.setLun(slot, lun);
+        else if (be instanceof StorageArrayBlockEntity a && arrays.contains(pos)) a.setLun(lun);
+        else if (be instanceof TapeLibraryBlockEntity t && libraries.contains(pos)) t.setLun(lun);
+    }
+
+    /** Toggles one LUN in a host's mask. */
+    public void sanToggleHost(int kind, BlockPos pos, int lun) {
+        if (level == null || lun < 0 || lun >= StorageProvider.LUNS) return;
+        int bit = 1 << lun;
+        if (kind == com.gitgaming.datacenter.san.SanState.HOST_CRAFTING && pos.equals(worldPosition)) {
+            craftMask ^= bit;
+            setChanged();
+        } else if (level.getBlockEntity(pos) instanceof TerminalBlockEntity t && terminals.contains(pos)) {
+            t.setLunMask(t.lunMask() ^ bit);
+        } else if (level.getBlockEntity(pos) instanceof IoBusBlockEntity b && buses.contains(pos)) {
+            b.setLunMask(b.lunMask() ^ bit);
+        }
+    }
+
+    public void sanRename(int lun, String name) {
+        if (lun < 0 || lun >= StorageProvider.LUNS) return;
+        String n = name == null ? "" : name.strip();
+        if (n.length() > 24) n = n.substring(0, 24);
+        lunNames[lun] = n.isEmpty() ? null : n;
+        setChanged();
     }
 
     // ---------------------------------------------------------------- autocrafting
@@ -711,12 +837,24 @@ public class ControllerBlockEntity extends BlockEntity {
         ListTag list = new ListTag();
         for (CraftJob j : jobs) list.add(j.save(registries));
         tag.put("jobs", list);
+        tag.putInt("craftMask", craftMask);
+        ListTag names = new ListTag();
+        for (int i = 0; i < StorageProvider.LUNS; i++) {
+            names.add(net.minecraft.nbt.StringTag.valueOf(lunNames[i] == null ? "" : lunNames[i]));
+        }
+        tag.put("lunNames", names);
     }
 
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         if (tag.contains("energy")) energy.deserializeNBT(registries, tag.get("energy"));
+        craftMask = tag.getInt("craftMask");
+        ListTag names = tag.getList("lunNames", Tag.TAG_STRING);
+        for (int i = 0; i < StorageProvider.LUNS; i++) {
+            String n = i < names.size() ? names.getString(i) : "";
+            lunNames[i] = n.isEmpty() ? null : n;
+        }
         jobs.clear();
         ListTag list = tag.getList("jobs", Tag.TAG_COMPOUND);
         for (int i = 0; i < list.size(); i++) jobs.add(CraftJob.load(list.getCompound(i), registries));

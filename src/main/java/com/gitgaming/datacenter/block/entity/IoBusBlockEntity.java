@@ -44,6 +44,17 @@ public class IoBusBlockEntity extends BlockEntity implements MenuProvider {
     @Nullable
     private BlockPos controllerPos;
     private long lastLinkTick = Long.MIN_VALUE / 2;
+    /** SAN volumes this host may use (bit i = LUN i). */
+    private int lunMask;
+
+    public int lunMask() {
+        return lunMask;
+    }
+
+    public void setLunMask(int mask) {
+        this.lunMask = mask;
+        setChanged();
+    }
 
     public IoBusBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.IO_BUS.get(), pos, state);
@@ -97,11 +108,11 @@ public class IoBusBlockEntity extends BlockEntity implements MenuProvider {
         for (int slot = 0; slot < target.getSlots() && budget > 0; slot++) {
             ItemStack peek = target.extractItem(slot, budget, true);
             if (peek.isEmpty() || (!all && !matches(peek))) continue;
-            int accept = (int) c.insert(peek, peek.getCount(), true);
+            int accept = (int) c.insert(peek, peek.getCount(), true, lunMask);
             if (accept <= 0) continue;
             ItemStack taken = target.extractItem(slot, accept, false);
             if (taken.isEmpty()) continue;
-            long stored = c.insert(taken, taken.getCount(), false);
+            long stored = c.insert(taken, taken.getCount(), false, lunMask);
             budget -= (int) stored;
             if (stored < taken.getCount()) giveBack(level, target, taken.copyWithCount((int) (taken.getCount() - stored)));
         }
@@ -111,18 +122,18 @@ public class IoBusBlockEntity extends BlockEntity implements MenuProvider {
         for (int i = 0; i < FILTER && budget > 0; i++) {
             ItemStack f = filter.getItem(i);
             if (f.isEmpty()) continue;
-            long stored = c.count(f);
+            long stored = c.count(f, lunMask);
             if (stored <= 0) continue;
             int want = (int) Math.min(Math.min(budget, stored), f.getMaxStackSize());
             ItemStack rest = ItemHandlerHelper.insertItemStacked(target, f.copyWithCount(want), true);
             int accept = want - rest.getCount();
             if (accept <= 0) continue;
-            long got = c.extract(f, accept, false);
+            long got = c.extract(f, accept, false, lunMask);
             if (got <= 0) continue;
             ItemStack left = ItemHandlerHelper.insertItemStacked(target, f.copyWithCount((int) got), false);
             budget -= (int) got - left.getCount();
             if (!left.isEmpty()) {
-                long back = c.insert(left, left.getCount(), false);
+                long back = c.insert(left, left.getCount(), false, lunMask);
                 if (back < left.getCount()) {
                     Containers.dropItemStack(level, worldPosition.getX() + 0.5, worldPosition.getY() + 0.5,
                             worldPosition.getZ() + 0.5, left.copyWithCount((int) (left.getCount() - back)));
@@ -144,12 +155,14 @@ public class IoBusBlockEntity extends BlockEntity implements MenuProvider {
         CompoundTag f = new CompoundTag();
         ContainerHelper.saveAllItems(f, filter.getItems(), registries);
         tag.put("filter", f);
+        tag.putInt("lunMask", lunMask);
     }
 
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         filter.clearContent();
+        lunMask = tag.getInt("lunMask");
         if (tag.contains("filter")) ContainerHelper.loadAllItems(tag.getCompound("filter"), filter.getItems(), registries);
     }
 

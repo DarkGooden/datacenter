@@ -92,6 +92,10 @@ public class TerminalMenu extends AbstractContainerMenu {
         return stillValid(access, player, ModBlocks.TERMINAL.get());
     }
 
+    private int mask() {
+        return terminal == null ? 0 : terminal.lunMask();
+    }
+
     @Nullable
     private ControllerBlockEntity controller() {
         return terminal == null ? null : terminal.getOnlineController();
@@ -118,10 +122,14 @@ public class TerminalMenu extends AbstractContainerMenu {
 
     private void sendContents(ServerPlayer sp, boolean force) {
         ControllerBlockEntity c = controller();
-        List<StoredStack> list = c == null ? List.of() : c.snapshot();
+        List<StoredStack> list = c == null ? List.of() : c.snapshot(mask());
         NetworkStats st = c == null ? NetworkStats.OFFLINE : c.stats();
         int hash = 31 * (31 * list.hashCode() + st.hashCode()) + Boolean.hashCode(busyServer);
         if (!force && everSent && hash == lastHash) return;
+        if (!everSent && c != null && mask() == 0 && com.gitgaming.datacenter.Config.SAN_REQUIRE_MAPPING.get()) {
+            PacketDistributor.sendToPlayer(sp, new TerminalMessagePayload(containerId,
+                    Component.translatable("message.datacenter.san.unmapped").withStyle(ChatFormatting.GOLD)));
+        }
         everSent = true;
         lastHash = hash;
         PacketDistributor.sendToPlayer(sp, new TerminalContentsPayload(containerId, list, st, busyServer));
@@ -150,7 +158,7 @@ public class TerminalMenu extends AbstractContainerMenu {
             case ACTION_INSERT_ALL, ACTION_INSERT_ONE -> {
                 if (carried.isEmpty()) return;
                 long want = action == ACTION_INSERT_ALL ? carried.getCount() : 1;
-                long n = c.insert(carried, want, false);
+                long n = c.insert(carried, want, false, mask());
                 if (n > 0) {
                     carried.shrink((int) n);
                     setCarried(carried.isEmpty() ? ItemStack.EMPTY : carried);
@@ -158,23 +166,23 @@ public class TerminalMenu extends AbstractContainerMenu {
             }
             case ACTION_TAKE_STACK, ACTION_TAKE_HALF -> {
                 if (template.isEmpty() || !carried.isEmpty()) return;
-                long stored = c.count(template);
+                long stored = c.count(template, mask());
                 if (stored <= 0) return;
                 int max = template.getMaxStackSize();
                 long want = action == ACTION_TAKE_STACK
                         ? Math.min(max, stored)
                         : Math.max(1, (Math.min(max, stored) + 1) / 2);
-                long got = c.extract(template, want, false);
+                long got = c.extract(template, want, false, mask());
                 if (got > 0) setCarried(template.copyWithCount((int) got));
             }
             case ACTION_TAKE_TO_INVENTORY -> {
                 if (template.isEmpty()) return;
-                long got = c.extract(template, template.getMaxStackSize(), false);
+                long got = c.extract(template, template.getMaxStackSize(), false, mask());
                 if (got <= 0) return;
                 ItemStack stack = template.copyWithCount((int) got);
                 sp.getInventory().add(stack);
                 if (!stack.isEmpty()) {
-                    long back = c.insert(stack, stack.getCount(), false);
+                    long back = c.insert(stack, stack.getCount(), false, mask());
                     stack.shrink((int) back);
                     if (!stack.isEmpty()) sp.drop(stack, false);
                 }
@@ -195,7 +203,7 @@ public class TerminalMenu extends AbstractContainerMenu {
         Slot slot = slots.get(index);
         if (!slot.hasItem()) return ItemStack.EMPTY;
         ItemStack stack = slot.getItem();
-        long n = c.insert(stack, stack.getCount(), false);
+        long n = c.insert(stack, stack.getCount(), false, mask());
         if (n > 0) {
             stack.shrink((int) n);
             slot.setChanged();

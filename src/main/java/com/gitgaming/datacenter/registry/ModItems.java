@@ -92,6 +92,7 @@ public final class ModItems {
         for (MachineType t : MachineType.values()) MACHINES.put(t, block(ModBlocks.MACHINES.get(t)));
     }
 
+    public static final DeferredItem<BlockItem> SAN_CONSOLE = block(ModBlocks.SAN_CONSOLE);
     public static final DeferredItem<BlockItem> GENERATOR = block(ModBlocks.GENERATOR);
     public static final DeferredItem<BlockItem> BATTERY = block(ModBlocks.BATTERY);
     public static final DeferredItem<BlockItem> POWER_CABLE = block(ModBlocks.POWER_CABLE);

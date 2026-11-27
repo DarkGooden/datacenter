@@ -82,6 +82,12 @@ Também em `[compute]`:
 
 O calor do array usa as opções de `[heat]` (`heatPerDrive`, `activityHeat`, `fanCooling`, temperaturas) e, em HARDCORE, `corruptionChance` é a probabilidade por segundo de cada disco membro morrer.
 
+## `[san]`
+
+| Opção | Padrão | Descrição |
+|---|---|---|
+| `requireMapping` | `true` | `true`: os dispositivos de armazenamento têm de estar num volume (LUN) e cada terminal, módulo e o autocrafting só usam os LUNs que lhes forem mapeados numa [Consola SAN](SAN.md). `false`: todos veem tudo, como antes. |
+
 ## `[power]`
 
 | Opção | Padrão | Descrição |

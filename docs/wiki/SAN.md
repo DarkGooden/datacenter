@@ -1,0 +1,65 @@
+# SAN: volumes e mapeamento
+
+Num datacenter real, um disco não aparece em todos os computadores. O armazenamento é organizado numa **SAN** (*Storage Area Network*): os discos formam **volumes** (LUNs), e cada servidor só vê os volumes que o administrador lhe **atribui**.
+
+No Datacenter acontece o mesmo:
+
+1. **Atribuir:** cada dispositivo de armazenamento pertence a um **LUN** (0 a 7) ou a nenhum.
+2. **Mapear:** cada **host** (terminal, módulo de importação/exportação, motor de autocrafting) tem a lista dos LUNs que pode usar.
+3. **Isolar:** um host só vê, guarda e tira itens dos seus LUNs.
+
+![Consola SAN](images/screenshots/gui_san.png)
+
+> ⚠️ Com `requireMapping = true` (o padrão), **um dispositivo novo não está em nenhum volume** e **um terminal novo não tem nenhum LUN**. Até os mapeares numa Consola SAN, o terminal fica vazio e mostra *"Nenhum volume SAN mapeado"*. Para jogar sem SAN, põe `requireMapping = false` na [configuração](Configuracao.md#san).
+
+## Dispositivos (armazenamento)
+
+| Dispositivo | Granularidade |
+|---|---|
+| **Servidor** com SO de Armazenamento ou Hipervisor | cada servidor do rack tem o seu LUN (todos os discos de dados desse servidor) |
+| **Storage Array** | o volume RAID inteiro |
+| **Biblioteca de Fitas** | todas as fitas |
+
+Os servidores com SO de Computação não aparecem na lista, porque não exportam discos (ver [Servidores e computação](Servidores-e-Computacao.md#sistemas-operativos)). Tirar um servidor do rack apaga a atribuição desse slot: o servidor que entrar a seguir tem de ser atribuído outra vez.
+
+## Hosts
+
+| Host | O que o mapeamento decide |
+|---|---|
+| **Terminal de Armazenamento** | o que o jogador vê e onde guarda |
+| **Módulo de Importação** | para onde vão os itens importados |
+| **Módulo de Exportação** | de onde saem os itens exportados |
+| **Motor de autocrafting** (o controlador) | onde procura ingredientes e guarda os resultados (também os das fornalhas) |
+
+Um host com vários LUNs vê-os todos juntos, como um volume só. Dentro desses LUNs, a rede continua a preferir o armazenamento quente (racks e arrays) e só depois usa as fitas.
+
+## Consola SAN
+
+Bloco de rede (liga-se como um terminal) com três separadores:
+
+- **Volumes:**
+  - Mostra os 8 LUNs com a cor, o nome, a ocupação, o número de dispositivos e o número de hosts.
+  - Clica no nome para o mudar (por exemplo *Produção*, *Arquivo*, *Backups*) e carrega em Enter para gravar.
+- **Armazenamento:**
+  - Lista todos os servidores de armazenamento, arrays e bibliotecas da rede, com a posição e a ocupação.
+  - O botão à direita escolhe o LUN: clique esquerdo para o seguinte, clique direito para o anterior.
+  - **—** quer dizer sem volume: o dispositivo fica invisível para todos.
+- **Hosts:**
+  - Lista os terminais, os módulos e o motor de autocrafting.
+  - Os 8 quadrados coloridos à direita ligam e desligam cada LUN para esse host.
+
+![Hosts](images/screenshots/gui_san_hosts.png)
+
+![Volumes](images/screenshots/gui_san_volumes.png)
+
+## Exemplos de organização
+
+| LUN | Nome | Dispositivos | Hosts |
+|---|---|---|---|
+| 0 | Produção | arrays RAID 10 de NVMe | terminais da base, autocrafting, importação das máquinas |
+| 1 | Arquivo | servidores 4U com HDD | terminal do armazém, exportação para as fornalhas |
+| 2 | Cofre de fitas | biblioteca de fitas | só o terminal do administrador |
+| 7 | Quarentena | um array à parte | nenhum (o que lá está fica intocável) |
+
+- **Isolar o autocrafting:** se o motor de autocrafting não tiver o LUN do "cofre", nunca gasta os teus diamantes guardados lá.
+- **Separar jogadores:** num servidor multijogador, cada equipa pode ter o seu terminal com o seu LUN.

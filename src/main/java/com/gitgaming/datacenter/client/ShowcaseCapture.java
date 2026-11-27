@@ -70,8 +70,12 @@ public final class ShowcaseCapture {
                         PacketDistributor.sendToServer(new OpenServerPayload(rack.containerId, Integer.parseInt(arg.substring(1))));
                     } else if (arg.equals("craft") && mc.screen instanceof TerminalScreen terminal) {
                         terminal.setCraftMode(true);
+                    } else if (arg.startsWith("tab") && mc.screen instanceof com.gitgaming.datacenter.client.screen.SanScreen san) {
+                        san.selectTab(Integer.parseInt(arg.substring(3)));
                     }
                 });
+                // park the cursor in a corner so no tooltip covers the screenshot
+                schedule(100, ShowcaseCapture::parkCursor);
                 schedule(110, () -> shoot(name));
                 schedule(120, () -> {
                     if (mc.player != null) mc.player.closeContainer();
@@ -107,6 +111,21 @@ public final class ShowcaseCapture {
             mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, bhr);
         } else {
             Datacenter.LOGGER.warn("Showcase: no block targeted");
+        }
+    }
+
+    /** Moves the GUI mouse position to the top-left corner (dev-only screenshot helper). */
+    private static void parkCursor() {
+        Minecraft mc = Minecraft.getInstance();
+        org.lwjgl.glfw.GLFW.glfwSetCursorPos(mc.getWindow().getWindow(), 2, 2);
+        try {
+            for (String f : new String[]{"xpos", "ypos"}) {
+                java.lang.reflect.Field field = net.minecraft.client.MouseHandler.class.getDeclaredField(f);
+                field.setAccessible(true);
+                field.setDouble(mc.mouseHandler, 2.0);
+            }
+        } catch (ReflectiveOperationException e) {
+            Datacenter.LOGGER.warn("Showcase: could not move the cursor", e);
         }
     }
 

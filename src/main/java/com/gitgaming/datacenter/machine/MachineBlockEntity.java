@@ -292,13 +292,33 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider {
     }
 
     private boolean outputsFit(ProcessingRecipe r) {
+        List<ItemStack> slots = input().items();
+        int[] assign = r.assign(slots);
+        int stamped = stampedQuality(r, assign == null ? -1 : inputQuality(slots, assign));
         List<ItemStack> sim = outputCopy();
         for (ProcessingRecipe.Output o : r.outputs()) {
             // binning produces only one of the outputs, so each one must fit on its own
             if (r.binning()) sim = outputCopy();
-            if (!place(sim, o.item().copy(), true)) return false;
+            if (!place(sim, stamp(o.item().copy(), stamped), true)) return false;
         }
         return true;
+    }
+
+    /** Highest chip quality among the stacks that feed the recipe, -1 if none has one. */
+    private static int inputQuality(List<ItemStack> slots, int[] assign) {
+        int quality = -1;
+        for (int slot : assign) quality = Math.max(quality, ChipItem.quality(slots.get(slot)));
+        return quality;
+    }
+
+    /** Quality written on the outputs: the multiblock's for lithography, the input's when carried, else -1. */
+    private int stampedQuality(ProcessingRecipe r, int inputQuality) {
+        return r.stampQuality() ? Math.max(0, structure.quality()) : r.carryQuality() ? inputQuality : -1;
+    }
+
+    private static ItemStack stamp(ItemStack out, int quality) {
+        if (quality >= 0 && out.getItem() instanceof ChipItem) out.set(ModComponents.CHIP_QUALITY.get(), quality);
+        return out;
     }
 
     private List<ItemStack> outputCopy() {
@@ -367,10 +387,10 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider {
                 if (o.chance() >= 1f || level.random.nextFloat() < o.chance()) produced.add(o.item().copy());
             }
         }
-        int stamped = r.stampQuality() ? Math.max(0, structure.quality()) : r.carryQuality() ? quality : -1;
+        int stamped = stampedQuality(r, quality);
         int first = type.firstOutput();
         for (ItemStack out : produced) {
-            if (stamped >= 0 && out.getItem() instanceof ChipItem) out.set(ModComponents.CHIP_QUALITY.get(), stamped);
+            stamp(out, stamped);
             for (int i = 0; i < type.outputs && !out.isEmpty(); i++) out = items.insertItem(first + i, out, false);
             if (!out.isEmpty()) {
                 Containers.dropItemStack(level, worldPosition.getX() + 0.5, worldPosition.getY() + 1, worldPosition.getZ() + 0.5, out);

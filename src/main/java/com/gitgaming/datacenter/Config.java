@@ -158,6 +158,13 @@ public final class Config {
             .comment("Extra FE/t while a storage array is rebuilding.")
             .defineInRange("arrayRebuildUsage", 20, 0, 1_000_000);
 
+    static { BUILDER.pop(); BUILDER.push("san"); }
+
+    public static final ModConfigSpec.BooleanValue SAN_REQUIRE_MAPPING = BUILDER
+            .comment("true: storage devices must be assigned to a SAN volume (LUN) and terminals, import/export modules and",
+                    "autocrafting only reach the LUNs mapped to them in a SAN console. false: everything sees everything.")
+            .define("requireMapping", true);
+
     static { BUILDER.pop(); BUILDER.push("power"); }
 
     public static final ModConfigSpec.IntValue GENERATOR_OUTPUT = BUILDER

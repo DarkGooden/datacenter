@@ -2,6 +2,8 @@
 
 A partir da versão 0.5 o Datacenter tem as suas próprias **cadeias de produção**. Os CPUs, as GPUs, a RAM e os discos deixam de nascer numa mesa de crafting: fazem-se como na vida real, a partir de minérios, ligas, silício e litografia.
 
+![Sala de máquinas](images/screenshots/shot_production.png)
+
 ![Produção](images/gallery_production.png)
 
 ## Modo de receitas: simples ou realista

@@ -18,6 +18,17 @@ public class TerminalBlockEntity extends BlockEntity implements MenuProvider {
     @Nullable
     private BlockPos controllerPos;
     private long lastLinkTick = Long.MIN_VALUE / 2;
+    /** SAN volumes this host may use (bit i = LUN i). */
+    private int lunMask;
+
+    public int lunMask() {
+        return lunMask;
+    }
+
+    public void setLunMask(int mask) {
+        this.lunMask = mask;
+        setChanged();
+    }
 
     public TerminalBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.TERMINAL.get(), pos, state);
@@ -34,6 +45,18 @@ public class TerminalBlockEntity extends BlockEntity implements MenuProvider {
         if (level == null || controllerPos == null || level.getGameTime() - lastLinkTick > LINK_TIMEOUT) return null;
         if (level.getBlockEntity(controllerPos) instanceof ControllerBlockEntity c && c.isOnline()) return c;
         return null;
+    }
+
+    @Override
+    protected void saveAdditional(net.minecraft.nbt.CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
+        tag.putInt("lunMask", lunMask);
+    }
+
+    @Override
+    protected void loadAdditional(net.minecraft.nbt.CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
+        lunMask = tag.getInt("lunMask");
     }
 
     @Override

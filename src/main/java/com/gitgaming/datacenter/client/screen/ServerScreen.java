@@ -144,7 +144,7 @@ public class ServerScreen extends AbstractContainerScreen<ServerMenu> {
             default -> GuiDraw.RED;
         };
         g.drawString(font, status, 8, 126, color, false);
-        Component spec = Component.translatable("gui.datacenter.server.spec", menu.getCores(), menu.getRam());
+        Component spec = Component.translatable("gui.datacenter.server.cores", menu.getCores());
         g.drawString(font, spec, imageWidth - 8 - font.width(spec), 126, GuiDraw.TEXT_DIM, false);
     }
 }

@@ -62,6 +62,11 @@ Ecrã de parede do "centro de operações": liga-se à rede como um terminal e m
 
 Ver [Importação, exportação e máquinas](Importacao-e-Exportacao.md).
 
+### Consola SAN
+<img src="images/items/san_console.png" width="96" align="right">
+
+Appliance de gestão da SAN: dá nome aos 8 volumes (LUNs), atribui cada servidor de armazenamento, array e biblioteca de fitas a um LUN e escolhe os LUNs que cada terminal, módulo e o autocrafting podem usar. Ver [SAN](SAN.md).
+
 ### Storage Array
 <img src="images/items/storage_array.png" width="96" align="right">
 

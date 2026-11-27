@@ -42,7 +42,7 @@
 - [x] Modo de receitas SIMPLE / REALISTIC
 - [x] Servidores bare-metal: chassis 1U/2U/4U, placas-mãe single/dual socket
 - [x] Sistema operativo: instalação a partir de media, papéis (computação, armazenamento, hipervisor)
-- [ ] SAN: volumes (LUNs) com nome, mapeamento obrigatório a terminais, módulos e autocrafting
+- [x] SAN: volumes (LUNs) com nome, mapeamento obrigatório a terminais, módulos e autocrafting
 
 ## 🔭 Mais tarde
 - [ ] Refrigeração a água: chiller, torre de arrefecimento, imersão

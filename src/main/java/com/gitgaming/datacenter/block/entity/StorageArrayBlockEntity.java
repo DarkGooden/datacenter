@@ -452,8 +452,8 @@ public class StorageArrayBlockEntity extends BlockEntity implements MenuProvider
     }
 
     @Override
-    public long insert(ItemStack template, long amount, boolean simulate, boolean existingOnly, boolean cached) {
-        if (!canWrite() || amount <= 0) return 0;
+    public long insert(ItemStack template, long amount, boolean simulate, boolean existingOnly, boolean cached, int mask) {
+        if (!StorageProvider.visible(lun, mask) || !canWrite() || amount <= 0) return 0;
         ItemKey key = new ItemKey(template);
         Long have = volume.get(key);
         if (existingOnly != (have != null)) return 0;
@@ -471,8 +471,8 @@ public class StorageArrayBlockEntity extends BlockEntity implements MenuProvider
     }
 
     @Override
-    public long extract(ItemStack template, long amount, boolean simulate, boolean cached) {
-        if (!canRead() || amount <= 0) return 0;
+    public long extract(ItemStack template, long amount, boolean simulate, boolean cached, int mask) {
+        if (!StorageProvider.visible(lun, mask) || !canRead() || amount <= 0) return 0;
         ItemKey key = new ItemKey(template);
         Long have = volume.get(key);
         if (have == null) return 0;
@@ -490,14 +490,14 @@ public class StorageArrayBlockEntity extends BlockEntity implements MenuProvider
     }
 
     @Override
-    public long count(ItemStack template) {
-        if (!canRead()) return 0;
+    public long count(ItemStack template, int mask) {
+        if (!StorageProvider.visible(lun, mask) || !canRead()) return 0;
         return volume.getOrDefault(new ItemKey(template), 0L);
     }
 
     @Override
-    public void collect(Map<ItemKey, Long> out) {
-        if (!canRead()) return;
+    public void collect(Map<ItemKey, Long> out, int mask) {
+        if (!StorageProvider.visible(lun, mask) || !canRead()) return;
         volume.forEach((k, v) -> out.merge(k, v, Long::sum));
     }
 
@@ -505,6 +505,22 @@ public class StorageArrayBlockEntity extends BlockEntity implements MenuProvider
     public long[] capacityInfo() {
         if (!canRead()) return new long[4];
         return new long[]{volumeTotal, totalCapacity(), volume.size(), totalTypes()};
+    }
+
+    /** SAN volume of this array, -1 when unassigned. */
+    private int lun = -1;
+
+    public String raidLabel() {
+        return raidLevel.label();
+    }
+
+    public int lun() {
+        return lun;
+    }
+
+    public void setLun(int lun) {
+        this.lun = lun;
+        setChanged();
     }
 
     public boolean isEmpty() {
@@ -582,6 +598,7 @@ public class StorageArrayBlockEntity extends BlockEntity implements MenuProvider
         super.saveAdditional(tag, registries);
         tag.put("bays", bays.serializeNBT(registries));
         tag.putString("level", raidLevel.name());
+        tag.putInt("lun", lun);
         if (arrayId != null) {
             tag.putUUID("arrayId", arrayId);
             tag.putInt("members", members);
@@ -605,6 +622,7 @@ public class StorageArrayBlockEntity extends BlockEntity implements MenuProvider
             saved.deserializeNBT(registries, tag.getCompound("bays"));
             for (int i = 0; i < BAYS; i++) bays.setStackInSlot(i, i < saved.getSlots() ? saved.getStackInSlot(i) : ItemStack.EMPTY);
         }
+        lun = tag.contains("lun") ? tag.getInt("lun") : -1;
         if (tag.contains("level")) {
             try {
                 raidLevel = RaidLevel.valueOf(tag.getString("level"));

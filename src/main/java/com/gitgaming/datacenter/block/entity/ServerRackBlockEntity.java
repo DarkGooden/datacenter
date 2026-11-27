@@ -85,6 +85,8 @@ public class ServerRackBlockEntity extends BlockEntity implements MenuProvider, 
     private final boolean[] mirrorSynced = new boolean[SLOTS];
     /** OS installation progress in ticks per server, -1 when not installing. */
     private final int[] install = new int[SLOTS];
+    /** SAN volume of each server's data drives, -1 when unassigned. */
+    private final int[] lun = new int[SLOTS];
     private double temperature = AMBIENT;
     private boolean critical;
     @Nullable
@@ -122,6 +124,7 @@ public class ServerRackBlockEntity extends BlockEntity implements MenuProvider, 
         super(ModBlockEntities.SERVER_RACK.get(), pos, state);
         Arrays.fill(lastActivity, -1000L);
         Arrays.fill(install, -1);
+        Arrays.fill(lun, -1);
         for (int i = 0; i < SLOTS; i++) {
             final int slot = i;
             parts[i] = createPartsHandler(this::setChanged, () -> ServerItem.chassis(servers.getStackInSlot(slot)));
@@ -267,6 +270,7 @@ public class ServerRackBlockEntity extends BlockEntity implements MenuProvider, 
         raid[slot] = false;
         mirrorSynced[slot] = false;
         install[slot] = -1;
+        lun[slot] = -1;
     }
 
     public ServerBayHandler getServers() {
@@ -514,19 +518,43 @@ public class ServerRackBlockEntity extends BlockEntity implements MenuProvider, 
         return r == OsRole.HYPERVISOR ? Config.HYPERVISOR_EFFICIENCY.get() : 1.0;
     }
 
+    public int lun(int slot) {
+        return lun[slot];
+    }
+
+    public void setLun(int slot, int value) {
+        lun[slot] = value;
+        setChanged();
+    }
+
+    /** Whether a server's data drives are exported (storage or hypervisor OS) - SAN devices of this rack. */
+    public boolean isStorageServer(int slot) {
+        return servesStorage(slot);
+    }
+
     private List<ItemStack> onlineDrives() {
+        return onlineDrives(StorageProvider.ALL);
+    }
+
+    private List<ItemStack> onlineDrives(int mask) {
         List<ItemStack> out = new ArrayList<>();
         for (int s = 0; s < SLOTS; s++) {
-            if (!servesStorage(s)) continue;
-            if (raid[s]) {
-                ItemStack p = primary(s);
-                if (!p.isEmpty()) out.add(p);
-                continue;
-            }
-            for (int b = 0; b < chassis(s).bays; b++) {
-                ItemStack d = parts[s].getStackInSlot(ServerParts.DRIVE0 + b);
-                if (d.getItem() instanceof DriveItem) out.add(d);
-            }
+            if (servesStorage(s) && StorageProvider.visible(lun[s], mask)) out.addAll(serverDrives(s));
+        }
+        return out;
+    }
+
+    /** Readable data drives of one server (the RAID 1 primary, or every drive in its bays). */
+    private List<ItemStack> serverDrives(int s) {
+        List<ItemStack> out = new ArrayList<>();
+        if (raid[s]) {
+            ItemStack p = primary(s);
+            if (!p.isEmpty()) out.add(p);
+            return out;
+        }
+        for (int b = 0; b < chassis(s).bays; b++) {
+            ItemStack d = parts[s].getStackInSlot(ServerParts.DRIVE0 + b);
+            if (d.getItem() instanceof DriveItem) out.add(d);
         }
         return out;
     }
@@ -762,9 +790,9 @@ public class ServerRackBlockEntity extends BlockEntity implements MenuProvider, 
         boolean visit(int server, ItemStack drive);
     }
 
-    private void forEachOnlineDrive(DriveVisitor v) {
+    private void forEachOnlineDrive(int mask, DriveVisitor v) {
         for (int s = 0; s < SLOTS; s++) {
-            if (!servesStorage(s)) continue;
+            if (!servesStorage(s) || !StorageProvider.visible(lun[s], mask)) continue;
             if (raid[s]) {
                 ItemStack p = primary(s);
                 if (!p.isEmpty() && v.visit(s, p)) return;
@@ -781,10 +809,10 @@ public class ServerRackBlockEntity extends BlockEntity implements MenuProvider, 
      * @param existingOnly first pass: only drives that already hold this item; second pass: only the others.
      * @param cached       the item type is in the network RAM cache: the write does not heat the rack.
      */
-    public long insert(ItemStack template, long amount, boolean simulate, boolean existingOnly, boolean cached) {
+    public long insert(ItemStack template, long amount, boolean simulate, boolean existingOnly, boolean cached, int mask) {
         if (!canWrite()) return 0;
         long[] done = {0};
-        forEachOnlineDrive((s, drive) -> {
+        forEachOnlineDrive(mask, (s, drive) -> {
             if (existingOnly != DriveItem.contains(drive, template)) return false;
             long n = DriveItem.insert(drive, template, amount - done[0], simulate);
             if (n > 0 && !simulate) {
@@ -798,10 +826,10 @@ public class ServerRackBlockEntity extends BlockEntity implements MenuProvider, 
         return done[0];
     }
 
-    public long extract(ItemStack template, long amount, boolean simulate, boolean cached) {
+    public long extract(ItemStack template, long amount, boolean simulate, boolean cached, int mask) {
         if (!canRead()) return 0;
         long[] done = {0};
-        forEachOnlineDrive((s, drive) -> {
+        forEachOnlineDrive(mask, (s, drive) -> {
             long n = DriveItem.extract(drive, template, amount - done[0], simulate);
             if (n > 0 && !simulate) {
                 markActivity(s, cached);
@@ -814,16 +842,16 @@ public class ServerRackBlockEntity extends BlockEntity implements MenuProvider, 
         return done[0];
     }
 
-    public long count(ItemStack template) {
+    public long count(ItemStack template, int mask) {
         if (!canRead()) return 0;
         long total = 0;
-        for (ItemStack d : onlineDrives()) total += DriveItem.count(d, template);
+        for (ItemStack d : onlineDrives(mask)) total += DriveItem.count(d, template);
         return total;
     }
 
-    public void collect(Map<ItemKey, Long> out) {
+    public void collect(Map<ItemKey, Long> out, int mask) {
         if (!canRead()) return;
-        for (ItemStack d : onlineDrives()) {
+        for (ItemStack d : onlineDrives(mask)) {
             for (StoredStack e : DriveItem.contents(d).entries()) {
                 out.merge(new ItemKey(e.template()), e.count(), Long::sum);
             }
@@ -832,9 +860,30 @@ public class ServerRackBlockEntity extends BlockEntity implements MenuProvider, 
 
     /** @return {used, capacity, types, maxTypes} of the readable drives. */
     public long[] capacityInfo() {
+        return capacityInfo(StorageProvider.ALL);
+    }
+
+    /** @return {used, capacity, types, maxTypes} of the readable drives of one server. */
+    public long[] serverCapacity(int slot) {
+        long[] r = new long[4];
+        if (!canRead() || !servesStorage(slot)) return r;
+        for (ItemStack drive : serverDrives(slot)) add(r, drive);
+        return r;
+    }
+
+    private static void add(long[] r, ItemStack drive) {
+        DriveItem d = (DriveItem) drive.getItem();
+        DriveContents c = DriveItem.contents(drive);
+        r[0] += c.totalItems();
+        r[1] += d.getTier().capacity();
+        r[2] += c.types();
+        r[3] += d.getTier().maxTypes();
+    }
+
+    private long[] capacityInfo(int mask) {
         long[] r = new long[4];
         if (!canRead()) return r;
-        for (ItemStack drive : onlineDrives()) {
+        for (ItemStack drive : onlineDrives(mask)) {
             DriveItem d = (DriveItem) drive.getItem();
             DriveContents c = DriveItem.contents(drive);
             r[0] += c.totalItems();
@@ -947,6 +996,7 @@ public class ServerRackBlockEntity extends BlockEntity implements MenuProvider, 
             p.putBoolean("raid", raid[i]);
             p.putBoolean("synced", mirrorSynced[i]);
             p.putInt("install", install[i]);
+            p.putInt("lun", lun[i]);
             list.add(p);
         }
         tag.put("parts", list);
@@ -980,6 +1030,7 @@ public class ServerRackBlockEntity extends BlockEntity implements MenuProvider, 
                 raid[i] = p.getBoolean("raid");
                 mirrorSynced[i] = p.getBoolean("synced");
                 install[i] = p.contains("install") ? p.getInt("install") : -1;
+                lun[i] = p.contains("lun") ? p.getInt("lun") : -1;
             }
         }
         if (tag.contains("temperature")) temperature = tag.getDouble("temperature");

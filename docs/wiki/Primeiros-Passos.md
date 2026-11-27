@@ -1,23 +1,28 @@
 # Primeiros passos
 
-Montar uma rede mínima demora 2 minutos. Vais precisar de:
+Para montar uma rede mínima vais precisar de:
 
 | Quantidade | Item |
 |---|---|
 | 1 | Network Controller |
 | 1 | Server Rack |
 | 1+ | Servidor 2U |
+| 1+ | Placa-Mãe Single-Socket |
 | 1+ | CPU de 8 núcleos |
 | 1+ | RAM 16 GB |
-| 1+ | Disco (HDD para começar) |
+| 2+ | Discos (um de arranque + um de dados; HDD para começar) |
+| 1 | Media de instalação: SO de Armazenamento ou Hipervisor |
 | 1 | Storage Terminal |
+| 1 | Consola SAN |
 | alguns | Fiber Optic Cable |
 | 1+ | Cooling Unit (recomendado) |
-| — | Uma fonte de FE (gerador de outro mod, ou a Creative UPS em criativo) |
+| — | Uma fonte de FE: o Gerador a Combustão do mod, um gerador de outro mod ou a Creative UPS em criativo |
+
+No modo de receitas **REALISTIC** (o padrão), os CPUs, a RAM e os discos saem das [cadeias de produção](Producao.md). Se só queres o armazenamento, usa `recipeMode = SIMPLE` e `requireMapping = false` na [configuração](Configuracao.md).
 
 ## 1. Energia → Controlador
 
-Coloca o **Network Controller** e encosta-lhe uma fonte de energia FE (qualquer mod: Mekanism, Thermal, Powah, etc.). O controlador **só recebe energia diretamente** — os cabos de fibra não transportam FE.
+Coloca o **Network Controller** e liga-lhe uma fonte de energia FE: um **Gerador a Combustão** com **Cabos de Energia de Cobre**, ou um gerador de qualquer mod (Mekanism, Thermal, Powah, etc.). Os cabos de fibra **não** transportam FE. Ver [Energia](Energia.md).
 
 Quando tiver energia suficiente, o controlador **acende**. Clica nele para ver o estado da rede.
 
@@ -29,13 +34,28 @@ Liga o controlador ao rack e ao terminal com **Fiber Optic Cable**. Racks, termi
 
 ## 3. Servidores no rack
 
-Coloca o **Server Rack** (ocupa 2 blocos de altura) e clica nele. Põe um **Servidor 2U** num dos 8 slots e clica no **⚙** por baixo dele. No ecrã do servidor coloca **1 CPU**, **1 RAM** e **1 disco**: o servidor **arranca** e o disco fica disponível na rede. Sem CPU e RAM nada funciona. Ver [Servidores e computação](Servidores-e-Computacao.md).
+Coloca o **Server Rack** (ocupa 2 blocos de altura) e clica nele. Põe um **Servidor 2U** num dos 8 slots e clica no **⚙** por baixo dele. No ecrã do servidor:
+
+1. Coloca a **placa-mãe**, **1 CPU** e **1 RAM**.
+2. Põe um **disco vazio** na ranhura de arranque (**OS**) e a **pen de instalação** ao lado. Carrega em **Instalar SO** e espera 20 s.
+3. Põe **discos de dados** nas baías de baixo.
+
+Quando o estado passar a **Ligado · SO de Armazenamento**, o servidor serve os discos à rede. Ver [Servidores e computação](Servidores-e-Computacao.md).
 
 Os discos guardam os itens **dentro do próprio item**; ao tirar um servidor ou partir o rack, tudo sai junto.
 
 Agachar + clicar (mão vazia) abre e fecha a **porta de vidro**.
 
-## 4. Usar o terminal
+## 4. Mapear o armazenamento (SAN)
+
+Coloca uma **Consola SAN** ligada à rede e abre-a:
+
+1. No separador **Armazenamento**, carrega no botão **—** do servidor para o pôr no **LUN 0**.
+2. No separador **Hosts**, liga o quadrado **0** do teu terminal e do *motor de autocrafting*.
+
+Sem este passo, o terminal fica vazio. Ver [SAN](SAN.md).
+
+## 5. Usar o terminal
 
 Clica no **Storage Terminal**:
 
@@ -51,7 +71,7 @@ Clica no **Storage Terminal**:
 
 A caixa de pesquisa filtra pelo nome; `@mod` filtra pelo mod (ex.: `@minecraft ferro`). O botão **#/A/@** muda a ordenação (quantidade, nome, mod). Em cima vês o espaço usado e tipos, e à direita os núcleos e a RAM da rede; em baixo à direita a energia. O botão **⚒** abre o [Autocrafting](Autocrafting.md).
 
-## 5. Arrefecer
+## 6. Arrefecer
 
 Cada disco aquece o rack. Põe **Cooling Units** encostadas aos racks (qualquer lado, qualquer metade — atrás dos racks é o mais realista). Ver [Calor e refrigeração](Calor-e-Refrigeracao.md).
 

@@ -124,8 +124,8 @@ public class TapeLibraryBlockEntity extends BlockEntity implements MenuProvider,
     // ---------------------------------------------------------------- StorageProvider
 
     @Override
-    public long insert(ItemStack template, long amount, boolean simulate, boolean existingOnly, boolean cached) {
-        if (!isOnline()) return 0;
+    public long insert(ItemStack template, long amount, boolean simulate, boolean existingOnly, boolean cached, int mask) {
+        if (!StorageProvider.visible(lun, mask) || !isOnline()) return 0;
         long want = budget(amount);
         long done = 0;
         for (int i = 0; i < SLOTS && done < want; i++) {
@@ -139,8 +139,8 @@ public class TapeLibraryBlockEntity extends BlockEntity implements MenuProvider,
     }
 
     @Override
-    public long extract(ItemStack template, long amount, boolean simulate, boolean cached) {
-        if (!isOnline()) return 0;
+    public long extract(ItemStack template, long amount, boolean simulate, boolean cached, int mask) {
+        if (!StorageProvider.visible(lun, mask) || !isOnline()) return 0;
         long want = budget(amount);
         long done = 0;
         for (int i = 0; i < SLOTS && done < want; i++) {
@@ -152,16 +152,16 @@ public class TapeLibraryBlockEntity extends BlockEntity implements MenuProvider,
     }
 
     @Override
-    public long count(ItemStack template) {
-        if (!isOnline()) return 0;
+    public long count(ItemStack template, int mask) {
+        if (!StorageProvider.visible(lun, mask) || !isOnline()) return 0;
         long total = 0;
         for (int i = 0; i < SLOTS; i++) total += DriveItem.count(tapes.getStackInSlot(i), template);
         return total;
     }
 
     @Override
-    public void collect(Map<ItemKey, Long> out) {
-        if (!isOnline()) return;
+    public void collect(Map<ItemKey, Long> out, int mask) {
+        if (!StorageProvider.visible(lun, mask) || !isOnline()) return;
         for (int i = 0; i < SLOTS; i++) {
             ItemStack tape = tapes.getStackInSlot(i);
             if (!(tape.getItem() instanceof DriveItem)) continue;
@@ -183,6 +183,18 @@ public class TapeLibraryBlockEntity extends BlockEntity implements MenuProvider,
             r[3] += d.getTier().maxTypes();
         }
         return r;
+    }
+
+    /** SAN volume of this library, -1 when unassigned. */
+    private int lun = -1;
+
+    public int lun() {
+        return lun;
+    }
+
+    public void setLun(int lun) {
+        this.lun = lun;
+        setChanged();
     }
 
     public int tapeCount() {
@@ -208,11 +220,13 @@ public class TapeLibraryBlockEntity extends BlockEntity implements MenuProvider,
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         tag.put("tapes", tapes.serializeNBT(registries));
+        tag.putInt("lun", lun);
     }
 
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
+        lun = tag.contains("lun") ? tag.getInt("lun") : -1;
         if (tag.contains("tapes")) {
             ItemStackHandler saved = new ItemStackHandler();
             saved.deserializeNBT(registries, tag.getCompound("tapes"));

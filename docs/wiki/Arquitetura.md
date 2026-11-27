@@ -17,6 +17,7 @@ storage/                   modelo de dados (sem dependências de blocos)
 item/DriveItem             operações insert/extract/count/corrupt sobre o componente
 machine/                   produção: MachineType, ProcessingRecipe (datacenter:processing), MachineBlockEntity,
                            Multiblock/Multiblocks (estruturas), ModeCondition (receitas SIMPLE/REALISTIC)
+san/                       Consola SAN: SanState (volumes, dispositivos, hosts), SanMenu; payloads SanState/SanAction
 power/                     gerador, banco de baterias, cabo de energia, PowerGrid (distribuição de FE)
 block/                     blocos (rack, cabo, controlador, terminal, ventoinha, fonte criativa)
 block/entity/              lógica: rack (calor, LEDs), controlador (rede), terminal
@@ -44,6 +45,10 @@ Fonte FE ──► Controller ──(BFS por NetworkNode a cada 20 ticks)──�
 - **Descoberta**: `ControllerBlockEntity.scan()` faz flood-fill por blocos que implementam `NetworkNode` (máx. 4096 nós). Encontrar outro controlador → `conflict`.
 - **Ligação**: racks e terminais guardam a posição do controlador e o tick da última ligação; sem ligação há mais de 5 ticks = offline.
 - **Inserção**: 2 passagens — primeiro discos que já têm o item, depois qualquer disco com espaço. Racks limitados (≥ throttle) são ignorados.
+
+## SAN
+
+`StorageProvider` recebe uma **máscara de LUNs** em todas as operações (`insert/extract/count/collect`). Cada dispositivo guarda o seu LUN (rack: um por slot de servidor; array e biblioteca: um por bloco). O controlador aplica a máscara do host que pede (`TerminalBlockEntity.lunMask`, `IoBusBlockEntity.lunMask`, `craftMask` do próprio controlador para o autocrafting); com `requireMapping = false` usa `StorageProvider.ALL`, que vê tudo, mesmo o que não tem LUN.
 
 ## Calor
 

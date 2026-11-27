@@ -45,6 +45,7 @@
     "datacenter:crystal_puller_controller",
     "datacenter:lithography_controller",
     "datacenter:combustion_generator",
-    "datacenter:battery_bank"
+    "datacenter:battery_bank",
+    "datacenter:san_console"
   ]
 }

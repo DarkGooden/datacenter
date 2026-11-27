@@ -128,5 +128,8 @@ public final class ModBlocks {
     public static final DeferredBlock<Block> EUV_LENS = BLOCKS.register("euv_lens",
             () -> new Block(casing().noOcclusion().lightLevel(s -> 10)));
 
+    public static final DeferredBlock<com.gitgaming.datacenter.san.SanConsoleBlock> SAN_CONSOLE = BLOCKS.register("san_console",
+            () -> new com.gitgaming.datacenter.san.SanConsoleBlock(machine().lightLevel(s -> 5)));
+
     private ModBlocks() {}
 }
