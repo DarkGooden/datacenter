@@ -1,6 +1,7 @@
 package com.gitgaming.datacenter.registry;
 
 import com.gitgaming.datacenter.Datacenter;
+import com.gitgaming.datacenter.storage.ArrayMember;
 import com.gitgaming.datacenter.storage.DriveContents;
 import com.gitgaming.datacenter.storage.ServerParts;
 import net.minecraft.core.component.DataComponentType;
@@ -22,6 +23,12 @@ public final class ModComponents {
             REGISTER.register("server_parts", () -> DataComponentType.<ServerParts>builder()
                     .persistent(ServerParts.CODEC)
                     .networkSynchronized(ServerParts.STREAM_CODEC)
+                    .build());
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<ArrayMember>> ARRAY_MEMBER =
+            REGISTER.register("array_member", () -> DataComponentType.<ArrayMember>builder()
+                    .persistent(ArrayMember.CODEC)
+                    .networkSynchronized(ArrayMember.STREAM_CODEC)
                     .build());
 
     private ModComponents() {}

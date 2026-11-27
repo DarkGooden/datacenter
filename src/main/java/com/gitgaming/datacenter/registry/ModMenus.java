@@ -4,6 +4,7 @@ import com.gitgaming.datacenter.Datacenter;
 import com.gitgaming.datacenter.menu.IoBusMenu;
 import com.gitgaming.datacenter.menu.RackMenu;
 import com.gitgaming.datacenter.menu.ServerMenu;
+import com.gitgaming.datacenter.menu.StorageArrayMenu;
 import com.gitgaming.datacenter.menu.TapeLibraryMenu;
 import com.gitgaming.datacenter.menu.TerminalMenu;
 import net.minecraft.core.registries.Registries;
@@ -29,6 +30,8 @@ public final class ModMenus {
 
     public static final DeferredHolder<MenuType<?>, MenuType<TapeLibraryMenu>> TAPE_LIBRARY =
             MENUS.register("tape_library", () -> IMenuTypeExtension.create(TapeLibraryMenu::new));
+    public static final DeferredHolder<MenuType<?>, MenuType<StorageArrayMenu>> STORAGE_ARRAY =
+            MENUS.register("storage_array", () -> IMenuTypeExtension.create(StorageArrayMenu::new));
 
     private ModMenus() {}
 }

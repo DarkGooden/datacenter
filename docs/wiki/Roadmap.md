@@ -31,7 +31,7 @@
 - [x] RAID 1 por servidor (espelho, reconstrução automática, proteção no hardcore)
 - [x] Tape Library (arquivo frio, cartuchos LTO)
 - [x] Ordenação no terminal (quantidade, nome, mod) e pesquisa por `@mod`
-- [ ] RAID 0/5/6/10 num storage array dedicado
+- [x] Storage Array: prateleira de 12 discos com RAID 0/1/5/6/10, hot spares e reconstrução
 - [ ] JEI/EMI: transferir receitas para o terminal
 
 ## 🔭 Mais tarde

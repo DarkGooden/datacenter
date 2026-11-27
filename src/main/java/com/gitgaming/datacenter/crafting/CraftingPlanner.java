@@ -88,30 +88,33 @@ public final class CraftingPlanner {
         items += runs * (ingredientCount + per);
     }
 
-    /** Prefers a recipe whose ingredients are all in storage right now. */
+    /**
+     * Prefers a recipe whose ingredients are all in storage right now, then one whose missing ingredients can at
+     * least be crafted (sticks from planks rather than from bamboo), then the first one.
+     */
     private RecipeHolder<?> pick(Item item) {
         List<RecipeHolder<?>> options = index.recipesFor(item).stream()
                 .filter(h -> !RecipeIndex.isCooking(h) || machines.contains(h.value().getType())).toList();
         if (options.isEmpty()) return null;
-        for (RecipeHolder<?> h : options) {
-            boolean all = true;
-            for (Ingredient ing : h.value().getIngredients()) {
-                if (ing.isEmpty()) continue;
-                boolean found = false;
-                for (ItemStack s : ing.getItems()) {
-                    if (avail.getOrDefault(s.getItem(), 0L) > 0) {
-                        found = true;
-                        break;
-                    }
-                }
-                if (!found) {
-                    all = false;
+        for (RecipeHolder<?> h : options) if (usable(h, false)) return h;
+        for (RecipeHolder<?> h : options) if (usable(h, true)) return h;
+        return options.get(0);
+    }
+
+    private boolean usable(RecipeHolder<?> h, boolean allowCrafting) {
+        for (Ingredient ing : h.value().getIngredients()) {
+            if (ing.isEmpty()) continue;
+            boolean found = false;
+            for (ItemStack s : ing.getItems()) {
+                Item i = s.getItem();
+                if (avail.getOrDefault(i, 0L) > 0 || (allowCrafting && index.isCraftable(i) && !inProgress.contains(i))) {
+                    found = true;
                     break;
                 }
             }
-            if (all) return h;
+            if (!found) return false;
         }
-        return options.get(0);
+        return true;
     }
 
     /** The stored option with most items, else a craftable option, else the first one. */

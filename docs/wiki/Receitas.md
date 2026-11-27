@@ -164,6 +164,13 @@ A RAM normal rodeada de 4 esmeraldas (em cruz).
 [corante preto] [ferro]    [corante preto]
 ```
 
+### Storage Array
+```
+[ferro] [HDD]        [ferro]
+[C]     [baú]        [C]
+[ferro] [redstone]   [ferro]
+```
+
 ### Biblioteca de Fitas
 ```
 [ferro] [painel vidro] [ferro]

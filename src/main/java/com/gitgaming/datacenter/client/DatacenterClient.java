@@ -7,6 +7,8 @@ import com.gitgaming.datacenter.client.screen.IoBusScreen;
 import com.gitgaming.datacenter.client.screen.RackScreen;
 import com.gitgaming.datacenter.client.screen.ServerScreen;
 import com.gitgaming.datacenter.client.screen.TapeLibraryScreen;
+import com.gitgaming.datacenter.client.screen.StorageArrayScreen;
+import com.gitgaming.datacenter.client.render.StorageArrayRenderer;
 import com.gitgaming.datacenter.client.screen.TerminalScreen;
 import com.gitgaming.datacenter.registry.ModBlockEntities;
 import com.gitgaming.datacenter.registry.ModMenus;
@@ -35,10 +37,12 @@ public class DatacenterClient {
         event.register(ModMenus.SERVER.get(), ServerScreen::new);
         event.register(ModMenus.IO_BUS.get(), IoBusScreen::new);
         event.register(ModMenus.TAPE_LIBRARY.get(), TapeLibraryScreen::new);
+        event.register(ModMenus.STORAGE_ARRAY.get(), StorageArrayScreen::new);
     }
 
     private static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerBlockEntityRenderer(ModBlockEntities.SERVER_RACK.get(), RackRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.NOC_DISPLAY.get(), NocDisplayRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.STORAGE_ARRAY.get(), StorageArrayRenderer::new);
     }
 }

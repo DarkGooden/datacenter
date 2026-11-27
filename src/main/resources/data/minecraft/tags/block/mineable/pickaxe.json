@@ -9,6 +9,7 @@
     "datacenter:import_bus",
     "datacenter:export_bus",
     "datacenter:machine_interface",
-    "datacenter:tape_library"
+    "datacenter:tape_library",
+    "datacenter:storage_array"
   ]
 }

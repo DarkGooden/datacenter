@@ -62,6 +62,17 @@ Ficheiro: `config/datacenter-common.toml`. Também editável no jogo em **Mods �
 | `tapeItemsPerTick` | 4 | Itens por tick que o robô de uma biblioteca de fitas lê ou escreve |
 | `tapeUsage` | 2 | FE/t por biblioteca de fitas |
 
+## `[array]`
+
+| Opção | Padrão | Descrição |
+|---|---|---|
+| `arrayItemsPerDrive` | 16 | Itens por tick que cada disco de um Storage Array move (multiplicado pela velocidade de leitura/escrita do nível RAID) |
+| `arrayRebuildSeconds` | 30 | Segundos para reconstruir um disco substituído |
+| `arrayIdleUsage` | 4 | FE/t de cada prateleira (os discos somam `driveUsage`) |
+| `arrayRebuildUsage` | 20 | FE/t extra durante uma reconstrução |
+
+O calor do array usa as opções de `[heat]` (`heatPerDrive`, `activityHeat`, `fanCooling`, temperaturas) e, em HARDCORE, `corruptionChance` é a probabilidade por segundo de cada disco membro morrer.
+
 > Os valores padrão só se aplicam a ficheiros novos: depois de atualizar o mod, apaga `config/datacenter-common.toml` se quiseres os valores novos.
 
 ## Predefinições sugeridas

@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "north": "datacenter:block/storage_array_front",
+    "south": "datacenter:block/storage_array_back",
+    "east": "datacenter:block/storage_array_side",
+    "west": "datacenter:block/storage_array_side",
+    "up": "datacenter:block/rack_top",
+    "down": "datacenter:block/rack_top",
+    "particle": "datacenter:block/storage_array_side"
+  }
+}

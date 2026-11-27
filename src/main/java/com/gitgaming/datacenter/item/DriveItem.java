@@ -69,6 +69,8 @@ public class DriveItem extends Item {
                 list.add(new StoredStack(template.copyWithCount(1), n));
             }
             drive.set(ModComponents.DRIVE_CONTENTS.get(), new DriveContents(list));
+            // used outside a storage array: it no longer belongs to one
+            drive.remove(ModComponents.ARRAY_MEMBER.get());
         }
         return n;
     }
@@ -107,6 +109,12 @@ public class DriveItem extends Item {
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         DriveContents c = contents(stack);
+        com.gitgaming.datacenter.storage.ArrayMember m = stack.get(ModComponents.ARRAY_MEMBER.get());
+        if (m != null) {
+            tooltip.add(Component.translatable("tooltip.datacenter.drive.member",
+                    com.gitgaming.datacenter.storage.RaidLevel.byId(m.level()).label(), m.role() + 1)
+                    .withStyle(ChatFormatting.GOLD));
+        }
         tooltip.add(Component.translatable("tooltip.datacenter.drive.usage",
                 fmt(c.totalItems()), fmt(tier.capacity())).withStyle(ChatFormatting.GRAY));
         tooltip.add(Component.translatable("tooltip.datacenter.drive.types",

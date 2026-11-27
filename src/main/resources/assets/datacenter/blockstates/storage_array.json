@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "datacenter:block/storage_array"
+    },
+    "facing=east": {
+      "model": "datacenter:block/storage_array",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "datacenter:block/storage_array",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "datacenter:block/storage_array",
+      "y": 270
+    }
+  }
+}

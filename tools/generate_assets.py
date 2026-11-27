@@ -782,6 +782,66 @@ def tex_lto():
 
 
 
+def tex_array_front(filled=False):
+    """Storage array shelf: 4x3 3.5" drive bays, ears and a status strip. In the world the bays are empty and
+    StorageArrayRenderer draws the sleds; the item texture (filled) shows them populated."""
+    img = Image.new("RGBA", (32, 32))
+    grain(img, (0, 0, 31, 31), R_BLACK, 2, 161)
+    d = ImageDraw.Draw(img)
+    d.rectangle([0, 0, 31, 31], outline=rgba(R_EDGE))
+    d.rectangle([1, 1, 30, 1], fill=rgba(R_PANEL))
+    for c in range(4):
+        for r in range(3):
+            x, y = 2 + c * 7, 3 + r * 9
+            d.rectangle([x, y, x + 5, y + 7], fill=rgba(R_HOLE))
+            d.line([x, y + 7, x + 5, y + 7], fill=rgba((26, 28, 32)))  # bay rail
+            if filled:
+                d.rectangle([x, y, x + 5, y + 7], fill=rgba((43, 47, 53)))
+                for vy in (y + 3, y + 5):
+                    d.line([x + 1, vy, x + 4, vy], fill=rgba((22, 24, 28)))
+                d.line([x + 1, y + 6, x + 4, y + 6], fill=rgba((106, 112, 120)))
+                d.line([x, y + 7, x + 5, y + 7], fill=rgba((47, 127, 232) if r == 0 else (124, 133, 145)))
+                img.putpixel((x + 1, y + 1), rgba((47, 140, 255)))
+                img.putpixel((x + 4, y + 1), rgba((64, 255, 96)))
+    d.rectangle([1, 29, 30, 30], fill=rgba(R_PANEL))
+    d.line([3, 29, 9, 29], fill=rgba((90, 96, 104)))  # model label
+    for x in range(12, 24, 2):
+        img.putpixel((x, 30), rgba(R_HOLE))
+    return img
+
+
+def tex_array_side():
+    img = Image.new("RGBA", (32, 32))
+    grain(img, (0, 0, 31, 31), R_PANEL, 2, 162)
+    d = ImageDraw.Draw(img)
+    d.rectangle([0, 0, 31, 31], outline=rgba(R_EDGE))
+    d.line([1, 15, 30, 15], fill=rgba(R_EDGE))  # rail
+    for y in range(4, 28, 3):
+        if y in (13, 16):
+            continue
+        for x in range(4, 28, 3):
+            img.putpixel((x, y), rgba(R_HOLE))
+    return img
+
+
+def tex_array_back():
+    """Rear: two hot-swap PSUs and two controller modules with SAS ports."""
+    img = Image.new("RGBA", (32, 32))
+    grain(img, (0, 0, 31, 31), R_BLACK, 2, 163)
+    d = ImageDraw.Draw(img)
+    d.rectangle([0, 0, 31, 31], outline=rgba(R_EDGE))
+    for i, x in enumerate((2, 17)):
+        d.rectangle([x, 3, x + 12, 13], fill=rgba(R_PANEL), outline=rgba(R_EDGE))  # controller
+        for px in range(x + 2, x + 10, 3):
+            d.rectangle([px, 6, px + 1, 7], fill=rgba(R_HOLE))
+        img.putpixel((x + 11, 5), rgba((64, 255, 96)))
+        d.rectangle([x, 17, x + 12, 28], fill=rgba(R_PANEL), outline=rgba(R_EDGE))  # PSU
+        for fy in range(19, 27, 2):
+            d.line([x + 2, fy, x + 8, fy], fill=rgba(R_HOLE))
+        img.putpixel((x + 11, 26), rgba((64, 255, 96)))
+    return img
+
+
 def tex_circuit():
     img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
@@ -830,6 +890,10 @@ def textures():
     save(tex_lto(), "item", "lto_tape")
     save(tex_tape_front(), "block", "tape_library_front")
     save(tex_tape_side(), "block", "tape_library_side")
+    save(tex_array_front(), "block", "storage_array_front")
+    save(tex_array_front(True), "block", "storage_array_front_full")
+    save(tex_array_side(), "block", "storage_array_side")
+    save(tex_array_back(), "block", "storage_array_back")
     save(tex_gpu((60, 220, 110)), "item", "gpu_basic")
     save(tex_gpu((220, 50, 60)), "item", "gpu_pro")
     save(tex_io_body(), "block", "io_bus_body")
@@ -1069,6 +1133,15 @@ def misc_models():
         "top": f"{MODID}:block/rack_top"}})
     blockstate("tape_library", horizontal_variants(f"{MODID}:block/tape_library"))
     item_model("tape_library", {"parent": f"{MODID}:block/tape_library"})
+    block_model("storage_array", {"parent": "minecraft:block/cube", "textures": {
+        "north": f"{MODID}:block/storage_array_front", "south": f"{MODID}:block/storage_array_back",
+        "east": f"{MODID}:block/storage_array_side", "west": f"{MODID}:block/storage_array_side",
+        "up": f"{MODID}:block/rack_top", "down": f"{MODID}:block/rack_top",
+        "particle": f"{MODID}:block/storage_array_side"}})
+    blockstate("storage_array", horizontal_variants(f"{MODID}:block/storage_array"))
+    block_model("storage_array_full", {"parent": f"{MODID}:block/storage_array", "textures": {
+        "north": f"{MODID}:block/storage_array_front_full"}})
+    item_model("storage_array", {"parent": f"{MODID}:block/storage_array_full"})
     item_model("machine_interface", {"parent": f"{MODID}:block/machine_interface"})
     item_model("noc_display", {"parent": f"{MODID}:block/noc_display"})
     for item in ["hdd_drive", "ssd_drive", "nvme_drive", "circuit_board", "server", "cpu_basic", "cpu_pro",
@@ -1097,7 +1170,7 @@ def tags():
         "values": [f"{MODID}:server_rack", f"{MODID}:controller", f"{MODID}:terminal",
                    f"{MODID}:cooling_fan", f"{MODID}:fiber_cable", f"{MODID}:noc_display",
                    f"{MODID}:import_bus", f"{MODID}:export_bus", f"{MODID}:machine_interface",
-                   f"{MODID}:tape_library"]})
+                   f"{MODID}:tape_library", f"{MODID}:storage_array"]})
 
 
 def shaped(name, pattern, key, count=1):
@@ -1152,6 +1225,9 @@ def recipes():
         "I": "minecraft:iron_ingot", "C": board, "R": "minecraft:redstone", "F": "minecraft:furnace"})
     shaped("lto_tape", ["BIB", "SRS", "BIB"], {
         "B": "minecraft:black_dye", "I": "minecraft:iron_ingot", "S": "minecraft:string", "R": "minecraft:redstone"})
+    shaped("storage_array", ["IHI", "CDC", "IRI"], {
+        "I": "minecraft:iron_ingot", "H": f"{MODID}:hdd_drive", "C": board, "D": "minecraft:chest",
+        "R": "minecraft:redstone"})
     shaped("tape_library", ["IGI", "CHC", "IRI"], {
         "I": "minecraft:iron_ingot", "G": "minecraft:glass_pane", "C": board, "H": "minecraft:chest",
         "R": "minecraft:redstone"})
@@ -1274,6 +1350,10 @@ PT.update({'item.datacenter.gpu_basic': 'GPU', 'item.datacenter.gpu_pro': 'GPU P
 
 EN.update({'block.datacenter.tape_library': 'Tape Library', 'item.datacenter.lto_tape': 'LTO Tape Cartridge', 'gui.datacenter.tape.busy': 'Robot moving tapes...', 'gui.datacenter.tape.idle': 'Online · idle', 'gui.datacenter.tape.rate': 'Robot: %s items/s (archive storage)', 'gui.datacenter.server.raid_hint': 'RAID 1: the second drive mirrors the first. A failed or removed drive loses nothing; a blank drive of the same tier is rebuilt automatically. Needs two drives of the same tier, the second empty.', 'message.datacenter.raid.needs': 'RAID 1 needs two drives of the same tier; the second must be empty', 'gui.datacenter.sort.0': 'Sort: amount', 'gui.datacenter.sort.1': 'Sort: name', 'gui.datacenter.sort.2': 'Sort: mod', 'datacenter.configuration.tape': 'Tape library', 'datacenter.configuration.tapeItemsPerTick': 'Items per tick (robot)', 'datacenter.configuration.tapeUsage': 'Tape library usage (FE/t)'})
 PT.update({'block.datacenter.tape_library': 'Biblioteca de Fitas', 'item.datacenter.lto_tape': 'Cartucho de Fita LTO', 'gui.datacenter.tape.busy': 'Robô a mover fitas...', 'gui.datacenter.tape.idle': 'Online · parada', 'gui.datacenter.tape.rate': 'Robô: %s itens/s (arquivo)', 'gui.datacenter.server.raid_hint': 'RAID 1: o segundo disco espelha o primeiro. Um disco avariado ou retirado não perde nada; um disco vazio do mesmo tipo é reconstruído sozinho. Precisa de dois discos do mesmo tipo, o segundo vazio.', 'message.datacenter.raid.needs': 'RAID 1 precisa de dois discos do mesmo tipo; o segundo tem de estar vazio', 'gui.datacenter.sort.0': 'Ordenar: quantidade', 'gui.datacenter.sort.1': 'Ordenar: nome', 'gui.datacenter.sort.2': 'Ordenar: mod', 'datacenter.configuration.tape': 'Biblioteca de fitas', 'datacenter.configuration.tapeItemsPerTick': 'Itens por tick (robô)', 'datacenter.configuration.tapeUsage': 'Consumo da biblioteca (FE/t)'})
+
+
+EN.update({'block.datacenter.storage_array': 'Storage Array', 'tooltip.datacenter.drive.member': '%s array member · disk %s', 'message.datacenter.array.not_empty': 'Empty the array before changing its RAID level', 'gui.datacenter.array.level_hint': 'Click to change (only while the array is empty)', 'gui.datacenter.array.bay_hint': 'Empty drive bay: insert a blank HDD/SSD/NVMe', 'gui.datacenter.array.members': '%s disks (%s data)', 'gui.datacenter.array.tolerance': 'Survives %s failure(s)', 'gui.datacenter.array.min': 'Needs %s+ drives', 'gui.datacenter.array.usage': '%s / %s items · %s/%s types', 'gui.datacenter.array.status.offline': 'Offline', 'gui.datacenter.array.status.no_array': 'No array: not enough drives', 'gui.datacenter.array.status.optimal': 'Optimal', 'gui.datacenter.array.status.degraded': 'DEGRADED: %s disk(s) missing', 'gui.datacenter.array.status.rebuilding': 'Rebuilding... %s%%', 'gui.datacenter.array.status.failed': 'FAILED: too many disks missing', 'gui.datacenter.array.status.critical': 'CRITICAL TEMPERATURE', 'gui.datacenter.array.bay.0': 'Empty', 'gui.datacenter.array.bay.1': 'Member · online', 'gui.datacenter.array.bay.2': 'Member · rebuilding', 'gui.datacenter.array.bay.3': 'Hot spare', 'gui.datacenter.array.bay.4': 'Not usable here (other array or too small)', 'gui.datacenter.array.desc.raid0': 'RAID 0 (stripe): all the space and the fastest writes, but one failed disk loses everything.', 'gui.datacenter.array.desc.raid1': 'RAID 1 (mirror): every disk holds a copy. Space of one disk; survives all but one failure.', 'gui.datacenter.array.desc.raid5': 'RAID 5 (parity): space of n-1 disks, survives 1 failure. Slower writes; slow reads while degraded.', 'gui.datacenter.array.desc.raid6': 'RAID 6 (double parity): space of n-2 disks, survives 2 failures. Slowest writes.', 'gui.datacenter.array.desc.raid10': 'RAID 10 (striped mirrors): half the space, fast, survives one failure per mirror pair.', 'datacenter.configuration.array': 'Storage array', 'datacenter.configuration.arrayItemsPerDrive': 'Items per tick per drive', 'datacenter.configuration.arrayRebuildSeconds': 'Rebuild time (s)', 'datacenter.configuration.arrayIdleUsage': 'Shelf usage (FE/t)', 'datacenter.configuration.arrayRebuildUsage': 'Rebuild usage (FE/t)'})
+PT.update({'block.datacenter.storage_array': 'Storage Array', 'tooltip.datacenter.drive.member': 'Membro de array %s · disco %s', 'message.datacenter.array.not_empty': 'Esvazia o array antes de mudar o nível de RAID', 'gui.datacenter.array.level_hint': 'Clica para mudar (só com o array vazio)', 'gui.datacenter.array.bay_hint': 'Baía vazia: põe um HDD/SSD/NVMe vazio', 'gui.datacenter.array.members': '%s discos (%s dados)', 'gui.datacenter.array.tolerance': 'Aguenta %s falha(s)', 'gui.datacenter.array.min': 'Precisa de %s+ discos', 'gui.datacenter.array.usage': '%s / %s itens · %s/%s tipos', 'gui.datacenter.array.status.offline': 'Offline', 'gui.datacenter.array.status.no_array': 'Sem array: discos insuficientes', 'gui.datacenter.array.status.optimal': 'Ótimo', 'gui.datacenter.array.status.degraded': 'DEGRADADO: faltam %s disco(s)', 'gui.datacenter.array.status.rebuilding': 'A reconstruir... %s%%', 'gui.datacenter.array.status.failed': 'FALHOU: faltam discos demais', 'gui.datacenter.array.status.critical': 'TEMPERATURA CRÍTICA', 'gui.datacenter.array.bay.0': 'Vazia', 'gui.datacenter.array.bay.1': 'Membro · online', 'gui.datacenter.array.bay.2': 'Membro · a reconstruir', 'gui.datacenter.array.bay.3': 'Hot spare (reserva)', 'gui.datacenter.array.bay.4': 'Não serve aqui (outro array ou pequeno demais)', 'gui.datacenter.array.desc.raid0': 'RAID 0 (stripe): todo o espaço e as escritas mais rápidas, mas um disco avariado perde tudo.', 'gui.datacenter.array.desc.raid1': 'RAID 1 (espelho): cada disco tem uma cópia. Espaço de um disco; aguenta todas as falhas menos uma.', 'gui.datacenter.array.desc.raid5': 'RAID 5 (paridade): espaço de n-1 discos, aguenta 1 falha. Escritas mais lentas; leituras lentas quando degradado.', 'gui.datacenter.array.desc.raid6': 'RAID 6 (paridade dupla): espaço de n-2 discos, aguenta 2 falhas. Escritas mais lentas de todas.', 'gui.datacenter.array.desc.raid10': 'RAID 10 (espelhos em stripe): metade do espaço, rápido, aguenta uma falha por par.', 'datacenter.configuration.array': 'Storage array', 'datacenter.configuration.arrayItemsPerDrive': 'Itens por tick por disco', 'datacenter.configuration.arrayRebuildSeconds': 'Tempo de reconstrução (s)', 'datacenter.configuration.arrayIdleUsage': 'Consumo da prateleira (FE/t)', 'datacenter.configuration.arrayRebuildUsage': 'Consumo a reconstruir (FE/t)'})
 
 
 def lang():

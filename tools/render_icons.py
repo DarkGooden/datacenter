@@ -241,6 +241,8 @@ def main():
         ("tape_library", "Tape Library", iso_block(tex("block", "rack_top"), tex("block", "tape_library_front"),
                                                    tex("block", "tape_library_side"))),
         ("lto_tape", "LTO Tape", flat_item("lto_tape")),
+        ("storage_array", "Storage Array", iso_block(tex("block", "rack_top"), tex("block", "storage_array_front_full"),
+                                                     tex("block", "storage_array_side"))),
         ("machine_interface", "Machine Interface", iso_block(tex("block", "cooler_top"), tex("block", "machine_interface_front"),
                                                              tex("block", "machine_interface_side"))),
     ]

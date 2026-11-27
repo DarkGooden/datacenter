@@ -55,7 +55,7 @@ A GPU vai no slot PCIe do servidor e acelera **só o autocrafting** (soma aos cr
 
 ## RAID 1 (espelho)
 
-No ecrã do servidor, **RAID 1** liga o espelho entre as duas baias:
+No ecrã do servidor, **RAID 1** liga o espelho entre as duas baias (para RAID 0/5/6/10 com até 12 discos, usa um [Storage Array](Storage-Array.md)):
 
 - precisa de **dois discos do mesmo tipo**, com o segundo **vazio** (o primeiro é copiado para ele);
 - a rede vê **um só disco** (a capacidade é a de um disco) e cada escrita vai para os dois;

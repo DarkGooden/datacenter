@@ -31,7 +31,7 @@ Até **8 tarefas** em fila; correm por ordem. Se um ingrediente desaparecer a me
 ## Como funciona (planeamento)
 
 - Para cada ingrediente com várias opções (ex.: *qualquer tábua*), escolhe a que tens em maior quantidade; se não tiveres nenhuma, escolhe uma que se possa fabricar.
-- Entre várias receitas para o mesmo item, prefere a que tem todos os ingredientes em stock.
+- Entre várias receitas para o mesmo item, prefere a que tem todos os ingredientes em stock; se nenhuma tiver, prefere uma cujos ingredientes em falta se possam fabricar (paus a partir de tábuas, não de bambu).
 - Recursão até 12 níveis; receitas que consomem o próprio resultado (tingir, reparar) são ignoradas.
 
 ## Comando de admin

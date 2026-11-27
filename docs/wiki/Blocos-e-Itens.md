@@ -62,6 +62,11 @@ Ecrã de parede do "centro de operações": liga-se à rede como um terminal e m
 
 Ver [Importação, exportação e máquinas](Importacao-e-Exportacao.md).
 
+### Storage Array
+<img src="images/items/storage_array.png" width="96" align="right">
+
+Prateleira de **12 discos** num só volume **RAID 0, 1, 5, 6 ou 10**, com hot spares, reconstrução automática e modo degradado. Os LEDs de cada disco mostram o estado (azul: ok, âmbar: a reconstruir, branco: reserva, vermelho: problema). Ao partir, guarda os discos e os dados no item. Ver [Storage Array](Storage-Array.md).
+
 ### Tape Library (Biblioteca de Fitas)
 <img src="images/items/tape_library.png" width="96" align="right">
 

@@ -73,6 +73,7 @@ public class ControllerBlockEntity extends BlockEntity {
     private final List<BlockPos> displays = new ArrayList<>();
     private final List<BlockPos> buses = new ArrayList<>();
     private final List<BlockPos> libraries = new ArrayList<>();
+    private final List<BlockPos> arrays = new ArrayList<>();
     private final List<BlockPos> furnaces = new ArrayList<>();
     private boolean online;
     private boolean conflict;
@@ -136,6 +137,8 @@ public class ControllerBlockEntity extends BlockEntity {
         for (ServerRackBlockEntity rack : rs) usage += Config.RACK_IDLE.get() + rack.serverPower();
         List<TapeLibraryBlockEntity> libs = libraryEntities();
         usage += (long) libs.size() * Config.TAPE_USAGE.get();
+        List<StorageArrayBlockEntity> arr = arrayEntities();
+        for (StorageArrayBlockEntity a : arr) usage += a.power();
         lastUsage = usage;
 
         boolean powered;
@@ -146,6 +149,7 @@ public class ControllerBlockEntity extends BlockEntity {
 
         for (ServerRackBlockEntity rack : rs) rack.link(worldPosition, now, powered);
         for (TapeLibraryBlockEntity lib : libs) lib.link(worldPosition, now, powered);
+        for (StorageArrayBlockEntity a : arr) a.link(worldPosition, now, powered);
         for (BlockPos p : terminals) {
             if (level.getBlockEntity(p) instanceof TerminalBlockEntity t) t.link(worldPosition, now);
         }
@@ -191,6 +195,7 @@ public class ControllerBlockEntity extends BlockEntity {
         buses.clear();
         furnaces.clear();
         libraries.clear();
+        arrays.clear();
         conflict = false;
         Set<BlockPos> visited = new HashSet<>();
         ArrayDeque<BlockPos> queue = new ArrayDeque<>();
@@ -214,6 +219,7 @@ public class ControllerBlockEntity extends BlockEntity {
                 else if (be instanceof NocDisplayBlockEntity) displays.add(next);
                 else if (be instanceof IoBusBlockEntity) buses.add(next);
                 else if (be instanceof TapeLibraryBlockEntity) libraries.add(next);
+                else if (be instanceof StorageArrayBlockEntity) arrays.add(next);
                 if (s.getBlock() instanceof MachineInterfaceBlock) {
                     for (Direction md : Direction.values()) {
                         BlockPos mp = next.relative(md);
@@ -234,9 +240,25 @@ public class ControllerBlockEntity extends BlockEntity {
         return list;
     }
 
-    /** Hot storage (racks) first, then cold storage (tape libraries). */
-    private List<StorageProvider> providers() {
+    private List<StorageArrayBlockEntity> arrayEntities() {
+        List<StorageArrayBlockEntity> list = new ArrayList<>(arrays.size());
+        if (level == null) return list;
+        for (BlockPos p : arrays) {
+            if (level.getBlockEntity(p) instanceof StorageArrayBlockEntity a) list.add(a);
+        }
+        return list;
+    }
+
+    /** Hot storage (racks and storage arrays). */
+    private List<StorageProvider> hotStorage() {
         List<StorageProvider> list = new ArrayList<>(rackEntities());
+        list.addAll(arrayEntities());
+        return list;
+    }
+
+    /** Hot storage (racks, arrays) first, then cold storage (tape libraries). */
+    private List<StorageProvider> providers() {
+        List<StorageProvider> list = hotStorage();
         list.addAll(libraryEntities());
         return list;
     }
@@ -346,7 +368,7 @@ public class ControllerBlockEntity extends BlockEntity {
         boolean cached = !simulate && touchCache(stack);
         if (!canPay(operationCost(cached))) return 0;
         long done = 0;
-        List<List<? extends StorageProvider>> tiers = List.of(rackEntities(), libraryEntities());
+        List<List<? extends StorageProvider>> tiers = List.of(hotStorage(), libraryEntities());
         for (List<? extends StorageProvider> tier : tiers) {
             for (int pass = 0; pass < 2 && done < amount; pass++) {
                 for (StorageProvider p : tier) {
@@ -398,6 +420,14 @@ public class ControllerBlockEntity extends BlockEntity {
         int types = 0, maxTypes = 0;
         double maxTemp = ServerRackBlockEntity.AMBIENT;
         List<ServerRackBlockEntity> rs = rackEntities();
+        for (StorageArrayBlockEntity a : arrayEntities()) {
+            long[] info = a.capacityInfo();
+            used += info[0];
+            capacity += info[1];
+            types += (int) info[2];
+            maxTypes += (int) info[3];
+            maxTemp = Math.max(maxTemp, a.getTemperature());
+        }
         for (TapeLibraryBlockEntity lib : libraryEntities()) {
             long[] info = lib.capacityInfo();
             used += info[0];

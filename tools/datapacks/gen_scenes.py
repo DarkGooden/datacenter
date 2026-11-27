@@ -17,6 +17,10 @@ CONTENTS = {
     "f": [("wheat", 3500), ("bread", 700), ("cooked_beef", 420), ("apple", 256)],
     "logs": [("oak_log", 16)],
     "clay": [("clay_ball", 64)],
+    "bones": [("bone", 64), ("string", 200)],
+    "arr6": [("iron_block", 1800), ("gold_block", 600), ("redstone_block", 2400), ("lapis_block", 900),
+             ("emerald_block", 120), ("diamond_block", 64)],
+    "arr5": [("cobblestone", 20000), ("dirt", 9000), ("gravel", 4100), ("andesite", 3000)],
 }
 DRIVE = {"H": "hdd_drive", "S": "ssd_drive", "N": "nvme_drive"}
 
@@ -37,6 +41,34 @@ def server(cpus=(), rams=(), drives=(), oc=False, gpu=None, raid=False):
     items += [item(2 + i, r) for i, r in enumerate(rams)]
     items += [item(6 + i, DRIVE[d[0]], d[1:] or None) for i, d in enumerate(drives)]
     return f'{{Size:9,Items:[{",".join(items)}],overclock:{"1b" if oc else "0b"},raid:{"1b" if raid else "0b"}}}'
+
+
+LEVELS = ["RAID0", "RAID1", "RAID5", "RAID6", "RAID10"]
+TIER_CAP = {"H": (8192, 32), "S": (32768, 63), "N": (131072, 63)}
+
+
+def storage_array(x, y, z, level, bays, uid, volume=None, rebuild=None, facing="north"):
+    """bays: up to 12 codes: 'H0' = HDD that is member role 0, 'H' = blank drive (hot spare), None = empty bay.
+    volume: contents key of the array's data (a pre-built array needs members, so give member codes)."""
+    items, roles, caps = [], [], []
+    for b, code in enumerate(bays):
+        if not code:
+            continue
+        it = f'{{Slot:{b},id:"datacenter:{DRIVE[code[0]]}",count:1'
+        if len(code) > 1:
+            role = int(code[1:])
+            roles.append(role)
+            caps.append(TIER_CAP[code[0]])
+            it += f',components:{{"datacenter:array_member":{{array:[I;{uid},1,2,3],role:{role},level:{LEVELS.index(level)}}}}}'
+        items.append(it + "}")
+    nbt = f'bays:{{Size:12,Items:[{",".join(items)}]}},level:"{level}"'
+    if volume:
+        n = len(rebuild) if rebuild else max(roles) + 1
+        rb = rebuild or [-1] * n
+        entries = ",".join(f'{{item:{{id:"minecraft:{i}"}},count:{c}L}}' for i, c in CONTENTS[volume])
+        nbt += (f',arrayId:[I;{uid},1,2,3],members:{n},memberCapacity:{min(c[0] for c in caps)}L,'
+                f'memberTypes:{min(c[1] for c in caps)},rebuild:[I;{",".join(map(str, rb))}],volume:[{entries}]')
+    return f"setblock {x} {y} {z} datacenter:storage_array[facing={facing}]{{{nbt}}}"
 
 
 def rack(x, y, z, servers, open_=False, facing="north"):
@@ -87,6 +119,9 @@ write("dctest/data/dctest/function/load.mcfunction", [
     # tape library with a cartridge of clay balls (archive), read back by a craft request
     'setblock 6 100 0 datacenter:tape_library{tapes:{Size:6,Items:[{Slot:0,id:"datacenter:lto_tape",count:1,'
     'components:{"datacenter:drive_contents":[{item:{id:"minecraft:clay_ball"},count:64L}]}}]}}',
+    storage_array(7, 100, 0, "RAID5", ["H0", "H1", "H2", None, "H"], 7, volume="bones", rebuild=[-1, -1, -1, -1]),
+    # RAID 0 array built from blank drives: must initialise itself
+    storage_array(8, 100, 0, "RAID0", ["S", "S", "S"], 8),
     "say DCTEST_PLACED",
     "schedule function dctest:craft 60t",
     "schedule function dctest:smelt 160t",
@@ -99,6 +134,7 @@ write("dctest/data/dctest/function/smelt.mcfunction", [
 ])
 write("dctest/data/dctest/function/craft.mcfunction", [
     "datacenter craft 1 100 0 minecraft:chest 1",
+    "datacenter craft 1 100 0 minecraft:bow 1",
     "say DCTEST_CRAFT_REQUESTED",
 ])
 write("dctest/data/dctest/function/check.mcfunction", [
@@ -118,6 +154,11 @@ write("dctest/data/dctest/function/check.mcfunction", [
     'execute if data block -1 100 2 Items[{id:"minecraft:cobblestone"}] run say DCTEST_EXPORT_OK',
     'execute if data block 3 100 0 parts[].Items[].components."datacenter:drive_contents"[{item:{id:"minecraft:iron_ingot"}}] run say DCTEST_SMELTED_IRON',
     'execute unless data block 3 100 0 parts[].Items[].components."datacenter:drive_contents"[{item:{id:"minecraft:iron_ingot"}}] run say DCTEST_NO_IRON',
+    'execute if data block 7 100 0 bays.Items[{Slot:4}].components."datacenter:array_member"{role:3} run say DCTEST_ARRAY_SPARE_TAKEN',
+    "execute if data block 7 100 0 {rebuild:[I;-1,-1,-1,-1]} run say DCTEST_ARRAY_REBUILT",
+    'execute if data block 7 100 0 volume[{item:{id:"minecraft:string"},count:197L}] run say DCTEST_ARRAY_READ',
+    "execute if data block 8 100 0 {members:3} run say DCTEST_ARRAY_INIT",
+    'execute if data block 8 100 0 bays.Items[{Slot:2}].components."datacenter:array_member"{role:2} run say DCTEST_ARRAY_STAMPED',
     "say DCTEST_DONE",
 ])
 
@@ -181,6 +222,9 @@ lines += [
     'setblock 16 200 4 datacenter:tape_library[facing=north]{tapes:{Size:6,Items:[{Slot:0,id:"datacenter:lto_tape",count:1,'
     'components:{"datacenter:drive_contents":[{item:{id:"minecraft:clay_ball"},count:20000L},{item:{id:"minecraft:bone"},count:9000L}]}},'
     '{Slot:1,id:"datacenter:lto_tape",count:1},{Slot:2,id:"datacenter:lto_tape",count:1}]}}',
+    storage_array(17, 200, 4, "RAID6", [f"S{i}" for i in range(12)], 61, volume="arr6"),
+    storage_array(17, 201, 4, "RAID5", [f"H{i}" for i in range(9)], 51, volume="arr5",
+                  rebuild=[-1] * 10),
     "fill 11 200 5 11 202 5 minecraft:gray_concrete",
     "setblock 11 201 4 datacenter:noc_display[facing=north]",
     "fill 7 202 4 8 202 4 datacenter:fiber_cable[east=true,west=true]",

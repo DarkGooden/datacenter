@@ -1,0 +1,6 @@
+{
+  "parent": "datacenter:block/storage_array",
+  "textures": {
+    "north": "datacenter:block/storage_array_front_full"
+  }
+}

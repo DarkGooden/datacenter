@@ -7,7 +7,9 @@ Fiabilidade.
 - **Biblioteca de Fitas** + **Cartucho LTO**: arquivo frio de 1M itens por fita, sem calor, robô lento (`[tape]` na config); a rede usa os racks primeiro
 - Autocrafting usa também **altos-fornos e defumadores** (preferidos por serem mais rápidos)
 - Terminal: **ordenação** (quantidade / nome / mod) e pesquisa **`@mod`**
-- Internamente: `StorageProvider` (racks e bibliotecas), `ServerParts` ganha o campo `raid`
+- **Storage Array**: prateleira de 12 discos num só volume **RAID 0 / 1 / 5 / 6 / 10**, com capacidade, tolerância a falhas, velocidade e calor por nível; modo degradado, **hot spares**, reconstrução automática (`[array]` na config); em HARDCORE os discos morrem e a falha a mais destrói o volume; partir o bloco guarda discos e dados
+- Autocrafting: entre receitas sem ingredientes em stock, prefere as que se podem fabricar (paus de tábuas em vez de bambu)
+- Internamente: `StorageProvider` (racks, arrays e bibliotecas), `ServerParts` ganha o campo `raid`
 
 ## 0.3.0 — por lançar
 Computação: o datacenter passa a ter servidores a sério.

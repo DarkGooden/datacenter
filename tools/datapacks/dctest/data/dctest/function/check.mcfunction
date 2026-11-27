@@ -14,4 +14,9 @@ execute if data block 6 100 0 tapes.Items[0].components."datacenter:drive_conten
 execute if data block -1 100 2 Items[{id:"minecraft:cobblestone"}] run say DCTEST_EXPORT_OK
 execute if data block 3 100 0 parts[].Items[].components."datacenter:drive_contents"[{item:{id:"minecraft:iron_ingot"}}] run say DCTEST_SMELTED_IRON
 execute unless data block 3 100 0 parts[].Items[].components."datacenter:drive_contents"[{item:{id:"minecraft:iron_ingot"}}] run say DCTEST_NO_IRON
+execute if data block 7 100 0 bays.Items[{Slot:4}].components."datacenter:array_member"{role:3} run say DCTEST_ARRAY_SPARE_TAKEN
+execute if data block 7 100 0 {rebuild:[I;-1,-1,-1,-1]} run say DCTEST_ARRAY_REBUILT
+execute if data block 7 100 0 volume[{item:{id:"minecraft:string"},count:197L}] run say DCTEST_ARRAY_READ
+execute if data block 8 100 0 {members:3} run say DCTEST_ARRAY_INIT
+execute if data block 8 100 0 bays.Items[{Slot:2}].components."datacenter:array_member"{role:2} run say DCTEST_ARRAY_STAMPED
 say DCTEST_DONE

@@ -40,6 +40,7 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> IMPORT_BUS = block(ModBlocks.IMPORT_BUS);
     public static final DeferredItem<BlockItem> EXPORT_BUS = block(ModBlocks.EXPORT_BUS);
     public static final DeferredItem<BlockItem> MACHINE_INTERFACE = block(ModBlocks.MACHINE_INTERFACE);
+    public static final DeferredItem<BlockItem> STORAGE_ARRAY = block(ModBlocks.STORAGE_ARRAY);
     public static final DeferredItem<BlockItem> TAPE_LIBRARY = block(ModBlocks.TAPE_LIBRARY);
     public static final DeferredItem<DriveItem> LTO_TAPE = ITEMS.register("lto_tape",
             () -> new DriveItem(DriveTier.TAPE, new Item.Properties()));

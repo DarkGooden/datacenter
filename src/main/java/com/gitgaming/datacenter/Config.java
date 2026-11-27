@@ -114,6 +114,21 @@ public final class Config {
             .comment("FE/t used by each tape library.")
             .defineInRange("tapeUsage", 2, 0, 1_000_000);
 
+    static { BUILDER.pop(); BUILDER.push("array"); }
+
+    public static final ModConfigSpec.IntValue ARRAY_ITEMS_PER_DRIVE = BUILDER
+            .comment("Items per tick each drive of a storage array can move (multiplied by the RAID level's read/write speed).")
+            .defineInRange("arrayItemsPerDrive", 16, 1, 1_000_000);
+    public static final ModConfigSpec.IntValue ARRAY_REBUILD_SECONDS = BUILDER
+            .comment("Seconds a storage array needs to rebuild a replaced drive.")
+            .defineInRange("arrayRebuildSeconds", 30, 1, 36_000);
+    public static final ModConfigSpec.IntValue ARRAY_IDLE = BUILDER
+            .comment("FE/t used by each storage array shelf (drives are extra, see driveUsage).")
+            .defineInRange("arrayIdleUsage", 4, 0, 1_000_000);
+    public static final ModConfigSpec.IntValue ARRAY_REBUILD_USAGE = BUILDER
+            .comment("Extra FE/t while a storage array is rebuilding.")
+            .defineInRange("arrayRebuildUsage", 20, 0, 1_000_000);
+
     static { BUILDER.pop(); }
 
     public static final ModConfigSpec SPEC = BUILDER.build();
