@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "datacenter:block/tower_fan",
+    "side": "datacenter:block/tower_casing"
+  }
+}

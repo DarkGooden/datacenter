@@ -60,9 +60,19 @@ public class ChillerBlockEntity extends BlockEntity implements MenuProvider {
     private double evaporation;
     private boolean running;
     private int cooled;
+    /** Last tick a formed, powered cooling tower in range served this chiller. */
+    private long lastTower = -1000;
 
     private final ContainerData data = PowerMenu.data(energy::getEnergyStored, energy::getMaxEnergyStored,
-            water::getFluidAmount, () -> TANK, () -> running ? cooled : 0, PowerMenu.KIND_CHILLER, () -> running ? 1 : 0);
+            water::getFluidAmount, () -> TANK, () -> running ? cooled : 0, PowerMenu.KIND_CHILLER, () -> (running ? 1 : 0) | (tower() ? 2 : 0));
+
+    public void towerLink(long now) {
+        lastTower = now;
+    }
+
+    private boolean tower() {
+        return level != null && level.getGameTime() - lastTower < 40;
+    }
 
     public ChillerBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.CHILLER.get(), pos, state);
@@ -93,15 +103,18 @@ public class ChillerBlockEntity extends BlockEntity implements MenuProvider {
             }
         }
         int usage = Config.CHILLER_USAGE.get();
-        running = !targets.isEmpty() && energy.getEnergyStored() >= usage && water.getFluidAmount() > 0;
+        boolean tower = tower();
+        running = !targets.isEmpty() && energy.getEnergyStored() >= usage && (tower || water.getFluidAmount() > 0);
         if (running) {
             energy.use(usage);
-            evaporation += Config.CHILLER_WATER.get();
-            if (evaporation >= 1) {
-                water.drain((int) evaporation, IFluidHandler.FluidAction.EXECUTE);
-                evaporation -= (int) evaporation;
+            if (!tower) { // with a cooling tower the make-up water comes from the tower's basin
+                evaporation += Config.CHILLER_WATER.get();
+                if (evaporation >= 1) {
+                    water.drain((int) evaporation, IFluidHandler.FluidAction.EXECUTE);
+                    evaporation -= (int) evaporation;
+                }
             }
-            double each = Config.CHILLER_COOLING.get() / targets.size();
+            double each = Config.CHILLER_COOLING.get() * (tower ? Config.TOWER_BOOST.get() : 1.0) / targets.size();
             cooled = 0;
             for (BlockPos p : targets) {
                 if (level.getBlockEntity(p) instanceof ServerRackBlockEntity r) {

@@ -47,6 +47,10 @@
     "datacenter:combustion_generator",
     "datacenter:battery_bank",
     "datacenter:san_console",
-    "datacenter:chiller"
+    "datacenter:chiller",
+    "datacenter:immersion_tank",
+    "datacenter:cooling_tower_controller",
+    "datacenter:tower_casing",
+    "datacenter:tower_fan"
   ]
 }

@@ -143,6 +143,18 @@ def production_test():
         # backup generator next to a full battery bank: must not burn its coal
         'setblock 44 100 3 datacenter:combustion_generator{backup:1b,fuel:{Size:1,Items:[{Slot:0,id:"minecraft:coal",count:16}]}}',
         "setblock 45 100 3 datacenter:battery_bank{energy:2000000}",
+        # immersion tank with coolant cools the hot array it touches
+        "setblock 50 100 14 datacenter:storage_array{temperature:90.0d}",
+        "setblock 51 100 14 datacenter:immersion_tank{coolant:8000,energy:10000}",
+        # cooling tower (3x5x3, controller facing north at 55,101,0) serves a chiller that has NO water of its own
+        "fill 54 100 0 56 104 2 datacenter:tower_casing",
+        "fill 55 102 1 55 103 1 minecraft:air",
+        "setblock 55 101 1 minecraft:water",
+        "setblock 55 104 1 datacenter:tower_fan",
+        "setblock 55 101 0 datacenter:cooling_tower_controller[facing=north]{energy:40000}",
+        "setblock 55 101 -1 datacenter:creative_power",
+        "setblock 60 100 0 datacenter:chiller{energy:50000}",
+        "setblock 61 100 0 datacenter:storage_array{temperature:90.0d}",
     ]
     return L
 
@@ -160,6 +172,11 @@ PRODUCTION_CHECKS = [
     "execute store result score #c dc run data get block 46 100 0 temperature 1",
     "execute if score #c dc matches ..29 run say DCTEST_CHILLER_OK",
     'execute if data block 44 100 3 fuel.Items[{Slot:0,count:16}] run say DCTEST_BACKUP_IDLE',
+    "execute store result score #i dc run data get block 50 100 14 temperature 1",
+    "execute if score #i dc matches ..29 run say DCTEST_IMMERSION_OK",
+    "execute store result score #w dc run data get block 61 100 0 temperature 1",
+    "execute if score #w dc matches ..29 run say DCTEST_TOWER_OK",
+    "execute if block 55 101 0 datacenter:cooling_tower_controller[active=true] run say DCTEST_TOWER_FORMED",
     'execute if data block 25 100 1 items.Items[{Slot:1,id:"datacenter:cpu_die",count:8,components:{"datacenter:chip_quality":85}}] run say DCTEST_QUALITY_STACKS',
 ]
 
@@ -183,7 +200,7 @@ test_rack = [
     server(**basic, drives=["Hclay"], os_="compute", chassis="server_4u"),
 ]
 write("dctest/data/dctest/function/load.mcfunction", [
-    "forceload add 0 0 56 8",
+    "forceload add 0 -8 72 24",
     "scoreboard objectives add dc dummy",
     "setblock 0 100 0 datacenter:creative_power",
     "setblock 1 100 0 datacenter:controller{craftMask:127}",

@@ -67,6 +67,11 @@ Ver [Importação, exportação e máquinas](Importacao-e-Exportacao.md).
 
 Arrefece todos os racks e storage arrays num raio de 8 blocos, com FE e água (uma fonte de água ao lado enche o tanque). Ver [Calor e refrigeração](Calor-e-Refrigeracao.md#chiller-arrefecido-a-água).
 
+### Tanque de imersão e torre de arrefecimento
+<img src="images/items/immersion_tank.png" width="96" align="right">
+
+O **Tanque de Refrigeração por Imersão** arrefece muito os racks e arrays em que encosta. A **Torre de Arrefecimento** é um multibloco 3×5×3 que duplica os chillers por perto e os dispensa de água. Ver [Calor e refrigeração](Calor-e-Refrigeracao.md).
+
 ### Consola SAN
 <img src="images/items/san_console.png" width="96" align="right">
 

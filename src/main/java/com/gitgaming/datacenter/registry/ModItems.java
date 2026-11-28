@@ -96,6 +96,10 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> GENERATOR = block(ModBlocks.GENERATOR);
     public static final DeferredItem<BlockItem> BATTERY = block(ModBlocks.BATTERY);
     public static final DeferredItem<BlockItem> CHILLER = block(ModBlocks.CHILLER);
+    public static final DeferredItem<BlockItem> IMMERSION_TANK = block(ModBlocks.IMMERSION_TANK);
+    public static final DeferredItem<BlockItem> COOLING_TOWER = block(ModBlocks.COOLING_TOWER);
+    public static final DeferredItem<BlockItem> TOWER_CASING = block(ModBlocks.TOWER_CASING);
+    public static final DeferredItem<BlockItem> TOWER_FAN = block(ModBlocks.TOWER_FAN);
     public static final DeferredItem<BlockItem> POWER_CABLE = block(ModBlocks.POWER_CABLE);
     public static final DeferredItem<BlockItem> MACHINE_CASING = block(ModBlocks.MACHINE_CASING);
     public static final DeferredItem<BlockItem> HEATPROOF_CASING = block(ModBlocks.HEATPROOF_CASING);

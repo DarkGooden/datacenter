@@ -88,3 +88,51 @@ Quando as unidades in-row já não chegam, usa um **Chiller Arrefecido a Água**
 | `chillerCooling` | 0.6 °/tick (partilhado) |
 | `chillerRange` | 8 blocos |
 | `chillerWater` | 0.25 mB/t |
+
+## Torre de arrefecimento (multibloco 3×5×3)
+
+Os chillers deitam o calor fora numa **torre de arrefecimento**:
+
+- **Alcance:** com **100 FE/t**, a torre serve todos os chillers num raio de **16 blocos**.
+- **Efeito nos chillers servidos:**
+  - arrefecem **o dobro** (`towerBoost`);
+  - **não gastam água do próprio tanque**, porque a água de compensação vem da bacia da torre.
+- **Ecrãs:** o do chiller mostra *"Torre de arrefecimento"*. O da torre mostra quantos chillers serve ou o primeiro bloco em falta.
+
+Legenda: `T` = Carcaça de Torre, `W` = **fonte de água** (a bacia), `F` = Ventilador de Torre, `C` = controlador, `.` = ar.
+
+```
+Camada 1   Camada 2   Camada 3   Camada 4   Camada 5
+T T T      T C T      T T T      T T T      T T T
+T T T      T W T      T . T      T . T      T F T
+T T T      T T T      T T T      T T T      T T T
+```
+
+## Refrigeração por imersão
+
+O **Tanque de Refrigeração por Imersão** encosta-se a um rack (qualquer metade) ou a um storage array. Os servidores ficam mergulhados em fluido dielétrico:
+
+- **Arrefecimento:** retira **0.25 °/tick a cada** rack ou array encostado, o equivalente a 5 unidades in-row.
+- **Energia:** só gasta a bomba, **10 FE/t**.
+- **Fluido:** o tanque leva 8000 mB e o fluido degrada-se devagar (0.05 mB/tick por rack).
+  - Repõe com frascos de **Fluido Dielétrico** (clique direito ou funil).
+  - O fluido faz-se no reator químico: 2 pó de carvão + bola de slime + 2 frascos.
+- **Ecrã:** mostra o fluido e quantos racks está a arrefecer.
+
+| Opção | Padrão |
+|---|---|
+| `immersionCooling` | 0.25 °/tick por rack/array |
+| `immersionUsage` | 10 FE/t |
+| `immersionWear` | 0.05 mB/tick por rack/array |
+| `towerUsage` | 100 FE/t |
+| `towerBoost` | ×2 |
+| `towerRange` | 16 blocos |
+
+## Comparação
+
+| Solução | Arrefecimento | Custo |
+|---|---|---|
+| Unidade in-row | 0.05 °/tick num rack encostado | nenhum |
+| Tanque de imersão | 0.25 °/tick em cada rack encostado | 10 FE/t + fluido |
+| Chiller | 0.6 °/tick repartidos num raio de 8 | 80 FE/t + água |
+| Chiller + torre | 1.2 °/tick repartidos, sem água | + 100 FE/t da torre |

@@ -50,6 +50,9 @@ public class Datacenter {
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, ModBlockEntities.BATTERY.get(), (be, side) -> be.storage());
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, ModBlockEntities.CHILLER.get(), (be, side) -> be.energy());
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, ModBlockEntities.CHILLER.get(), (be, side) -> be.water());
+        event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, ModBlockEntities.IMMERSION_TANK.get(), (be, side) -> be.energy());
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.IMMERSION_TANK.get(), (be, side) -> be.bottles());
+        event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, ModBlockEntities.COOLING_TOWER.get(), (be, side) -> be.energy());
     }
 
     public static ResourceLocation id(String path) {

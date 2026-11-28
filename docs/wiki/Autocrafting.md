@@ -1,5 +1,7 @@
 # Autocrafting
 
+> **Com o JEI:** com um Terminal de Armazenamento aberto, o botão **+** de uma receita de mesa de crafting, fornalha, alto-forno ou defumador pede à rede para **fabricar** esse item: 1 vez, ou um stack com **Shift**. O planeador escolhe a receita a partir do stock da rede, como no separador ⚒.
+
 A rede sabe fabricar **qualquer receita da mesa de crafting** (vanilla e de outros mods) e, com uma [Interface de Máquinas](Importacao-e-Exportacao.md) e fornalhas, **qualquer receita de fundição** usando os itens guardados, e fabrica **os intermédios em falta** sozinha (troncos → tábuas → paus → …). Não precisas de padrões.
 
 ![Separador de autocrafting](images/screenshots/gui_craft.png)

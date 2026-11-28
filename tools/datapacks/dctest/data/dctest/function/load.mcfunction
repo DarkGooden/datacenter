@@ -1,4 +1,4 @@
-forceload add 0 0 56 8
+forceload add 0 -8 72 24
 scoreboard objectives add dc dummy
 setblock 0 100 0 datacenter:creative_power
 setblock 1 100 0 datacenter:controller{craftMask:127}
@@ -47,6 +47,16 @@ setblock 43 100 0 datacenter:creative_power
 setblock 46 100 0 datacenter:storage_array{temperature:90.0d}
 setblock 44 100 3 datacenter:combustion_generator{backup:1b,fuel:{Size:1,Items:[{Slot:0,id:"minecraft:coal",count:16}]}}
 setblock 45 100 3 datacenter:battery_bank{energy:2000000}
+setblock 50 100 14 datacenter:storage_array{temperature:90.0d}
+setblock 51 100 14 datacenter:immersion_tank{coolant:8000,energy:10000}
+fill 54 100 0 56 104 2 datacenter:tower_casing
+fill 55 102 1 55 103 1 minecraft:air
+setblock 55 101 1 minecraft:water
+setblock 55 104 1 datacenter:tower_fan
+setblock 55 101 0 datacenter:cooling_tower_controller[facing=north]{energy:40000}
+setblock 55 101 -1 datacenter:creative_power
+setblock 60 100 0 datacenter:chiller{energy:50000}
+setblock 61 100 0 datacenter:storage_array{temperature:90.0d}
 say DCTEST_PLACED
 schedule function dctest:craft 60t
 schedule function dctest:smelt 160t

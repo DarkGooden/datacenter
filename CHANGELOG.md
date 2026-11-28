@@ -17,6 +17,9 @@ Produção à GregTech: o datacenter fabrica o seu próprio hardware.
 - **Gerador em modo backup** (arranca abaixo de 30 % de bateria, pára aos 90 %) e **autonomia** no ecrã do banco de baterias
 - **JEI**: categoria para cada máquina (entradas, máscara, saídas com probabilidades e bins DUV/EUV, FE e tempo), catalisadores e páginas de informação dos multiblocos, SAN, SO e chiller
 - **Catálogo em PDF** (`docs/Datacenter-Catalog.pdf`, gerado por `tools/make_catalog.py`)
+- **Refrigeração por imersão**: tanque de fluido dielétrico encostado a racks/arrays (0.25 °/tick a cada, 10 FE/t, fluido do reator químico)
+- **Torre de arrefecimento** (multibloco 3×5×3 com bacia de água e ventilador): chillers num raio de 16 blocos arrefecem ×2 e deixam de gastar água
+- **JEI → terminal**: o botão + pede o autocrafting da receita (Shift: um stack)
 - **`recipeMode`**: `REALISTIC` (padrão) ou `SIMPLE` (receitas antigas de mesa de crafting)
 - Novas secções de config `[power]` e `[machines]`; teste automático cobre máquinas, binning, multiblocos e litografia
 

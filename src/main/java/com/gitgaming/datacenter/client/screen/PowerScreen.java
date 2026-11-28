@@ -72,6 +72,8 @@ public class PowerScreen extends AbstractContainerScreen<PowerMenu> {
             }
             case PowerMenu.KIND_CHILLER -> GuiDraw.bar(g, leftPos + 8, topPos + 52, 160, 6,
                     menu.burnTotal() == 0 ? 0 : menu.burn() / (float) menu.burnTotal(), 0xFF2F6FFF);
+            case PowerMenu.KIND_IMMERSION -> GuiDraw.bar(g, leftPos + 8, topPos + 52, 160, 6,
+                    menu.burnTotal() == 0 ? 0 : menu.burn() / (float) menu.burnTotal(), 0xFFE0C23F);
             default -> {
             }
         }
@@ -100,11 +102,33 @@ public class PowerScreen extends AbstractContainerScreen<PowerMenu> {
                         : Component.translatable(in > 0 ? "gui.datacenter.power.charging" : "gui.datacenter.power.standby");
                 g.drawString(font, autonomy, 8, 62, out > in ? GuiDraw.ORANGE : GuiDraw.TEXT_DIM, false);
             }
+            case PowerMenu.KIND_IMMERSION -> {
+                g.drawString(font, Component.translatable("gui.datacenter.immersion.coolant", menu.burn(), menu.burnTotal()), 8, 42, GuiDraw.YELLOW, false);
+                boolean on = (menu.flags() & 1) != 0;
+                g.drawString(font, on ? Component.translatable("gui.datacenter.immersion.cooling", menu.out())
+                        : Component.translatable("gui.datacenter.immersion.idle"), 8, 62, on ? GuiDraw.GREEN : GuiDraw.ORANGE, false);
+            }
+            case PowerMenu.KIND_TOWER -> {
+                boolean formed = (menu.flags() & 2) != 0, on = (menu.flags() & 1) != 0;
+                if (!formed) {
+                    int code = menu.burnTotal();
+                    g.drawString(font, Component.translatable("gui.datacenter.machine.state.incomplete"), 8, 42, GuiDraw.ORANGE, false);
+                    var key = com.gitgaming.datacenter.power.CoolingTowerBlockEntity.structure().keys().get((char) menu.burn());
+                    if (key != null && code != 0) {
+                        g.drawString(font, Component.translatable("gui.datacenter.multiblock.missing", key.name(),
+                                ((code >> 4) & 15), ((code >> 8) & 15), (code & 15)), 8, 52, 0xFF5E6B78, false);
+                    }
+                } else {
+                    g.drawString(font, on ? Component.translatable("gui.datacenter.tower.serving", menu.out())
+                            : Component.translatable("gui.datacenter.machine.state.no_power", 100), 8, 42, on ? GuiDraw.GREEN : GuiDraw.RED, false);
+                }
+            }
             default -> {
                 g.drawString(font, Component.translatable("gui.datacenter.chiller.water", menu.burn(), menu.burnTotal()), 8, 42, 0xFF7FA8FF, false);
-                boolean on = menu.backupMode();
+                boolean on = (menu.flags() & 1) != 0, tower = (menu.flags() & 2) != 0;
                 g.drawString(font, on ? Component.translatable("gui.datacenter.chiller.cooling", menu.out())
                         : Component.translatable("gui.datacenter.chiller.idle"), 8, 62, on ? GuiDraw.GREEN : GuiDraw.ORANGE, false);
+                if (tower) { Component t = Component.translatable("gui.datacenter.chiller.tower"); g.drawString(font, t, imageWidth - 8 - font.width(t), 62, GuiDraw.ACCENT, false); }
             }
         }
     }

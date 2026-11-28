@@ -22,7 +22,7 @@ STORAGE_BLOCKS = ["tin", "silver", "aluminum", "bronze", "steel", "electrum"]
 CHIPS = ["cpu", "gpu", "dram", "nand"]
 INTERMEDIATES = ["metallurgical_silicon", "polysilicon", "silicon_boule", "silicon_wafer", "silicon_scrap",
                  "sulfuric_acid", "photoresist", "fiberglass_sheet", "copper_clad_board", "blank_photomask",
-                 "heatsink", "fan_module", "psu_module", "hdd_platter", "hdd_motor"]
+                 "heatsink", "fan_module", "psu_module", "hdd_platter", "hdd_motor", "dielectric_coolant"]
 PACKAGES = ["cpu_package", "gpu_package", "dram_chip", "dram_chip_ecc", "nand_chip", "controller_chip",
             "gpu_core_basic", "gpu_core_pro"]
 MACHINES = ["crusher", "alloy_furnace", "metal_press", "wiremill", "assembler", "chemical_reactor", "wafer_saw",
@@ -248,6 +248,8 @@ def item_texture(name):
         return t_bottle((230, 220, 70))
     if name == "photoresist":
         return t_bottle((200, 90, 40))
+    if name == "dielectric_coolant":
+        return t_bottle((150, 220, 200))
     if name == "fiberglass_sheet":
         img = t_plate((210, 205, 170))
         for x in range(3, 13, 2):
@@ -1424,6 +1426,165 @@ def t_chiller_front(on):
     return img
 
 
+def t_immersion_front(on):
+    img = Image.new("RGBA", (32, 32))
+    grain(img, (0, 0, 31, 31), (60, 64, 70), 2, 960)
+    d = ImageDraw.Draw(img)
+    d.rectangle([0, 0, 31, 31], outline=rgba((110, 114, 120)))
+    d.rectangle([3, 3, 28, 24], fill=rgba((150, 210, 190) if on else (110, 150, 140)), outline=rgba((200, 205, 212)))
+    for x in range(6, 27, 4):  # submerged server blades
+        d.rectangle([x, 8, x + 2, 23], fill=rgba((30, 32, 36)))
+        img.putpixel((x + 1, 10), rgba((64, 255, 96) if on else (40, 60, 44)))
+    if on:
+        for x, y in ((8, 6), (15, 5), (21, 7), (12, 6)):
+            img.putpixel((x, y), rgba((230, 255, 245)))
+    d.rectangle([4, 27, 27, 29], fill=rgba((30, 32, 36)))
+    d.rectangle([24, 27, 26, 28], fill=rgba((64, 255, 96) if on else (255, 170, 40)))
+    return img
+
+
+def t_immersion_top():
+    img = Image.new("RGBA", (32, 32))
+    grain(img, (0, 0, 31, 31), (60, 64, 70), 2, 961)
+    d = ImageDraw.Draw(img)
+    d.rectangle([2, 2, 29, 29], fill=rgba((150, 210, 190)), outline=rgba((200, 205, 212)))
+    for x in range(5, 28, 4):
+        d.line([(x, 4), (x, 27)], fill=rgba((40, 44, 50)))
+    return img
+
+
+def t_tower_casing():
+    img = Image.new("RGBA", (32, 32))
+    grain(img, (0, 0, 31, 31), (150, 150, 146), 4, 970)
+    d = ImageDraw.Draw(img)
+    for y in range(3, 30, 4):  # louvres
+        d.line([(2, y), (29, y)], fill=rgba((96, 98, 96)))
+        d.line([(2, y + 1), (29, y + 1)], fill=rgba((184, 184, 180)))
+    d.rectangle([0, 0, 31, 31], outline=rgba((110, 110, 106)))
+    return img
+
+
+def t_tower_fan():
+    img = Image.new("RGBA", (32, 32))
+    grain(img, (0, 0, 31, 31), (112, 118, 128), 3, 971)
+    d = ImageDraw.Draw(img)
+    d.ellipse([2, 2, 29, 29], fill=rgba((30, 32, 36)), outline=rgba((170, 175, 182)), width=2)
+    for a in range(0, 360, 45):
+        ang = math.radians(a)
+        d.line([(15.5, 15.5), (15.5 + 12 * math.cos(ang), 15.5 + 12 * math.sin(ang))], fill=rgba((150, 156, 164)), width=2)
+    d.ellipse([12, 12, 19, 19], fill=rgba((90, 94, 100)))
+    return img
+
+
+def t_tower_front(on):
+    img = t_tower_casing()
+    d = ImageDraw.Draw(img)
+    d.rectangle([6, 6, 25, 20], fill=rgba((12, 16, 22)), outline=rgba((90, 94, 100)))
+    if on:
+        for y in range(8, 19, 3):
+            d.line([(8, y), (8 + (y * 5) % 12 + 4, y)], fill=rgba((47, 212, 255)))
+    d.rectangle([22, 23, 24, 25], fill=rgba((64, 255, 96) if on else (255, 170, 40)))
+    return img
+
+
+def cooling3():
+    g.save(t_immersion_front(False), "block", "immersion_tank_front")
+    g.save(t_immersion_front(True), "block", "immersion_tank_front_on")
+    g.save(t_immersion_top(), "block", "immersion_tank_top")
+    g.save(t_tower_casing(), "block", "tower_casing")
+    g.save(t_tower_fan(), "block", "tower_fan")
+    g.save(t_tower_front(False), "block", "cooling_tower_front")
+    g.save(t_tower_front(True), "block", "cooling_tower_front_on")
+    for block, front, side, top in [("immersion_tank", "immersion_tank_front", "machine_side", "immersion_tank_top"),
+                                    ("cooling_tower_controller", "cooling_tower_front", "tower_casing", "tower_casing")]:
+        for suffix in ("", "_on"):
+            g.block_model(block + suffix, {"parent": "minecraft:block/orientable", "textures": {
+                "front": f"{MODID}:block/{front}{suffix}", "side": f"{MODID}:block/{side}", "top": f"{MODID}:block/{top}"}})
+        variants = {}
+        for facing, y in [("north", 0), ("east", 90), ("south", 180), ("west", 270)]:
+            for active in ("false", "true"):
+                v = {"model": f"{MODID}:block/{block}" + ("_on" if active == "true" else "")}
+                if y:
+                    v["y"] = y
+                variants[f"active={active},facing={facing}"] = v
+        g.blockstate(block, {"variants": variants})
+        g.item_model(block, {"parent": f"{MODID}:block/{block}"})
+    g.block_model("tower_casing", {"parent": "minecraft:block/cube_all", "textures": {"all": f"{MODID}:block/tower_casing"}})
+    g.block_model("tower_fan", {"parent": "minecraft:block/cube_column", "textures": {
+        "end": f"{MODID}:block/tower_fan", "side": f"{MODID}:block/tower_casing"}})
+    for b in ("tower_casing", "tower_fan"):
+        g.blockstate(b, {"variants": {"": {"model": f"{MODID}:block/{b}"}}})
+        g.item_model(b, {"parent": f"{MODID}:block/{b}"})
+    import json
+    for b in ("immersion_tank", "cooling_tower_controller", "tower_casing", "tower_fan"):
+        g.write_json(os.path.join(g.DATA, MODID, "loot_table", "blocks", b + ".json"), {
+            "type": "minecraft:block", "pools": [{"rolls": 1, "bonus_rolls": 0,
+                                                  "entries": [{"type": "minecraft:item", "name": dc(b)}],
+                                                  "conditions": [{"condition": "minecraft:survives_explosion"}]}]})
+    p = os.path.join(g.DATA, "minecraft", "tags", "block", "mineable", "pickaxe.json")
+    cur = json.load(open(p, encoding="utf-8"))["values"]
+    g.write_json(p, {"values": cur + [dc(b) for b in ("immersion_tank", "cooling_tower_controller", "tower_casing", "tower_fan")]})
+    # recipes (both modes: they use the production intermediates, which SIMPLE players can also make)
+    shaped("immersion_tank", ["GGG", "GHG", "SPS"], {"G": "minecraft:glass", "H": dc("heatsink"), "S": "#c:plates/steel",
+                                                     "P": dc("fan_module")})
+    shaped("tower_casing", ["SCS", "CBC", "SCS"], {"S": "#c:plates/steel", "C": "minecraft:gray_concrete",
+                                                   "B": "minecraft:iron_bars"}, count=8)
+    shaped("tower_fan", ["FFF", "FMF", "FFF"], {"F": dc("fan_module"), "M": dc("hdd_motor")})
+    shaped("cooling_tower_controller", ["TCT", "BMB", "TRT"], {"T": dc("tower_casing"), "C": dc("circuit_board"),
+                                                               "B": "minecraft:water_bucket", "M": dc("machine_casing"),
+                                                               "R": "minecraft:comparator"})
+    proc("dielectric_coolant", "chemical_reactor", [("#c:dusts/coal", 2), ("minecraft:slime_ball", 1), ("minecraft:glass_bottle", 2)],
+         [(dc("dielectric_coolant"), 2)], time=200, energy=30)
+    shaped("dielectric_coolant_simple", ["CSC", " B "], {"C": "minecraft:coal", "S": "minecraft:slime_ball",
+                                                         "B": "minecraft:glass_bottle"}, result=dc("dielectric_coolant"), mode="simple")
+    g.EN.update({
+        "block.datacenter.immersion_tank": "Immersion Cooling Tank",
+        "block.datacenter.cooling_tower_controller": "Cooling Tower Controller",
+        "block.datacenter.tower_casing": "Cooling Tower Casing",
+        "block.datacenter.tower_fan": "Cooling Tower Fan",
+        "item.datacenter.dielectric_coolant": "Dielectric Coolant",
+        "tooltip.datacenter.machine.cooling_tower": "Serves every chiller within 16 blocks: x2 cooling, no water from their tanks",
+        "gui.datacenter.multiblock.water": "Water source (basin)",
+        "gui.datacenter.immersion.coolant": "Coolant: %s / %s mB",
+        "gui.datacenter.immersion.cooling": "Cooling %s racks / arrays",
+        "gui.datacenter.immersion.idle": "Idle: needs FE, coolant and a touching rack",
+        "gui.datacenter.tower.serving": "Serving %s chiller(s)",
+        "gui.datacenter.chiller.tower": "Cooling tower",
+        "jei.datacenter.info.immersion": "Touching racks and storage arrays are submerged in dielectric coolant: each loses 0.25 °/tick (5 in-row units) for a 10 FE/t pump. The coolant degrades slowly; refill it with Dielectric Coolant bottles (right-click or hopper).",
+        "jei.datacenter.info.cooling_tower": "3x5x3 multiblock of cooling tower casings. Layer 2: controller in the middle of the front, water source block in the centre (the basin). Layers 3-4: hollow centre. Layer 5: a cooling tower fan in the centre of the roof. With 100 FE/t it serves every chiller within 16 blocks: they cool twice as hard and use no water of their own.",
+        "jei.datacenter.transfer.no_result": "This recipe has no result to craft",
+        "datacenter.configuration.immersionCooling": "Immersion cooling (°/tick each)",
+        "datacenter.configuration.immersionUsage": "Immersion pump (FE/t)",
+        "datacenter.configuration.immersionWear": "Coolant wear (mB/t)",
+        "datacenter.configuration.towerUsage": "Cooling tower fan (FE/t)",
+        "datacenter.configuration.towerBoost": "Cooling tower boost",
+        "datacenter.configuration.towerRange": "Cooling tower range",
+    })
+    g.PT.update({
+        "block.datacenter.immersion_tank": "Tanque de Refrigeração por Imersão",
+        "block.datacenter.cooling_tower_controller": "Controlador da Torre de Arrefecimento",
+        "block.datacenter.tower_casing": "Carcaça de Torre de Arrefecimento",
+        "block.datacenter.tower_fan": "Ventilador de Torre de Arrefecimento",
+        "item.datacenter.dielectric_coolant": "Fluido Dielétrico",
+        "tooltip.datacenter.machine.cooling_tower": "Serve todos os chillers num raio de 16 blocos: arrefecimento x2, sem gastar a água deles",
+        "gui.datacenter.multiblock.water": "Fonte de água (bacia)",
+        "gui.datacenter.immersion.coolant": "Fluido: %s / %s mB",
+        "gui.datacenter.immersion.cooling": "A arrefecer %s racks / arrays",
+        "gui.datacenter.immersion.idle": "Parado: precisa de FE, fluido e um rack encostado",
+        "gui.datacenter.tower.serving": "A servir %s chiller(s)",
+        "gui.datacenter.chiller.tower": "Torre de arrefecimento",
+        "jei.datacenter.info.immersion": "Os racks e storage arrays encostados ficam submersos em fluido dielétrico: cada um perde 0.25 °/tick (5 unidades in-row) por 10 FE/t de bomba. O fluido degrada-se devagar; repõe com frascos de Fluido Dielétrico (clique direito ou funil).",
+        "jei.datacenter.info.cooling_tower": "Multibloco 3x5x3 de carcaças de torre. Camada 2: controlador no meio da frente, fonte de água no centro (a bacia). Camadas 3-4: centro vazio. Camada 5: ventilador no centro do telhado. Com 100 FE/t serve todos os chillers num raio de 16 blocos: arrefecem o dobro e não gastam água própria.",
+        "jei.datacenter.transfer.no_result": "Esta receita não tem resultado para fabricar",
+        "datacenter.configuration.immersionCooling": "Arrefecimento por imersão (°/tick cada)",
+        "datacenter.configuration.immersionUsage": "Bomba de imersão (FE/t)",
+        "datacenter.configuration.immersionWear": "Desgaste do fluido (mB/t)",
+        "datacenter.configuration.towerUsage": "Ventilador da torre (FE/t)",
+        "datacenter.configuration.towerBoost": "Reforço da torre",
+        "datacenter.configuration.towerRange": "Alcance da torre",
+    })
+
+
 def chiller():
     g.save(t_chiller_front(False), "block", "chiller_front")
     g.save(t_chiller_front(True), "block", "chiller_front_on")
@@ -1537,6 +1698,7 @@ def run(module):
     baremetal()
     san()
     chiller()
+    cooling3()
     restrict_simple()
     lang()
     baremetal_lang()

@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GGG",
+    "GHG",
+    "SPS"
+  ],
+  "key": {
+    "G": {
+      "item": "minecraft:glass"
+    },
+    "H": {
+      "item": "datacenter:heatsink"
+    },
+    "S": {
+      "tag": "c:plates/steel"
+    },
+    "P": {
+      "item": "datacenter:fan_module"
+    }
+  },
+  "result": {
+    "id": "datacenter:immersion_tank",
+    "count": 1
+  }
+}

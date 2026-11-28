@@ -36,7 +36,7 @@ public final class ModMaterials {
     public static final List<String> INTERMEDIATES = List.of(
             "metallurgical_silicon", "polysilicon", "silicon_boule", "silicon_wafer", "silicon_scrap",
             "sulfuric_acid", "photoresist", "fiberglass_sheet", "copper_clad_board", "blank_photomask",
-            "heatsink", "fan_module", "psu_module", "hdd_platter", "hdd_motor");
+            "heatsink", "fan_module", "psu_module", "hdd_platter", "hdd_motor", "dielectric_coolant");
 
     public static final Map<String, DeferredItem<? extends Item>> ITEMS = new LinkedHashMap<>();
     public static final Map<String, DeferredBlock<Block>> BLOCKS = new LinkedHashMap<>();

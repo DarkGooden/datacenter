@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "TCT",
+    "BMB",
+    "TRT"
+  ],
+  "key": {
+    "T": {
+      "item": "datacenter:tower_casing"
+    },
+    "C": {
+      "item": "datacenter:circuit_board"
+    },
+    "B": {
+      "item": "minecraft:water_bucket"
+    },
+    "M": {
+      "item": "datacenter:machine_casing"
+    },
+    "R": {
+      "item": "minecraft:comparator"
+    }
+  },
+  "result": {
+    "id": "datacenter:cooling_tower_controller",
+    "count": 1
+  }
+}

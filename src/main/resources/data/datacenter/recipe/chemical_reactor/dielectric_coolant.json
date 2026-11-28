@@ -1,0 +1,34 @@
+{
+  "type": "datacenter:processing",
+  "machine": "chemical_reactor",
+  "time": 200,
+  "energy": 30,
+  "inputs": [
+    {
+      "ingredient": {
+        "tag": "c:dusts/coal"
+      },
+      "count": 2
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:slime_ball"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:glass_bottle"
+      },
+      "count": 2
+    }
+  ],
+  "outputs": [
+    {
+      "item": {
+        "id": "datacenter:dielectric_coolant",
+        "count": 2
+      }
+    }
+  ]
+}

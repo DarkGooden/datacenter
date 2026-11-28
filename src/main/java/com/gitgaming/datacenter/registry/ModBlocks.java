@@ -100,6 +100,16 @@ public final class ModBlocks {
             () -> new BatteryBlock(machine()));
     public static final DeferredBlock<com.gitgaming.datacenter.power.ChillerBlock> CHILLER = BLOCKS.register("chiller",
             () -> new com.gitgaming.datacenter.power.ChillerBlock(machine()));
+    public static final DeferredBlock<com.gitgaming.datacenter.power.ImmersionTankBlock> IMMERSION_TANK = BLOCKS.register("immersion_tank",
+            () -> new com.gitgaming.datacenter.power.ImmersionTankBlock(machine()));
+    public static final DeferredBlock<com.gitgaming.datacenter.power.CoolingTowerBlock> COOLING_TOWER = BLOCKS.register("cooling_tower_controller",
+            () -> new com.gitgaming.datacenter.power.CoolingTowerBlock(machine()));
+    public static final DeferredBlock<Block> TOWER_CASING = BLOCKS.register("tower_casing",
+            () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(3f, 8f).sound(SoundType.STONE)
+                    .requiresCorrectToolForDrops()));
+    public static final DeferredBlock<Block> TOWER_FAN = BLOCKS.register("tower_fan",
+            () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3f, 6f).sound(SoundType.METAL)
+                    .requiresCorrectToolForDrops().noOcclusion()));
     public static final DeferredBlock<PowerCableBlock> POWER_CABLE = BLOCKS.register("power_cable",
             () -> new PowerCableBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(0.4f)
                     .sound(SoundType.WOOL).noOcclusion()));

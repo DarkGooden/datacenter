@@ -21,7 +21,7 @@ import java.util.function.IntSupplier;
 /** GUI of a generator (one fuel slot, backup-mode switch), a battery bank or a chiller (no slots). */
 public class PowerMenu extends AbstractContainerMenu {
     public static final int FUEL_X = 80, FUEL_Y = 44, INV_Y = 84, HOTBAR_Y = 142, DATA = 10;
-    public static final int KIND_GENERATOR = 0, KIND_BATTERY = 1, KIND_CHILLER = 2, BUTTON_MODE = 0;
+    public static final int KIND_GENERATOR = 0, KIND_BATTERY = 1, KIND_CHILLER = 2, KIND_IMMERSION = 3, KIND_TOWER = 4, BUTTON_MODE = 0;
 
     private final ContainerData data;
     private final ContainerLevelAccess access;
@@ -100,6 +100,7 @@ public class PowerMenu extends AbstractContainerMenu {
     public int out() { return get(6) | get(7) << 16; }
     public int kind() { return get(8); }
     public boolean backupMode() { return get(9) != 0; }
+    public int flags() { return get(9); }
 
     @Override
     public boolean clickMenuButton(Player player, int id) {

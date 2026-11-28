@@ -31,6 +31,11 @@ execute if data block 34 101 0 items.Items[{Slot:0,count:8}] run say DCTEST_PULL
 execute store result score #c dc run data get block 46 100 0 temperature 1
 execute if score #c dc matches ..29 run say DCTEST_CHILLER_OK
 execute if data block 44 100 3 fuel.Items[{Slot:0,count:16}] run say DCTEST_BACKUP_IDLE
+execute store result score #i dc run data get block 50 100 14 temperature 1
+execute if score #i dc matches ..29 run say DCTEST_IMMERSION_OK
+execute store result score #w dc run data get block 61 100 0 temperature 1
+execute if score #w dc matches ..29 run say DCTEST_TOWER_OK
+execute if block 55 101 0 datacenter:cooling_tower_controller[active=true] run say DCTEST_TOWER_FORMED
 execute if data block 25 100 1 items.Items[{Slot:1,id:"datacenter:cpu_die",count:8,components:{"datacenter:chip_quality":85}}] run say DCTEST_QUALITY_STACKS
 execute if data block 9 100 0 volume[{item:{id:"minecraft:string"},count:200L}] run say DCTEST_LUN_ISOLATED
 execute if data block 3 100 0 parts[5].Items[{Slot:21,components:{"datacenter:installed_os":"storage"}}] run say DCTEST_OS_INSTALLED

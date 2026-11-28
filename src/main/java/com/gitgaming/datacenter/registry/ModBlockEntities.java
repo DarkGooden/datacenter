@@ -72,5 +72,12 @@ public final class ModBlockEntities {
             BLOCK_ENTITIES.register("chiller", () -> BlockEntityType.Builder
                     .of(com.gitgaming.datacenter.power.ChillerBlockEntity::new, ModBlocks.CHILLER.get()).build(null));
 
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.gitgaming.datacenter.power.ImmersionTankBlockEntity>> IMMERSION_TANK =
+            BLOCK_ENTITIES.register("immersion_tank", () -> BlockEntityType.Builder
+                    .of(com.gitgaming.datacenter.power.ImmersionTankBlockEntity::new, ModBlocks.IMMERSION_TANK.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.gitgaming.datacenter.power.CoolingTowerBlockEntity>> COOLING_TOWER =
+            BLOCK_ENTITIES.register("cooling_tower", () -> BlockEntityType.Builder
+                    .of(com.gitgaming.datacenter.power.CoolingTowerBlockEntity::new, ModBlocks.COOLING_TOWER.get()).build(null));
+
     private ModBlockEntities() {}
 }

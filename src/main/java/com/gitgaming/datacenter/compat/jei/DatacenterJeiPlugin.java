@@ -52,10 +52,25 @@ public class DatacenterJeiPlugin implements IModPlugin {
         }
         registration.addIngredientInfo(ModItems.SAN_CONSOLE.get(), Component.translatable("jei.datacenter.info.san"));
         registration.addIngredientInfo(ModItems.CHILLER.get(), Component.translatable("jei.datacenter.info.chiller"));
+        registration.addIngredientInfo(ModItems.IMMERSION_TANK.get(), Component.translatable("jei.datacenter.info.immersion"));
+        registration.addIngredientInfo(ModItems.COOLING_TOWER.get(), Component.translatable("jei.datacenter.info.cooling_tower"));
         for (var media : List.of(ModItems.OS_COMPUTE, ModItems.OS_STORAGE, ModItems.OS_HYPERVISOR)) {
             registration.addIngredientInfo(media.get(), Component.translatable("jei.datacenter.info.os"));
         }
         registration.addIngredientInfo(ModItems.SERVER.get(), Component.translatable("jei.datacenter.info.server"));
+    }
+
+    @Override
+    public void registerRecipeTransferHandlers(mezz.jei.api.registration.IRecipeTransferRegistration registration) {
+        var helper = registration.getTransferHelper();
+        registration.addRecipeTransferHandler(new TerminalCraftTransfer<>(mezz.jei.api.constants.RecipeTypes.CRAFTING, helper),
+                mezz.jei.api.constants.RecipeTypes.CRAFTING);
+        registration.addRecipeTransferHandler(new TerminalCraftTransfer<>(mezz.jei.api.constants.RecipeTypes.SMELTING, helper),
+                mezz.jei.api.constants.RecipeTypes.SMELTING);
+        registration.addRecipeTransferHandler(new TerminalCraftTransfer<>(mezz.jei.api.constants.RecipeTypes.BLASTING, helper),
+                mezz.jei.api.constants.RecipeTypes.BLASTING);
+        registration.addRecipeTransferHandler(new TerminalCraftTransfer<>(mezz.jei.api.constants.RecipeTypes.SMOKING, helper),
+                mezz.jei.api.constants.RecipeTypes.SMOKING);
     }
 
     @Override

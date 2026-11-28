@@ -281,6 +281,11 @@ def production_entries():
     top, side = tex("block", "machine_top"), tex("block", "machine_side")
     out = []
     out.append(("chiller", iso_block(tex("block", "cooler_top"), tex("block", "chiller_front_on"), tex("block", "cooler_side"))))
+    out.append(("immersion_tank", iso_block(tex("block", "immersion_tank_top"), tex("block", "immersion_tank_front_on"),
+                                            tex("block", "machine_side"))))
+    out.append(("cooling_tower_controller", iso_block(tex("block", "tower_casing"), tex("block", "cooling_tower_front_on"),
+                                                      tex("block", "tower_casing"))))
+    out.append(("tower_fan", iso_block(tex("block", "tower_fan"), tex("block", "tower_casing"), tex("block", "tower_casing"))))
     for kind in gp.MACHINES + gp.MULTIBLOCKS + ["generator", "battery"]:
         block = {"generator": "combustion_generator", "battery": "battery_bank"}.get(kind, kind)
         if kind in gp.MULTIBLOCKS:

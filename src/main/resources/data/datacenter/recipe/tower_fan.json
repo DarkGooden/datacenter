@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "FFF",
+    "FMF",
+    "FFF"
+  ],
+  "key": {
+    "F": {
+      "item": "datacenter:fan_module"
+    },
+    "M": {
+      "item": "datacenter:hdd_motor"
+    }
+  },
+  "result": {
+    "id": "datacenter:tower_fan",
+    "count": 1
+  }
+}

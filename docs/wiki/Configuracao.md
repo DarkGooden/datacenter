@@ -100,6 +100,12 @@ O calor do array usa as opções de `[heat]` (`heatPerDrive`, `activityHeat`, `f
 | `chillerCooling` | 0.6 | Graus por tick que um chiller retira, repartidos pelos racks e arrays no alcance |
 | `chillerRange` | 8 | Raio horizontal do chiller (2 blocos na vertical) |
 | `chillerWater` | 0.25 | mB de água evaporados por tick |
+| `immersionCooling` | 0.25 | Graus por tick que um tanque de imersão retira a cada rack/array encostado |
+| `immersionUsage` | 10 | FE/t da bomba do tanque de imersão |
+| `immersionWear` | 0.05 | mB de fluido dielétrico gastos por tick e por rack/array |
+| `towerUsage` | 100 | FE/t do ventilador da torre de arrefecimento |
+| `towerBoost` | 2.0 | Multiplicador de arrefecimento dos chillers servidos por uma torre |
+| `towerRange` | 16 | Raio em que a torre serve chillers (4 na vertical) |
 | `cableRange` | 512 | Número máximo de cabos de energia que um gerador ou bateria percorre |
 
 ## `[machines]`

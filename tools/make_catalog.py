@@ -392,7 +392,12 @@ D = {
     "combustion_generator": "Burns furnace fuel for 60 FE/t. Backup mode: only starts when the batteries drop below 30 %.",
     "battery_bank": "2 M FE UPS, in and out up to 2000 FE/t; shows its autonomy while discharging.",
     "power_cable": "Carries FE from generators and batteries to machines and the controller.",
-    "chiller": "Cools every rack and array within 8 blocks (0.6 °/tick shared) while it has FE and water.",
+    "chiller": "Cools every rack and array within 8 blocks (0.6 °/tick shared) while it has FE and water; x2 with a cooling tower.",
+    "immersion_tank": "Submerges the touching racks and arrays in dielectric coolant: 0.25 °/tick each for a 10 FE/t pump.",
+    "cooling_tower_controller": "3x5x3 multiblock: serves every chiller within 16 blocks (x2 cooling, no water from their tanks). 100 FE/t.",
+    "tower_casing": "Louvred casing of the cooling tower.",
+    "tower_fan": "Roof fan of the cooling tower.",
+    "dielectric_coolant": "Coolant for immersion tanks (1000 mB per bottle).",
     "server_1u": "1U chassis: 2 data bays, no PCIe, runs ×1.3 hotter.",
     "server_2u": "2U chassis: 4 data bays, 1 PCIe slot.",
     "server_4u": "4U chassis: 8 data bays, 2 PCIe slots, runs ×0.8 cooler.",
@@ -430,6 +435,9 @@ MB_INFO = {
                     [["RRRRR"] * 5, ["WWCWW", "W   W", "W L W", "W   W", "WWWWW"], ["WWWWW", "W   W", "W   W", "W   W", "WWWWW"],
                      ["RRRRR", "RFFFR", "RFFFR", "RFFFR", "RRRRR"]],
                     "R = Cleanroom Panel · W = panel, cleanroom glass or door · F = HEPA Filter · L = DUV/EUV lens · C = controller"),
+    "cooling_tower": ("Cooling Tower (3×5×3)", [["TTT", "TTT", "TTT"], ["TCT", "TBT", "TTT"], ["TTT", "T.T", "TTT"], ["TTT", "T.T", "TTT"],
+                                                 ["TTT", "TFT", "TTT"]],
+                      "T = Cooling Tower Casing · B = water source (basin) · F = Cooling Tower Fan · C = controller · . = air"),
 }
 
 SECTIONS = [
@@ -440,7 +448,8 @@ SECTIONS = [
                                   "os_storage", "os_hypervisor", "cpu_basic", "cpu_pro", "cpu_extreme", "ram_16gb", "ram_64gb",
                                   "ram_16gb_ecc", "ram_64gb_ecc", "gpu_basic", "gpu_pro", "hdd_drive", "ssd_drive",
                                   "nvme_drive", "lto_tape", "circuit_board"]),
-    ("Power and cooling", ["combustion_generator", "battery_bank", "power_cable", "chiller"]),
+    ("Power and cooling", ["combustion_generator", "battery_bank", "power_cable", "chiller", "immersion_tank",
+                           "cooling_tower_controller", "tower_casing", "tower_fan", "dielectric_coolant"]),
     ("Machines", gp.MACHINES),
     ("Multiblocks", [m + "_controller" for m in gp.MULTIBLOCKS] + gp.CASINGS),
     ("Chip fabrication", gp.INTERMEDIATES + [f"{p}_{c}" for c in gp.CHIPS for p in ("photomask", "exposed_wafer", "etched_wafer")]
@@ -644,7 +653,7 @@ def multiblock_page(doc):
     doc.y -= 6
     cell = 5.2 * mm
     colours = {"H": "#8A3A2A", "E": "#202024", "C": "#2FD4FF", ".": "#FFFFFF", "K": "#E08040", "Q": "#EFEAE0",
-               "G": "#BEE3EE", "R": "#E8ECF0", "W": "#C9D3DC", "F": "#F4F6F8", "L": "#9A5CE6", " ": "#FFFFFF"}
+               "G": "#BEE3EE", "R": "#E8ECF0", "W": "#C9D3DC", "F": "#F4F6F8", "L": "#9A5CE6", " ": "#FFFFFF", "T": "#9A9A96", "B": "#3F76E4"}
     for key, (title, layers, legend) in MB_INFO.items():
         size = len(layers[0]) * cell
         doc.need(size + 40)
@@ -714,6 +723,7 @@ def reference(doc):
            ["Metal Press / Chip Tester", "20", "Crystal Puller", "200"],
            ["Alloy Furnace / Wafer Saw", "24", "Lithography Cleanroom", "400"],
            ["Chemical Reactor", "30-40", "Chiller", "80"],
+           ["Immersion Tank", "10", "Cooling Tower", "100"],
            ["Assembler", "24-128", "Generator (produces)", "60"]], [55 * mm, 25 * mm, 55 * mm, 25 * mm])
     h("Servers")
     table([["Chassis", "Bays", "PCIe", "Heat", "Motherboard", "CPU", "DIMM"],

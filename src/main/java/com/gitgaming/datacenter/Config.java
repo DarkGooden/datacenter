@@ -197,6 +197,25 @@ public final class Config {
             .comment("mB of water a running chiller evaporates per tick (a water source block next to it refills it).")
             .defineInRange("chillerWater", 0.25, 0.0, 1000.0);
 
+    public static final ModConfigSpec.DoubleValue IMMERSION_COOLING = BUILDER
+            .comment("Degrees per tick an immersion tank removes from EACH rack / storage array it touches.")
+            .defineInRange("immersionCooling", 0.25, 0.0, 100.0);
+    public static final ModConfigSpec.IntValue IMMERSION_USAGE = BUILDER
+            .comment("FE/t of an immersion tank's circulation pump.")
+            .defineInRange("immersionUsage", 10, 0, 1_000_000);
+    public static final ModConfigSpec.DoubleValue IMMERSION_WEAR = BUILDER
+            .comment("mB of dielectric coolant degraded per tick for each cooled rack / array.")
+            .defineInRange("immersionWear", 0.05, 0.0, 1000.0);
+    public static final ModConfigSpec.IntValue TOWER_USAGE = BUILDER
+            .comment("FE/t of a cooling tower's fan.")
+            .defineInRange("towerUsage", 100, 0, 1_000_000);
+    public static final ModConfigSpec.DoubleValue TOWER_BOOST = BUILDER
+            .comment("Cooling multiplier of chillers served by a cooling tower (they also stop using their own water).")
+            .defineInRange("towerBoost", 2.0, 1.0, 100.0);
+    public static final ModConfigSpec.IntValue TOWER_RANGE = BUILDER
+            .comment("Horizontal radius (blocks) in which a cooling tower serves chillers (vertical: 4).")
+            .defineInRange("towerRange", 16, 1, 64);
+
     static { BUILDER.pop(); BUILDER.push("machines"); }
 
     public static final ModConfigSpec.IntValue MACHINE_CAPACITY = BUILDER
