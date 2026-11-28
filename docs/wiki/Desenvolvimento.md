@@ -62,3 +62,12 @@ Regra: **cada funcionalidade nova atualiza a página correspondente da wiki no m
 - Lógica de servidor nos BlockEntities; o cliente só recebe estado empacotado.
 - Tudo o que é ajustável vai para `Config`.
 - Strings visíveis sempre por chave de tradução (`en_us` + `pt_br`/`pt_pt`).
+
+## Catálogo em PDF
+
+`python tools/make_catalog.py` gera `docs/Datacenter-Catalogo.pdf`. O catálogo tem:
+- todos os blocos e itens, com ícone, nome PT/EN, descrição e todas as receitas desenhadas (mesa de crafting, fornalha e máquinas, com tempo, FE e probabilidades de binning);
+- as plantas dos multiblocos;
+- uma página de referência rápida.
+
+Usa as texturas do mod e as do Minecraft vanilla, que vêm do jar `build/moddev/artifacts/*client-extra*.jar` (corre `./gradlew build` antes). Precisa do `reportlab` (`pip install reportlab`). Corre o script depois de `generate_assets.py` e `render_icons.py`.

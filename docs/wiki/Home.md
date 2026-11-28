@@ -23,6 +23,8 @@ Bem-vindo à wiki do **Datacenter**, um mod de armazenamento digital para Minecr
 | [Receitas](Receitas.md) | Como fabricar cada bloco e item |
 | [Configuração](Configuracao.md) | Todas as opções e o que fazem |
 
+📘 **Catálogo em PDF** com todos os blocos, itens, receitas e plantas: [Datacenter-Catalogo.pdf](../Datacenter-Catalogo.pdf)
+
 ## Para quem desenvolve
 
 | Página | Conteúdo |
