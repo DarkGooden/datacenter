@@ -65,7 +65,7 @@ Regra: **cada funcionalidade nova atualiza a página correspondente da wiki no m
 
 ## Catálogo em PDF
 
-`python tools/make_catalog.py` gera `docs/Datacenter-Catalogo.pdf`. O catálogo tem:
+`python tools/make_catalog.py` gera `docs/Datacenter-Catalog.pdf`. O catálogo tem:
 - todos os blocos e itens, com ícone, nome PT/EN, descrição e todas as receitas desenhadas (mesa de crafting, fornalha e máquinas, com tempo, FE e probabilidades de binning);
 - as plantas dos multiblocos;
 - uma página de referência rápida.

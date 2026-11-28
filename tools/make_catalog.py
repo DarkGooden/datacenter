@@ -1,4 +1,4 @@
-"""Builds docs/Datacenter-Catalogo.pdf: every block and item of the mod with its icon, description and recipes.
+"""Builds docs/Datacenter-Catalog.pdf (English): every block and item of the mod with its icon, description and recipes.
 
 Run from the project root after generate_assets.py and render_icons.py:  python tools/make_catalog.py
 Needs reportlab (pip install reportlab) and the vanilla textures from the moddev client-extra jar (./gradlew build).
@@ -29,10 +29,10 @@ RES = os.path.join(ROOT, "src", "main", "resources")
 ASSETS = os.path.join(RES, "assets", "datacenter")
 DATA = os.path.join(RES, "data")
 ICONS = os.path.join(ROOT, "docs", "wiki", "images", "items")
-OUT = os.path.join(ROOT, "docs", "Datacenter-Catalogo.pdf")
+OUT = os.path.join(ROOT, "docs", "Datacenter-Catalog.pdf")
 MC_JAR = glob.glob(os.path.join(ROOT, "build", "moddev", "artifacts", "*client-extra*.jar"))
 
-PT = json.load(open(os.path.join(ASSETS, "lang", "pt_pt.json"), encoding="utf-8"))
+LANG = json.load(open(os.path.join(ASSETS, "lang", "en_us.json"), encoding="utf-8"))
 EN = json.load(open(os.path.join(ASSETS, "lang", "en_us.json"), encoding="utf-8"))
 mc = zipfile.ZipFile(MC_JAR[0]) if MC_JAR else None
 MC_LANG = json.loads(mc.read("assets/minecraft/lang/en_us.json")) if mc else {}
@@ -54,8 +54,8 @@ def name(item_id):
     ns, path = item_id.split(":", 1)
     if ns == "datacenter":
         for k in (f"item.datacenter.{path}", f"block.datacenter.{path}"):
-            if k in PT:
-                return PT[k]
+            if k in LANG:
+                return LANG[k]
         return path
     for k in (f"item.minecraft.{path}", f"block.minecraft.{path}"):
         if k in MC_LANG:
@@ -274,7 +274,7 @@ def processing_image(r):
     img.alpha_composite(mi, (x_arrow + 18, 0))
     arrow(img, x_arrow + 8, 16, "%.0fs · %d FE/t" % (r.get("time", 100) / 20, r.get("energy", 16)))
     if r.get("tool"):
-        slot(img, 2, rows_in * SLOT + 4, ing_item(r["tool"])[0], None, "máscara")
+        slot(img, 2, rows_in * SLOT + 4, ing_item(r["tool"])[0], None, "mask")
     ox = x_arrow + 70
     total40 = sum(max(0, o.get("weight", 0) + o.get("bonus", 0) * 40 // 100) for o in outs) or 1
     total85 = sum(max(0, o.get("weight", 0) + o.get("bonus", 0) * 85 // 100) for o in outs) or 1
@@ -310,7 +310,7 @@ def ing_label(ing, count=1):
     item, tag = ing_item(ing)
     n = name(item)
     if tag:
-        n += " (tag)"
+        n += " (any)"
     return f"{count}× {n}" if count > 1 else n
 
 
@@ -331,7 +331,7 @@ def summary(kind, r):
         return f"{ing_label(r['ingredient'])}  →  {name(r['result']['id'])}"
     ins = " + ".join(ing_label(e["ingredient"], e.get("count", 1)) for e in r["inputs"])
     if r.get("tool"):
-        ins += f"   [ferramenta: {ing_label(r['tool'])}]"
+        ins += f"   [tool: {ing_label(r['tool'])}]"
     outs = []
     for o in r["outputs"]:
         t = f"{o['item'].get('count', 1)}× {name(o['item']['id'])}"
@@ -344,7 +344,7 @@ def summary(kind, r):
         elif o.get("chance", 1) < 1:
             t += f" ({round(o['chance'] * 100)}%)"
         outs.append(t)
-    sep = " ou " if r.get("binning") else " + "
+    sep = " or " if r.get("binning") else " + "
     total = r.get("time", 100) * r.get("energy", 16)
     return f"{ins}  →  {sep.join(outs)}   ·   {r.get('time', 100) / 20:.0f} s, {total:,} FE".replace(",", " ")
 
@@ -358,9 +358,9 @@ def recipe_images(item_id):
             continue
         seen.add(key)
         if kind == "craft":
-            img, label = crafting_image(r), "Mesa de crafting"
+            img, label = crafting_image(r), "Crafting table"
         elif kind == "smelt":
-            img, label = smelting_image(r), "Fornalha / alto-forno"
+            img, label = smelting_image(r), "Furnace / blast furnace"
         else:
             m = r["machine"]
             label = name("datacenter:" + (m + "_controller" if m in gp.MULTIBLOCKS else m))
@@ -368,7 +368,7 @@ def recipe_images(item_id):
                 label += " — binning (DUV / EUV)"
             img = processing_image(r)
         if mode:
-            label += "  [só modo " + ("SIMPLES" if mode == "simple" else "REALISTA") + "]"
+            label += "  [" + ("SIMPLE" if mode == "simple" else "REALISTIC") + " mode only]"
         out.append((label, img, summary(kind, r)))
     return out
 
@@ -376,76 +376,76 @@ def recipe_images(item_id):
 # ----------------------------------------------------------------------------- catalogue content
 
 D = {
-    "server_rack": "Armário de 2 blocos com 8 slots para servidores, porta de vidro e LEDs por baía. Aquece com os discos, CPUs e GPUs.",
-    "controller": "Cérebro da rede: recebe FE, descobre os blocos ligados, gere a cache, o orçamento de I/O e o autocrafting. Só um por rede.",
-    "terminal": "Consola KVM para ver, guardar e tirar itens dos LUNs mapeados; separador de autocrafting.",
-    "fiber_cable": "Fibra ótica OM4 que liga os blocos da rede (não transporta energia).",
-    "cooling_fan": "Unidade de refrigeração in-row: retira 0.05 °/tick a cada rack ou array encostado.",
-    "noc_display": "Ecrã de parede com o estado da rede: energia, armazenamento, CPU, RAM, cache e tarefas.",
-    "import_bus": "Puxa itens do inventário onde está montado para a rede (com filtro).",
-    "export_bus": "Envia os itens do filtro da rede para o inventário onde está montado.",
-    "machine_interface": "Deixa o autocrafting usar as fornalhas, altos-fornos e defumadores encostados.",
-    "tape_library": "Arquivo frio com 6 cartuchos LTO: muita capacidade, sem calor, robô lento.",
-    "storage_array": "Prateleira de 12 discos num só volume RAID 0/1/5/6/10 com hot spares e reconstrução.",
-    "san_console": "Gestão da SAN: nomes dos 8 LUNs, atribuição de dispositivos e mapeamento de hosts.",
-    "creative_power": "Fonte de FE infinita (só criativo).",
-    "combustion_generator": "Queima combustível de fornalha e produz 60 FE/t. Modo backup: só arranca quando as baterias descem de 30 %.",
-    "battery_bank": "UPS de 2 M FE, entra e sai até 2000 FE/t; mostra a autonomia quando descarrega.",
-    "power_cable": "Leva FE dos geradores e baterias às máquinas e ao controlador.",
-    "chiller": "Arrefece todos os racks e arrays num raio de 8 blocos (0.6 °/tick repartidos) com FE e água.",
-    "server_1u": "Chassis 1U: 2 baías de dados, sem PCIe, aquece ×1.3.",
-    "server_2u": "Chassis 2U: 4 baías de dados, 1 slot PCIe.",
-    "server_4u": "Chassis 4U: 8 baías de dados, 2 slots PCIe, aquece ×0.8.",
-    "motherboard_single": "1 socket de CPU e 4 slots DIMM.",
-    "motherboard_dual": "2 sockets de CPU e 8 slots DIMM.",
-    "os_compute": "Instala o SO de Computação: CPU, RAM e GPUs para o autocrafting; não exporta discos.",
-    "os_storage": "Instala o SO de Armazenamento: serve os discos de dados à rede.",
-    "os_hypervisor": "Instala o Hipervisor: armazenamento e computação a 75 %.",
-    "cpu_basic": "8 núcleos. Débito da rede e velocidade do autocrafting.",
-    "cpu_pro": "16 núcleos, calor e energia ×2.",
-    "cpu_extreme": "64 núcleos, calor ×5, energia ×4.",
-    "ram_16gb": "16 GB: cache, sessões de terminal e tamanho das tarefas.",
+    "server_rack": "Two-block cabinet with 8 server slots, a glass door and per-bay LEDs. Heats up with its drives, CPUs and GPUs.",
+    "controller": "Brain of the network: takes FE, discovers connected blocks, runs the RAM cache, the I/O budget and autocrafting. One per network.",
+    "terminal": "KVM console to browse, store and take items from its mapped LUNs; autocrafting tab.",
+    "fiber_cable": "OM4 fibre-optic cable that links network blocks (carries no power).",
+    "cooling_fan": "In-row cooling unit: removes 0.05 °/tick from every rack or array it touches.",
+    "noc_display": "Wall display with the network status: power, storage, CPU, RAM, cache and jobs.",
+    "import_bus": "Pulls items from the inventory it is mounted on into the network (filterable).",
+    "export_bus": "Pushes the filtered items from the network into the inventory it is mounted on.",
+    "machine_interface": "Lets autocrafting use the adjacent furnaces, blast furnaces and smokers.",
+    "tape_library": "Cold archive with 6 LTO cartridges: huge capacity, no heat, slow robot.",
+    "storage_array": "12-drive shelf forming one RAID 0/1/5/6/10 volume with hot spares and rebuilds.",
+    "san_console": "SAN management: names of the 8 LUNs, device assignment and host mapping.",
+    "creative_power": "Infinite FE source (creative only).",
+    "combustion_generator": "Burns furnace fuel for 60 FE/t. Backup mode: only starts when the batteries drop below 30 %.",
+    "battery_bank": "2 M FE UPS, in and out up to 2000 FE/t; shows its autonomy while discharging.",
+    "power_cable": "Carries FE from generators and batteries to machines and the controller.",
+    "chiller": "Cools every rack and array within 8 blocks (0.6 °/tick shared) while it has FE and water.",
+    "server_1u": "1U chassis: 2 data bays, no PCIe, runs ×1.3 hotter.",
+    "server_2u": "2U chassis: 4 data bays, 1 PCIe slot.",
+    "server_4u": "4U chassis: 8 data bays, 2 PCIe slots, runs ×0.8 cooler.",
+    "motherboard_single": "1 CPU socket and 4 DIMM slots.",
+    "motherboard_dual": "2 CPU sockets and 8 DIMM slots.",
+    "os_compute": "Installs the Compute OS: CPU, RAM and GPUs for autocrafting; does not export drives.",
+    "os_storage": "Installs the Storage OS: serves its data drives to the network.",
+    "os_hypervisor": "Installs the Hypervisor: storage and compute at 75 %.",
+    "cpu_basic": "8 cores. Network throughput and autocrafting speed.",
+    "cpu_pro": "16 cores, heat and power ×2.",
+    "cpu_extreme": "64 cores, heat ×5, power ×4.",
+    "ram_16gb": "16 GB: cache, terminal sessions and job size.",
     "ram_64gb": "64 GB.",
-    "ram_16gb_ecc": "16 GB ECC: protege os discos do servidor contra corrupção em HARDCORE.",
+    "ram_16gb_ecc": "16 GB ECC: protects the server's drives from corruption in HARDCORE.",
     "ram_64gb_ecc": "64 GB ECC.",
-    "gpu_basic": "+4 crafts por tick no autocrafting.",
-    "gpu_pro": "+16 crafts por tick; aquece muito.",
-    "hdd_drive": "8 192 itens, 32 tipos. Barato e frio.",
-    "ssd_drive": "32 768 itens, 63 tipos.",
-    "nvme_drive": "131 072 itens, 63 tipos; aquece quase 3× mais que o SSD.",
-    "lto_tape": "Cartucho de fita para a biblioteca: 1 M itens.",
-    "circuit_board": "Placa de circuito impresso, base de quase todos os componentes.",
+    "gpu_basic": "+4 crafts per tick for autocrafting.",
+    "gpu_pro": "+16 crafts per tick; runs very hot.",
+    "hdd_drive": "8,192 items, 32 types. Cheap and cool.",
+    "ssd_drive": "32,768 items, 63 types.",
+    "nvme_drive": "131,072 items, 63 types; almost 3× the heat of an SSD.",
+    "lto_tape": "Tape cartridge for the library: 1 M items.",
+    "circuit_board": "Printed circuit board, the base of almost every component.",
 }
 for k in gp.MACHINES + [m + "_controller" for m in gp.MULTIBLOCKS]:
     key = "tooltip.datacenter.machine." + k.replace("_controller", "")
-    if key in PT:
-        D[k] = PT[key]
+    if key in LANG:
+        D[k] = LANG[key]
 
 MB_INFO = {
-    "arc_furnace": ("Forno de Arco Elétrico (3×3×3)", [["HHH", "HHH", "HHH"], ["HCH", "H.H", "HHH"], ["HHH", "EEE", "HHH"]],
-                    "H = Carcaça Refratária · E = Elétrodo de Grafite · C = controlador · . = ar"),
-    "crystal_puller": ("Puxador de Cristais (3×4×3)", [["HHH", "HHH", "HHH"], ["KCK", "KQK", "KKK"], ["HGH", "G.G", "HGH"], ["HHH", "HHH", "HHH"]],
-                       "H = Carcaça Refratária · K = Bobina · Q = Cadinho de Quartzo · G = Vidro de Sala Limpa · C = controlador · . = ar"),
-    "lithography": ("Sala Limpa de Litografia (5×4×5)",
+    "arc_furnace": ("Electric Arc Furnace (3×3×3)", [["HHH", "HHH", "HHH"], ["HCH", "H.H", "HHH"], ["HHH", "EEE", "HHH"]],
+                    "H = Heat-Proof Casing · E = Graphite Electrode · C = controller · . = air"),
+    "crystal_puller": ("Crystal Puller (3×4×3)", [["HHH", "HHH", "HHH"], ["KCK", "KQK", "KKK"], ["HGH", "G.G", "HGH"], ["HHH", "HHH", "HHH"]],
+                       "H = Heat-Proof Casing · K = Heating Coil · Q = Quartz Crucible · G = Cleanroom Glass · C = controller · . = air"),
+    "lithography": ("Lithography Cleanroom (5×4×5)",
                     [["RRRRR"] * 5, ["WWCWW", "W   W", "W L W", "W   W", "WWWWW"], ["WWWWW", "W   W", "W   W", "W   W", "WWWWW"],
                      ["RRRRR", "RFFFR", "RFFFR", "RFFFR", "RRRRR"]],
-                    "R = Painel de Sala Limpa · W = painel, vidro ou porta · F = Filtro HEPA · L = lente DUV/EUV · C = controlador"),
+                    "R = Cleanroom Panel · W = panel, cleanroom glass or door · F = HEPA Filter · L = DUV/EUV lens · C = controller"),
 }
 
 SECTIONS = [
-    ("Rede e armazenamento", ["controller", "fiber_cable", "terminal", "server_rack", "storage_array", "tape_library",
+    ("Network and storage", ["controller", "fiber_cable", "terminal", "server_rack", "storage_array", "tape_library",
                               "san_console", "noc_display", "import_bus", "export_bus", "machine_interface", "cooling_fan",
                               "creative_power"]),
-    ("Servidores e componentes", ["server_1u", "server_2u", "server_4u", "motherboard_single", "motherboard_dual", "os_compute",
+    ("Servers and components", ["server_1u", "server_2u", "server_4u", "motherboard_single", "motherboard_dual", "os_compute",
                                   "os_storage", "os_hypervisor", "cpu_basic", "cpu_pro", "cpu_extreme", "ram_16gb", "ram_64gb",
                                   "ram_16gb_ecc", "ram_64gb_ecc", "gpu_basic", "gpu_pro", "hdd_drive", "ssd_drive",
                                   "nvme_drive", "lto_tape", "circuit_board"]),
-    ("Energia e refrigeração", ["combustion_generator", "battery_bank", "power_cable", "chiller"]),
-    ("Máquinas", gp.MACHINES),
-    ("Multiblocos", [m + "_controller" for m in gp.MULTIBLOCKS] + gp.CASINGS),
-    ("Fabrico de chips", gp.INTERMEDIATES + [f"{p}_{c}" for c in gp.CHIPS for p in ("photomask", "exposed_wafer", "etched_wafer")]
+    ("Power and cooling", ["combustion_generator", "battery_bank", "power_cable", "chiller"]),
+    ("Machines", gp.MACHINES),
+    ("Multiblocks", [m + "_controller" for m in gp.MULTIBLOCKS] + gp.CASINGS),
+    ("Chip fabrication", gp.INTERMEDIATES + [f"{p}_{c}" for c in gp.CHIPS for p in ("photomask", "exposed_wafer", "etched_wafer")]
      + [f"{c}_die" for c in gp.CHIPS] + gp.PACKAGES),
-    ("Minérios e metais", [f"{m}_ore" for m in gp.ORE_METALS] + [f"deepslate_{m}_ore" for m in gp.ORE_METALS]
+    ("Ores and metals", [f"{m}_ore" for m in gp.ORE_METALS] + [f"deepslate_{m}_ore" for m in gp.ORE_METALS]
      + ["raw_" + m for m in gp.ORE_METALS] + [m + "_ingot" for m in gp.INGOTS] + [m + "_dust" for m in gp.DUSTS]
      + [m + "_plate" for m in gp.PLATES] + [m + "_wire" for m in gp.WIRES] + [m + "_block" for m in gp.STORAGE_BLOCKS]),
 ]
@@ -456,7 +456,7 @@ SECTIONS = [
 class Doc:
     def __init__(self, path):
         self.c = canvas.Canvas(path, pagesize=A4)
-        self.c.setTitle("Datacenter — Catálogo de blocos, itens e receitas")
+        self.c.setTitle("Datacenter — Catalog of blocks, items and recipes")
         self.c.setAuthor("Datacenter mod")
         self.W, self.H = A4
         self.M = 16 * mm
@@ -473,7 +473,7 @@ class Doc:
         c.rect(0, self.H - 4, self.W, 4, stroke=0, fill=1)
         c.setFont("Segoe", 8)
         c.setFillColor(DIM)
-        c.drawString(self.M, 10 * mm, "Datacenter — catálogo v0.5")
+        c.drawString(self.M, 10 * mm, "Datacenter — catalog v0.5")
         c.drawRightString(self.W - self.M, 10 * mm, f"{self.section}   ·   {self.page}")
         self.y = self.H - self.M
 
@@ -510,7 +510,7 @@ class Doc:
 
 
 def cover(doc):
-    doc.section = "Capa"
+    doc.section = "Cover"
     doc.new_page()
     c = doc.c
     c.setFillColor(DARK)
@@ -519,37 +519,37 @@ def cover(doc):
     c.setFont("SegoeB", 34)
     c.drawString(doc.M, doc.H - 40 * mm, "Datacenter")
     c.setFont("Segoe", 15)
-    c.drawString(doc.M, doc.H - 52 * mm, "Catálogo de blocos, itens, receitas e máquinas")
+    c.drawString(doc.M, doc.H - 52 * mm, "Catalog of blocks, items, recipes and machines")
     c.setFont("Segoe", 10)
     c.setFillColor(colors.HexColor("#8D9AA8"))
-    c.drawString(doc.M, doc.H - 62 * mm, "Mod para Minecraft 1.21.1 / NeoForge · versão 0.5 · textos em português")
+    c.drawString(doc.M, doc.H - 62 * mm, "Mod for Minecraft 1.21.1 / NeoForge · version 0.5")
     shot = os.path.join(ROOT, "docs", "wiki", "images", "screenshots", "shot_front_day.png")
     if os.path.exists(shot):
         doc.img(Image.open(shot).convert("RGB"), doc.M, doc.H - 100 * mm, doc.W - 2 * doc.M)
     doc.y = doc.H - 100 * mm - (doc.W - 2 * doc.M) * 900 / 1600 - 8 * mm
-    intro = ("O Datacenter é um mod de armazenamento digital construído como um datacenter real: racks de servidores bare metal "
-             "com placa-mãe, CPUs, RAM e sistema operativo; storage arrays com RAID; bibliotecas de fitas; uma SAN com volumes "
-             "e mapeamento; calor, refrigeração e energia. Tudo é fabricado em cadeias de produção à GregTech, do minério de "
-             "estanho ao CPU binado numa sala limpa de litografia.")
+    intro = ("Datacenter is a digital storage mod built like a real datacenter: racks of bare-metal servers with a "
+             "motherboard, CPUs, RAM and an operating system; storage arrays with RAID; tape libraries; a SAN with volumes and "
+             "mapping; heat, cooling and power. Everything is produced through GregTech-style production chains, from tin ore "
+             "to a CPU binned in a lithography cleanroom.")
     doc.text(intro, doc.M, 11)
     doc.y -= 4 * mm
-    doc.text("Como ler este catálogo: cada entrada mostra o ícone, o nome (PT e EN), uma descrição e todas as receitas que o "
-             "produzem. As receitas marcadas [só modo SIMPLES] ou [só modo REALISTA] dependem da opção recipeMode. Nas receitas "
-             "de máquinas aparecem o tempo e o consumo em FE/t; no binning, os números por baixo das saídas são a probabilidade "
-             "com lente DUV / EUV.", doc.M, 9.5, color=DIM)
+    doc.text("How to read this catalog: every entry shows the icon, the name and registry id, a description and every recipe "
+             "that makes it. Recipes marked [SIMPLE mode only] or [REALISTIC mode only] depend on the recipeMode option. Machine "
+             "recipes show time and FE/t; the line under each recipe lists the ingredients, and for binning the odds with a "
+             "DUV / EUV lens.", doc.M, 9.5, color=DIM)
 
 
 def overview(doc):
-    doc.section = "Visão geral"
+    doc.section = "Overview"
     doc.new_page()
     c = doc.c
     c.setFont("SegoeB", 18)
     c.setFillColor(DARK)
-    c.drawString(doc.M, doc.y - 18, "Visão geral")
+    c.drawString(doc.M, doc.y - 18, "Overview")
     doc.y -= 30
     pages = [
-        ("Sala de máquinas", "shot_production.png"), ("Multiblocos: forno de arco e sala limpa", "shot_multiblocks.png"),
-        ("Servidor bare metal", "gui_server.png"), ("Consola SAN", "gui_san.png"),
+        ("Machine hall", "shot_production.png"), ("Multiblocks: arc furnace and cleanroom", "shot_multiblocks.png"),
+        ("Bare-metal server", "gui_server.png"), ("SAN console", "gui_san.png"),
     ]
     w = (doc.W - 2 * doc.M - 6 * mm) / 2
     for i, (label, f) in enumerate(pages):
@@ -565,12 +565,12 @@ def overview(doc):
         c.drawString(x, doc.y - h - 11, label)
     doc.y -= h + 16 * mm
     chain = [
-        ("1. Minérios", "Estanho, prata e bauxite no mundo; o triturador dobra cada minério em pó."),
-        ("2. Ligas e formas", "Forno de ligas: bronze, aço, electrum, solda. Prensa: chapas. Trefiladora: fios."),
-        ("3. Silício", "Forno de arco: silício metalúrgico. Reator químico: polissilício. Puxador de cristais: lingote. Serra: wafers."),
-        ("4. Litografia", "Sala limpa com fotomáscara: wafer exposto (qualidade 40 % DUV ou 85 % EUV). Reator: gravação. Serra: dies."),
-        ("5. Encapsular e testar", "Montadora: encapsulamento. Testador: binning em CPU 8/16/64 núcleos, controladores ou sucata."),
-        ("6. Montar o servidor", "Chassis + placa-mãe + CPU + RAM + disco de arranque, instalar o SO pela pen USB, mapear o LUN na consola SAN."),
+        ("1. Ores", "Tin, silver and bauxite generate in the world; the crusher doubles every ore into dust."),
+        ("2. Alloys and shapes", "Alloy furnace: bronze, steel, electrum, solder. Metal press: plates. Wiremill: wires."),
+        ("3. Silicon", "Arc furnace: metallurgical silicon. Chemical reactor: polysilicon. Crystal puller: boule. Wafer saw: wafers."),
+        ("4. Lithography", "Cleanroom with a photomask: exposed wafer (quality 40 % DUV or 85 % EUV). Reactor: etching. Saw: dies."),
+        ("5. Package and test", "Assembler: packaging. Chip tester: binning into 8/16/64-core CPUs, embedded controllers or scrap."),
+        ("6. Build the server", "Chassis + motherboard + CPU + RAM + boot drive, install the OS from USB media, map its LUN in the SAN console."),
     ]
     for t, s in chain:
         doc.need(30)
@@ -596,10 +596,8 @@ def entry(doc, path):
     c.setFont("SegoeB", 12)
     c.setFillColor(DARK)
     c.drawString(doc.M + 20 * mm, top - 13, pt)
-    if en and en != pt:
-        c.setFont("SegoeI", 8.5)
-        c.setFillColor(DIM)
-        c.drawString(doc.M + 20 * mm, top - 24, en + "   ·   datacenter:" + path)
+    if False:
+        pass
     else:
         c.setFont("SegoeI", 8.5)
         c.setFillColor(DIM)
@@ -610,10 +608,10 @@ def entry(doc, path):
         doc.text(desc, doc.M + 20 * mm, 9.5)
     doc.y = min(doc.y, top - 17 * mm) - 2
     if not recipes and path not in ("creative_power",) and not path.endswith("_ore"):
-        doc.text("Sem receita própria: obtém-se como subproduto, por binning ou como resultado de outra máquina.",
+        doc.text("No recipe of its own: obtained as a by-product, by binning or from another machine.",
                  doc.M + 20 * mm, 8.5, "SegoeI", DIM)
     if path.endswith("_ore"):
-        doc.text("Gera-se no mundo (ver Minérios). Picareta de " + ("ferro" if "silver" in path else "pedra") + "; dá material em bruto.",
+        doc.text("Generates in the world (see Ores). Needs a " + ("iron" if "silver" in path else "stone") + " pickaxe; drops raw ore.",
                  doc.M + 20 * mm, 8.5, "SegoeI", DIM)
     for label, img, text in recipes:
         scale = 0.6
@@ -634,15 +632,15 @@ def entry(doc, path):
 
 
 def multiblock_page(doc):
-    doc.section = "Plantas dos multiblocos"
+    doc.section = "Multiblock blueprints"
     doc.new_page()
     c = doc.c
     c.setFont("SegoeB", 18)
     c.setFillColor(DARK)
-    c.drawString(doc.M, doc.y - 18, "Plantas dos multiblocos")
+    c.drawString(doc.M, doc.y - 18, "Multiblock blueprints")
     doc.y -= 30
-    doc.text("Camada 1 é a de baixo; a linha de cima de cada camada é a frente (onde fica a cara do controlador C). "
-             "O ecrã do controlador indica o primeiro bloco em falta.", doc.M, 9.5, color=DIM)
+    doc.text("Layer 1 is the bottom one; the top row of each layer is the front (where the controller C faces). "
+             "The controller's screen points out the first missing block.", doc.M, 9.5, color=DIM)
     doc.y -= 6
     cell = 5.2 * mm
     colours = {"H": "#8A3A2A", "E": "#202024", "C": "#2FD4FF", ".": "#FFFFFF", "K": "#E08040", "Q": "#EFEAE0",
@@ -658,7 +656,7 @@ def multiblock_page(doc):
         for li, layer in enumerate(layers):
             c.setFont("Segoe", 8)
             c.setFillColor(DIM)
-            c.drawString(x, doc.y - 8, f"Camada {li + 1}")
+            c.drawString(x, doc.y - 8, f"Layer {li + 1}")
             for r, row in enumerate(layer):
                 for col, ch in enumerate(row):
                     c.setFillColor(colors.HexColor(colours.get(ch, "#FFFFFF")))
@@ -675,7 +673,7 @@ def multiblock_page(doc):
 
 
 def reference(doc):
-    doc.section = "Referência rápida"
+    doc.section = "Quick reference"
     doc.new_page()
     c = doc.c
 
@@ -703,46 +701,46 @@ def reference(doc):
 
     c.setFont("SegoeB", 18)
     c.setFillColor(DARK)
-    c.drawString(doc.M, doc.y - 18, "Referência rápida")
+    c.drawString(doc.M, doc.y - 18, "Quick reference")
     doc.y -= 32
-    h("Minérios")
-    table([["Minério", "Altura", "Picareta", "Uso"],
-           ["Estanho", "-24 a 96", "pedra", "bronze, solda, carcaças"],
-           ["Prata", "-64 a 32", "ferro", "electrum, solda, máscaras, lentes"],
-           ["Bauxite", "32 a 128", "pedra", "alumínio (só no forno de arco)"]], [35 * mm, 30 * mm, 25 * mm, 88 * mm])
-    h("Máquinas (consumo)")
-    table([["Máquina", "FE/t", "Máquina", "FE/t"],
-           ["Triturador / Trefiladora", "16", "Forno de Arco", "120"],
-           ["Prensa / Testador", "20", "Puxador de Cristais", "200"],
-           ["Forno de Ligas / Serra", "24", "Sala Limpa", "400"],
-           ["Reator Químico", "30-40", "Chiller", "80"],
-           ["Montadora", "24-128", "Gerador (produz)", "60"]], [55 * mm, 25 * mm, 55 * mm, 25 * mm])
-    h("Servidores")
-    table([["Chassis", "Baías", "PCIe", "Calor", "Placa-mãe", "CPU", "DIMM"],
+    h("Ores")
+    table([["Ore", "Height", "Pickaxe", "Used for"],
+           ["Tin", "-24 to 96", "stone", "bronze, solder, casings"],
+           ["Silver", "-64 to 32", "iron", "electrum, solder, photomasks, lenses"],
+           ["Bauxite", "32 to 128", "stone", "aluminium (arc furnace only)"]], [35 * mm, 30 * mm, 25 * mm, 88 * mm])
+    h("Machines (power draw)")
+    table([["Machine", "FE/t", "Machine", "FE/t"],
+           ["Crusher / Wiremill", "16", "Arc Furnace", "120"],
+           ["Metal Press / Chip Tester", "20", "Crystal Puller", "200"],
+           ["Alloy Furnace / Wafer Saw", "24", "Lithography Cleanroom", "400"],
+           ["Chemical Reactor", "30-40", "Chiller", "80"],
+           ["Assembler", "24-128", "Generator (produces)", "60"]], [55 * mm, 25 * mm, 55 * mm, 25 * mm])
+    h("Servers")
+    table([["Chassis", "Bays", "PCIe", "Heat", "Motherboard", "CPU", "DIMM"],
            ["1U", "2", "0", "x1.3", "Single-socket", "1", "4"],
            ["2U", "4", "1", "x1.0", "Dual-socket", "2", "8"],
            ["4U", "8", "2", "x0.8", "", "", ""]], [22 * mm, 18 * mm, 16 * mm, 18 * mm, 40 * mm, 18 * mm, 18 * mm])
-    table([["Sistema operativo", "Função"],
-           ["Computação", "CPU, RAM e GPU para o autocrafting; não exporta discos"],
-           ["Armazenamento", "serve os discos de dados à rede"],
-           ["Hipervisor", "as duas coisas a 75 %"]], [45 * mm, 133 * mm])
-    h("Opções principais (config/datacenter-common.toml)")
-    table([["Opção", "Padrão", "Efeito"],
-           ["recipeMode", "REALISTIC", "SIMPLE repõe as receitas de mesa de crafting dos componentes"],
-           ["[san] requireMapping", "true", "false: todos os hosts veem todo o armazenamento"],
-           ["difficulty", "CASUAL", "HARDCORE: sobreaquecimento corrompe discos e queima CPUs"],
-           ["[machines] machineSpeed", "1.0", "multiplicador de velocidade das máquinas"],
-           ["[machines] duv/euvQuality", "40 / 85", "qualidade da litografia (decide o binning)"],
-           ["[compute] osInstallSeconds", "20", "tempo de instalação do SO"]], [52 * mm, 24 * mm, 102 * mm])
+    table([["Operating system", "Role"],
+           ["Compute", "CPU, RAM and GPU for autocrafting; does not export drives"],
+           ["Storage", "serves its data drives to the network"],
+           ["Hypervisor", "both, at 75 %"]], [45 * mm, 133 * mm])
+    h("Main options (config/datacenter-common.toml)")
+    table([["Option", "Default", "Effect"],
+           ["recipeMode", "REALISTIC", "SIMPLE brings back crafting-table recipes for components"],
+           ["[san] requireMapping", "true", "false: every host sees all storage"],
+           ["difficulty", "CASUAL", "HARDCORE: overheating corrupts drives and burns CPUs"],
+           ["[machines] machineSpeed", "1.0", "machine speed multiplier"],
+           ["[machines] duv/euvQuality", "40 / 85", "lithography quality (decides binning)"],
+           ["[compute] osInstallSeconds", "20", "OS install time"]], [52 * mm, 24 * mm, 102 * mm])
 
 
 def toc(doc):
-    doc.section = "Índice"
+    doc.section = "Contents"
     doc.new_page()
     c = doc.c
     c.setFont("SegoeB", 18)
     c.setFillColor(DARK)
-    c.drawString(doc.M, doc.y - 18, "Índice")
+    c.drawString(doc.M, doc.y - 18, "Contents")
     doc.y -= 34
     for title, items in SECTIONS:
         c.setFont("SegoeB", 11)
