@@ -28,6 +28,9 @@ Ficheiro: `config/datacenter-common.toml`. Também editável no jogo em **Mods �
 | `activityHeat` | 0.05 | °C extra por operação num disco |
 | `passiveCooling` | 0.06 | °C/tick que um rack perde sozinho |
 | `fanCooling` | 0.05 | °C/tick por ventoinha encostada |
+| `aisleSideCooling` | 0.75 | Fração do arrefecimento de uma unidade virada de lado para o rack |
+| `aisleWrongCooling` | 0.5 | Fração do arrefecimento de uma unidade virada para o corredor quente (costas do rack) |
+| `recirculationHeat` | 1.25 | Multiplicador de calor de um rack/array que aspira o ar quente de outro (ver [corredor quente/frio](Calor-e-Refrigeracao.md#corredor-quente--corredor-frio)) |
 | `throttleTemperature` | 70 | A partir daqui o rack não aceita escrita |
 | `criticalTemperature` | 100 | Crítico: desliga (casual) / corrompe (hardcore) |
 | `corruptionChance` | 0.05 | Hardcore: probabilidade/segundo/disco de corrupção |
@@ -45,6 +48,7 @@ Ficheiro: `config/datacenter-common.toml`. Também editável no jogo em **Mods �
 | `gbPerSession` | 16 | GB de RAM por terminal servido à velocidade total |
 | `craftItemsPerGb` | 256 | Itens que uma tarefa de crafting pode envolver por GB |
 | `coresPerCraft` | 8 | Núcleos por craft por tick |
+| `craftMachines` | `["create:millstone=create:milling"]` | Máquinas de outros mods que o autocrafting usa numa Interface de Máquinas: `bloco=tipo de receita`. Aplica-se depois de `/reload` |
 | `overclockSpeed` | 1.5 | Multiplicador de débito em overclock |
 | `overclockHeat` | 2.0 | Multiplicador de calor/energia do CPU em overclock |
 | `cpuBurnChance` | 0.02 | Hardcore: probabilidade/segundo de um CPU em overclock queimar com o rack crítico |
@@ -56,6 +60,18 @@ Também em `[compute]`:
 | `osInstallSeconds` | 20 | Segundos que um servidor demora a instalar um sistema operativo |
 | `osInstallUsage` | 30 | FE/t extra durante a instalação |
 | `hypervisorEfficiency` | 0.75 | Fração dos núcleos, RAM e GPU de um hipervisor que a rede recebe |
+
+## `[cloud]`
+
+| Opção | Padrão | Descrição |
+|---|---|---|
+| `latency` | 6 | Ticks que cada ação de um Terminal Cloud espera (mesma dimensão) |
+| `dimensionLatency` | 20 | Ticks de espera quando o terminal está noutra dimensão |
+| `operationCost` | 200 | FE por ação de um Terminal Cloud |
+| `gatewayUsage` | 40 | FE/t de cada Gateway Cloud |
+| `chunkLoad` | `true` | O gateway mantém o seu chunk carregado |
+
+Ver [Cloud](Cloud.md).
 
 ## `[io]`
 
@@ -106,6 +122,7 @@ O calor do array usa as opções de `[heat]` (`heatPerDrive`, `activityHeat`, `f
 | `towerUsage` | 100 | FE/t do ventilador da torre de arrefecimento |
 | `towerBoost` | 2.0 | Multiplicador de arrefecimento dos chillers servidos por uma torre |
 | `towerRange` | 16 | Raio em que a torre serve chillers (4 na vertical) |
+| `pueRadius` | 32 | Raio (blocos) em que chillers, tanques de imersão e torres contam para o PUE de um controlador |
 | `cableRange` | 512 | Número máximo de cabos de energia que um gerador ou bateria percorre |
 
 ## `[machines]`

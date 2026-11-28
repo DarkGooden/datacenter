@@ -51,6 +51,8 @@
     "datacenter:immersion_tank",
     "datacenter:cooling_tower_controller",
     "datacenter:tower_casing",
-    "datacenter:tower_fan"
+    "datacenter:tower_fan",
+    "datacenter:cloud_terminal",
+    "datacenter:cloud_gateway"
   ]
 }

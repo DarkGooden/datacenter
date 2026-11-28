@@ -82,12 +82,16 @@ public class RackScreen extends AbstractContainerScreen<RackMenu> {
         Component statusLabel = Component.translatable("gui.datacenter.rack.status");
         g.drawString(font, statusLabel, left, 50, GuiDraw.TEXT_DIM, false);
         g.drawString(font, statusName, left + font.width(statusLabel) + 4, 50, statusColor, false);
-        g.drawString(font, Component.translatable("gui.datacenter.rack.fans", menu.getFans()), right, 50, GuiDraw.TEXT_DIM, false);
+        g.drawString(font, Component.translatable("gui.datacenter.rack.fans", String.format(Locale.ROOT, "%.2f", menu.getFans()).replaceAll("\\.?0+$", "")), right, 50, GuiDraw.TEXT_DIM, false);
         double t = menu.getTemperature();
         Component tempLabel = Component.translatable("gui.datacenter.rack.temperature");
         g.drawString(font, tempLabel, left, 61, GuiDraw.TEXT_DIM, false);
         g.drawString(font, String.format(Locale.ROOT, "%.1f °C", t), left + font.width(tempLabel) + 4, 61,
                 GuiDraw.temperatureColor(t), false);
-        g.drawString(font, Component.translatable("gui.datacenter.rack.hint"), left, 80, 0xFF5E6B78, false);
+        if (menu.isRecirculating()) {
+            g.drawString(font, Component.translatable("gui.datacenter.rack.recirculation"), left, 80, GuiDraw.ORANGE, false);
+        } else {
+            g.drawString(font, Component.translatable("gui.datacenter.rack.hint"), left, 80, 0xFF5E6B78, false);
+        }
     }
 }

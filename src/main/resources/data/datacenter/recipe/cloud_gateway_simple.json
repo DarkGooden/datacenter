@@ -1,0 +1,36 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "EFE",
+    "CRC",
+    "III"
+  ],
+  "key": {
+    "E": {
+      "item": "minecraft:ender_pearl"
+    },
+    "F": {
+      "item": "datacenter:fiber_cable"
+    },
+    "C": {
+      "item": "datacenter:circuit_board"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    }
+  },
+  "result": {
+    "id": "datacenter:cloud_gateway",
+    "count": 1
+  },
+  "neoforge:conditions": [
+    {
+      "type": "datacenter:mode",
+      "mode": "simple"
+    }
+  ]
+}

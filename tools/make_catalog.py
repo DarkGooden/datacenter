@@ -1,4 +1,4 @@
-"""Builds docs/Datacenter-Catalog.pdf (English): every block and item of the mod with its icon, description and recipes.
+"""Builds docs/Advanced-Datacenter-Catalog.pdf (English): every block and item of the mod with its icon, description and recipes.
 
 Run from the project root after generate_assets.py and render_icons.py:  python tools/make_catalog.py
 Needs reportlab (pip install reportlab) and the vanilla textures from the moddev client-extra jar (./gradlew build).
@@ -29,7 +29,7 @@ RES = os.path.join(ROOT, "src", "main", "resources")
 ASSETS = os.path.join(RES, "assets", "datacenter")
 DATA = os.path.join(RES, "data")
 ICONS = os.path.join(ROOT, "docs", "wiki", "images", "items")
-OUT = os.path.join(ROOT, "docs", "Datacenter-Catalog.pdf")
+OUT = os.path.join(ROOT, "docs", "Advanced-Datacenter-Catalog.pdf")
 MC_JAR = glob.glob(os.path.join(ROOT, "build", "moddev", "artifacts", "*client-extra*.jar"))
 
 LANG = json.load(open(os.path.join(ASSETS, "lang", "en_us.json"), encoding="utf-8"))
@@ -380,11 +380,14 @@ D = {
     "controller": "Brain of the network: takes FE, discovers connected blocks, runs the RAM cache, the I/O budget and autocrafting. One per network.",
     "terminal": "KVM console to browse, store and take items from its mapped LUNs; autocrafting tab.",
     "fiber_cable": "OM4 fibre-optic cable that links network blocks (carries no power).",
-    "cooling_fan": "In-row cooling unit: removes 0.05 °/tick from every rack or array it touches.",
-    "noc_display": "Wall display with the network status: power, storage, CPU, RAM, cache and jobs.",
+    "cooling_fan": "In-row cooling unit: removes 0.05 °/tick from every rack or array it touches (100 % facing like the rack, 75 % side-on, 50 % facing the hot aisle).",
+    "noc_display": "Wall display with the network status: power, PUE, storage, CPU, RAM, cache and jobs.",
     "import_bus": "Pulls items from the inventory it is mounted on into the network (filterable).",
     "export_bus": "Pushes the filtered items from the network into the inventory it is mounted on.",
-    "machine_interface": "Lets autocrafting use the adjacent furnaces, blast furnaces and smokers.",
+    "machine_interface": "Lets autocrafting drive the adjacent furnaces, this mod's machines and other mods' machines (craftMachines).",
+    "cloud_gateway": "Publishes the network to Cloud Terminals anywhere (SAN host, 40 FE/t, keeps its chunk loaded).",
+    "cloud_terminal": "Storage Terminal that reaches a Cloud Gateway from any dimension: 0.3 s round trip (1 s across dimensions), 200 FE per action.",
+    "cloud_link_card": "Use on a Cloud Gateway, then on Cloud Terminals, to pair them.",
     "tape_library": "Cold archive with 6 LTO cartridges: huge capacity, no heat, slow robot.",
     "storage_array": "12-drive shelf forming one RAID 0/1/5/6/10 volume with hot spares and rebuilds.",
     "san_console": "SAN management: names of the 8 LUNs, device assignment and host mapping.",
@@ -442,7 +445,8 @@ MB_INFO = {
 
 SECTIONS = [
     ("Network and storage", ["controller", "fiber_cable", "terminal", "server_rack", "storage_array", "tape_library",
-                              "san_console", "noc_display", "import_bus", "export_bus", "machine_interface", "cooling_fan",
+                              "san_console", "noc_display", "import_bus", "export_bus", "machine_interface", "cloud_gateway",
+                              "cloud_terminal", "cloud_link_card", "cooling_fan",
                               "creative_power"]),
     ("Servers and components", ["server_1u", "server_2u", "server_4u", "motherboard_single", "motherboard_dual", "os_compute",
                                   "os_storage", "os_hypervisor", "cpu_basic", "cpu_pro", "cpu_extreme", "ram_16gb", "ram_64gb",
@@ -465,8 +469,8 @@ SECTIONS = [
 class Doc:
     def __init__(self, path):
         self.c = canvas.Canvas(path, pagesize=A4)
-        self.c.setTitle("Datacenter — Catalog of blocks, items and recipes")
-        self.c.setAuthor("Datacenter mod")
+        self.c.setTitle("Advanced Datacenter — Catalog of blocks, items and recipes")
+        self.c.setAuthor("ZetrixPT")
         self.W, self.H = A4
         self.M = 16 * mm
         self.y = 0
@@ -482,7 +486,7 @@ class Doc:
         c.rect(0, self.H - 4, self.W, 4, stroke=0, fill=1)
         c.setFont("Segoe", 8)
         c.setFillColor(DIM)
-        c.drawString(self.M, 10 * mm, "Datacenter — catalog v0.5")
+        c.drawString(self.M, 10 * mm, "Advanced Datacenter — catalog v0.6")
         c.drawRightString(self.W - self.M, 10 * mm, f"{self.section}   ·   {self.page}")
         self.y = self.H - self.M
 
@@ -526,19 +530,19 @@ def cover(doc):
     c.rect(0, doc.H - 95 * mm, doc.W, 95 * mm - 4, stroke=0, fill=1)
     c.setFillColor(colors.white)
     c.setFont("SegoeB", 34)
-    c.drawString(doc.M, doc.H - 40 * mm, "Datacenter")
+    c.drawString(doc.M, doc.H - 40 * mm, "Advanced Datacenter")
     c.setFont("Segoe", 15)
     c.drawString(doc.M, doc.H - 52 * mm, "Catalog of blocks, items, recipes and machines")
     c.setFont("Segoe", 10)
     c.setFillColor(colors.HexColor("#8D9AA8"))
-    c.drawString(doc.M, doc.H - 62 * mm, "Mod for Minecraft 1.21.1 / NeoForge · version 0.5")
+    c.drawString(doc.M, doc.H - 62 * mm, "by ZetrixPT · Minecraft 1.21.1 / NeoForge · version 0.6")
     shot = os.path.join(ROOT, "docs", "wiki", "images", "screenshots", "shot_front_day.png")
     if os.path.exists(shot):
         doc.img(Image.open(shot).convert("RGB"), doc.M, doc.H - 100 * mm, doc.W - 2 * doc.M)
     doc.y = doc.H - 100 * mm - (doc.W - 2 * doc.M) * 900 / 1600 - 8 * mm
-    intro = ("Datacenter is a digital storage mod built like a real datacenter: racks of bare-metal servers with a "
+    intro = ("Advanced Datacenter is a digital storage mod built like a real datacenter: racks of bare-metal servers with a "
              "motherboard, CPUs, RAM and an operating system; storage arrays with RAID; tape libraries; a SAN with volumes and "
-             "mapping; heat, cooling and power. Everything is produced through GregTech-style production chains, from tin ore "
+             "mapping; hot/cold aisles, chillers, immersion and the PUE metric; cloud terminals in any dimension. Everything is produced through GregTech-style production chains, from tin ore "
              "to a CPU binned in a lithography cleanroom.")
     doc.text(intro, doc.M, 11)
     doc.y -= 4 * mm

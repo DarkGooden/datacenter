@@ -1,6 +1,16 @@
 # Changelog
 
-## 0.5.0 — por lançar
+## 0.6.0 — Advanced Datacenter
+O mod passa a chamar-se **Advanced Datacenter** (autor ZetrixPT). O id interno continua `datacenter`, por isso os mundos e as configs mantêm-se.
+
+- **Corredor quente/frio**: as unidades in-row arrefecem a 100 % viradas como o rack, 75 % de lado e 50 % viradas para o corredor quente; um rack ou array que aspira o ar quente de outro, com as costas dele a 1–2 blocos à frente, aquece ×1.25. O ecrã do rack mostra as unidades efetivas e o aviso
+- **PUE**: chillers, tanques de imersão e torres num raio de 32 blocos contam como energia de refrigeração; o Ecrã NOC e o controlador mostram o PUE com cores
+- **Cloud**: **Gateway Cloud** (host SAN, 40 FE/t, mantém o chunk carregado), **Terminal Cloud** (qualquer dimensão; cada ação espera 0,3 s, ou 1 s entre dimensões, e custa 200 FE) e **Cartão de Ligação Cloud**; comando `/datacenter cloud <pos>`
+- **Autocrafting com máquinas**: a Interface de Máquinas comanda as máquinas do mod (receitas determinísticas, com recolha de subprodutos) e máquinas de outros mods listadas em `craftMachines` (`bloco=tipo de receita`)
+- Jar: `advanced-datacenter-0.6.0.jar`; config nova `[cloud]` e opções `aisleSideCooling`, `aisleWrongCooling`, `recirculationHeat`, `pueRadius`, `craftMachines`
+- Teste automático: máquina no autocrafting, PUE, recirculação e terminal cloud no Nether
+
+## 0.5.0
 Produção à GregTech: o datacenter fabrica o seu próprio hardware.
 
 - **Materiais** com tags `c:`: minérios de **estanho, prata e bauxite** (com ardósia, worldgen e Fortune), lingotes, pós, chapas, fios e blocos; ligas **bronze, aço, electrum e solda SAC**

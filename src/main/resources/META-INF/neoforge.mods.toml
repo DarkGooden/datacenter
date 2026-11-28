@@ -4,13 +4,14 @@ license = "All Rights Reserved"
 
 [[mods]]
 modId = "datacenter"
-version = "0.1.0"
-displayName = "Datacenter"
-authors = "gitgaming"
+version = "0.6.0"
+displayName = "Advanced Datacenter"
+authors = "ZetrixPT"
 description = '''
-Build a real datacenter: server racks full of HDD/SSD/NVMe drives, glowing fiber optic cables,
-a network controller that runs on FE, storage terminals and cooling. Keep your racks cool or they throttle,
-shut down or (in hardcore mode) corrupt your data.
+Advanced Datacenter: build a real datacenter. Bare-metal servers in 42U racks, RAID storage arrays, tape libraries,
+a SAN with LUN mapping, autocrafting on CPU cores, and a GregTech-style production chain down to chip lithography.
+Power it with generators and UPS batteries, cool it with hot/cold aisles, chillers, cooling towers and immersion
+tanks, watch the PUE on the NOC wall, and reach it from any dimension through the cloud.
 '''
 
 [[dependencies.datacenter]]

@@ -33,11 +33,11 @@ public final class CraftingPlanner {
     private final Map<Item, Long> missing = new LinkedHashMap<>();
     private final List<CraftJob.Step> steps = new ArrayList<>();
     private final Set<Item> inProgress = new HashSet<>();
-    private final java.util.Set<net.minecraft.world.item.crafting.RecipeType<?>> machines;
+    private final java.util.Set<Object> machines;
     private long items;
 
     private CraftingPlanner(RecipeIndex index, HolderLookup.Provider registries, Map<Item, Long> available,
-                            java.util.Set<net.minecraft.world.item.crafting.RecipeType<?>> machines) {
+                            java.util.Set<Object> machines) {
         this.index = index;
         this.machines = machines;
         this.registries = registries;
@@ -47,10 +47,11 @@ public final class CraftingPlanner {
     /**
      * Plans crafting {@code amount} of {@code target} (the target itself is always crafted, never taken from storage).
      *
-     * @param machines cooking recipe types the network can run (furnace, blast furnace, smoker on a Machine Interface)
+     * @param machines what the machines on the Machine Interfaces can run: {@link RecipeIndex#kind} values (furnace
+     *                 recipe types, this mod's machine types, other mods' recipe types)
      */
     public static Plan plan(RecipeIndex index, HolderLookup.Provider registries, Map<Item, Long> available,
-                            Item target, long amount, java.util.Set<net.minecraft.world.item.crafting.RecipeType<?>> machines) {
+                            Item target, long amount, java.util.Set<Object> machines) {
         CraftingPlanner p = new CraftingPlanner(index, registries, available, machines);
         p.craft(target, amount, 0);
         return new Plan(p.steps, p.missing, p.items);
@@ -76,10 +77,9 @@ public final class CraftingPlanner {
         long runs = (count + per - 1) / per;
         Map<Item, Long> needs = new LinkedHashMap<>();
         int ingredientCount = 0;
-        for (Ingredient ing : recipe.getIngredients()) {
-            if (ing.isEmpty()) continue;
-            needs.merge(choose(ing), runs, Long::sum);
-            ingredientCount++;
+        for (RecipeIndex.In in : RecipeIndex.inputs(recipe)) {
+            needs.merge(choose(in.ingredient()), runs * in.count(), Long::sum);
+            ingredientCount += in.count();
         }
         for (Map.Entry<Item, Long> e : needs.entrySet()) need(e.getKey(), e.getValue(), depth + 1);
         inProgress.remove(item);
@@ -94,7 +94,7 @@ public final class CraftingPlanner {
      */
     private RecipeHolder<?> pick(Item item) {
         List<RecipeHolder<?>> options = index.recipesFor(item).stream()
-                .filter(h -> !RecipeIndex.isCooking(h) || machines.contains(h.value().getType())).toList();
+                .filter(h -> RecipeIndex.kind(h) == null || machines.contains(RecipeIndex.kind(h))).toList();
         if (options.isEmpty()) return null;
         for (RecipeHolder<?> h : options) if (usable(h, false)) return h;
         for (RecipeHolder<?> h : options) if (usable(h, true)) return h;

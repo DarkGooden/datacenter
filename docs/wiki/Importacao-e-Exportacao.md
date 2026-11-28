@@ -25,3 +25,5 @@ Um *gateway* industrial (caixa branca com módulos em calha DIN). Liga-o à rede
 
 Mais fornalhas = fundição mais rápida. Sem Interface de Máquinas, itens que só se obtêm por fundição aparecem como *Falta*.
 
+A interface também comanda as **máquinas deste mod** (triturador, forno de ligas, montadora...) e **máquinas de outros mods** listadas em `craftMachines`. Ver [Autocrafting → Máquinas no autocrafting](Autocrafting.md#máquinas-no-autocrafting).
+

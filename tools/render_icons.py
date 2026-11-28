@@ -118,8 +118,8 @@ def iso_model(elements, size=SIZE, s=70):
     return canvas
 
 
-def terminal_icon():
-    bezel, screen, keys = tex("block", "terminal_bezel"), tex("block", "terminal_screen"), tex("block", "terminal_keyboard")
+def terminal_icon(screen_name="terminal_screen"):
+    bezel, screen, keys = tex("block", "terminal_bezel"), tex("block", screen_name), tex("block", "terminal_keyboard")
     boxes = [([2, 0, 2], [14, 0.75, 7]), ([4, 0, 9], [12, 0.5, 14]), ([7, 0.5, 11.5], [9, 5, 12.5]),
              ([1, 4, 10], [15, 14.5, 11.5])]
     elements = []
@@ -247,6 +247,10 @@ def main():
                                                  tex("block", "storage_array_side"))),
         ("machine_interface", "Machine Interface", iso_block(tex("block", "cooler_top"), tex("block", "machine_interface_front"),
                                                              tex("block", "machine_interface_side"))),
+        ("cloud_gateway", "Cloud Gateway", iso_block(tex("block", "rack_top"), tex("block", "cloud_gateway_front_on"),
+                                                     tex("block", "storage_array_side"))),
+        ("cloud_terminal", "Cloud Terminal", terminal_icon("cloud_terminal_screen")),
+        ("cloud_link_card", "Cloud Link Card", flat_item("cloud_link_card")),
     ]
     for key, _, img in entries:
         img.save(os.path.join(OUT, key + ".png"))
@@ -264,7 +268,7 @@ def main():
     except OSError:
         font = title = ImageFont.load_default()
     d.rectangle([0, 0, gallery.width, 3], fill=(47, 212, 255, 255))
-    d.text((16, 12), "Datacenter v0.5 — blocks & items", font=title, fill=(227, 232, 238, 255))
+    d.text((16, 12), "Advanced Datacenter v0.6 — blocks & items", font=title, fill=(227, 232, 238, 255))
     for i, (key, label, img) in enumerate(entries):
         x, y = (i % cols) * cell_w, (i // cols) * cell_h + 50
         d.rounded_rectangle([x + 8, y + 4, x + cell_w - 8, y + cell_h - 8], 10, fill=(16, 20, 25, 255))
@@ -318,7 +322,7 @@ def production_gallery():
     except OSError:
         title = ImageFont.load_default()
     d.rectangle([0, 0, gallery.width, 3], fill=(47, 212, 255, 255))
-    d.text((16, 12), "Datacenter v0.5 — production chains", font=title, fill=(227, 232, 238, 255))
+    d.text((16, 12), "Advanced Datacenter v0.6 — production chains", font=title, fill=(227, 232, 238, 255))
     for i, (key, img) in enumerate(entries):
         x, y = (i % cols) * cell, (i // cols) * cell + 50
         d.rounded_rectangle([x + 6, y + 4, x + cell - 6, y + cell - 6], 10, fill=(16, 20, 25, 255))

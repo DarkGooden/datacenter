@@ -97,6 +97,11 @@ public class ControllerBlock extends BaseEntityBlock implements NetworkNode {
                 player.displayClientMessage(Component.translatable("message.datacenter.controller.status",
                         status, s.racks(), DriveItem.fmt(s.used()), DriveItem.fmt(s.capacity()),
                         DriveItem.fmt(s.energy()), DriveItem.fmt(s.energyCapacity()), s.usage()), false);
+                if (s.pue() > 0) {
+                    player.displayClientMessage(Component.translatable("message.datacenter.controller.pue",
+                            String.format(java.util.Locale.ROOT, "%.2f", s.pueValue()), s.usage(), s.facility())
+                            .withStyle(s.pue() <= 130 ? ChatFormatting.GREEN : s.pue() <= 160 ? ChatFormatting.YELLOW : ChatFormatting.GOLD), false);
+                }
             }
         }
         return InteractionResult.sidedSuccess(level.isClientSide);

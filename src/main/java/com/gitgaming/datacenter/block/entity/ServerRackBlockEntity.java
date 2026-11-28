@@ -94,7 +94,8 @@ public class ServerRackBlockEntity extends BlockEntity implements MenuProvider, 
     private long lastLinkTick = Long.MIN_VALUE / 2;
     private boolean networkPowered;
     private final long[] lastActivity = new long[SLOTS];
-    private int fanCount;
+    private double fanCount;
+    private boolean recirculating;
     private long lastSentVisual = -1;
     /** Client-side copy of the packed visual state (see {@link #computeVisual}). */
     private long clientVisual;
@@ -105,7 +106,7 @@ public class ServerRackBlockEntity extends BlockEntity implements MenuProvider, 
             return switch (index) {
                 case 0 -> (int) Math.round(temperature * 10);
                 case 1 -> getStatus().ordinal();
-                case 2 -> fanCount;
+                case 2 -> (int) Math.round(fanCount * 10) + (recirculating ? 1000 : 0);
                 default -> 0;
             };
         }
@@ -620,7 +621,9 @@ public class ServerRackBlockEntity extends BlockEntity implements MenuProvider, 
     private void tickServer(Level level) {
         long now = level.getGameTime();
         if (now % 20 == 0) {
-            fanCount = countFans(level);
+            net.minecraft.core.Direction front = getBlockState().getValue(com.gitgaming.datacenter.block.ServerRackBlock.FACING);
+            fanCount = com.gitgaming.datacenter.storage.Airflow.fans(level, worldPosition, front, true);
+            recirculating = com.gitgaming.datacenter.storage.Airflow.recirculating(level, worldPosition, front);
             checkRaid(level);
         }
         tickInstalls(level);
@@ -644,6 +647,7 @@ public class ServerRackBlockEntity extends BlockEntity implements MenuProvider, 
                 }
                 gen += server * chassis(s).heatFactor;
             }
+            gen *= com.gitgaming.datacenter.storage.Airflow.heatFactor(recirculating);
         }
         double cooling = Config.PASSIVE_COOLING.get() + fanCount * Config.FAN_COOLING.get();
         double criticalTemp = Config.CRITICAL_TEMP.get();
@@ -660,15 +664,12 @@ public class ServerRackBlockEntity extends BlockEntity implements MenuProvider, 
         if (now % 100 == 0) setChanged();
     }
 
-    /** Cooling units touching either half of the cabinet (up to 10 faces). */
-    private int countFans(Level level) {
-        int n = 0;
-        BlockPos top = worldPosition.above();
-        for (Direction d : Direction.values()) {
-            if (d != Direction.UP && level.getBlockState(worldPosition.relative(d)).getBlock() instanceof CoolingFanBlock) n++;
-            if (d != Direction.DOWN && level.getBlockState(top.relative(d)).getBlock() instanceof CoolingFanBlock) n++;
-        }
-        return n;
+    public boolean isRecirculating() {
+        return recirculating;
+    }
+
+    public double effectiveFans() {
+        return fanCount;
     }
 
     private void corruptDrives(Level level) {
@@ -1001,6 +1002,7 @@ public class ServerRackBlockEntity extends BlockEntity implements MenuProvider, 
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
+        tag.putBoolean("recirculating", recirculating);
         tag.put("servers", servers.serializeNBT(registries));
         ListTag list = new ListTag();
         for (int i = 0; i < SLOTS; i++) {

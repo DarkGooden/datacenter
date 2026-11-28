@@ -1687,6 +1687,156 @@ def san():
     })
 
 
+def t_cloud_screen():
+    """Cloud terminal display: the storage UI with a cloud badge and a latency bar."""
+    img = Image.new("RGBA", (32, 32), rgba((10, 14, 28)))
+    d = ImageDraw.Draw(img)
+    d.rectangle([0, 0, 31, 2], fill=rgba((70, 60, 170)))
+    d.line([1, 1, 8, 1], fill=rgba((220, 220, 255)))
+    # cloud badge
+    for cx, cy, r in ((24, 7, 3), (27, 6, 2), (21, 8, 2)):
+        d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=rgba((180, 200, 255)))
+    d.rectangle([19, 8, 29, 9], fill=rgba((180, 200, 255)))
+    colors = [(90, 200, 255), (230, 190, 60), (200, 205, 215), (60, 220, 110), (220, 60, 60), (170, 71, 240)]
+    for i in range(12):
+        x, y = 2 + (i % 3) * 5, 5 + (i // 3) * 4
+        d.rectangle([x, y, x + 3, y + 2], fill=rgba((22, 26, 44)))
+        d.rectangle([x + 1, y + 1, x + 2, y + 1], fill=rgba(colors[i % len(colors)]))
+    d.rectangle([2, 22, 29, 22], fill=rgba((30, 34, 60)))  # round-trip bar
+    for x in range(2, 30, 3):
+        img.putpixel((x, 22), rgba((150, 130, 255)))
+    grain(img, (0, 24, 31, 31), (24, 25, 28), 1, 990)
+    return img
+
+
+def t_gateway_front(on):
+    """1U-style edge router: SFP cages with link LEDs, a cloud logo and status lights."""
+    img = Image.new("RGBA", (32, 32))
+    grain(img, (0, 0, 31, 31), (34, 36, 40), 2, 991)
+    d = ImageDraw.Draw(img)
+    d.rectangle([0, 0, 31, 31], outline=rgba((70, 73, 80)))
+    for row, y in enumerate((5, 17)):
+        d.rectangle([2, y, 29, y + 8], fill=rgba((20, 21, 24)), outline=rgba((60, 62, 68)))
+        for i in range(6):
+            x = 4 + i * 4
+            d.rectangle([x, y + 2, x + 2, y + 6], fill=rgba((8, 9, 10)), outline=rgba((120, 124, 130)))
+            lit = on and (i + row) % 3 != 2
+            img.putpixel((x + 1, y + 1), rgba((64, 255, 96) if lit else (30, 50, 34)))
+    # cloud logo
+    col = (150, 130, 255) if on else (70, 66, 100)
+    for cx, cy, r in ((6, 2, 1), (9, 2, 2), (12, 2, 1)):
+        d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=rgba(col))
+    d.rectangle([26, 27, 28, 28], fill=rgba((64, 255, 96) if on else (255, 170, 40)))
+    d.rectangle([22, 27, 24, 28], fill=rgba((150, 130, 255) if on else (40, 40, 60)))
+    return img
+
+
+def t_link_card():
+    img = Image.new("RGBA", (16, 16))
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle([1, 3, 14, 12], radius=1, fill=rgba((60, 54, 140)), outline=rgba((30, 26, 80)))
+    d.rectangle([3, 5, 6, 8], fill=rgba((220, 190, 90)))  # chip
+    d.line([(4, 5), (4, 8)], fill=rgba((170, 140, 60)))
+    for cx, cy, r in ((10, 7, 1), (12, 6, 1), (11, 8, 1)):
+        d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=rgba((200, 215, 255)))
+    d.line([(8, 10), (13, 10)], fill=rgba((150, 140, 220)))
+    return img
+
+
+def cloud():
+    g.save(t_cloud_screen(), "block", "cloud_terminal_screen")
+    g.save(t_gateway_front(False), "block", "cloud_gateway_front")
+    g.save(t_gateway_front(True), "block", "cloud_gateway_front_on")
+    g.save(t_link_card(), "item", "cloud_link_card")
+    g.block_model("cloud_terminal", {"parent": f"{MODID}:block/terminal", "textures": {
+        "particle": f"{MODID}:block/terminal_bezel", "screen": f"{MODID}:block/cloud_terminal_screen"}})
+    g.blockstate("cloud_terminal", g.horizontal_variants(f"{MODID}:block/cloud_terminal"))
+    g.item_model("cloud_terminal", {"parent": f"{MODID}:block/cloud_terminal"})
+    g.block_model("cloud_gateway", {"parent": "minecraft:block/orientable", "textures": {
+        "front": f"{MODID}:block/cloud_gateway_front_on", "side": f"{MODID}:block/storage_array_side",
+        "top": f"{MODID}:block/rack_top"}})
+    g.blockstate("cloud_gateway", g.horizontal_variants(f"{MODID}:block/cloud_gateway"))
+    g.item_model("cloud_gateway", {"parent": f"{MODID}:block/cloud_gateway"})
+    g.item_model("cloud_link_card", {"parent": "minecraft:item/generated", "textures": {"layer0": f"{MODID}:item/cloud_link_card"}})
+    import json
+    for b in ("cloud_terminal", "cloud_gateway"):
+        g.write_json(os.path.join(g.DATA, MODID, "loot_table", "blocks", b + ".json"), {
+            "type": "minecraft:block", "pools": [{"rolls": 1, "bonus_rolls": 0,
+                                                  "entries": [{"type": "minecraft:item", "name": dc(b)}],
+                                                  "conditions": [{"condition": "minecraft:survives_explosion"}]}]})
+    p = os.path.join(g.DATA, "minecraft", "tags", "block", "mineable", "pickaxe.json")
+    cur = json.load(open(p, encoding="utf-8"))["values"]
+    g.write_json(p, {"values": cur + [dc("cloud_terminal"), dc("cloud_gateway")]})
+    shaped("cloud_gateway", ["EFE", "CMC", "IRI"], {"E": "minecraft:ender_pearl", "F": dc("fiber_cable"), "C": dc("circuit_board"),
+                                                    "M": dc("controller_chip"), "I": "minecraft:iron_ingot", "R": "minecraft:redstone"},
+           mode="realistic")
+    shaped("cloud_gateway_simple", ["EFE", "CRC", "III"], {"E": "minecraft:ender_pearl", "F": dc("fiber_cable"),
+                                                           "C": dc("circuit_board"), "I": "minecraft:iron_ingot",
+                                                           "R": "minecraft:redstone"}, result=dc("cloud_gateway"), mode="simple")
+    shaped("cloud_terminal", [" E ", "CTC"], {"E": "minecraft:ender_eye", "C": dc("circuit_board"), "T": dc("terminal")})
+    shaped("cloud_link_card", ["PCP"], {"P": "minecraft:paper", "C": dc("circuit_board")})
+    g.EN.update({
+        "block.datacenter.cloud_gateway": "Cloud Gateway",
+        "block.datacenter.cloud_terminal": "Cloud Terminal",
+        "item.datacenter.cloud_link_card": "Cloud Link Card",
+        "tooltip.datacenter.cloud_card.empty": "Use on a Cloud Gateway, then on Cloud Terminals",
+        "tooltip.datacenter.cloud_card.linked": "Gateway: %s %s, %s, %s",
+        "message.datacenter.cloud.card_set": "Link card set to the gateway at %s, %s, %s",
+        "message.datacenter.cloud.card_empty": "This card is not linked: use it on a Cloud Gateway first",
+        "message.datacenter.cloud.paired": "Paired with the gateway in %s at %s, %s, %s · latency %s ms",
+        "message.datacenter.cloud.unpaired": "Cloud Terminal not paired",
+        "message.datacenter.cloud.pair_hint": "Pair it: use a Cloud Link Card on a gateway, then on this terminal",
+        "message.datacenter.cloud.unreachable": "Gateway unreachable: is its network loaded and online?",
+        "message.datacenter.cloud.no_energy": "Not enough FE on the network for the cloud round trip",
+        "message.datacenter.cloud.gateway_online": "Cloud Gateway online: map its LUNs in a SAN Console (host \"Cloud Gateway\")",
+        "message.datacenter.cloud.gateway_offline": "Cloud Gateway not on an online network",
+        "gui.datacenter.san.host.cloud": "Cloud Gateway",
+        "datacenter.configuration.cloud": "Cloud",
+        "datacenter.configuration.latency": "Latency (ticks)",
+        "datacenter.configuration.dimensionLatency": "Latency across dimensions (ticks)",
+        "datacenter.configuration.operationCost": "FE per cloud action",
+        "datacenter.configuration.gatewayUsage": "Gateway usage (FE/t)",
+        "datacenter.configuration.chunkLoad": "Gateway keeps its chunk loaded",
+        "datacenter.configuration.craftMachines": "Other mods' machines (block=recipe type)",
+        "datacenter.configuration.aisleSideCooling": "Cooling unit side-on",
+        "datacenter.configuration.aisleWrongCooling": "Cooling unit facing the hot aisle",
+        "datacenter.configuration.recirculationHeat": "Recirculation heat",
+        "datacenter.configuration.pueRadius": "PUE radius",
+        "jei.datacenter.info.machine_interface": "Autocrafting drives every machine touching a Machine Interface: furnaces, blast furnaces and smokers, this mod's machines (crusher, alloy furnace, assembler... deterministic recipes; put the photomask in the lithography tool slot yourself) and other mods' machines listed in craftMachines (\"block=recipe type\"). It sends the inputs in and takes the results and by-products back.",
+        "jei.datacenter.info.cloud": "Cloud Gateway joins a network (40 FE/t) and keeps its chunk loaded. Use a Cloud Link Card on it, then on a Cloud Terminal placed anywhere, even in another dimension. The terminal sees the LUNs mapped to the gateway; every action waits for the round trip (0.3 s, 1 s across dimensions) and costs 200 FE.",
+    })
+    g.PT.update({
+        "block.datacenter.cloud_gateway": "Gateway Cloud",
+        "block.datacenter.cloud_terminal": "Terminal Cloud",
+        "item.datacenter.cloud_link_card": "Cartão de Ligação Cloud",
+        "tooltip.datacenter.cloud_card.empty": "Usa num Gateway Cloud e depois em Terminais Cloud",
+        "tooltip.datacenter.cloud_card.linked": "Gateway: %s %s, %s, %s",
+        "message.datacenter.cloud.card_set": "Cartão ligado ao gateway em %s, %s, %s",
+        "message.datacenter.cloud.card_empty": "Este cartão não está ligado: usa-o primeiro num Gateway Cloud",
+        "message.datacenter.cloud.paired": "Emparelhado com o gateway em %s (%s, %s, %s) · latência %s ms",
+        "message.datacenter.cloud.unpaired": "Terminal Cloud não emparelhado",
+        "message.datacenter.cloud.pair_hint": "Emparelha-o: usa um Cartão de Ligação Cloud num gateway e depois neste terminal",
+        "message.datacenter.cloud.unreachable": "Gateway inacessível: a rede dele está carregada e online?",
+        "message.datacenter.cloud.no_energy": "A rede não tem FE para a ida e volta à cloud",
+        "message.datacenter.cloud.gateway_online": "Gateway Cloud online: mapeia os LUNs dele numa Consola SAN (host \"Gateway Cloud\")",
+        "message.datacenter.cloud.gateway_offline": "Gateway Cloud fora de uma rede online",
+        "gui.datacenter.san.host.cloud": "Gateway Cloud",
+        "datacenter.configuration.cloud": "Cloud",
+        "datacenter.configuration.latency": "Latência (ticks)",
+        "datacenter.configuration.dimensionLatency": "Latência entre dimensões (ticks)",
+        "datacenter.configuration.operationCost": "FE por ação na cloud",
+        "datacenter.configuration.gatewayUsage": "Consumo do gateway (FE/t)",
+        "datacenter.configuration.chunkLoad": "Gateway mantém o chunk carregado",
+        "datacenter.configuration.craftMachines": "Máquinas de outros mods (bloco=tipo de receita)",
+        "datacenter.configuration.aisleSideCooling": "Unidade de refrigeração de lado",
+        "datacenter.configuration.aisleWrongCooling": "Unidade virada para o corredor quente",
+        "datacenter.configuration.recirculationHeat": "Calor por recirculação",
+        "datacenter.configuration.pueRadius": "Raio do PUE",
+        "jei.datacenter.info.machine_interface": "O autocrafting usa todas as máquinas encostadas a uma Interface de Máquinas: fornalhas, altos-fornos e defumadores, as máquinas do mod (britadeira, forno de ligas, montadora... receitas determinísticas; a fotomáscara da litografia pões tu no slot da ferramenta) e máquinas de outros mods listadas em craftMachines (\"bloco=tipo de receita\"). Envia os ingredientes e recolhe os resultados e subprodutos.",
+        "jei.datacenter.info.cloud": "O Gateway Cloud junta-se a uma rede (40 FE/t) e mantém o chunk carregado. Usa um Cartão de Ligação Cloud nele e depois num Terminal Cloud posto em qualquer sítio, até noutra dimensão. O terminal vê os LUNs mapeados no gateway; cada ação espera pela ida e volta (0.3 s, 1 s entre dimensões) e custa 200 FE.",
+    })
+
+
 def run(module):
     global g
     g = module
@@ -1699,6 +1849,7 @@ def run(module):
     san()
     chiller()
     cooling3()
+    cloud()
     restrict_simple()
     lang()
     baremetal_lang()

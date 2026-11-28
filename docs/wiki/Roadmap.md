@@ -25,7 +25,7 @@
 - [x] Módulos de importação/exportação com filtro
 - [x] Fornalhas no autocrafting (Interface de Máquinas)
 - [x] Alto-forno e defumador no autocrafting
-- [ ] Máquinas de outros mods no autocrafting
+- [x] Máquinas de outros mods no autocrafting (e as máquinas deste mod)
 
 ## 🚧 v0.4 — Fiabilidade
 - [x] RAID 1 por servidor (espelho, reconstrução automática, proteção no hardcore)
@@ -49,6 +49,15 @@
 - [x] Chiller arrefecido a água
 - [x] Gerador de backup e autonomia da UPS
 - [x] Torre de arrefecimento (multibloco) e refrigeração por imersão
-- [ ] Corredor quente/frio (direção das unidades de refrigeração importa)
-- [ ] Acesso "cloud" entre dimensões com latência
-- [ ] Métrica PUE do datacenter
+
+## ✅ v0.6 — Advanced Datacenter
+- [x] Nome do mod: **Advanced Datacenter** (id interno `datacenter`), autor ZetrixPT
+- [x] Corredor quente/frio: orientação das unidades in-row e recirculação de ar quente
+- [x] Métrica PUE no Ecrã NOC e no controlador
+- [x] Cloud: Gateway Cloud, Terminal Cloud (qualquer dimensão, com latência e custo em FE), Cartão de Ligação
+- [x] Autocrafting com as máquinas do mod e de outros mods (`craftMachines`)
+
+## 🔭 Ideias
+- [ ] Contenção de corredores (painéis que dão bónus)
+- [ ] Contratos de clientes (SLA de uptime) e faturação
+- [ ] Padrões de processamento para máquinas com fluidos

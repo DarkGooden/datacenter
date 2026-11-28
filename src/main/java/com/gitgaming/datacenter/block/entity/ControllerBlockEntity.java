@@ -29,6 +29,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.AbstractCookingRecipe;
 import net.minecraft.world.item.crafting.CraftingRecipe;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
@@ -75,6 +76,11 @@ public class ControllerBlockEntity extends BlockEntity {
     private final List<BlockPos> libraries = new ArrayList<>();
     private final List<BlockPos> arrays = new ArrayList<>();
     private final List<BlockPos> furnaces = new ArrayList<>();
+    /** Processing machines on Machine Interfaces: this mod's machines and other mods' (craftMachines config). */
+    private final List<MachineSite> machineSites = new ArrayList<>();
+
+    /** A machine next to a Machine Interface; {@code side} is the machine's face that touches the interface. */
+    private record MachineSite(BlockPos pos, Direction side) {}
     private final List<BlockPos> consoles = new ArrayList<>();
     /** SAN: names of the 8 volumes and the LUNs the autocrafting engine may use. */
     private final String[] lunNames = new String[StorageProvider.LUNS];
@@ -99,6 +105,8 @@ public class ControllerBlockEntity extends BlockEntity {
     /** Open terminal menus in the order they connected, with the tick they were last seen. */
     private final LinkedHashMap<Object, Long> sessions = new LinkedHashMap<>();
     private final List<CraftJob> jobs = new ArrayList<>();
+    /** FE/t of the cooling devices around this controller (PUE metric). */
+    private long facilityUsage;
     private String stallReason = "";
 
     public ControllerBlockEntity(BlockPos pos, BlockState state) {
@@ -145,7 +153,11 @@ public class ControllerBlockEntity extends BlockEntity {
         usage += (long) libs.size() * Config.TAPE_USAGE.get();
         List<StorageArrayBlockEntity> arr = arrayEntities();
         for (StorageArrayBlockEntity a : arr) usage += a.power();
+        for (BlockPos p : terminals) {
+            if (level.getBlockEntity(p) instanceof com.gitgaming.datacenter.cloud.CloudGatewayBlockEntity) usage += Config.CLOUD_GATEWAY_USAGE.get();
+        }
         lastUsage = usage;
+        if (now % 20 == 0) facilityUsage = com.gitgaming.datacenter.power.FacilityMeter.near(level, worldPosition, Config.PUE_RADIUS.get());
 
         boolean powered;
         if (conflict) powered = false;
@@ -205,6 +217,7 @@ public class ControllerBlockEntity extends BlockEntity {
         displays.clear();
         buses.clear();
         furnaces.clear();
+        machineSites.clear();
         consoles.clear();
         libraries.clear();
         arrays.clear();
@@ -226,6 +239,7 @@ public class ControllerBlockEntity extends BlockEntity {
                     continue;
                 }
                 BlockEntity be = level.getBlockEntity(next);
+                if (be instanceof com.gitgaming.datacenter.cloud.CloudTerminalBlockEntity) continue; // reached through its gateway
                 if (be instanceof ServerRackBlockEntity) racks.add(next);
                 else if (be instanceof TerminalBlockEntity) terminals.add(next);
                 else if (be instanceof NocDisplayBlockEntity) displays.add(next);
@@ -236,7 +250,16 @@ public class ControllerBlockEntity extends BlockEntity {
                 if (s.getBlock() instanceof MachineInterfaceBlock) {
                     for (Direction md : Direction.values()) {
                         BlockPos mp = next.relative(md);
-                        if (!furnaces.contains(mp) && level.getBlockEntity(mp) instanceof AbstractFurnaceBlockEntity) furnaces.add(mp);
+                        BlockEntity mbe = level.getBlockEntity(mp);
+                        if (mbe instanceof AbstractFurnaceBlockEntity) {
+                            if (!furnaces.contains(mp)) furnaces.add(mp);
+                        } else if (mbe != null && !(level.getBlockState(mp).getBlock() instanceof NetworkNode)
+                                && (mbe instanceof com.gitgaming.datacenter.machine.MachineBlockEntity
+                                || Config.craftMachines().containsKey(net.minecraft.core.registries.BuiltInRegistries.BLOCK
+                                .getKey(level.getBlockState(mp).getBlock())))
+                                && machineSites.stream().noneMatch(m -> m.pos().equals(mp))) {
+                            machineSites.add(new MachineSite(mp, md.getOpposite()));
+                        }
                     }
                 }
                 queue.add(next);
@@ -347,6 +370,14 @@ public class ControllerBlockEntity extends BlockEntity {
     }
 
     /** True if the network has at least one compute server (COMPUTE or HYPERVISOR OS) for autocrafting. */
+    /** Charges a Cloud Terminal round trip; false when the network cannot pay it. */
+    public boolean payCloud(long fe) {
+        if (!Config.REQUIRE_ENERGY.get() || fe <= 0) return true;
+        if (!canPay(fe)) return false;
+        pay(fe);
+        return true;
+    }
+
     public boolean hasCompute() {
         return cores > 0;
     }
@@ -486,7 +517,12 @@ public class ControllerBlockEntity extends BlockEntity {
                 energy.getEnergyStored(), energy.getMaxEnergyStored(), lastUsage, rs.size(),
                 servers, (int) Math.round(cores), ramGb, (int) Math.round(cacheHitRate * 100),
                 (int) Math.round(cpuLoad * 100), jobs.size(), job == null ? 0 : job.progressPercent(),
-                (int) Math.round(maxTemp));
+                (int) Math.round(maxTemp), facilityUsage, pue100());
+    }
+
+    /** Power usage effectiveness × 100: (IT + facility) / IT. 0 when nothing draws power. */
+    public int pue100() {
+        return lastUsage <= 0 ? 0 : (int) Math.round(100.0 * (lastUsage + facilityUsage) / lastUsage);
     }
 
     // ---------------------------------------------------------------- SAN
@@ -523,7 +559,8 @@ public class ControllerBlockEntity extends BlockEntity {
         if (level != null) {
             for (BlockPos p : terminals) {
                 if (level.getBlockEntity(p) instanceof TerminalBlockEntity t) {
-                    hosts.add(new com.gitgaming.datacenter.san.SanState.Host(com.gitgaming.datacenter.san.SanState.HOST_TERMINAL, p, t.lunMask()));
+                    hosts.add(new com.gitgaming.datacenter.san.SanState.Host(t instanceof com.gitgaming.datacenter.cloud.CloudGatewayBlockEntity
+                            ? com.gitgaming.datacenter.san.SanState.HOST_CLOUD : com.gitgaming.datacenter.san.SanState.HOST_TERMINAL, p, t.lunMask()));
                 }
             }
             for (BlockPos p : buses) {
@@ -598,8 +635,12 @@ public class ControllerBlockEntity extends BlockEntity {
         }
         Map<Item, Long> available = new HashMap<>();
         merged().forEach((k, c) -> available.merge(k.stack().getItem(), c, Long::sum));
-        java.util.Set<RecipeType<?>> machines = new java.util.HashSet<>();
+        java.util.Set<Object> machines = new java.util.HashSet<>();
         for (AbstractFurnaceBlockEntity f : furnaceEntities(level)) machines.add(machineType(f));
+        for (MachineSite m : machineSites) {
+            Object kind = siteKind(level, m);
+            if (kind != null) machines.add(kind);
+        }
         CraftingPlanner.Plan plan = CraftingPlanner.plan(index, level.registryAccess(), available, target.getItem(), amount,
                 machines);
         if (!plan.missing().isEmpty()) {
@@ -640,8 +681,13 @@ public class ControllerBlockEntity extends BlockEntity {
             ResourceLocation id = job.current();
             if (id == null) break;
             Optional<RecipeHolder<?>> holder = level.getRecipeManager().byKey(id);
-            if (holder.isPresent() && holder.get().value() instanceof AbstractCookingRecipe cooking) {
+            if (holder.isPresent() && RecipeIndex.isCooking(holder.get())
+                    && holder.get().value() instanceof AbstractCookingRecipe cooking) {
                 if (level.getGameTime() % 10 == 0) smeltTick(level, job, cooking);
+                break;
+            }
+            if (holder.isPresent() && !(holder.get().value() instanceof CraftingRecipe)) {
+                if (level.getGameTime() % 10 == 0) machineTick(level, job, holder.get());
                 break;
             }
             if (holder.isEmpty() || !(holder.get().value() instanceof CraftingRecipe recipe)) {
@@ -726,6 +772,129 @@ public class ControllerBlockEntity extends BlockEntity {
 
     public int furnaceCount() {
         return furnaces.size();
+    }
+
+    public int machineCount() {
+        return machineSites.size();
+    }
+
+    /** What a machine site runs ({@link RecipeIndex#kind}): its MachineType, or the configured recipe type. */
+    @javax.annotation.Nullable
+    private static Object siteKind(Level level, MachineSite m) {
+        if (level.getBlockEntity(m.pos()) instanceof com.gitgaming.datacenter.machine.MachineBlockEntity mb) return mb.type();
+        ResourceLocation type = Config.craftMachines().get(net.minecraft.core.registries.BuiltInRegistries.BLOCK
+                .getKey(level.getBlockState(m.pos()).getBlock()));
+        return type == null ? null : net.minecraft.core.registries.BuiltInRegistries.RECIPE_TYPE.get(type);
+    }
+
+    @javax.annotation.Nullable
+    private static net.neoforged.neoforge.items.IItemHandler siteHandler(Level level, MachineSite m) {
+        if (level.getBlockEntity(m.pos()) instanceof com.gitgaming.datacenter.machine.MachineBlockEntity mb) return mb.automation;
+        return level.getCapability(net.neoforged.neoforge.capabilities.Capabilities.ItemHandler.BLOCK, m.pos(), m.side());
+    }
+
+    /**
+     * Runs one machine step (this mod's machines or other mods'): collects finished results, then sends one run of
+     * inputs to every machine that has room, until every remaining run is in a machine. This mod's machines also
+     * hand back their by-products so they never clog.
+     */
+    private void machineTick(Level level, CraftJob job, RecipeHolder<?> holder) {
+        Object kind = RecipeIndex.kind(holder);
+        Recipe<?> recipe = holder.value();
+        ItemStack result = recipe.getResultItem(level.registryAccess());
+        int per = Math.max(1, result.getCount());
+        List<RecipeIndex.In> ins = RecipeIndex.inputs(recipe);
+        boolean progress = false;
+        int found = 0;
+        for (MachineSite m : machineSites) {
+            if (!java.util.Objects.equals(siteKind(level, m), kind)) continue;
+            net.neoforged.neoforge.items.IItemHandler h = siteHandler(level, m);
+            if (h == null) continue;
+            found++;
+            com.gitgaming.datacenter.machine.MachineBlockEntity own =
+                    level.getBlockEntity(m.pos()) instanceof com.gitgaming.datacenter.machine.MachineBlockEntity mb ? mb : null;
+            // collect
+            int firstOut = own == null ? 0 : own.type().firstOutput();
+            for (int slot = firstOut; slot < h.getSlots(); slot++) {
+                ItemStack st = h.getStackInSlot(slot);
+                if (st.isEmpty()) continue;
+                boolean isResult = st.is(result.getItem());
+                if (!isResult && own == null) continue; // other mods: only take what we asked for
+                ItemStack peek = h.extractItem(slot, st.getCount(), true);
+                if (peek.isEmpty()) continue;
+                long fits = insertInternal(peek, peek.getCount(), true);
+                if (fits <= 0) continue;
+                ItemStack got = h.extractItem(slot, (int) fits, false);
+                if (got.isEmpty()) continue;
+                storeOrDrop(level, got);
+                if (isResult) collectedItems += got.getCount();
+                progress = true;
+            }
+            // dispatch one run if the machine takes all of it
+            if (job.remainingRuns() - job.dispatched() <= 0) continue;
+            if (own != null && !ownMachineFree(own, recipe)) continue;
+            Map<ItemKey, Long> stock = merged();
+            List<ItemStack> batch = new ArrayList<>();
+            Map<ItemKey, Long> reserved = new HashMap<>();
+            for (RecipeIndex.In in : ins) {
+                ItemKey key = null;
+                for (Map.Entry<ItemKey, Long> e : stock.entrySet()) {
+                    if (e.getValue() - reserved.getOrDefault(e.getKey(), 0L) >= in.count() && in.ingredient().test(e.getKey().stack())) {
+                        key = e.getKey();
+                        break;
+                    }
+                }
+                if (key == null) {
+                    batch = null;
+                    break;
+                }
+                reserved.merge(key, (long) in.count(), Long::sum);
+                batch.add(key.stack().copyWithCount(in.count()));
+            }
+            if (batch == null) {
+                stallReason = "no stock for a machine run";
+                continue;
+            }
+            boolean fits = true;
+            for (ItemStack s : batch) {
+                if (!net.neoforged.neoforge.items.ItemHandlerHelper.insertItemStacked(h, s.copy(), true).isEmpty()) fits = false;
+            }
+            if (!fits) continue;
+            for (ItemStack s : batch) {
+                long got = extractInternal(s, s.getCount(), false);
+                if (got <= 0) continue;
+                ItemStack left = net.neoforged.neoforge.items.ItemHandlerHelper.insertItemStacked(h, s.copyWithCount((int) got), false);
+                storeOrDrop(level, left);
+            }
+            job.addDispatched(1);
+            progress = true;
+        }
+        if (collectedItems >= per) {
+            int runs = collectedItems / per;
+            job.collected(runs);
+            collectedItems -= runs * per;
+        }
+        if (job.remainingRuns() <= 0) collectedItems = 0;
+        if (found == 0) stallReason = "no machine for " + kind;
+        job.setWaiting(!progress && job.dispatched() == 0);
+    }
+
+    /** Result items collected from machines that do not make a whole run yet (results of 2+ per run). */
+    private int collectedItems;
+
+    /** This mod's machines only get inputs while their input slots hold nothing foreign to the recipe. */
+    private static boolean ownMachineFree(com.gitgaming.datacenter.machine.MachineBlockEntity m, Recipe<?> recipe) {
+        if (!(recipe instanceof com.gitgaming.datacenter.machine.ProcessingRecipe p)) return true;
+        int loaded = 0;
+        for (int i = 0; i < m.type().inputs; i++) {
+            ItemStack s = m.items().getStackInSlot(i);
+            if (s.isEmpty()) continue;
+            if (!p.accepts(s)) return false;
+            loaded = Math.max(loaded, s.getCount());
+        }
+        // keep at most a few runs queued in each machine so the work spreads over all of them
+        int most = p.inputs().stream().mapToInt(com.gitgaming.datacenter.machine.ProcessingRecipe.Input::count).max().orElse(1);
+        return loaded < most * 4;
     }
 
     /**
@@ -838,6 +1007,7 @@ public class ControllerBlockEntity extends BlockEntity {
         for (CraftJob j : jobs) list.add(j.save(registries));
         tag.put("jobs", list);
         tag.putInt("craftMask", craftMask);
+        tag.putLong("facility", facilityUsage);
         ListTag names = new ListTag();
         for (int i = 0; i < StorageProvider.LUNS; i++) {
             names.add(net.minecraft.nbt.StringTag.valueOf(lunNames[i] == null ? "" : lunNames[i]));

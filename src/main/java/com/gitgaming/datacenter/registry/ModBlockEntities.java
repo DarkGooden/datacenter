@@ -30,6 +30,13 @@ public final class ModBlockEntities {
             BLOCK_ENTITIES.register("terminal", () -> BlockEntityType.Builder
                     .of(TerminalBlockEntity::new, ModBlocks.TERMINAL.get()).build(null));
 
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.gitgaming.datacenter.cloud.CloudGatewayBlockEntity>> CLOUD_GATEWAY =
+            BLOCK_ENTITIES.register("cloud_gateway", () -> BlockEntityType.Builder
+                    .of(com.gitgaming.datacenter.cloud.CloudGatewayBlockEntity::new, ModBlocks.CLOUD_GATEWAY.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.gitgaming.datacenter.cloud.CloudTerminalBlockEntity>> CLOUD_TERMINAL =
+            BLOCK_ENTITIES.register("cloud_terminal", () -> BlockEntityType.Builder
+                    .of(com.gitgaming.datacenter.cloud.CloudTerminalBlockEntity::new, ModBlocks.CLOUD_TERMINAL.get()).build(null));
+
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CreativePowerBlockEntity>> CREATIVE_POWER =
             BLOCK_ENTITIES.register("creative_power", () -> BlockEntityType.Builder
                     .of(CreativePowerBlockEntity::new, ModBlocks.CREATIVE_POWER.get()).build(null));

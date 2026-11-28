@@ -93,7 +93,8 @@ public class StorageArrayBlockEntity extends BlockEntity implements MenuProvider
 
     private double temperature = ServerRackBlockEntity.AMBIENT;
     private boolean critical;
-    private int fanCount;
+    private double fanCount;
+    private boolean recirculating;
     @Nullable
     private BlockPos controllerPos;
     private long lastLinkTick = Long.MIN_VALUE / 2;
@@ -125,7 +126,7 @@ public class StorageArrayBlockEntity extends BlockEntity implements MenuProvider
                 case D_REBUILD -> rebuildPercent();
                 case D_MEMBERS -> members;
                 case D_MISSING -> Integer.bitCount(missingMask());
-                case D_FANS -> fanCount;
+                case D_FANS -> (int) Math.round(fanCount * 10) + (recirculating ? 1000 : 0);
                 default -> index >= D_BAYS && index < DATA_COUNT ? bayState[index - D_BAYS] : 0;
             };
         }
@@ -310,7 +311,11 @@ public class StorageArrayBlockEntity extends BlockEntity implements MenuProvider
         long now = level.getGameTime();
         if (dirtyBays) refresh(true);
         else if (now % 20 == 0) refresh(false);
-        if (now % 20 == 0) fanCount = countFans(level);
+        if (now % 20 == 0) {
+            net.minecraft.core.Direction front = getBlockState().getValue(com.gitgaming.datacenter.block.StorageArrayBlock.FACING);
+            fanCount = com.gitgaming.datacenter.storage.Airflow.fans(level, worldPosition, front, false);
+            recirculating = com.gitgaming.datacenter.storage.Airflow.recirculating(level, worldPosition, front);
+        }
         boolean powered = isPowered(now);
         boolean hardcore = Config.hardcore();
         boolean running = powered && (!critical || hardcore);
@@ -323,6 +328,7 @@ public class StorageArrayBlockEntity extends BlockEntity implements MenuProvider
                 }
             }
             if (rebuilding()) gen += Config.HEAT_PER_DRIVE.get() * 2;
+            gen *= com.gitgaming.datacenter.storage.Airflow.heatFactor(recirculating);
         }
         double cooling = Config.PASSIVE_COOLING.get() + fanCount * Config.FAN_COOLING.get();
         double criticalTemp = Config.CRITICAL_TEMP.get();
@@ -387,12 +393,8 @@ public class StorageArrayBlockEntity extends BlockEntity implements MenuProvider
         }
     }
 
-    private int countFans(Level level) {
-        int n = 0;
-        for (Direction d : Direction.values()) {
-            if (level.getBlockState(worldPosition.relative(d)).getBlock() instanceof CoolingFanBlock) n++;
-        }
-        return n;
+    public boolean isRecirculating() {
+        return recirculating;
     }
 
     // ---------------------------------------------------------------- network link and status

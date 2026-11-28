@@ -6,6 +6,7 @@
 - [Servidores e computação](Servidores-e-Computacao.md)
 - [Storage Array (RAID)](Storage-Array.md)
 - [SAN (volumes)](SAN.md)
+- [Cloud (entre dimensões)](Cloud.md)
 - [Produção](Producao.md)
 - [Multiblocos](Multiblocos.md)
 - [Fabrico de chips](Fabrico-de-Chips.md)

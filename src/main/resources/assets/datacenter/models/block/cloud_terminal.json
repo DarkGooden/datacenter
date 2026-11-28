@@ -1,0 +1,7 @@
+{
+  "parent": "datacenter:block/terminal",
+  "textures": {
+    "particle": "datacenter:block/terminal_bezel",
+    "screen": "datacenter:block/cloud_terminal_screen"
+  }
+}

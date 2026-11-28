@@ -238,6 +238,27 @@ Todas têm `M` no centro e a linha de baixo `[Cu/Br] [redstone] [Cu/Br]`:
 [ferro]    [C]         [ferro]
 ```
 
+## Cloud
+
+### Gateway Cloud
+```
+[pérola de ender] [fibra]            [pérola de ender]
+[circuito]        [chip controlador] [circuito]
+[ferro]           [redstone]         [ferro]
+```
+*SIMPLE:* o chip controlador é trocado por redstone e a linha de baixo é toda de ferro.
+
+### Terminal Cloud
+```
+        [olho de ender]
+[circuito] [Storage Terminal] [circuito]
+```
+
+### Cartão de Ligação Cloud
+```
+[papel] [circuito] [papel]
+```
+
 ## Arquivo
 
 ### Cartucho de Fita LTO *(SIMPLE)*

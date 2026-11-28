@@ -147,6 +147,7 @@ public class ImmersionTankBlockEntity extends BlockEntity implements MenuProvide
         cooled = targets.size();
         if (running) {
             energy.use(usage);
+            FacilityMeter.report(level, worldPosition, usage);
             double c = Config.IMMERSION_COOLING.get();
             for (BlockEntity be : targets) {
                 if (be instanceof ServerRackBlockEntity r) r.chill(c);

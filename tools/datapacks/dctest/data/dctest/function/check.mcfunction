@@ -40,4 +40,13 @@ execute if data block 25 100 1 items.Items[{Slot:1,id:"datacenter:cpu_die",count
 execute if data block 9 100 0 volume[{item:{id:"minecraft:string"},count:200L}] run say DCTEST_LUN_ISOLATED
 execute if data block 3 100 0 parts[5].Items[{Slot:21,components:{"datacenter:installed_os":"storage"}}] run say DCTEST_OS_INSTALLED
 execute if data block 3 100 0 parts[6].Items[{Slot:10}].components."datacenter:drive_contents"[{item:{id:"minecraft:clay_ball"},count:64L}] run say DCTEST_COMPUTE_NODE_PRIVATE
+execute if data block 3 100 0 parts[].Items[].components."datacenter:drive_contents"[{item:{id:"datacenter:copper_dust"}}] run say DCTEST_MACHINE_CRAFT
+execute if data block 7 100 0 volume[{item:{id:"datacenter:copper_dust"}}] run say DCTEST_MACHINE_CRAFT
+execute if data block 8 100 0 volume[{item:{id:"datacenter:copper_dust"}}] run say DCTEST_MACHINE_CRAFT
+execute store result score #f dc run data get block 1 100 0 facility
+execute if score #f dc matches 1.. run say DCTEST_PUE_FACILITY
+execute if data block 40 100 10 {recirculating:1b} run say DCTEST_RECIRCULATION
+execute if data block 40 100 9 {recirculating:0b} run say DCTEST_NO_RECIRCULATION_FRONT
+execute in minecraft:the_nether store result score #c dc run datacenter cloud 0 64 0
+execute if score #c dc matches 1 run say DCTEST_CLOUD_REACHABLE
 say DCTEST_DONE

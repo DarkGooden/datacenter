@@ -23,6 +23,8 @@ Só o **Network Controller** recebe energia, por qualquer face. Os cabos de fibr
 
 **Exemplo:** controlador + 4 racks com 4 SSD cada = 10 + 4×5 + 16×3 = **78 FE/t**.
 
+> **PUE:** o Ecrã NOC mostra a eficiência energética do datacenter: (TI + refrigeração) / TI. Ver [Calor e refrigeração](Calor-e-Refrigeracao.md#pue-eficiência-energética).
+
 ## Sem energia
 
 Se o buffer não tiver energia para o tick, a rede fica **offline**: o controlador apaga-se, os racks mostram LEDs vermelho escuro e o terminal mostra *REDE OFFLINE*. Nada se perde.

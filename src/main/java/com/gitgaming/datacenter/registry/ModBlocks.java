@@ -56,6 +56,10 @@ public final class ModBlocks {
 
     public static final DeferredBlock<TerminalBlock> TERMINAL = BLOCKS.register("terminal",
             () -> new TerminalBlock(machine().lightLevel(state -> 6)));
+    public static final DeferredBlock<com.gitgaming.datacenter.cloud.CloudTerminalBlock> CLOUD_TERMINAL = BLOCKS.register("cloud_terminal",
+            () -> new com.gitgaming.datacenter.cloud.CloudTerminalBlock(machine().lightLevel(state -> 6)));
+    public static final DeferredBlock<com.gitgaming.datacenter.cloud.CloudGatewayBlock> CLOUD_GATEWAY = BLOCKS.register("cloud_gateway",
+            () -> new com.gitgaming.datacenter.cloud.CloudGatewayBlock(machine().lightLevel(state -> 4)));
 
     public static final DeferredBlock<CoolingFanBlock> COOLING_FAN = BLOCKS.register("cooling_fan",
             () -> new CoolingFanBlock(machine()));

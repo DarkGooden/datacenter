@@ -1,7 +1,7 @@
 <!-- Índice da pasta: cópia de Home.md (gerada). Editar Home.md e copiar. -->
-# Datacenter — Wiki
+# Advanced Datacenter — Wiki
 
-Bem-vindo à wiki do **Datacenter**, um mod de armazenamento digital para Minecraft **1.21.1 / NeoForge** onde constróis e geres um datacenter: racks, discos, fibra ótica, energia e refrigeração.
+Bem-vindo à wiki do **Advanced Datacenter** (por ZetrixPT), um mod de armazenamento digital para Minecraft **1.21.1 / NeoForge** onde constróis e geres um datacenter: racks, discos, fibra ótica, energia e refrigeração.
 
 ![Datacenter](images/screenshots/shot_front_day.png)
 
@@ -11,11 +11,12 @@ Bem-vindo à wiki do **Datacenter**, um mod de armazenamento digital para Minecr
 |---|---|
 | [Primeiros passos](Primeiros-Passos.md) | Montar a primeira rede, passo a passo |
 | [Blocos e itens](Blocos-e-Itens.md) | Tudo o que o mod adiciona |
-| [Calor e refrigeração](Calor-e-Refrigeracao.md) | Temperatura, limitação, modo hardcore |
+| [Calor e refrigeração](Calor-e-Refrigeracao.md) | Temperatura, corredor quente/frio, chillers, imersão, PUE |
 | [Energia](Energia.md) | Consumo de FE e como alimentar a rede |
 | [Servidores e computação](Servidores-e-Computacao.md) | Chassis, placas-mãe, instalação do SO, CPU, RAM, GPU |
 | [Storage Array](Storage-Array.md) | Prateleiras de 12 discos com RAID 0/1/5/6/10 |
 | [SAN](SAN.md) | Volumes (LUNs) e mapeamento de terminais, módulos e autocrafting |
+| [Cloud](Cloud.md) | Terminais em qualquer dimensão, com latência |
 | [Produção](Producao.md) | Minérios, ligas, máquinas e o modo simples/realista |
 | [Multiblocos](Multiblocos.md) | Forno de arco, puxador de cristais e sala limpa |
 | [Fabrico de chips](Fabrico-de-Chips.md) | Do quartzo ao CPU: litografia e binning |
@@ -24,7 +25,7 @@ Bem-vindo à wiki do **Datacenter**, um mod de armazenamento digital para Minecr
 | [Receitas](Receitas.md) | Como fabricar cada bloco e item |
 | [Configuração](Configuracao.md) | Todas as opções e o que fazem |
 
-📘 **Catálogo em PDF (inglês)** com todos os blocos, itens, receitas e plantas: [Datacenter-Catalog.pdf](../Datacenter-Catalog.pdf)
+📘 **Catálogo em PDF (inglês)** com todos os blocos, itens, receitas e plantas: [Advanced-Datacenter-Catalog.pdf](../Advanced-Datacenter-Catalog.pdf)
 
 ## Para quem desenvolve
 
@@ -36,4 +37,4 @@ Bem-vindo à wiki do **Datacenter**, um mod de armazenamento digital para Minecr
 
 ## Estado atual
 
-**Versão 0.5.0 (em desenvolvimento)** — datacenter real à GregTech: minérios e ligas, máquinas e multiblocos, fabrico de chips com litografia e binning, servidores bare metal com instalação de SO, SAN com volumes e mapeamento, energia própria. Antes disso: RAID, fitas, autocrafting, NOC.
+**Versão 0.6.0** — *Advanced Datacenter*: corredor quente/frio, PUE, cloud entre dimensões e máquinas (do mod e de outros mods) no autocrafting. **0.5.0** — datacenter real à GregTech: minérios e ligas, máquinas e multiblocos, fabrico de chips com litografia e binning, servidores bare metal com instalação de SO, SAN com volumes e mapeamento, energia própria. Antes disso: RAID, fitas, autocrafting, NOC.

@@ -88,7 +88,8 @@ public class StorageArrayMenu extends AbstractContainerMenu {
     public int rebuildPercent() { return get(D_REBUILD); }
     public int members() { return get(D_MEMBERS); }
     public int missing() { return get(D_MISSING); }
-    public int fans() { return get(D_FANS); }
+    public double fans() { return (get(D_FANS) % 1000) / 10.0; }
+    public boolean recirculating() { return get(D_FANS) >= 1000; }
 
     public int bayState(int bay) {
         return get(D_BAYS + bay);

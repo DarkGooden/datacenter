@@ -107,6 +107,7 @@ public class ChillerBlockEntity extends BlockEntity implements MenuProvider {
         running = !targets.isEmpty() && energy.getEnergyStored() >= usage && (tower || water.getFluidAmount() > 0);
         if (running) {
             energy.use(usage);
+            FacilityMeter.report(level, worldPosition, usage);
             if (!tower) { // with a cooling tower the make-up water comes from the tower's basin
                 evaporation += Config.CHILLER_WATER.get();
                 if (evaporation >= 1) {

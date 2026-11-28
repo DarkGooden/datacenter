@@ -114,8 +114,13 @@ public class RackMenu extends AbstractContainerMenu {
         return i >= 0 && i < values.length ? values[i] : ServerRackBlockEntity.Status.OFFLINE;
     }
 
-    public int getFans() {
-        return data.get(2);
+    /** Effective cooling units (weighted by hot/cold aisle orientation). */
+    public double getFans() {
+        return (data.get(2) % 1000) / 10.0;
+    }
+
+    public boolean isRecirculating() {
+        return data.get(2) >= 1000;
     }
 
     /** Server side: open the configuration screen of the server in {@code slot}. */

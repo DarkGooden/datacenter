@@ -1,4 +1,6 @@
-# Datacenter
+# Advanced Datacenter
+
+*por ZetrixPT*
 
 Um mod de armazenamento digital para **Minecraft 1.21.1 (NeoForge)** com o tema de um datacenter a sério: racks de servidores com discos HDD/SSD/NVMe, cabos de fibra ótica que brilham, um controlador de rede alimentado a FE, terminais de armazenamento e um sistema de **calor e refrigeração**.
 
@@ -11,6 +13,13 @@ Inspirado no Applied Energistics 2, mas com identidade própria: em vez de canai
 | ![Racks à noite](docs/wiki/images/screenshots/shot_close_night.png) | ![Terminal](docs/wiki/images/screenshots/gui_terminal.png) |
 
 ![Blocos e itens](docs/wiki/images/gallery.png)
+
+## Novidades da v0.6
+
+- **Corredor quente/frio**: a orientação das unidades in-row conta e racks que aspiram o ar quente de outros aquecem mais
+- **PUE** no Ecrã NOC: (TI + refrigeração) / TI
+- **Cloud**: Gateway Cloud + Terminal Cloud em qualquer dimensão, com latência e custo em FE
+- **Autocrafting com máquinas**: as máquinas do mod e de outros mods (`craftMachines`) numa Interface de Máquinas
 
 ## Funcionalidades (v0.1)
 
@@ -33,6 +42,7 @@ A documentação completa está na **[wiki](docs/wiki/Home.md)**:
 - [Primeiros passos](docs/wiki/Primeiros-Passos.md)
 - [Blocos e itens](docs/wiki/Blocos-e-Itens.md)
 - [Calor e refrigeração](docs/wiki/Calor-e-Refrigeracao.md)
+- [Cloud](docs/wiki/Cloud.md)
 - [Energia](docs/wiki/Energia.md)
 - [Receitas](docs/wiki/Receitas.md)
 - [Configuração](docs/wiki/Configuracao.md)
@@ -46,7 +56,7 @@ Requer **JDK 21**.
 
 ```bash
 export JAVA_HOME="C:/Program Files/Android/openjdk/jdk-21.0.8"   # ou outro JDK 21
-./gradlew build          # jar em build/libs/datacenter-<versão>.jar
+./gradlew build          # jar em build/libs/advanced-datacenter-<versão>.jar
 ./gradlew runClient      # abre o jogo com o mod
 ```
 

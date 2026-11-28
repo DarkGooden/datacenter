@@ -212,7 +212,8 @@ write("dctest/data/dctest/function/load.mcfunction", [
     "setblock 1 100 1 datacenter:fiber_cable",
     "setblock 1 100 2 datacenter:fiber_cable",
     'setblock 3 100 2 minecraft:chest{Items:[{Slot:0b,id:"minecraft:cobblestone",count:20},'
-    '{Slot:1b,id:"minecraft:raw_iron",count:8},{Slot:2b,id:"minecraft:coal",count:8}]}',
+    '{Slot:1b,id:"minecraft:raw_iron",count:8},{Slot:2b,id:"minecraft:coal",count:8},'
+    '{Slot:3b,id:"minecraft:copper_ingot",count:4}]}',
     "setblock 2 100 2 datacenter:import_bus[facing=east]{lunMask:255}",
     "setblock -1 100 2 minecraft:chest",
     'setblock 0 100 2 datacenter:export_bus[facing=west]{lunMask:255,filter:{Items:[{Slot:0b,id:"minecraft:cobblestone",count:1}]}}',
@@ -220,6 +221,17 @@ write("dctest/data/dctest/function/load.mcfunction", [
     "setblock 1 100 3 datacenter:machine_interface",
     "setblock 1 100 4 minecraft:furnace",
     "setblock 0 100 3 minecraft:blast_furnace",
+    # ... and one of this mod's machines: autocrafting crushes copper ingots into dust
+    machine(2, 100, 3, "crusher", {}, energy=20000),
+    # immersion tank on the RAID 0 array: its pump counts as facility power for the PUE
+    "setblock 8 100 1 datacenter:immersion_tank{coolant:8000,energy:20000}",
+    # hot/cold aisle: rack A breathes in rack B's exhaust (both face north, B right in front of A)
+    *rack(40, 100, 10, [server(**basic, drives=["N"])]),
+    *rack(40, 100, 9, [server(**basic, drives=["N"])]),
+    # cloud: a gateway on the network and a cloud terminal in the Nether paired with it
+    "setblock 1 100 -1 datacenter:cloud_gateway{lunMask:255}",
+    "execute in minecraft:the_nether run forceload add 0 0",
+    'execute in minecraft:the_nether run setblock 0 64 0 datacenter:cloud_terminal{gatewayDim:"minecraft:overworld",gatewayPos:[I;1,100,-1]}',
     # tape library with a cartridge of clay balls (archive), read back by a craft request
     'setblock 6 100 0 datacenter:tape_library{lun:0,tapes:{Size:6,Items:[{Slot:0,id:"datacenter:lto_tape",count:1,'
     'components:{"datacenter:drive_contents":[{item:{id:"minecraft:clay_ball"},count:64L}]}}]}}',
@@ -237,6 +249,7 @@ write("dctest/data/dctest/function/load.mcfunction", [
 write("dctest/data/dctest/function/smelt.mcfunction", [
     "datacenter craft 1 100 0 minecraft:iron_ingot 2",
     "datacenter craft 1 100 0 minecraft:clay 2",
+    "datacenter craft 1 100 0 datacenter:copper_dust 2",
     "say DCTEST_SMELT_REQUESTED",
 ])
 write("dctest/data/dctest/function/craft.mcfunction", [
@@ -270,6 +283,15 @@ write("dctest/data/dctest/function/check.mcfunction", [
     'execute if data block 9 100 0 volume[{item:{id:"minecraft:string"},count:200L}] run say DCTEST_LUN_ISOLATED',
     'execute if data block 3 100 0 parts[5].Items[{Slot:21,components:{"datacenter:installed_os":"storage"}}] run say DCTEST_OS_INSTALLED',
     'execute if data block 3 100 0 parts[6].Items[{Slot:10}].components."datacenter:drive_contents"[{item:{id:"minecraft:clay_ball"},count:64L}] run say DCTEST_COMPUTE_NODE_PRIVATE',
+    'execute if data block 3 100 0 parts[].Items[].components."datacenter:drive_contents"[{item:{id:"datacenter:copper_dust"}}] run say DCTEST_MACHINE_CRAFT',
+    'execute if data block 7 100 0 volume[{item:{id:"datacenter:copper_dust"}}] run say DCTEST_MACHINE_CRAFT',
+    'execute if data block 8 100 0 volume[{item:{id:"datacenter:copper_dust"}}] run say DCTEST_MACHINE_CRAFT',
+    "execute store result score #f dc run data get block 1 100 0 facility",
+    "execute if score #f dc matches 1.. run say DCTEST_PUE_FACILITY",
+    "execute if data block 40 100 10 {recirculating:1b} run say DCTEST_RECIRCULATION",
+    "execute if data block 40 100 9 {recirculating:0b} run say DCTEST_NO_RECIRCULATION_FRONT",
+    "execute in minecraft:the_nether store result score #c dc run datacenter cloud 0 64 0",
+    "execute if score #c dc matches 1 run say DCTEST_CLOUD_REACHABLE",
     "say DCTEST_DONE",
 ])
 
@@ -305,10 +327,13 @@ fill 18 200 -10 18 206 8 minecraft:gray_concrete""".splitlines()
 scene_racks[1] = [(s[0], s[1].replace("lun:0", "lun:3")) if s else None for s in scene_racks[1]]
 for i, servers_ in enumerate(scene_racks):
     lines += rack(1 + i, 200, 4, servers_, open_=(i == 2))
-# rear cooling (hot aisle) for every rack except the last one, which overheats on purpose
+# rear cooling for every rack except the last one, which overheats on purpose; the units face north like the racks
+# (hot/cold aisle rule: a unit facing the hot aisle only gives 50 %)
 for x in range(1, 6):
-    lines += [f"setblock {x} 200 5 datacenter:cooling_fan[facing=south]",
-              f"setblock {x} 201 5 datacenter:cooling_fan[facing=south]"]
+    lines += [f"setblock {x} 200 5 datacenter:cooling_fan[facing=north]",
+              f"setblock {x} 201 5 datacenter:cooling_fan[facing=north]"]
+# a water chiller at the end of the row: its pump is facility power, so the NOC shows a real PUE
+lines += ['setblock 0 200 4 datacenter:chiller[facing=north]{energy:500000,water:{Fluid:{id:"minecraft:water",amount:16000}}}']
 lines += [
     "setblock 7 200 4 datacenter:fiber_cable[east=true,west=true]",
     "setblock 8 200 4 datacenter:terminal[facing=north]{lunMask:255}",

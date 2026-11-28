@@ -79,7 +79,12 @@ public class NocDisplayRenderer implements BlockEntityRenderer<NocDisplayBlockEn
         y += 12;
         text(buffers, m, tr("gui.datacenter.noc.items") + " " + DriveItem.fmt(s.used()) + " / " + DriveItem.fmt(s.capacity()), 4, y, DIM);
         y += 12;
-        text(buffers, m, DriveItem.fmt(s.usage()) + " FE/t", 4, y, DIM);
+        text(buffers, m, DriveItem.fmt(s.usage() + s.facility()) + " FE/t", 4, y, DIM);
+        if (s.pue() > 0) {
+            String pue = String.format(java.util.Locale.ROOT, "PUE %.2f", s.pueValue());
+            int pc = s.pue() <= 130 ? GREEN : s.pue() <= 160 ? 0xFFE0C23F : s.pue() <= 200 ? ORANGE : RED;
+            text(buffers, m, pue, 100 - font.width(pue), y, pc);
+        }
         y += 12;
         String jobs = s.jobs() == 0 ? tr("gui.datacenter.craft.idle") : tr("gui.datacenter.noc.jobs") + " " + s.jobs() + " · " + s.jobProgress() + "%";
         text(buffers, m, jobs, 4, y, s.jobs() == 0 ? DIM : ACCENT);

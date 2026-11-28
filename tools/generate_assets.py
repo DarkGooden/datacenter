@@ -1239,7 +1239,7 @@ def recipes():
 # ----------------------------------------------------------------------------- lang
 
 EN = {
-    "itemGroup.datacenter": "Datacenter",
+    "itemGroup.datacenter": "Advanced Datacenter",
     "block.datacenter.server_rack": "Server Rack",
     "block.datacenter.controller": "Network Controller",
     "block.datacenter.terminal": "Storage Terminal",
@@ -1262,6 +1262,8 @@ EN = {
     "gui.datacenter.rack.temperature": "Temperature",
     "gui.datacenter.rack.fans": "Coolers: %s",
     "gui.datacenter.rack.hint": "Sneak + use: door",
+    "message.datacenter.controller.pue": "PUE %s · IT %s FE/t · cooling %s FE/t",
+    "gui.datacenter.rack.recirculation": "⚠ Hot air recirculation",
     "gui.datacenter.status.offline": "Offline",
     "gui.datacenter.status.online": "Online",
     "gui.datacenter.status.throttled": "Throttled",
@@ -1289,7 +1291,7 @@ EN = {
 }
 
 PT = {
-    "itemGroup.datacenter": "Datacenter",
+    "itemGroup.datacenter": "Advanced Datacenter",
     "block.datacenter.server_rack": "Rack de Servidores",
     "block.datacenter.controller": "Controlador de Rede",
     "block.datacenter.terminal": "Terminal de Armazenamento",
@@ -1312,6 +1314,8 @@ PT = {
     "gui.datacenter.rack.temperature": "Temperatura",
     "gui.datacenter.rack.fans": "Refrigeração: %s",
     "gui.datacenter.rack.hint": "Agachar + usar: porta",
+    "message.datacenter.controller.pue": "PUE %s · TI %s FE/t · refrigeração %s FE/t",
+    "gui.datacenter.rack.recirculation": "⚠ Recirculação de ar quente",
     "gui.datacenter.status.offline": "Offline",
     "gui.datacenter.status.online": "Online",
     "gui.datacenter.status.throttled": "Limitado",

@@ -2,7 +2,7 @@
 
 > **Com o JEI:** com um Terminal de Armazenamento aberto, o botão **+** de uma receita de mesa de crafting, fornalha, alto-forno ou defumador pede à rede para **fabricar** esse item: 1 vez, ou um stack com **Shift**. O planeador escolhe a receita a partir do stock da rede, como no separador ⚒.
 
-A rede sabe fabricar **qualquer receita da mesa de crafting** (vanilla e de outros mods) e, com uma [Interface de Máquinas](Importacao-e-Exportacao.md) e fornalhas, **qualquer receita de fundição** usando os itens guardados, e fabrica **os intermédios em falta** sozinha (troncos → tábuas → paus → …). Não precisas de padrões.
+A rede sabe fabricar **qualquer receita da mesa de crafting** (vanilla e de outros mods) e, com uma [Interface de Máquinas](Importacao-e-Exportacao.md), **receitas de fornalhas, das máquinas deste mod e de máquinas de outros mods** usando os itens guardados, e fabrica **os intermédios em falta** sozinha (troncos → tábuas → paus → …). Não precisas de padrões.
 
 ![Separador de autocrafting](images/screenshots/gui_craft.png)
 
@@ -24,7 +24,7 @@ Os itens fabricados vão para a rede. Sobras (baldes vazios, etc.) também. Se a
 |---|---|
 | **CPU** | Sem núcleos não há tarefas. Faz `núcleos / 8` crafts por tick (mínimo 1). |
 | **GPU** | Cada GPU soma +4 (GPU) ou +16 (GPU Pro) crafts por tick. |
-| **Fornalhas** | Para receitas de fundição: fornalhas encostadas a uma Interface de Máquinas. |
+| **Máquinas** | Para receitas de fundição e de processamento: fornalhas ou máquinas encostadas a uma Interface de Máquinas (ver abaixo). |
 | **RAM** | Uma tarefa pode envolver até `256 itens × GB`. Uma tarefa de 64 baús (~1 200 itens) precisa de ~5 GB. |
 | **Energia** | Cada craft custa `operationCost` FE. |
 
@@ -35,6 +35,24 @@ Até **8 tarefas** em fila; correm por ordem. Se um ingrediente desaparecer a me
 - Para cada ingrediente com várias opções (ex.: *qualquer tábua*), escolhe a que tens em maior quantidade; se não tiveres nenhuma, escolhe uma que se possa fabricar.
 - Entre várias receitas para o mesmo item, prefere a que tem todos os ingredientes em stock; se nenhuma tiver, prefere uma cujos ingredientes em falta se possam fabricar (paus a partir de tábuas, não de bambu).
 - Recursão até 12 níveis; receitas que consomem o próprio resultado (tingir, reparar) são ignoradas.
+
+## Máquinas no autocrafting
+
+Tudo o que encostas a uma [Interface de Máquinas](Importacao-e-Exportacao.md) passa a contar para o planeador.
+
+| Máquina | O que faz |
+|---|---|
+| **Fornalha, alto-forno, defumador** | Fundição. O planeador prefere o alto-forno para minérios e o defumador para comida, porque são mais rápidos. |
+| **Máquinas deste mod** | Triturador, forno de ligas, prensa, trefiladora, montadora, reator químico, etc., com as receitas **determinísticas**: a saída principal é certa, sem probabilidade nem binning. Os multiblocos funcionam quando estão formados. A litografia precisa da fotomáscara no slot da ferramenta, que tens de pôr tu. |
+| **Máquinas de outros mods** | As que estiverem em `craftMachines` (`[compute]`), no formato `bloco=tipo de receita`, por exemplo `create:millstone=create:milling`. |
+
+- **Envio:** a rede envia **uma execução de cada vez** a cada máquina livre e espalha o trabalho por todas. Uma máquina deste mod só recebe material se as entradas não tiverem outra coisa e se tiver no máximo 4 execuções em fila.
+- **Recolha:** a cada 0,5 s a rede recolhe o resultado. Nas máquinas deste mod recolhe também os **subprodutos**, para a máquina nunca entupir.
+- **Outros mods:** a rede usa a *capability* de itens da máquina. Põe os ingredientes pelo lado que toca na interface e tira de lá o resultado.
+  - Máquinas que precisam de fluidos, de energia própria ou de uma ferramenta são da tua responsabilidade.
+  - As receitas de outros mods que só sabem o resultado depois de ver o input são ignoradas.
+
+Exemplo, pó de cobre a partir de lingotes: o planeador vê a receita do triturador, envia `1 lingote de cobre` por execução e recolhe o pó.
 
 ## Comando de admin
 

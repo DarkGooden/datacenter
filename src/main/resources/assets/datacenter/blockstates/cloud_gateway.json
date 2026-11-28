@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "datacenter:block/cloud_gateway"
+    },
+    "facing=east": {
+      "model": "datacenter:block/cloud_gateway",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "datacenter:block/cloud_gateway",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "datacenter:block/cloud_gateway",
+      "y": 270
+    }
+  }
+}

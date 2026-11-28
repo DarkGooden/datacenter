@@ -26,8 +26,32 @@ Só contam os servidores **arrancados**.
 E perde:
 
 ```
-arrefecimento = passiveCooling (0.06) + nº de unidades de refrigeração encostadas × fanCooling (0.05)
+arrefecimento = passiveCooling (0.06) + unidades de refrigeração encostadas (pesadas pela orientação) × fanCooling (0.05)
 ```
+
+## Corredor quente / corredor frio
+
+Os racks e os storage arrays **aspiram ar à frente**, do lado da porta, que é o corredor frio, e **deitam o ar quente atrás**, para o corredor quente. A orientação conta:
+
+- **Unidades de refrigeração in-row:** arrefecem a 100 % quando estão viradas **para o mesmo lado** que o rack em que encostam, porque sopram ar frio para o corredor frio.
+  - De lado arrefecem 75 % (`aisleSideCooling`).
+  - Viradas para trás, a soprar para o corredor quente, arrefecem 50 % (`aisleWrongCooling`).
+  - Colocadas por quem está à frente do rack, ficam logo bem viradas.
+- **Recirculação:** se a 1–2 blocos à frente de um rack estiver **as costas** de outro rack ou array virado para o mesmo lado, esse rack aspira o ar quente do outro e **aquece 25 % mais** (`recirculationHeat`).
+  - O ecrã do rack mostra *⚠ Recirculação de ar quente*.
+  - Um bloco sólido entre os dois, como uma parede ou um painel de contenção, corta a recirculação.
+
+**A regra de um datacenter a sério:** filas de racks **frente com frente**, a partilhar um corredor frio, e **costas com costas**, a partilhar um corredor quente.
+
+```
+   costas  costas          <- corredor quente
+ [rack][rack][rack]  ^ frente
+                           <- corredor frio (unidades in-row viradas para aqui)
+ [rack][rack][rack]  v frente
+   costas  costas          <- corredor quente
+```
+
+O ecrã do rack mostra as **unidades de refrigeração efetivas**, por exemplo *Refrigeração: 1.75* para duas unidades bem viradas e uma de lado.
 
 ### Exemplos (valores padrão)
 
@@ -136,3 +160,25 @@ O **Tanque de Refrigeração por Imersão** encosta-se a um rack (qualquer metad
 | Tanque de imersão | 0.25 °/tick em cada rack encostado | 10 FE/t + fluido |
 | Chiller | 0.6 °/tick repartidos num raio de 8 | 80 FE/t + água |
 | Chiller + torre | 1.2 °/tick repartidos, sem água | + 100 FE/t da torre |
+
+## PUE (eficiência energética)
+
+O **PUE** (*Power Usage Effectiveness*) é a métrica que os datacenters reais usam:
+
+```
+PUE = (energia de TI + energia de refrigeração) / energia de TI
+```
+
+- **TI:** o controlador, os racks, os servidores, os arrays, as fitas e os gateways cloud.
+- **Refrigeração:** o consumo dos chillers, dos tanques de imersão e das torres de arrefecimento num raio de **32 blocos** do controlador (`pueRadius`).
+- **Onde se vê:** no **Ecrã NOC**, ao lado do consumo total, e ao clicar no controlador.
+- **Cores:** verde até 1.30, amarelo até 1.60, laranja até 2.00, vermelho acima.
+
+| Configuração | PUE típico |
+|---|---|
+| Só unidades in-row (passivas) | 1.00, mas arrefecem pouco |
+| Imersão (10 FE/t por tanque) | 1.05–1.15 |
+| Chillers (80 FE/t) | 1.3–2.0 |
+| Chillers + torre de arrefecimento | mais FE, mas o dobro do arrefecimento por chiller |
+
+Um bom datacenter arrefece **tudo o que precisa** com o PUE mais baixo possível. Corredores quente/frio bem feitos e imersão nos racks mais quentes baixam o PUE.

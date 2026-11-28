@@ -72,6 +72,11 @@ Arrefece todos os racks e storage arrays num raio de 8 blocos, com FE e água (u
 
 O **Tanque de Refrigeração por Imersão** arrefece muito os racks e arrays em que encosta. A **Torre de Arrefecimento** é um multibloco 3×5×3 que duplica os chillers por perto e os dispensa de água. Ver [Calor e refrigeração](Calor-e-Refrigeracao.md).
 
+### Gateway Cloud, Terminal Cloud e Cartão de Ligação
+<img src="images/items/cloud_gateway.png" width="96" align="right">
+
+O **Gateway Cloud** publica a rede. O **Terminal Cloud** chega-lhe a partir de qualquer sítio, até de outra dimensão, com latência e um custo em FE por ação. O **Cartão de Ligação Cloud** emparelha os dois. Ver [Cloud](Cloud.md).
+
 ### Consola SAN
 <img src="images/items/san_console.png" width="96" align="right">
 

@@ -1,0 +1,49 @@
+# Cloud (acesso entre dimensões)
+
+Com a cloud chegas à rede a partir de qualquer sítio, mesmo de outra dimensão, sem puxar fibra. Em troca há **latência** e cada ação custa **FE**.
+
+## Blocos
+
+| Bloco / item | Função |
+|---|---|
+| **Gateway Cloud** | Um router de borda que se liga à rede por fibra. Gasta 40 FE/t e mantém o seu chunk carregado. Na [Consola SAN](SAN.md) aparece como host *Gateway Cloud*. |
+| **Terminal Cloud** | Um Storage Terminal que fala com o gateway em vez da fibra. Pode ficar em qualquer sítio, no Nether ou no End incluídos. |
+| **Cartão de Ligação Cloud** | Emparelha os terminais com um gateway. |
+
+## Montar
+
+1. Põe um **Gateway Cloud** encostado à rede, a um cabo de fibra ou a outro bloco da rede.
+2. Na **Consola SAN**, separador *Hosts*, mapeia no *Gateway Cloud* os LUNs que os terminais cloud devem ver. Todos os terminais emparelhados com esse gateway veem esses LUNs.
+3. Usa um **Cartão de Ligação Cloud** no gateway: o cartão guarda a dimensão e a posição.
+4. Usa o cartão em cada **Terminal Cloud**. Uma mensagem confirma o emparelhamento e a latência.
+5. Clica no terminal para o abrir: funciona como um terminal normal, com armazenamento, autocrafting e JEI +.
+
+Clicar no gateway sem cartão diz se está numa rede online. Se clicares num terminal cloud que não chega à rede, a mensagem diz se ele não está emparelhado ou se o gateway está inacessível.
+
+## Latência e custo
+
+| | Mesma dimensão | Outra dimensão |
+|---|---|---|
+| Espera por ação | 6 ticks (0,3 s) | 20 ticks (1 s) |
+| Custo por ação | 200 FE | 200 FE |
+| Atualização da grelha | cada 0,8 s | cada 1,5 s |
+
+- **Ações com espera:** tirar, pôr e pedir crafts ficam em fila até à resposta, no máximo 32 ações pendentes.
+- **Sem FE:** se a rede não tiver energia para a ida e volta, a ação falha com uma mensagem.
+- **Shift + clique:** pôr itens com Shift + clique a partir do inventário não espera.
+
+## Chunks
+
+- **O que o gateway carrega:** só o seu próprio chunk (`chunkLoad`). A rede tem de estar carregada para o terminal cloud funcionar.
+- **Recomendação:** mantém o controlador e o armazenamento no chunk do gateway ou usa um chunk loader.
+- **Terminal noutra dimensão:** carrega-se sozinho enquanto estás ao pé dele.
+
+## Configuração (`[cloud]`)
+
+| Opção | Padrão | Descrição |
+|---|---|---|
+| `latency` | 6 | Ticks de espera por ação na mesma dimensão |
+| `dimensionLatency` | 20 | Ticks de espera por ação entre dimensões |
+| `operationCost` | 200 | FE por ação de um terminal cloud |
+| `gatewayUsage` | 40 | FE/t de cada gateway |
+| `chunkLoad` | `true` | O gateway mantém o seu chunk carregado |

@@ -92,6 +92,7 @@ public class CoolingTowerBlockEntity extends BlockEntity implements MenuProvider
         running = result.formed() && energy.getEnergyStored() >= usage;
         if (running) {
             energy.use(usage);
+            FacilityMeter.report(level, worldPosition, usage);
             if (now % 10 == 0) {
                 linked = 0;
                 int r = Config.TOWER_RANGE.get();

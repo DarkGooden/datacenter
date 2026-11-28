@@ -63,3 +63,7 @@ Bloco de rede (liga-se como um terminal) com três separadores:
 
 - **Isolar o autocrafting:** se o motor de autocrafting não tiver o LUN do "cofre", nunca gasta os teus diamantes guardados lá.
 - **Separar jogadores:** num servidor multijogador, cada equipa pode ter o seu terminal com o seu LUN.
+
+## Gateway Cloud
+
+Um [Gateway Cloud](Cloud.md) aparece em *Hosts* como **Gateway Cloud**. Os LUNs mapeados nele são os que **todos os Terminais Cloud** emparelhados com esse gateway veem.

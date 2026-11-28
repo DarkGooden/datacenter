@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PCP"
+  ],
+  "key": {
+    "P": {
+      "item": "minecraft:paper"
+    },
+    "C": {
+      "item": "datacenter:circuit_board"
+    }
+  },
+  "result": {
+    "id": "datacenter:cloud_link_card",
+    "count": 1
+  }
+}

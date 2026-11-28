@@ -66,6 +66,15 @@ public final class Config {
     public static final ModConfigSpec.DoubleValue FAN_COOLING = BUILDER
             .comment("Degrees per tick removed by each adjacent cooling fan.")
             .defineInRange("fanCooling", 0.05, 0.0, 10.0);
+    public static final ModConfigSpec.DoubleValue AISLE_SIDE_COOLING = BUILDER
+            .comment("Hot/cold aisle: share of its cooling a unit gives when it faces sideways to the rack it touches.")
+            .defineInRange("aisleSideCooling", 0.75, 0.0, 1.0);
+    public static final ModConfigSpec.DoubleValue AISLE_WRONG_COOLING = BUILDER
+            .comment("Hot/cold aisle: share of its cooling a unit gives when it blows into the hot aisle (faces the rack's back).")
+            .defineInRange("aisleWrongCooling", 0.5, 0.0, 1.0);
+    public static final ModConfigSpec.DoubleValue RECIRCULATION_HEAT = BUILDER
+            .comment("Heat multiplier of a rack/array whose intake takes in another rack's exhaust (a rack facing the same way within 2 blocks in front).")
+            .defineInRange("recirculationHeat", 1.25, 1.0, 10.0);
     public static final ModConfigSpec.DoubleValue THROTTLE_TEMP = BUILDER
             .comment("Above this temperature the rack is throttled: no new items are written to it.")
             .defineInRange("throttleTemperature", 70.0, 21.0, 1000.0);
@@ -102,6 +111,12 @@ public final class Config {
     public static final ModConfigSpec.IntValue CRAFT_ITEMS_PER_GB = BUILDER
             .comment("Items an autocrafting job may involve per GB of network RAM.")
             .defineInRange("craftItemsPerGb", 256, 1, 1_000_000);
+    public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> CRAFT_MACHINES = BUILDER
+            .comment("Other mods' machines autocrafting can drive through a Machine Interface: \"<block id>=<recipe type id>\".",
+                    "The network sends the recipe's ingredients into the machine (item capability) and takes the result back.",
+                    "This mod's machines (crusher, alloy furnace...) and vanilla furnaces work without an entry.",
+                    "Takes effect after /reload.")
+            .defineListAllowEmpty("craftMachines", java.util.List.of("create:millstone=create:milling"), () -> "", o -> o instanceof String s && s.contains("="));
     public static final ModConfigSpec.IntValue CORES_PER_CRAFT = BUILDER
             .comment("CPU cores needed for each crafting operation per tick.")
             .defineInRange("coresPerCraft", 8, 1, 1_000_000);
@@ -124,6 +139,24 @@ public final class Config {
     public static final ModConfigSpec.DoubleValue HYPERVISOR_EFFICIENCY = BUILDER
             .comment("Fraction of a hypervisor server's cores, RAM and GPU given to the network (virtualisation overhead).")
             .defineInRange("hypervisorEfficiency", 0.75, 0.0, 1.0);
+
+    static { BUILDER.pop(); BUILDER.push("cloud"); }
+
+    public static final ModConfigSpec.IntValue CLOUD_LATENCY = BUILDER
+            .comment("Ticks every Cloud Terminal action waits for its round trip (same dimension as the gateway).")
+            .defineInRange("latency", 6, 0, 200);
+    public static final ModConfigSpec.IntValue CLOUD_DIMENSION_LATENCY = BUILDER
+            .comment("Ticks every Cloud Terminal action waits when the terminal is in another dimension.")
+            .defineInRange("dimensionLatency", 20, 0, 400);
+    public static final ModConfigSpec.IntValue CLOUD_OPERATION_COST = BUILDER
+            .comment("FE the network pays for each Cloud Terminal action (on top of the normal cost).")
+            .defineInRange("operationCost", 200, 0, 1_000_000);
+    public static final ModConfigSpec.IntValue CLOUD_GATEWAY_USAGE = BUILDER
+            .comment("FE/t drawn by each Cloud Gateway on the network.")
+            .defineInRange("gatewayUsage", 40, 0, 1_000_000);
+    public static final ModConfigSpec.BooleanValue CLOUD_CHUNK_LOAD = BUILDER
+            .comment("A Cloud Gateway keeps its own chunk loaded (keep the controller and storage near it).")
+            .define("chunkLoad", true);
 
     static { BUILDER.pop(); BUILDER.push("io"); }
 
@@ -216,6 +249,11 @@ public final class Config {
             .comment("Horizontal radius (blocks) in which a cooling tower serves chillers (vertical: 4).")
             .defineInRange("towerRange", 16, 1, 64);
 
+    public static final ModConfigSpec.IntValue PUE_RADIUS = BUILDER
+            .comment("PUE metric: cooling devices (chillers, immersion tanks, cooling towers) within this many blocks of a",
+                    "network controller count as that datacenter's facility power.")
+            .defineInRange("pueRadius", 32, 1, 256);
+
     static { BUILDER.pop(); BUILDER.push("machines"); }
 
     public static final ModConfigSpec.IntValue MACHINE_CAPACITY = BUILDER
@@ -232,6 +270,25 @@ public final class Config {
             .defineInRange("euvQuality", 85, 0, 100);
 
     static { BUILDER.pop(); }
+
+    /** craftMachines parsed: block id -> recipe type id (bad entries skipped). */
+    public static java.util.Map<net.minecraft.resources.ResourceLocation, net.minecraft.resources.ResourceLocation> craftMachines() {
+        java.util.Map<net.minecraft.resources.ResourceLocation, net.minecraft.resources.ResourceLocation> map = new java.util.HashMap<>();
+        java.util.List<? extends String> list;
+        try {
+            list = CRAFT_MACHINES.get();
+        } catch (IllegalStateException e) { // config not loaded yet
+            return map;
+        }
+        for (String s : list) {
+            int i = s.indexOf('=');
+            if (i <= 0) continue;
+            var block = net.minecraft.resources.ResourceLocation.tryParse(s.substring(0, i).trim());
+            var type = net.minecraft.resources.ResourceLocation.tryParse(s.substring(i + 1).trim());
+            if (block != null && type != null) map.put(block, type);
+        }
+        return map;
+    }
 
     public static final ModConfigSpec SPEC = BUILDER.build();
 

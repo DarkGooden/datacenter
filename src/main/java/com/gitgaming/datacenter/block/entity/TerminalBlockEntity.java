@@ -34,6 +34,10 @@ public class TerminalBlockEntity extends BlockEntity implements MenuProvider {
         super(ModBlockEntities.TERMINAL.get(), pos, state);
     }
 
+    protected TerminalBlockEntity(net.minecraft.world.level.block.entity.BlockEntityType<?> type, BlockPos pos, BlockState state) {
+        super(type, pos, state);
+    }
+
     public void link(BlockPos controller, long now) {
         this.controllerPos = controller;
         this.lastLinkTick = now;

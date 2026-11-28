@@ -89,7 +89,17 @@ public class TerminalMenu extends AbstractContainerMenu {
 
     @Override
     public boolean stillValid(Player player) {
-        return stillValid(access, player, ModBlocks.TERMINAL.get());
+        return access.evaluate((level, pos) -> level.getBlockState(pos).getBlock() instanceof com.gitgaming.datacenter.block.TerminalBlock
+                && player.distanceToSqr(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5) <= 64.0, true);
+    }
+
+    /** Cloud Terminal actions waiting for their round trip. */
+    private record Pending(long due, int action, ItemStack template, int amount) {}
+
+    private final java.util.ArrayDeque<Pending> pending = new java.util.ArrayDeque<>();
+
+    private int latency() {
+        return terminal instanceof com.gitgaming.datacenter.cloud.CloudTerminalBlockEntity ct ? ct.latency() : 0;
     }
 
     private int mask() {
@@ -107,6 +117,11 @@ public class TerminalMenu extends AbstractContainerMenu {
     public void broadcastChanges() {
         super.broadcastChanges();
         if (terminal != null && player instanceof ServerPlayer sp) {
+            long now = sp.level().getGameTime();
+            while (!pending.isEmpty() && pending.peek().due() <= now) {
+                Pending p = pending.poll();
+                runAction(sp, p.action(), p.template(), p.amount());
+            }
             ControllerBlockEntity c = controller();
             boolean allowed = c == null || c.sessionAllowed(this);
             if (allowed != !busyServer) {
@@ -114,7 +129,7 @@ public class TerminalMenu extends AbstractContainerMenu {
                 syncCooldown = 0;
             }
             if (--syncCooldown <= 0) {
-                syncCooldown = allowed ? SYNC_INTERVAL : BUSY_SYNC_INTERVAL;
+                syncCooldown = (allowed ? SYNC_INTERVAL : BUSY_SYNC_INTERVAL) + latency();
                 sendContents(sp, false);
             }
         }
@@ -136,8 +151,23 @@ public class TerminalMenu extends AbstractContainerMenu {
     }
 
     public void handleAction(ServerPlayer sp, int action, ItemStack template, int amount) {
+        int lag = latency();
+        if (lag > 0) {
+            if (pending.size() < 32) pending.add(new Pending(sp.level().getGameTime() + lag, action, template.copy(), amount));
+            return;
+        }
+        runAction(sp, action, template, amount);
+    }
+
+    private void runAction(ServerPlayer sp, int action, ItemStack template, int amount) {
         ControllerBlockEntity c = controller();
         if (c == null) return;
+        if (terminal instanceof com.gitgaming.datacenter.cloud.CloudTerminalBlockEntity
+                && !c.payCloud(com.gitgaming.datacenter.Config.CLOUD_OPERATION_COST.get())) {
+            PacketDistributor.sendToPlayer(sp, new TerminalMessagePayload(containerId,
+                    Component.translatable("message.datacenter.cloud.no_energy").withStyle(ChatFormatting.RED)));
+            return;
+        }
         ItemStack carried = getCarried();
         if (!c.hasCompute() && action != ACTION_CANCEL_JOBS) {
             PacketDistributor.sendToPlayer(sp, new TerminalMessagePayload(containerId,

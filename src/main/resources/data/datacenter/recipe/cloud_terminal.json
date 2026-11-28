@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " E ",
+    "CTC"
+  ],
+  "key": {
+    "E": {
+      "item": "minecraft:ender_eye"
+    },
+    "C": {
+      "item": "datacenter:circuit_board"
+    },
+    "T": {
+      "item": "datacenter:terminal"
+    }
+  },
+  "result": {
+    "id": "datacenter:cloud_terminal",
+    "count": 1
+  }
+}
