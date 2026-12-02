@@ -15,6 +15,7 @@ Correções de fiabilidade.
 - **Fila de tarefas** no terminal (botão ☰ no autocrafting): cada tarefa com quantidade e progresso; clique cancela só essa, Shift + clique cancela todas; comando `/datacenter cancel <controlador> [tarefa]`
 - **Filtros dos módulos**: lista negra na importação (tudo menos o filtro), correspondência **por tag** (tábuas de carvalho apanham todas as tábuas) e **quantidade por slot** com a roda do rato: a exportação mantém N no inventário, a importação deixa N
 - **Dono e membros**: quem coloca o controlador é o dono da rede e junta membros no separador novo **Acesso** da Consola SAN; quem não é dono nem membro não abre, não parte e não liga blocos à rede (operadores passam sempre). Redes antigas ficam abertas até alguém as reclamar. Opção `networkSecurity`; comandos `/datacenter owner` e `/datacenter members`. O separador *Armazenamento* da consola passa a chamar-se *Discos*
+- **Licença MIT** (antes, todos os direitos reservados)
 - JEI declarado como dependência opcional; testes unitários (`RaidLevel`, máscaras de LUN, regras de acesso) e build automático no GitHub Actions
 - Teste automático: dono e membros guardados, retirar membro, tirar o dono; exportação "manter 5", importação em lista negra por tag, cancelar uma tarefa; Porta de Acesso (funil põe e funil tira), armazenamento aninhado, item com nome fora do autocrafting, tarefa à espera que não bloqueia a fila, tarefa parada retirada, chunks da cloud
 

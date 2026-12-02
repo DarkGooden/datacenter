@@ -64,4 +64,4 @@ Ver [Desenvolvimento](docs/wiki/Desenvolvimento.md) para testes automáticos, ge
 
 ## Licença
 
-All Rights Reserved (projeto privado).
+[MIT](LICENSE): podes usar, alterar e distribuir o mod (também em modpacks), desde que mantenhas o aviso de copyright.
