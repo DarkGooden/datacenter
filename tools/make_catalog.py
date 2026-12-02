@@ -7,6 +7,7 @@ import glob
 import io
 import json
 import os
+import re
 import sys
 import zipfile
 
@@ -30,6 +31,9 @@ ASSETS = os.path.join(RES, "assets", "datacenter")
 DATA = os.path.join(RES, "data")
 ICONS = os.path.join(ROOT, "docs", "wiki", "images", "items")
 OUT = os.path.join(ROOT, "docs", "Advanced-Datacenter-Catalog.pdf")
+# the version printed on the catalogue: the first argument (e.g. 0.7, for a release not yet bumped), else gradle.properties
+VERSION = sys.argv[1] if len(sys.argv) > 1 else ".".join(re.search(r"^mod_version=(\S+)", open(os.path.join(ROOT, "gradle.properties"),
+    encoding="utf-8").read(), re.M).group(1).split(".")[:2])
 MC_JAR = glob.glob(os.path.join(ROOT, "build", "moddev", "artifacts", "*client-extra*.jar"))
 
 LANG = json.load(open(os.path.join(ASSETS, "lang", "en_us.json"), encoding="utf-8"))
@@ -382,12 +386,12 @@ D = {
     "fiber_cable": "OM4 fibre-optic cable that links network blocks (carries no power).",
     "cooling_fan": "In-row cooling unit: removes 0.05 °/tick from every rack or array it touches (100 % facing like the rack, 75 % side-on, 50 % facing the hot aisle).",
     "noc_display": "Wall display with the network status: power, PUE, storage, CPU, RAM, cache and jobs.",
-    "import_bus": "Pulls items from the inventory it is mounted on into the network (filterable).",
-    "export_bus": "Pushes the filtered items from the network into the inventory it is mounted on.",
+    "import_bus": "Pulls items, and fluids from tanks, from the block it is mounted on into the network (filterable; redstone control).",
+    "export_bus": "Pushes the filtered items, or a bucket's fluid, from the network into the block it is mounted on (redstone control).",
     "machine_interface": "Lets autocrafting drive the adjacent furnaces, this mod's machines and other mods' machines (craftMachines).",
     "level_emitter": "Emits a redstone signal from how many of one item the network holds: at least N, or below N, by item or by tag.",
     "stock_keeper": "Keeps up to 9 items in stock: queues autocrafting jobs whenever the network holds fewer than the set amount.",
-    "access_port": "Shows the network to pipes, hoppers and other mods' machines as one inventory (SAN host): items in and out on every side.",
+    "access_port": "Shows the network to pipes, hoppers and other mods' machines as one inventory (SAN host): items and fluids in and out on every side.",
     "cloud_gateway": "Publishes the network to Cloud Terminals anywhere (SAN host, 40 FE/t, keeps the network's chunks loaded).",
     "cloud_terminal": "Storage Terminal that reaches a Cloud Gateway from any dimension: 0.3 s round trip (1 s across dimensions), 200 FE per action.",
     "cloud_link_card": "Use on a Cloud Gateway, then on Cloud Terminals, to pair them.",
@@ -491,7 +495,7 @@ class Doc:
         c.rect(0, self.H - 4, self.W, 4, stroke=0, fill=1)
         c.setFont("Segoe", 8)
         c.setFillColor(DIM)
-        c.drawString(self.M, 10 * mm, "Advanced Datacenter — catalog v0.6")
+        c.drawString(self.M, 10 * mm, f"Advanced Datacenter — catalog v{VERSION}")
         c.drawRightString(self.W - self.M, 10 * mm, f"{self.section}   ·   {self.page}")
         self.y = self.H - self.M
 
@@ -540,7 +544,7 @@ def cover(doc):
     c.drawString(doc.M, doc.H - 52 * mm, "Catalog of blocks, items, recipes and machines")
     c.setFont("Segoe", 10)
     c.setFillColor(colors.HexColor("#8D9AA8"))
-    c.drawString(doc.M, doc.H - 62 * mm, "by ZetrixPT · Minecraft 1.21.1 / NeoForge · version 0.6")
+    c.drawString(doc.M, doc.H - 62 * mm, f"by ZetrixPT · Minecraft 1.21.1 / NeoForge · version {VERSION}")
     shot = os.path.join(ROOT, "docs", "wiki", "images", "screenshots", "shot_front_day.png")
     if os.path.exists(shot):
         doc.img(Image.open(shot).convert("RGB"), doc.M, doc.H - 100 * mm, doc.W - 2 * doc.M)

@@ -73,7 +73,7 @@ Regra: **cada funcionalidade nova atualiza a página correspondente da wiki no m
 
 ## Catálogo em PDF
 
-`python tools/make_catalog.py` gera `docs/Advanced-Datacenter-Catalog.pdf` (precisa das fontes Segoe UI do Windows). O PDF não está no git: anexa-o à release no GitHub. O catálogo tem:
+`python tools/make_catalog.py [versão]` gera `docs/Advanced-Datacenter-Catalog.pdf` (precisa das fontes Segoe UI do Windows). A versão impressa vem de `mod_version` (ou do argumento, por exemplo `0.7` antes de subir a versão). O PDF não está no git: anexa-o à release no GitHub. O catálogo tem:
 - todos os blocos e itens, com ícone, nome PT/EN, descrição e todas as receitas desenhadas (mesa de crafting, fornalha e máquinas, com tempo, FE e probabilidades de binning);
 - as plantas dos multiblocos;
 - uma página de referência rápida.
