@@ -63,4 +63,6 @@ execute if data block 1 100 0 jobs[{target:{id:"minecraft:diamond_block"}}] run 
 execute unless data block 1 100 0 jobs[{target:{id:"minecraft:emerald_block"}}] run say DCTEST_STALL_DROPPED
 execute if data block 1 100 0 jobs[{target:{id:"minecraft:emerald_block"}}] run say DCTEST_STALL_KEPT
 execute if data block 1 100 0 cloudChunks[0] run say DCTEST_CLOUD_CHUNKS
+execute unless data block 11 101 0 Items[0] run say DCTEST_PORT_INSERT
+execute if data block 11 99 0 Items[{id:"minecraft:feather"}] run say DCTEST_PORT_EXTRACT
 say DCTEST_DONE

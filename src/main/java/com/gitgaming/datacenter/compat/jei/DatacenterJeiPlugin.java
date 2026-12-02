@@ -58,6 +58,7 @@ public class DatacenterJeiPlugin implements IModPlugin {
             registration.addIngredientInfo(cloud.get(), Component.translatable("jei.datacenter.info.cloud"));
         }
         registration.addIngredientInfo(ModItems.MACHINE_INTERFACE.get(), Component.translatable("jei.datacenter.info.machine_interface"));
+        registration.addIngredientInfo(ModItems.ACCESS_PORT.get(), Component.translatable("jei.datacenter.info.access_port"));
         for (var media : List.of(ModItems.OS_COMPUTE, ModItems.OS_STORAGE, ModItems.OS_HYPERVISOR)) {
             registration.addIngredientInfo(media.get(), Component.translatable("jei.datacenter.info.os"));
         }

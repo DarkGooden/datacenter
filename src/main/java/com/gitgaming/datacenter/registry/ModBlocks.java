@@ -80,6 +80,8 @@ public final class ModBlocks {
             () -> new IoBusBlock(machine().noOcclusion().strength(1.5f), true));
     public static final DeferredBlock<MachineInterfaceBlock> MACHINE_INTERFACE = BLOCKS.register("machine_interface",
             () -> new MachineInterfaceBlock(machine()));
+    public static final DeferredBlock<com.gitgaming.datacenter.block.AccessPortBlock> ACCESS_PORT = BLOCKS.register("access_port",
+            () -> new com.gitgaming.datacenter.block.AccessPortBlock(machine()));
 
     public static final DeferredBlock<TapeLibraryBlock> TAPE_LIBRARY = BLOCKS.register("tape_library",
             () -> new TapeLibraryBlock(machine()));

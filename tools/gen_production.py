@@ -1837,6 +1837,71 @@ def cloud():
     })
 
 
+def t_port_front():
+    """Patch panel: a label strip over two rows of ports with link LEDs."""
+    img = Image.new("RGBA", (32, 32))
+    grain(img, (0, 0, 31, 31), (34, 36, 40), 2, 995)
+    d = ImageDraw.Draw(img)
+    d.rectangle([0, 0, 31, 31], outline=rgba((70, 73, 80)))
+    d.rectangle([2, 3, 29, 8], fill=rgba((200, 204, 210)))
+    for x in range(4, 28, 7):
+        d.line([x, 5, x + 3, 5], fill=rgba((60, 64, 72)))
+    d.polygon([(25, 4), (28, 6), (25, 7)], fill=rgba((40, 110, 210)))
+    for row, y in enumerate((11, 20)):
+        for i in range(4):
+            x = 2 + i * 7
+            d.rectangle([x, y, x + 6, y + 7], fill=rgba((12, 13, 15)), outline=rgba((120, 124, 130)))
+            d.rectangle([x + 2, y + 4, x + 4, y + 6], fill=rgba((200, 160, 60)))
+            img.putpixel((x + 1, y + 1), rgba((64, 255, 96) if (i + row) % 2 == 0 else (255, 170, 40)))
+            img.putpixel((x + 5, y + 1), rgba((47, 140, 255)))
+    d.rectangle([26, 29, 28, 30], fill=rgba((64, 255, 96)))
+    return img
+
+
+def access_port():
+    """Access Port (0.6.1) plus the labels of the options added with it."""
+    import json
+    g.save(t_port_front(), "block", "access_port_front")
+    g.block_model("access_port", {"parent": "minecraft:block/orientable", "textures": {
+        "front": f"{MODID}:block/access_port_front", "side": f"{MODID}:block/storage_array_side",
+        "top": f"{MODID}:block/rack_top"}})
+    g.blockstate("access_port", g.horizontal_variants(f"{MODID}:block/access_port"))
+    g.item_model("access_port", {"parent": f"{MODID}:block/access_port"})
+    g.write_json(os.path.join(g.DATA, MODID, "loot_table", "blocks", "access_port.json"), {
+        "type": "minecraft:block", "pools": [{"rolls": 1, "bonus_rolls": 0,
+                                              "entries": [{"type": "minecraft:item", "name": dc("access_port")}],
+                                              "conditions": [{"condition": "minecraft:survives_explosion"}]}]})
+    p = os.path.join(g.DATA, "minecraft", "tags", "block", "mineable", "pickaxe.json")
+    cur = json.load(open(p, encoding="utf-8"))["values"]
+    g.write_json(p, {"values": cur + [dc("access_port")]})
+    shaped("access_port", ["IHI", "CFC", "IHI"], {"I": "minecraft:iron_ingot", "H": "minecraft:hopper",
+                                                  "C": dc("circuit_board"), "F": dc("fiber_cable")})
+    g.EN.update({
+        "block.datacenter.access_port": "Access Port",
+        "message.datacenter.access_port.online": "Access Port online, %s LUN(s) mapped. Map them in a SAN Console (host \"Access Port\")",
+        "message.datacenter.access_port.offline": "Access Port not on an online network",
+        "gui.datacenter.san.host.port": "Access Port",
+        "jei.datacenter.info.access_port": "Shows the network to pipes, hoppers and other mods' machines as one big inventory, on every side: they can put items in and take any stored item out. It is a SAN host: map its LUNs in a SAN Console. Transfers use the network's CPU budget and energy like a terminal.",
+        "datacenter.configuration.restartReserveTicks": "Restart reserve (ticks of usage)",
+        "datacenter.configuration.craftStallTimeout": "Stalled job timeout (s)",
+        "datacenter.configuration.chunkLoad": "Network with a gateway keeps its chunks loaded",
+    })
+    g.PT.update({
+        "block.datacenter.access_port": "Porta de Acesso",
+        "message.datacenter.access_port.online": "Porta de Acesso online, %s LUN(s) mapeado(s). Mapeia-os numa Consola SAN (host \"Porta de Acesso\")",
+        "message.datacenter.access_port.offline": "Porta de Acesso fora de uma rede online",
+        "gui.datacenter.san.host.port": "Porta de Acesso",
+        "jei.datacenter.info.access_port": "Mostra a rede a tubos, funis e máquinas de outros mods como um inventário grande, em todos os lados: podem pôr itens e tirar qualquer item guardado. É um host SAN: mapeia os LUNs dela numa Consola SAN. As transferências usam o orçamento de CPU e a energia da rede, como um terminal.",
+        "datacenter.configuration.restartReserveTicks": "Reserva para religar (ticks de consumo)",
+        "datacenter.configuration.craftStallTimeout": "Tempo limite de tarefa parada (s)",
+        "datacenter.configuration.chunkLoad": "Rede com gateway mantém os chunks carregados",
+    })
+    g.EN["jei.datacenter.info.cloud"] = g.EN["jei.datacenter.info.cloud"].replace(
+        "keeps its chunk loaded", "keeps the chunks of its network loaded")
+    g.PT["jei.datacenter.info.cloud"] = g.PT["jei.datacenter.info.cloud"].replace(
+        "mantém o chunk carregado", "mantém carregados os chunks da rede")
+
+
 def run(module):
     global g
     g = module
@@ -1850,6 +1915,7 @@ def run(module):
     chiller()
     cooling3()
     cloud()
+    access_port()
     restrict_simple()
     lang()
     baremetal_lang()

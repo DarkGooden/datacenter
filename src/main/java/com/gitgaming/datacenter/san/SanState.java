@@ -10,7 +10,7 @@ import java.util.List;
 /** Snapshot of a network's SAN shown by the SAN console: volumes, storage devices and hosts. */
 public record SanState(List<Lun> luns, List<Device> devices, List<Host> hosts, boolean mappingRequired) {
     public static final int DEV_SERVER = 0, DEV_ARRAY = 1, DEV_TAPE = 2;
-    public static final int HOST_TERMINAL = 0, HOST_IMPORT = 1, HOST_EXPORT = 2, HOST_CRAFTING = 3, HOST_CLOUD = 4;
+    public static final int HOST_TERMINAL = 0, HOST_IMPORT = 1, HOST_EXPORT = 2, HOST_CRAFTING = 3, HOST_CLOUD = 4, HOST_PORT = 5;
 
     public record Lun(String name, long used, long capacity, int devices, int hosts) {
         public static final StreamCodec<ByteBuf, Lun> STREAM_CODEC = StreamCodec.composite(

@@ -15,6 +15,17 @@ Pequenos módulos de rede (caixa com portas SFP e uma fibra ligada) que se **mon
 - Cada módulo faz uma operação a cada `ioInterval` ticks (10), movendo até `ioItemsPerOperation` itens (64).
 - As transferências contam no **orçamento de CPU** da rede, como tudo o resto.
 
+## Porta de Acesso
+
+Um painel de ligações (*patch panel*) que mostra a rede a **tubos, funis e máquinas de outros mods** como um único inventário grande, em **todos os lados**:
+
+- **Pôr:** um funil, tubo ou máquina que empurre itens para a porta guarda-os na rede.
+- **Tirar:** um funil por baixo, ou um tubo de extração, tira qualquer item guardado. Cada tipo de item aparece como um slot.
+- Ao contrário dos módulos, a porta **não faz nada sozinha**: são os outros blocos que puxam e empurram. Serve para ligar a rede a sistemas de logística (Create, Mekanism, Pipez...).
+- É um **host SAN**: só vê os LUNs mapeados nela na [Consola SAN](SAN.md) (host *Porta de Acesso*). Sem LUNs mapeados não guarda nem tira nada.
+- As transferências contam no **orçamento de CPU** e gastam energia como as de um terminal.
+- Clica na porta para ver se está online e quantos LUNs tem mapeados.
+
 ## Interface de Máquinas
 
 Um *gateway* industrial (caixa branca com módulos em calha DIN). Liga-o à rede e encosta-lhe **fornalhas, altos-fornos ou defumadores** (qualquer lado). A partir daí o [Autocrafting](Autocrafting.md) passa a conhecer as **receitas dessas máquinas** (fundição, alto-forno, defumador). Quando há alto-forno (minérios) ou defumador (comida), prefere-os por serem mais rápidos:

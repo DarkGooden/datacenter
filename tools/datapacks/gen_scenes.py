@@ -18,6 +18,7 @@ CONTENTS = {
     "logs": [("oak_log", 16)],
     "clay": [("clay_ball", 64)],
     "bones": [("bone", 64), ("string", 200)],
+    "feathers": [("feather", 32)],
     "arr6": [("iron_block", 1800), ("gold_block", 600), ("redstone_block", 2400), ("lapis_block", 900),
              ("emerald_block", 120), ("diamond_block", 64)],
     "arr5": [("cobblestone", 20000), ("dirt", 9000), ("gravel", 4100), ("andesite", 3000)],
@@ -203,7 +204,11 @@ write("dctest/data/dctest/function/load.mcfunction", [
     "forceload add 0 -8 72 24",
     "scoreboard objectives add dc dummy",
     "setblock 0 100 0 datacenter:creative_power",
-    "setblock 1 100 0 datacenter:controller{craftMask:127}",
+    # two jobs already queued: diamond blocks can never be crafted (the queue must run the jobs behind it), and
+    # the emerald one is 10 ticks away from craftStallTimeout (it must be dropped)
+    'setblock 1 100 0 datacenter:controller{craftMask:127,jobs:['
+    '{target:{id:"minecraft:diamond_block",count:1},amount:1L,total:1,done:0,dispatched:0,steps:[{recipe:"minecraft:diamond_block",runs:1}]},'
+    '{target:{id:"minecraft:emerald_block",count:1},amount:1L,total:1,done:0,dispatched:0,idle:5990,steps:[{recipe:"minecraft:emerald_block",runs:1}]}]}',
     *rack(3, 100, 0, test_rack),
     "setblock 4 100 0 datacenter:terminal{lunMask:255}",
     "setblock 5 100 0 datacenter:noc_display[facing=north]",
@@ -216,6 +221,12 @@ write("dctest/data/dctest/function/load.mcfunction", [
     '{Slot:3b,id:"minecraft:copper_ingot",count:4}]}',
     "setblock 2 100 2 datacenter:import_bus[facing=east]{lunMask:255}",
     "setblock -1 100 2 minecraft:chest",
+    # second import: a server with a loaded drive must stay in the chest (no storage inside storage); the renamed
+    # sugar cane is imported but autocrafting must not use it
+    'setblock 3 100 1 minecraft:chest{Items:[{Slot:0b,id:"datacenter:server_2u",count:1,components:{"datacenter:server_parts":{parts:[{},{},{},{},{},{},{},{},{},{},'
+    '{id:"datacenter:hdd_drive",count:1,components:{"datacenter:drive_contents":[{item:{id:"minecraft:dirt"},count:5L}]}}]}}},'
+    '{Slot:1b,id:"minecraft:sugar_cane",count:4,components:{"minecraft:custom_name":\'"Reserva"\'}}]}',
+    "setblock 2 100 1 datacenter:import_bus[facing=east]{lunMask:255}",
     'setblock 0 100 2 datacenter:export_bus[facing=west]{lunMask:255,filter:{Items:[{Slot:0b,id:"minecraft:cobblestone",count:1}]}}',
     # machine interface with a furnace: autocrafting smelts raw iron
     "setblock 1 100 3 datacenter:machine_interface",
@@ -240,6 +251,11 @@ write("dctest/data/dctest/function/load.mcfunction", [
     storage_array(8, 100, 0, "RAID0", ["S", "S", "S"], 8),
     # SAN: an array on LUN 7, which the autocrafting engine is not mapped to: its string must stay untouched
     storage_array(9, 100, 0, "RAID1", ["H0", "H1"], 9, volume="bones", lun=7),
+    # access port on LUN 6: the hopper above feeds flint into the network, the hopper below pulls feathers out
+    storage_array(10, 100, 0, "RAID1", ["H0", "H1"], 10, volume="feathers", lun=6),
+    "setblock 11 100 0 datacenter:access_port{lunMask:64}",
+    'setblock 11 101 0 minecraft:hopper[facing=down]{Items:[{Slot:0b,id:"minecraft:flint",count:3}]}',
+    "setblock 11 99 0 minecraft:hopper[facing=down]",
     *production_test(),
     "say DCTEST_PLACED",
     "schedule function dctest:craft 60t",
@@ -250,6 +266,7 @@ write("dctest/data/dctest/function/smelt.mcfunction", [
     "datacenter craft 1 100 0 minecraft:iron_ingot 2",
     "datacenter craft 1 100 0 minecraft:clay 2",
     "datacenter craft 1 100 0 datacenter:copper_dust 2",
+    "datacenter craft 1 100 0 minecraft:sugar 1",
     "say DCTEST_SMELT_REQUESTED",
 ])
 write("dctest/data/dctest/function/craft.mcfunction", [
@@ -292,6 +309,20 @@ write("dctest/data/dctest/function/check.mcfunction", [
     "execute if data block 40 100 9 {recirculating:0b} run say DCTEST_NO_RECIRCULATION_FRONT",
     "execute in minecraft:the_nether store result score #c dc run datacenter cloud 0 64 0",
     "execute if score #c dc matches 1 run say DCTEST_CLOUD_REACHABLE",
+    'execute if data block 3 100 1 Items[{id:"datacenter:server_2u"}] run say DCTEST_NESTED_REFUSED',
+    'execute unless data block 3 100 1 Items[{id:"datacenter:server_2u"}] run say DCTEST_NESTED_STORED',
+    'execute unless data block 3 100 1 Items[{id:"minecraft:sugar_cane"}] run say DCTEST_NAMED_IMPORTED',
+    "scoreboard players set #s dc 0",
+    'execute if data block 3 100 0 parts[].Items[].components."datacenter:drive_contents"[{item:{id:"minecraft:sugar"}}] run scoreboard players set #s dc 1',
+    *[f'execute if data block {x} 100 0 volume[{{item:{{id:"minecraft:sugar"}}}}] run scoreboard players set #s dc 1' for x in (7, 8, 9)],
+    "execute if score #s dc matches 0 run say DCTEST_SPECIAL_KEPT",
+    "execute if score #s dc matches 1 run say DCTEST_SPECIAL_CONSUMED",
+    'execute if data block 1 100 0 jobs[{target:{id:"minecraft:diamond_block"}}] run say DCTEST_WAITING_JOB_KEPT',
+    'execute unless data block 1 100 0 jobs[{target:{id:"minecraft:emerald_block"}}] run say DCTEST_STALL_DROPPED',
+    'execute if data block 1 100 0 jobs[{target:{id:"minecraft:emerald_block"}}] run say DCTEST_STALL_KEPT',
+    "execute if data block 1 100 0 cloudChunks[0] run say DCTEST_CLOUD_CHUNKS",
+    "execute unless data block 11 101 0 Items[0] run say DCTEST_PORT_INSERT",
+    'execute if data block 11 99 0 Items[{id:"minecraft:feather"}] run say DCTEST_PORT_EXTRACT',
     "say DCTEST_DONE",
 ])
 

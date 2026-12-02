@@ -49,6 +49,10 @@ public final class ModBlockEntities {
             BLOCK_ENTITIES.register("io_bus", () -> BlockEntityType.Builder
                     .of(IoBusBlockEntity::new, ModBlocks.IMPORT_BUS.get(), ModBlocks.EXPORT_BUS.get()).build(null));
 
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.gitgaming.datacenter.block.entity.AccessPortBlockEntity>> ACCESS_PORT =
+            BLOCK_ENTITIES.register("access_port", () -> BlockEntityType.Builder
+                    .of(com.gitgaming.datacenter.block.entity.AccessPortBlockEntity::new, ModBlocks.ACCESS_PORT.get()).build(null));
+
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TapeLibraryBlockEntity>> TAPE_LIBRARY =
             BLOCK_ENTITIES.register("tape_library", () -> BlockEntityType.Builder
                     .of(TapeLibraryBlockEntity::new, ModBlocks.TAPE_LIBRARY.get()).build(null));

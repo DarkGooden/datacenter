@@ -53,6 +53,7 @@
     "datacenter:tower_casing",
     "datacenter:tower_fan",
     "datacenter:cloud_terminal",
-    "datacenter:cloud_gateway"
+    "datacenter:cloud_gateway",
+    "datacenter:access_port"
   ]
 }

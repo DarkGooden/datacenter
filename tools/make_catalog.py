@@ -385,7 +385,8 @@ D = {
     "import_bus": "Pulls items from the inventory it is mounted on into the network (filterable).",
     "export_bus": "Pushes the filtered items from the network into the inventory it is mounted on.",
     "machine_interface": "Lets autocrafting drive the adjacent furnaces, this mod's machines and other mods' machines (craftMachines).",
-    "cloud_gateway": "Publishes the network to Cloud Terminals anywhere (SAN host, 40 FE/t, keeps its chunk loaded).",
+    "access_port": "Shows the network to pipes, hoppers and other mods' machines as one inventory (SAN host): items in and out on every side.",
+    "cloud_gateway": "Publishes the network to Cloud Terminals anywhere (SAN host, 40 FE/t, keeps the network's chunks loaded).",
     "cloud_terminal": "Storage Terminal that reaches a Cloud Gateway from any dimension: 0.3 s round trip (1 s across dimensions), 200 FE per action.",
     "cloud_link_card": "Use on a Cloud Gateway, then on Cloud Terminals, to pair them.",
     "tape_library": "Cold archive with 6 LTO cartridges: huge capacity, no heat, slow robot.",
@@ -445,7 +446,7 @@ MB_INFO = {
 
 SECTIONS = [
     ("Network and storage", ["controller", "fiber_cable", "terminal", "server_rack", "storage_array", "tape_library",
-                              "san_console", "noc_display", "import_bus", "export_bus", "machine_interface", "cloud_gateway",
+                              "san_console", "noc_display", "import_bus", "export_bus", "machine_interface", "access_port", "cloud_gateway",
                               "cloud_terminal", "cloud_link_card", "cooling_fan",
                               "creative_power"]),
     ("Servers and components", ["server_1u", "server_2u", "server_4u", "motherboard_single", "motherboard_dual", "os_compute",

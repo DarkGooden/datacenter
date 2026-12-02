@@ -247,6 +247,8 @@ def main():
                                                  tex("block", "storage_array_side"))),
         ("machine_interface", "Machine Interface", iso_block(tex("block", "cooler_top"), tex("block", "machine_interface_front"),
                                                              tex("block", "machine_interface_side"))),
+        ("access_port", "Access Port", iso_block(tex("block", "rack_top"), tex("block", "access_port_front"),
+                                                 tex("block", "storage_array_side"))),
         ("cloud_gateway", "Cloud Gateway", iso_block(tex("block", "rack_top"), tex("block", "cloud_gateway_front_on"),
                                                      tex("block", "storage_array_side"))),
         ("cloud_terminal", "Cloud Terminal", terminal_icon("cloud_terminal_screen")),

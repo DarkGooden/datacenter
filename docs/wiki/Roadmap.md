@@ -57,6 +57,15 @@
 - [x] Cloud: Gateway Cloud, Terminal Cloud (qualquer dimensão, com latência e custo em FE), Cartão de Ligação
 - [x] Autocrafting com as máquinas do mod e de outros mods (`craftMachines`)
 
+## 🚧 v0.6.1 — Fiabilidade e integração
+- [x] Sem armazenamento dentro de armazenamento; autocrafting não gasta itens especiais
+- [x] Fila de autocrafting que não bloqueia; tarefas paradas retiradas
+- [x] Cloud: chunks da rede inteira com tickets próprios
+- [x] Performance: equipamentos por tick, terminal só com diferenças
+- [x] **Porta de Acesso**: a rede como inventário para tubos e funis de outros mods
+- [ ] Cancelar uma tarefa só; filtros por tag e "manter N em stock" nos módulos
+- [ ] Permissões em multiplayer
+
 ## 🔭 Ideias
 - [ ] Contenção de corredores (painéis que dão bónus)
 - [ ] Contratos de clientes (SLA de uptime) e faturação

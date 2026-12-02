@@ -57,8 +57,10 @@ Ecrã de parede do "centro de operações": liga-se à rede como um terminal e m
 
 ![Ecrã NOC](images/screenshots/shot_noc.png)
 
-### Módulos de Importação / Exportação, Interface de Máquinas
-<img src="images/items/import_bus.png" width="64" align="right"><img src="images/items/machine_interface.png" width="64" align="right">
+### Módulos de Importação / Exportação, Porta de Acesso, Interface de Máquinas
+<img src="images/items/import_bus.png" width="64" align="right"><img src="images/items/access_port.png" width="64" align="right"><img src="images/items/machine_interface.png" width="64" align="right">
+
+A **Porta de Acesso** mostra a rede a tubos e funis de outros mods como um inventário.
 
 Ver [Importação, exportação e máquinas](Importacao-e-Exportacao.md).
 

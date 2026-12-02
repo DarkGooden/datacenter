@@ -29,6 +29,7 @@ Os servidores com SO de Computação não aparecem na lista, porque não exporta
 | **Terminal de Armazenamento** | o que o jogador vê e onde guarda |
 | **Módulo de Importação** | para onde vão os itens importados |
 | **Módulo de Exportação** | de onde saem os itens exportados |
+| **Porta de Acesso** | o que os tubos e funis de outros mods podem pôr e tirar |
 | **Motor de autocrafting** (o controlador) | onde procura ingredientes e guarda os resultados (também os das fornalhas) |
 
 Um host com vários LUNs vê-os todos juntos, como um volume só. Dentro desses LUNs, a rede continua a preferir o armazenamento quente (racks e arrays) e só depois usa as fitas.

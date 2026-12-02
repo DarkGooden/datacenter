@@ -231,6 +231,13 @@ Todas têm `M` no centro e a linha de baixo `[Cu/Br] [redstone] [Cu/Br]`:
 
 ## Importação / exportação
 
+### Porta de Acesso
+```
+[ferro] [funil] [ferro]
+[C]     [fibra] [C]
+[ferro] [funil] [ferro]
+```
+
 ### Interface de Máquinas
 ```
 [ferro]    [C]         [ferro]

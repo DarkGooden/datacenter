@@ -643,8 +643,10 @@ public class ControllerBlockEntity extends BlockEntity {
         if (level != null) {
             for (BlockPos p : terminals) {
                 if (level.getBlockEntity(p) instanceof TerminalBlockEntity t) {
-                    hosts.add(new com.gitgaming.datacenter.san.SanState.Host(t instanceof com.gitgaming.datacenter.cloud.CloudGatewayBlockEntity
-                            ? com.gitgaming.datacenter.san.SanState.HOST_CLOUD : com.gitgaming.datacenter.san.SanState.HOST_TERMINAL, p, t.lunMask()));
+                    int kind = t instanceof CloudGatewayBlockEntity ? com.gitgaming.datacenter.san.SanState.HOST_CLOUD
+                            : t instanceof AccessPortBlockEntity ? com.gitgaming.datacenter.san.SanState.HOST_PORT
+                            : com.gitgaming.datacenter.san.SanState.HOST_TERMINAL;
+                    hosts.add(new com.gitgaming.datacenter.san.SanState.Host(kind, p, t.lunMask()));
                 }
             }
             for (BlockPos p : buses) {
