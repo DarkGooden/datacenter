@@ -111,7 +111,7 @@ Uma **UPS de torre** com LCD (bateria cheia + raio) e risca roxa de "criativo". 
 - O conteúdo fica guardado no próprio item (podes transportar discos cheios).
 - A barra por baixo do ícone mostra quanto está cheio (verde → vermelho).
 - O tooltip mostra itens, tipos e os multiplicadores.
-- Não podes guardar um disco **com itens** dentro da rede (evita armazenamento infinito encaixado).
+- Não podes guardar na rede um item que já traga dados: um disco **com itens**, um servidor com discos cheios, um Storage Array ou biblioteca partidos com dados, nem caixas de shulker ou bolsas com esses itens (evita armazenamento infinito encaixado).
 
 **Escolha:** o SSD é o equilíbrio; o NVMe tem 4x a capacidade do SSD mas aquece quase 3x mais — precisa de boa refrigeração.
 

@@ -40,6 +40,8 @@ public class TerminalMenu extends AbstractContainerMenu {
     public static final int ACTION_INSERT_ONE = 4;
     public static final int ACTION_CRAFT = 5;
     public static final int ACTION_CANCEL_JOBS = 6;
+    /** Shift-click on an inventory slot (amount = slot index): goes through the same path as the grid actions. */
+    public static final int ACTION_INSERT_SLOT = 7;
 
     private static final int SYNC_INTERVAL = 10;
     /** Refresh interval for terminals beyond the network's RAM session limit. */
@@ -194,6 +196,16 @@ public class TerminalMenu extends AbstractContainerMenu {
                     setCarried(carried.isEmpty() ? ItemStack.EMPTY : carried);
                 }
             }
+            case ACTION_INSERT_SLOT -> {
+                if (amount < 0 || amount >= slots.size()) return;
+                Slot slot = slots.get(amount);
+                ItemStack stack = slot.getItem();
+                if (stack.isEmpty() || !slot.mayPickup(sp)) return;
+                long n = c.insert(stack, stack.getCount(), false, mask());
+                if (n <= 0) return;
+                stack.shrink((int) n);
+                slot.setChanged();
+            }
             case ACTION_TAKE_STACK, ACTION_TAKE_HALF -> {
                 if (template.isEmpty() || !carried.isEmpty()) return;
                 long stored = c.count(template, mask());
@@ -227,18 +239,9 @@ public class TerminalMenu extends AbstractContainerMenu {
 
     @Override
     public ItemStack quickMoveStack(Player p, int index) {
-        if (p.level().isClientSide || index < 0 || index >= slots.size()) return ItemStack.EMPTY;
-        ControllerBlockEntity c = controller();
-        if (c == null) return ItemStack.EMPTY;
-        Slot slot = slots.get(index);
-        if (!slot.hasItem()) return ItemStack.EMPTY;
-        ItemStack stack = slot.getItem();
-        long n = c.insert(stack, stack.getCount(), false, mask());
-        if (n > 0) {
-            stack.shrink((int) n);
-            slot.setChanged();
-            if (p instanceof ServerPlayer sp) sendContents(sp, true);
-        }
+        if (p.level().isClientSide || index < 0 || index >= slots.size() || !slots.get(index).hasItem()) return ItemStack.EMPTY;
+        // same path as the grid clicks, so a Cloud Terminal pays its round trip and its FE here too
+        if (p instanceof ServerPlayer sp) handleAction(sp, ACTION_INSERT_SLOT, ItemStack.EMPTY, index);
         return ItemStack.EMPTY;
     }
 

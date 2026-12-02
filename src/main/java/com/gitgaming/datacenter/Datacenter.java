@@ -35,6 +35,7 @@ public class Datacenter {
         ModMenus.MENUS.register(modBus);
         ModCreativeTabs.TABS.register(modBus);
         modBus.addListener(ModPayloads::register);
+        modBus.addListener(com.gitgaming.datacenter.cloud.CloudChunks::register);
         modBus.addListener(Datacenter::registerCapabilities);
         container.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
         NeoForge.EVENT_BUS.addListener(DatacenterCommands::register);

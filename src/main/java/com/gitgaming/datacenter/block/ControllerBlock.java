@@ -85,6 +85,14 @@ public class ControllerBlock extends BaseEntityBlock implements NetworkNode {
     }
 
     @Override
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState now, boolean moving) {
+        if (!state.is(now.getBlock()) && level.getBlockEntity(pos) instanceof ControllerBlockEntity controller) {
+            controller.releaseCloudChunks();
+        }
+        super.onRemove(state, level, pos, now, moving);
+    }
+
+    @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof ControllerBlockEntity controller) {
             if (controller.hasConflict()) {

@@ -3,12 +3,15 @@ package com.gitgaming.datacenter.block.entity;
 import com.gitgaming.datacenter.Config;
 import com.gitgaming.datacenter.block.ControllerBlock;
 import com.gitgaming.datacenter.block.MachineInterfaceBlock;
+import com.gitgaming.datacenter.cloud.CloudChunks;
+import com.gitgaming.datacenter.cloud.CloudGatewayBlockEntity;
 import com.gitgaming.datacenter.crafting.CraftJob;
+import com.gitgaming.datacenter.crafting.CraftStock;
 import com.gitgaming.datacenter.crafting.CraftingPlanner;
 import com.gitgaming.datacenter.crafting.RecipeIndex;
-import com.gitgaming.datacenter.item.DriveItem;
 import com.gitgaming.datacenter.registry.ModBlockEntities;
 import com.gitgaming.datacenter.storage.ItemKey;
+import com.gitgaming.datacenter.storage.Nesting;
 import com.gitgaming.datacenter.storage.NetworkEnergyStorage;
 import com.gitgaming.datacenter.storage.NetworkNode;
 import com.gitgaming.datacenter.storage.NetworkStats;
@@ -24,6 +27,7 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Containers;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -32,6 +36,7 @@ import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
 import net.minecraft.world.level.block.entity.FurnaceBlockEntity;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -86,6 +91,10 @@ public class ControllerBlockEntity extends BlockEntity {
     private final String[] lunNames = new String[StorageProvider.LUNS];
     private int craftMask;
     private boolean online;
+    /** Ran out of FE: stays off until the buffer holds restartReserveTicks of usage again. */
+    private boolean brownout;
+    /** Chunks this network keeps loaded while it has a Cloud Gateway (ChunkPos longs). */
+    private final Set<Long> cloudChunks = new HashSet<>();
     private boolean conflict;
     private int scanCooldown;
     private long lastUsage;
@@ -162,7 +171,12 @@ public class ControllerBlockEntity extends BlockEntity {
         boolean powered;
         if (conflict) powered = false;
         else if (!Config.REQUIRE_ENERGY.get()) powered = true;
-        else powered = energy.consume(usage);
+        else {
+            long reserve = Math.min(energy.getMaxEnergyStored(), usage * Config.RESTART_RESERVE.get());
+            if (brownout && energy.getEnergyStored() >= reserve) brownout = false;
+            powered = !brownout && energy.consume(usage);
+            if (!powered) brownout = true;
+        }
         online = powered;
 
         for (ServerRackBlockEntity rack : rs) rack.link(worldPosition, now, powered);
@@ -226,6 +240,9 @@ public class ControllerBlockEntity extends BlockEntity {
         ArrayDeque<BlockPos> queue = new ArrayDeque<>();
         visited.add(worldPosition);
         queue.add(worldPosition);
+        Set<Long> nodeChunks = new HashSet<>();
+        nodeChunks.add(ChunkPos.asLong(worldPosition));
+        boolean gateway = false;
         while (!queue.isEmpty() && visited.size() < MAX_NODES) {
             BlockPos current = queue.poll();
             for (Direction d : Direction.values()) {
@@ -240,6 +257,8 @@ public class ControllerBlockEntity extends BlockEntity {
                 }
                 BlockEntity be = level.getBlockEntity(next);
                 if (be instanceof com.gitgaming.datacenter.cloud.CloudTerminalBlockEntity) continue; // reached through its gateway
+                nodeChunks.add(ChunkPos.asLong(next));
+                if (be instanceof CloudGatewayBlockEntity) gateway = true;
                 if (be instanceof ServerRackBlockEntity) racks.add(next);
                 else if (be instanceof TerminalBlockEntity) terminals.add(next);
                 else if (be instanceof NocDisplayBlockEntity) displays.add(next);
@@ -265,6 +284,41 @@ public class ControllerBlockEntity extends BlockEntity {
                 queue.add(next);
             }
         }
+        updateCloudChunks(level, gateway, nodeChunks);
+    }
+
+    /**
+     * A network with a Cloud Gateway keeps the chunks of all its devices loaded, so Cloud Terminals reach it while
+     * nobody is near. Chunks seen holding devices are remembered: one that is not loaded right now cannot be
+     * checked, so its ticket stays until it loads and turns out to hold nothing of this network.
+     */
+    private void updateCloudChunks(Level level, boolean gateway, Set<Long> nodeChunks) {
+        if (!(level instanceof ServerLevel sl)) return;
+        Set<Long> wanted = new HashSet<>();
+        if (gateway && Config.CLOUD_CHUNK_LOAD.get()) {
+            wanted.addAll(nodeChunks);
+            for (long c : cloudChunks) {
+                if (!sl.hasChunk(ChunkPos.getX(c), ChunkPos.getZ(c))) wanted.add(c);
+            }
+        }
+        if (wanted.equals(cloudChunks)) return;
+        for (long c : wanted) {
+            if (!cloudChunks.contains(c)) CloudChunks.TICKETS.forceChunk(sl, worldPosition, ChunkPos.getX(c), ChunkPos.getZ(c), true, false);
+        }
+        for (long c : cloudChunks) {
+            if (!wanted.contains(c)) CloudChunks.TICKETS.forceChunk(sl, worldPosition, ChunkPos.getX(c), ChunkPos.getZ(c), false, false);
+        }
+        cloudChunks.clear();
+        cloudChunks.addAll(wanted);
+        setChanged();
+    }
+
+    /** The controller is being removed: its network no longer keeps any chunk loaded. */
+    public void releaseCloudChunks() {
+        if (level instanceof ServerLevel sl) {
+            for (long c : cloudChunks) CloudChunks.TICKETS.forceChunk(sl, worldPosition, ChunkPos.getX(c), ChunkPos.getZ(c), false, false);
+        }
+        cloudChunks.clear();
     }
 
     private List<TapeLibraryBlockEntity> libraryEntities() {
@@ -394,7 +448,7 @@ public class ControllerBlockEntity extends BlockEntity {
 
     /** @return how many items were (or would be) stored on the host's LUNs. Limited by this tick's CPU budget. */
     public long insert(ItemStack stack, long amount, boolean simulate, int mask) {
-        if (stack.getItem() instanceof DriveItem && DriveItem.contents(stack).types() > 0) return 0;
+        if (Nesting.holdsStorage(stack)) return 0;
         amount = Math.min(amount, budget);
         if (amount <= 0) return 0;
         long done = insertInternal(stack, amount, simulate, effective(mask));
@@ -464,9 +518,14 @@ public class ControllerBlockEntity extends BlockEntity {
         return total;
     }
 
-    /** Autocrafting stock: what the crafting LUNs hold. */
-    private Map<ItemKey, Long> merged() {
-        return merged(craftMask());
+    /**
+     * Autocrafting stock: what the crafting LUNs hold, minus the stacks crafting must never consume (enchanted,
+     * damaged, renamed, filled... see {@link CraftStock}).
+     */
+    private Map<ItemKey, Long> craftStock() {
+        Map<ItemKey, Long> stock = merged(craftMask());
+        stock.keySet().removeIf(k -> !CraftStock.plain(k.stack()));
+        return stock;
     }
 
     private Map<ItemKey, Long> merged(int mask) {
@@ -634,7 +693,7 @@ public class ControllerBlockEntity extends BlockEntity {
             return Component.translatable("message.datacenter.craft.no_recipe", target.getHoverName()).withStyle(ChatFormatting.RED);
         }
         Map<Item, Long> available = new HashMap<>();
-        merged().forEach((k, c) -> available.merge(k.stack().getItem(), c, Long::sum));
+        craftStock().forEach((k, c) -> available.merge(k.stack().getItem(), c, Long::sum));
         java.util.Set<Object> machines = new java.util.HashSet<>();
         for (AbstractFurnaceBlockEntity f : furnaceEntities(level)) machines.add(machineType(f));
         for (MachineSite m : machineSites) {
@@ -672,39 +731,75 @@ public class ControllerBlockEntity extends BlockEntity {
         setChanged();
     }
 
+    /**
+     * Runs the first job of the queue. A job that is only waiting (nothing in a machine, nothing it can craft) lets
+     * the next one run, so one missing ingredient never blocks the whole queue; a job with no progress for
+     * {@code craftStallTimeout} seconds is dropped.
+     */
     private void tickCrafting(Level level) {
         if (jobs.isEmpty() || !hasCompute()) return;
-        CraftJob job = jobs.get(0);
         int crafts = Math.max(1, (int) (cores / Config.CORES_PER_CRAFT.get())) + (int) gpuCrafts;
-        Map<ItemKey, Long> stock = null;
+        int timeout = Config.CRAFT_STALL_TIMEOUT.get() * 20;
+        tickStock = null;
+        int j = 0;
+        while (j < jobs.size()) {
+            CraftJob job = jobs.get(j);
+            boolean progress = runJob(level, job, crafts);
+            if (job.isDone()) {
+                jobs.remove(j);
+                break;
+            }
+            job.tickIdle(progress);
+            if (progress) break;
+            if (timeout > 0 && job.idleTicks() >= timeout) {
+                com.gitgaming.datacenter.Datacenter.LOGGER.info("Crafting job for {}x {} dropped after {} s without progress: {}",
+                        job.amount(), job.target().getItem(), timeout / 20, stallReason);
+                jobs.remove(j);
+                continue;
+            }
+            if (!job.isWaiting()) break; // busy in machines: the jobs behind it wait for their turn
+            j++;
+        }
+        tickStock = null;
+        setChanged();
+    }
+
+    /** Crafting-table stock of this tick, shared by the jobs that run in it. */
+    @javax.annotation.Nullable
+    private Map<ItemKey, Long> tickStock;
+
+    /** @return true if the job got anywhere this tick */
+    private boolean runJob(Level level, CraftJob job, int crafts) {
+        boolean progress = false;
         for (int i = 0; i < crafts; i++) {
             ResourceLocation id = job.current();
             if (id == null) break;
             Optional<RecipeHolder<?>> holder = level.getRecipeManager().byKey(id);
             if (holder.isPresent() && RecipeIndex.isCooking(holder.get())
                     && holder.get().value() instanceof AbstractCookingRecipe cooking) {
-                if (level.getGameTime() % 10 == 0) smeltTick(level, job, cooking);
+                if (level.getGameTime() % 10 == 0) progress |= smeltTick(level, job, cooking);
                 break;
             }
             if (holder.isPresent() && !(holder.get().value() instanceof CraftingRecipe)) {
-                if (level.getGameTime() % 10 == 0) machineTick(level, job, holder.get());
+                if (level.getGameTime() % 10 == 0) progress |= machineTick(level, job, holder.get());
                 break;
             }
             if (holder.isEmpty() || !(holder.get().value() instanceof CraftingRecipe recipe)) {
                 job.skipStep();
+                progress = true;
                 continue;
             }
-            if (stock == null) stock = merged();
-            if (!craftOnce(level, recipe, stock)) {
+            if (tickStock == null) tickStock = craftStock();
+            if (!craftOnce(level, recipe, tickStock)) {
                 if (!job.isWaiting()) com.gitgaming.datacenter.Datacenter.LOGGER.debug("Crafting job waiting: {}", stallReason);
                 job.setWaiting(true);
                 break;
             }
             job.setWaiting(false);
             job.ranOnce();
+            progress = true;
         }
-        if (job.isDone()) jobs.remove(0);
-        setChanged();
+        return progress;
     }
 
     /** Takes one set of ingredients from storage, stores the result and any leftovers (buckets...). */
@@ -798,14 +893,14 @@ public class ControllerBlockEntity extends BlockEntity {
      * inputs to every machine that has room, until every remaining run is in a machine. This mod's machines also
      * hand back their by-products so they never clog.
      */
-    private void machineTick(Level level, CraftJob job, RecipeHolder<?> holder) {
+    private boolean machineTick(Level level, CraftJob job, RecipeHolder<?> holder) {
         Object kind = RecipeIndex.kind(holder);
         Recipe<?> recipe = holder.value();
         ItemStack result = recipe.getResultItem(level.registryAccess());
         int per = Math.max(1, result.getCount());
         List<RecipeIndex.In> ins = RecipeIndex.inputs(recipe);
         boolean progress = false;
-        int found = 0;
+        int found = 0, collected = 0;
         for (MachineSite m : machineSites) {
             if (!java.util.Objects.equals(siteKind(level, m), kind)) continue;
             net.neoforged.neoforge.items.IItemHandler h = siteHandler(level, m);
@@ -827,13 +922,13 @@ public class ControllerBlockEntity extends BlockEntity {
                 ItemStack got = h.extractItem(slot, (int) fits, false);
                 if (got.isEmpty()) continue;
                 storeOrDrop(level, got);
-                if (isResult) collectedItems += got.getCount();
+                if (isResult) collected += got.getCount();
                 progress = true;
             }
             // dispatch one run if the machine takes all of it
             if (job.remainingRuns() - job.dispatched() <= 0) continue;
             if (own != null && !ownMachineFree(own, recipe)) continue;
-            Map<ItemKey, Long> stock = merged();
+            Map<ItemKey, Long> stock = craftStock();
             List<ItemStack> batch = new ArrayList<>();
             Map<ItemKey, Long> reserved = new HashMap<>();
             for (RecipeIndex.In in : ins) {
@@ -869,18 +964,11 @@ public class ControllerBlockEntity extends BlockEntity {
             job.addDispatched(1);
             progress = true;
         }
-        if (collectedItems >= per) {
-            int runs = collectedItems / per;
-            job.collected(runs);
-            collectedItems -= runs * per;
-        }
-        if (job.remainingRuns() <= 0) collectedItems = 0;
+        if (collected > 0) job.collectedItems(collected, per);
         if (found == 0) stallReason = "no machine for " + kind;
         job.setWaiting(!progress && job.dispatched() == 0);
+        return progress;
     }
-
-    /** Result items collected from machines that do not make a whole run yet (results of 2+ per run). */
-    private int collectedItems;
 
     /** This mod's machines only get inputs while their input slots hold nothing foreign to the recipe. */
     private static boolean ownMachineFree(com.gitgaming.datacenter.machine.MachineBlockEntity m, Recipe<?> recipe) {
@@ -901,13 +989,13 @@ public class ControllerBlockEntity extends BlockEntity {
      * Runs one furnace step: collects finished results from the attached furnaces, then sends more input
      * (and fuel when a furnace has none) until every remaining run is in a furnace.
      */
-    private void smeltTick(Level level, CraftJob job, AbstractCookingRecipe recipe) {
+    private boolean smeltTick(Level level, CraftJob job, AbstractCookingRecipe recipe) {
         List<AbstractFurnaceBlockEntity> fs = new ArrayList<>(furnaceEntities(level));
         fs.removeIf(f -> machineType(f) != recipe.getType());
         if (fs.isEmpty()) {
             stallReason = "no furnace";
             job.setWaiting(true);
-            return;
+            return false;
         }
         ItemStack result = recipe.getResultItem(level.registryAccess());
         int per = Math.max(1, result.getCount());
@@ -927,7 +1015,7 @@ public class ControllerBlockEntity extends BlockEntity {
         }
         // dispatch
         Ingredient ing = recipe.getIngredients().get(0);
-        Map<ItemKey, Long> stock = merged();
+        Map<ItemKey, Long> stock = craftStock();
         int toSend = job.remainingRuns() - job.dispatched();
         for (AbstractFurnaceBlockEntity f : fs) {
             if (toSend <= 0) break;
@@ -962,6 +1050,7 @@ public class ControllerBlockEntity extends BlockEntity {
         }
         if (!progress && job.dispatched() == 0) stallReason = "nothing to smelt or no fuel";
         job.setWaiting(!progress && job.dispatched() == 0);
+        return progress;
     }
 
     /** Puts up to 8 fuel items from storage into an empty fuel slot (coal and charcoal first). */
@@ -1008,6 +1097,7 @@ public class ControllerBlockEntity extends BlockEntity {
         tag.put("jobs", list);
         tag.putInt("craftMask", craftMask);
         tag.putLong("facility", facilityUsage);
+        if (!cloudChunks.isEmpty()) tag.putLongArray("cloudChunks", cloudChunks.stream().mapToLong(Long::longValue).toArray());
         ListTag names = new ListTag();
         for (int i = 0; i < StorageProvider.LUNS; i++) {
             names.add(net.minecraft.nbt.StringTag.valueOf(lunNames[i] == null ? "" : lunNames[i]));
@@ -1020,6 +1110,8 @@ public class ControllerBlockEntity extends BlockEntity {
         super.loadAdditional(tag, registries);
         if (tag.contains("energy")) energy.deserializeNBT(registries, tag.get("energy"));
         craftMask = tag.getInt("craftMask");
+        cloudChunks.clear();
+        for (long c : tag.getLongArray("cloudChunks")) cloudChunks.add(c);
         ListTag names = tag.getList("lunNames", Tag.TAG_STRING);
         for (int i = 0; i < StorageProvider.LUNS; i++) {
             String n = i < names.size() ? names.getString(i) : "";

@@ -49,4 +49,18 @@ execute if data block 40 100 10 {recirculating:1b} run say DCTEST_RECIRCULATION
 execute if data block 40 100 9 {recirculating:0b} run say DCTEST_NO_RECIRCULATION_FRONT
 execute in minecraft:the_nether store result score #c dc run datacenter cloud 0 64 0
 execute if score #c dc matches 1 run say DCTEST_CLOUD_REACHABLE
+execute if data block 3 100 1 Items[{id:"datacenter:server_2u"}] run say DCTEST_NESTED_REFUSED
+execute unless data block 3 100 1 Items[{id:"datacenter:server_2u"}] run say DCTEST_NESTED_STORED
+execute unless data block 3 100 1 Items[{id:"minecraft:sugar_cane"}] run say DCTEST_NAMED_IMPORTED
+scoreboard players set #s dc 0
+execute if data block 3 100 0 parts[].Items[].components."datacenter:drive_contents"[{item:{id:"minecraft:sugar"}}] run scoreboard players set #s dc 1
+execute if data block 7 100 0 volume[{item:{id:"minecraft:sugar"}}] run scoreboard players set #s dc 1
+execute if data block 8 100 0 volume[{item:{id:"minecraft:sugar"}}] run scoreboard players set #s dc 1
+execute if data block 9 100 0 volume[{item:{id:"minecraft:sugar"}}] run scoreboard players set #s dc 1
+execute if score #s dc matches 0 run say DCTEST_SPECIAL_KEPT
+execute if score #s dc matches 1 run say DCTEST_SPECIAL_CONSUMED
+execute if data block 1 100 0 jobs[{target:{id:"minecraft:diamond_block"}}] run say DCTEST_WAITING_JOB_KEPT
+execute unless data block 1 100 0 jobs[{target:{id:"minecraft:emerald_block"}}] run say DCTEST_STALL_DROPPED
+execute if data block 1 100 0 jobs[{target:{id:"minecraft:emerald_block"}}] run say DCTEST_STALL_KEPT
+execute if data block 1 100 0 cloudChunks[0] run say DCTEST_CLOUD_CHUNKS
 say DCTEST_DONE

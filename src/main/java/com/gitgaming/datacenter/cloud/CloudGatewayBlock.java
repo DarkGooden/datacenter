@@ -1,20 +1,17 @@
 package com.gitgaming.datacenter.cloud;
 
-import com.gitgaming.datacenter.Config;
 import com.gitgaming.datacenter.storage.NetworkNode;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
-import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
@@ -27,7 +24,10 @@ import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import org.jetbrains.annotations.Nullable;
 
-/** Cloud Gateway: joins the fibre network and keeps its chunk loaded so Cloud Terminals can reach it. */
+/**
+ * Cloud Gateway: joins the fibre network so Cloud Terminals can reach it. The network's controller keeps the
+ * network's chunks loaded while it has a gateway (see {@code ControllerBlockEntity.updateCloudChunks}).
+ */
 public class CloudGatewayBlock extends BaseEntityBlock implements NetworkNode {
     public static final MapCodec<CloudGatewayBlock> CODEC = simpleCodec(CloudGatewayBlock::new);
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
@@ -61,24 +61,6 @@ public class CloudGatewayBlock extends BaseEntityBlock implements NetworkNode {
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new CloudGatewayBlockEntity(pos, state);
-    }
-
-    @Override
-    protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState old, boolean moving) {
-        super.onPlace(state, level, pos, old, moving);
-        if (level instanceof ServerLevel sl && !old.is(this) && Config.CLOUD_CHUNK_LOAD.get()) {
-            ChunkPos c = new ChunkPos(pos);
-            sl.setChunkForced(c.x, c.z, true);
-        }
-    }
-
-    @Override
-    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState now, boolean moving) {
-        if (level instanceof ServerLevel sl && !now.is(this)) {
-            ChunkPos c = new ChunkPos(pos);
-            sl.setChunkForced(c.x, c.z, false);
-        }
-        super.onRemove(state, level, pos, now, moving);
     }
 
     @Override

@@ -23,6 +23,10 @@ public final class CraftJob {
     private boolean waiting;
     /** Furnace steps: items of the current step sitting in furnaces, not yet collected. */
     private int dispatched;
+    /** Machine steps: result items collected that do not add up to a whole run yet (recipes giving 2+ per run). */
+    private int collectedItems;
+    /** Ticks since this job last made progress (see craftStallTimeout). */
+    private int idle;
 
     public CraftJob(ItemStack target, long amount, List<Step> steps) {
         this.target = target.copyWithCount(1);
@@ -50,6 +54,7 @@ public final class CraftJob {
             recipes.remove(0);
             remaining.remove(0);
             dispatched = 0;
+            collectedItems = 0;
         }
         return recipes.isEmpty() ? null : recipes.get(0);
     }
@@ -74,6 +79,26 @@ public final class CraftJob {
         dispatched = Math.max(0, dispatched - n);
     }
 
+    /** Machine results came back: every {@code perRun} items make one finished run. */
+    public void collectedItems(int items, int perRun) {
+        collectedItems += items;
+        int runs = collectedItems / perRun;
+        if (runs > 0) {
+            collectedItems -= runs * perRun;
+            collected(runs);
+        }
+        if (remainingRuns() <= 0) collectedItems = 0;
+    }
+
+    public int idleTicks() {
+        return idle;
+    }
+
+    /** Counts one tick: resets the stall clock on progress, else advances it. */
+    public void tickIdle(boolean progress) {
+        idle = progress ? 0 : idle + 1;
+    }
+
     public void ranOnce() {
         remaining.set(0, remaining.get(0) - 1);
         doneRuns++;
@@ -85,6 +110,8 @@ public final class CraftJob {
             doneRuns += remaining.get(0);
             recipes.remove(0);
             remaining.remove(0);
+            dispatched = 0;
+            collectedItems = 0;
         }
     }
 
@@ -111,6 +138,8 @@ public final class CraftJob {
         tag.putInt("total", totalRuns);
         tag.putInt("done", doneRuns);
         tag.putInt("dispatched", dispatched);
+        tag.putInt("collectedItems", collectedItems);
+        tag.putInt("idle", idle);
         ListTag list = new ListTag();
         for (int i = 0; i < recipes.size(); i++) {
             CompoundTag s = new CompoundTag();
@@ -134,6 +163,8 @@ public final class CraftJob {
         CraftJob job = new CraftJob(target, tag.getLong("amount"), steps);
         job.doneRuns = tag.getInt("done");
         job.dispatched = tag.getInt("dispatched");
+        job.collectedItems = tag.getInt("collectedItems");
+        job.idle = tag.getInt("idle");
         job.totalRuns = Math.max(job.totalRuns, tag.getInt("total"));
         return job;
     }

@@ -44,6 +44,7 @@ Fonte FE ──► Controller ──(BFS por NetworkNode a cada 20 ticks)──�
 
 - **Descoberta**: `ControllerBlockEntity.scan()` faz flood-fill por blocos que implementam `NetworkNode` (máx. 4096 nós). Encontrar outro controlador → `conflict`.
 - **Ligação**: racks e terminais guardam a posição do controlador e o tick da última ligação; sem ligação há mais de 5 ticks = offline.
+- **Armazenamento aninhado**: `Nesting.holdsStorage` recusa na inserção qualquer item que já traga dados (disco, servidor com discos cheios, array/biblioteca com dados, shulker ou bolsa com esses itens).
 - **Inserção**: 2 passagens — primeiro discos que já têm o item, depois qualquer disco com espaço. Racks limitados (≥ throttle) são ignorados.
 
 ## SAN

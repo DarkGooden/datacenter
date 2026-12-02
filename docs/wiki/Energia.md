@@ -27,7 +27,7 @@ Só o **Network Controller** recebe energia, por qualquer face. Os cabos de fibr
 
 ## Sem energia
 
-Se o buffer não tiver energia para o tick, a rede fica **offline**: o controlador apaga-se, os racks mostram LEDs vermelho escuro e o terminal mostra *REDE OFFLINE*. Nada se perde.
+Se o buffer não tiver energia para o tick, a rede fica **offline**: o controlador apaga-se, os racks mostram LEDs vermelho escuro e o terminal mostra *REDE OFFLINE*. Nada se perde. A rede só volta a ligar quando o controlador tiver energia para 100 ticks de consumo (`restartReserveTicks`), para não piscar com uma fonte fraca.
 
 ## Produzir e transportar energia
 

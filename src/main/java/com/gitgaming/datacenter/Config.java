@@ -51,6 +51,10 @@ public final class Config {
     public static final ModConfigSpec.IntValue OPERATION_COST = BUILDER
             .comment("FE per insert/extract operation.")
             .defineInRange("operationCost", 20, 0, 1_000_000);
+    public static final ModConfigSpec.IntValue RESTART_RESERVE = BUILDER
+            .comment("After running out of FE a network stays off until its controller holds this many ticks of its own",
+                    "usage (or a full buffer), so a weak power supply gives long on/off periods instead of flickering.")
+            .defineInRange("restartReserveTicks", 100, 1, 12_000);
 
     static { BUILDER.pop(); BUILDER.push("heat"); }
 
@@ -111,6 +115,10 @@ public final class Config {
     public static final ModConfigSpec.IntValue CRAFT_ITEMS_PER_GB = BUILDER
             .comment("Items an autocrafting job may involve per GB of network RAM.")
             .defineInRange("craftItemsPerGb", 256, 1, 1_000_000);
+    public static final ModConfigSpec.IntValue CRAFT_STALL_TIMEOUT = BUILDER
+            .comment("Seconds an autocrafting job may go without any progress before the network drops it (0 = never).",
+                    "A job waiting for ingredients does not hold up the jobs queued behind it.")
+            .defineInRange("craftStallTimeout", 300, 0, 86_400);
     public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> CRAFT_MACHINES = BUILDER
             .comment("Other mods' machines autocrafting can drive through a Machine Interface: \"<block id>=<recipe type id>\".",
                     "The network sends the recipe's ingredients into the machine (item capability) and takes the result back.",
@@ -155,7 +163,7 @@ public final class Config {
             .comment("FE/t drawn by each Cloud Gateway on the network.")
             .defineInRange("gatewayUsage", 40, 0, 1_000_000);
     public static final ModConfigSpec.BooleanValue CLOUD_CHUNK_LOAD = BUILDER
-            .comment("A Cloud Gateway keeps its own chunk loaded (keep the controller and storage near it).")
+            .comment("A network with a Cloud Gateway keeps the chunks of all its devices loaded (controller, racks, cables...).")
             .define("chunkLoad", true);
 
     static { BUILDER.pop(); BUILDER.push("io"); }

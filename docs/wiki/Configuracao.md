@@ -19,6 +19,7 @@ Ficheiro: `config/datacenter-common.toml`. Também editável no jogo em **Mods �
 | `rackIdleUsage` | 5 | FE/t por rack |
 | `driveUsage` | 2 | FE/t por disco (× fator do tier) |
 | `operationCost` | 20 | FE por operação de guardar/tirar |
+| `restartReserveTicks` | 100 | Depois de ficar sem FE, a rede só volta a ligar quando o controlador tiver este número de ticks do seu consumo (ou o buffer cheio) |
 
 ## `[heat]`
 
@@ -47,6 +48,7 @@ Ficheiro: `config/datacenter-common.toml`. Também editável no jogo em **Mods �
 | `cacheTypesPerGb` | 0.5 | Tipos de item em cache por GB de RAM |
 | `gbPerSession` | 16 | GB de RAM por terminal servido à velocidade total |
 | `craftItemsPerGb` | 256 | Itens que uma tarefa de crafting pode envolver por GB |
+| `craftStallTimeout` | 300 | Segundos sem progresso até uma tarefa de autocrafting ser retirada da fila (0 = nunca) |
 | `coresPerCraft` | 8 | Núcleos por craft por tick |
 | `craftMachines` | `["create:millstone=create:milling"]` | Máquinas de outros mods que o autocrafting usa numa Interface de Máquinas: `bloco=tipo de receita`. Aplica-se depois de `/reload` |
 | `overclockSpeed` | 1.5 | Multiplicador de débito em overclock |
@@ -69,7 +71,7 @@ Também em `[compute]`:
 | `dimensionLatency` | 20 | Ticks de espera quando o terminal está noutra dimensão |
 | `operationCost` | 200 | FE por ação de um Terminal Cloud |
 | `gatewayUsage` | 40 | FE/t de cada Gateway Cloud |
-| `chunkLoad` | `true` | O gateway mantém o seu chunk carregado |
+| `chunkLoad` | `true` | Uma rede com Gateway Cloud mantém carregados os chunks de todos os seus equipamentos |
 
 Ver [Cloud](Cloud.md).
 

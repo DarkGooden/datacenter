@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.6.1 — por lançar
+Correções de fiabilidade.
+
+- **Armazenamento dentro de armazenamento**: a rede já não guarda servidores com discos cheios, Storage Arrays ou bibliotecas partidos com dados, nem caixas de shulker ou bolsas com esses itens (antes só recusava discos com dados)
+- **Autocrafting não gasta itens especiais**: só usa como ingrediente itens "de fábrica"; encantados, danificados, com nome, cheios, discos com SO ou servidores com peças ficam intactos
+- **Fila de tarefas**: uma tarefa à espera de ingredientes deixa correr as seguintes; uma tarefa sem progresso durante `craftStallTimeout` segundos (padrão 300) é retirada da fila
+- A contagem de resultados parciais das máquinas fica guardada com a tarefa (antes perdia-se ao reiniciar o mundo)
+- **Terminal Cloud**: Shift + clique no inventário passa a esperar a latência e a custar FE como as outras ações
+- **Energia**: depois de ficar sem FE, a rede só volta a ligar quando o controlador tiver `restartReserveTicks` ticks de consumo (padrão 100) em vez de piscar a cada tick
+- **Cloud**: uma rede com Gateway Cloud mantém carregados **todos os chunks dos seus equipamentos**, com tickets próprios por controlador (partir um gateway já não descarrega chunks de outra rede nem de um `/forceload`). Mundos da 0.6.0: o chunk do gateway antigo fica em `/forceload`; remove-o com `/forceload remove` se não o quiseres
+- Teste automático: armazenamento aninhado, item com nome fora do autocrafting, tarefa à espera que não bloqueia a fila, tarefa parada retirada, chunks da cloud
+
 ## 0.6.0 — Advanced Datacenter
 O mod passa a chamar-se **Advanced Datacenter** (autor ZetrixPT). O id interno continua `datacenter`, por isso os mundos e as configs mantêm-se.
 

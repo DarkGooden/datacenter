@@ -28,7 +28,9 @@ Os itens fabricados vão para a rede. Sobras (baldes vazios, etc.) também. Se a
 | **RAM** | Uma tarefa pode envolver até `256 itens × GB`. Uma tarefa de 64 baús (~1 200 itens) precisa de ~5 GB. |
 | **Energia** | Cada craft custa `operationCost` FE. |
 
-Até **8 tarefas** em fila; correm por ordem. Se um ingrediente desaparecer a meio (alguém o tirou), a tarefa fica à espera até voltar a haver.
+Até **8 tarefas** em fila; correm por ordem. Se um ingrediente desaparecer a meio (alguém o tirou), a tarefa fica à espera até voltar a haver, e entretanto **as tarefas seguintes correm**. Uma tarefa sem qualquer progresso durante 5 minutos (`craftStallTimeout`) é retirada da fila.
+
+O autocrafting só usa como ingrediente itens **de fábrica**: itens encantados, danificados, com nome, cheios (caixas de shulker, discos com dados ou com SO, servidores com peças) nunca são gastos.
 
 ## Como funciona (planeamento)
 

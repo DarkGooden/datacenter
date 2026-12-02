@@ -6,7 +6,7 @@ Com a cloud chegas à rede a partir de qualquer sítio, mesmo de outra dimensão
 
 | Bloco / item | Função |
 |---|---|
-| **Gateway Cloud** | Um router de borda que se liga à rede por fibra. Gasta 40 FE/t e mantém o seu chunk carregado. Na [Consola SAN](SAN.md) aparece como host *Gateway Cloud*. |
+| **Gateway Cloud** | Um router de borda que se liga à rede por fibra. Gasta 40 FE/t e faz a rede manter os seus chunks carregados. Na [Consola SAN](SAN.md) aparece como host *Gateway Cloud*. |
 | **Terminal Cloud** | Um Storage Terminal que fala com o gateway em vez da fibra. Pode ficar em qualquer sítio, no Nether ou no End incluídos. |
 | **Cartão de Ligação Cloud** | Emparelha os terminais com um gateway. |
 
@@ -30,12 +30,12 @@ Clicar no gateway sem cartão diz se está numa rede online. Se clicares num ter
 
 - **Ações com espera:** tirar, pôr e pedir crafts ficam em fila até à resposta, no máximo 32 ações pendentes.
 - **Sem FE:** se a rede não tiver energia para a ida e volta, a ação falha com uma mensagem.
-- **Shift + clique:** pôr itens com Shift + clique a partir do inventário não espera.
+- **Shift + clique:** pôr itens com Shift + clique a partir do inventário espera e custa FE como as outras ações.
 
 ## Chunks
 
-- **O que o gateway carrega:** só o seu próprio chunk (`chunkLoad`). A rede tem de estar carregada para o terminal cloud funcionar.
-- **Recomendação:** mantém o controlador e o armazenamento no chunk do gateway ou usa um chunk loader.
+- **O que fica carregado:** com um gateway ligado, o controlador mantém carregados os chunks de **todos os equipamentos da rede** (controlador, racks, arrays, cabos...), para o terminal cloud funcionar sem ninguém por perto (`chunkLoad`). Tirar o gateway ou o controlador liberta-os.
+- **Recomendação:** mantém a rede compacta: cada chunk por onde ela passa fica carregado.
 - **Terminal noutra dimensão:** carrega-se sozinho enquanto estás ao pé dele.
 
 ## Configuração (`[cloud]`)
@@ -46,4 +46,4 @@ Clicar no gateway sem cartão diz se está numa rede online. Se clicares num ter
 | `dimensionLatency` | 20 | Ticks de espera por ação entre dimensões |
 | `operationCost` | 200 | FE por ação de um terminal cloud |
 | `gatewayUsage` | 40 | FE/t de cada gateway |
-| `chunkLoad` | `true` | O gateway mantém o seu chunk carregado |
+| `chunkLoad` | `true` | Uma rede com Gateway Cloud mantém carregados os chunks de todos os seus equipamentos |
