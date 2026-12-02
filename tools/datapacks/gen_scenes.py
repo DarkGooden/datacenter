@@ -264,6 +264,8 @@ write("dctest/data/dctest/function/load.mcfunction", [
     'setblock 12 100 1 datacenter:import_bus[facing=south]{lunMask:255,blacklist:1b,tagMode:1b,'
     'filter:{Items:[{Slot:0b,id:"minecraft:oak_planks",count:1}]}}',
     'setblock 12 100 2 minecraft:chest{Items:[{Slot:0b,id:"minecraft:spruce_planks",count:4},{Slot:1b,id:"minecraft:stick",count:2}]}',
+    # network owner and members: saved with the controller, changed by the admin commands
+    'setblock 30 100 10 datacenter:controller{owner:[I;1,2,3,4],ownerName:"Ana",members:[{id:[I;5,6,7,8],name:"Rui"}]}',
     *production_test(),
     "say DCTEST_PLACED",
     "schedule function dctest:craft 60t",
@@ -335,6 +337,11 @@ write("dctest/data/dctest/function/check.mcfunction", [
     'execute if data block 12 100 2 Items[{id:"minecraft:spruce_planks",count:4}] unless data block 12 100 2 Items[{id:"minecraft:stick"}] run say DCTEST_IMPORT_BLACKLIST_TAG',
     'execute if data block 1 100 0 jobs[{target:{id:"minecraft:diamond_block"}}] run datacenter cancel 1 100 0 1',
     'execute unless data block 1 100 0 jobs[{target:{id:"minecraft:diamond_block"}}] run say DCTEST_JOB_CANCELLED',
+    'execute if data block 30 100 10 {ownerName:"Ana"} if data block 30 100 10 members[{name:"Rui"}] run say DCTEST_OWNER_SAVED',
+    "datacenter members 30 100 10 remove rui",
+    'execute if data block 30 100 10 {ownerName:"Ana"} unless data block 30 100 10 members[{name:"Rui"}] run say DCTEST_MEMBER_REMOVED',
+    "datacenter owner 30 100 10 none",
+    "execute unless data block 30 100 10 owner run say DCTEST_OWNER_CLEARED",
     "say DCTEST_DONE",
 ])
 
@@ -382,6 +389,7 @@ lines += [
     "setblock 8 200 4 datacenter:terminal[facing=north]{lunMask:255}",
     # two jobs that wait for ever (no nether star, no heart of the sea) for the job list screenshot
     "setblock 9 200 4 datacenter:controller[facing=north]{craftMask:255,lunNames:[\"Production\",\"Archive\",\"Tape vault\",\"Backups\",\"\",\"\",\"\",\"Quarantine\"],"
+    "owner:[I;11,22,33,44],ownerName:\"ZetrixPT\",members:[{id:[I;1,2,3,4],name:\"Ana\"},{id:[I;5,6,7,8],name:\"Rui\"},{id:[I;9,9,9,9],name:\"Marta\"}],"
     "jobs:[{target:{id:\"minecraft:beacon\",count:1},amount:2L,total:2,done:0,dispatched:0,idle:-1000000,steps:[{recipe:\"minecraft:beacon\",runs:2}]},"
     "{target:{id:\"minecraft:conduit\",count:1},amount:1L,total:1,done:0,dispatched:0,idle:-1000000,steps:[{recipe:\"minecraft:conduit\",runs:1}]}]}",
     "setblock 10 200 4 datacenter:creative_power[facing=north]",

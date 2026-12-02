@@ -105,6 +105,7 @@ O calor do array usa as opções de `[heat]` (`heatPerDrive`, `activityHeat`, `f
 | Opção | Padrão | Descrição |
 |---|---|---|
 | `requireMapping` | `true` | `true`: os dispositivos de armazenamento têm de estar num volume (LUN) e cada terminal, módulo e o autocrafting só usam os LUNs que lhes forem mapeados numa [Consola SAN](SAN.md). `false`: todos veem tudo, como antes. |
+| `networkSecurity` | `true` | `true`: só o dono da rede (quem colocou o controlador) e os membros que ele juntou na [Consola SAN](SAN.md#dono-e-membros) usam, partem ou ligam blocos à rede; os operadores passam sempre. `false`: todos usam todas as redes. |
 
 ## `[power]`
 

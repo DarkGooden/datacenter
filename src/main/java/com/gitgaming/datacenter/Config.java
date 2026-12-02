@@ -206,6 +206,11 @@ public final class Config {
                     "autocrafting only reach the LUNs mapped to them in a SAN console. false: everything sees everything.")
             .define("requireMapping", true);
 
+    public static final ModConfigSpec.BooleanValue NETWORK_SECURITY = BUILDER
+            .comment("true: only the owner of a network (who placed its controller) and the members added in a SAN console",
+                    "may use, break or connect blocks to it. Operators always may. false: everyone may use every network.")
+            .define("networkSecurity", true);
+
     static { BUILDER.pop(); BUILDER.push("power"); }
 
     public static final ModConfigSpec.IntValue GENERATOR_OUTPUT = BUILDER

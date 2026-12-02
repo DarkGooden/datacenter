@@ -6,6 +6,7 @@ import com.gitgaming.datacenter.network.SanStatePayload;
 import com.gitgaming.datacenter.registry.ModBlocks;
 import com.gitgaming.datacenter.registry.ModMenus;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
@@ -47,6 +48,21 @@ public class SanMenu extends AbstractContainerMenu {
         return clientState;
     }
 
+    @Nullable
+    private Component clientMessage;
+    private long clientMessageTick;
+
+    public void setClientMessage(Component message, long tick) {
+        clientMessage = message;
+        clientMessageTick = tick;
+    }
+
+    /** The last answer of the server to a members action, for a few seconds. */
+    @Nullable
+    public Component clientMessage(long now) {
+        return clientMessage != null && now - clientMessageTick < 100 ? clientMessage : null;
+    }
+
     public void setClientState(SanState state) {
         this.clientState = state;
     }
@@ -62,7 +78,8 @@ public class SanMenu extends AbstractContainerMenu {
 
     private void send(ServerPlayer sp, boolean force) {
         ControllerBlockEntity c = console == null ? null : console.controller();
-        SanState state = c == null ? SanState.EMPTY : c.sanState();
+        SanState state = c == null ? SanState.EMPTY : c.sanState().withAccess(new SanState.Access(
+                c.getAccess().ownerName(), c.getAccess().memberNames(), c.canManage(sp)));
         int hash = state.hashCode();
         if (!force && hash == lastHash) return;
         lastHash = hash;
@@ -76,11 +93,44 @@ public class SanMenu extends AbstractContainerMenu {
             case SanActionPayload.SET_LUN -> c.sanSetDeviceLun(p.pos(), p.slot(), p.value());
             case SanActionPayload.TOGGLE_HOST -> c.sanToggleHost(p.slot(), p.pos(), p.value());
             case SanActionPayload.RENAME -> c.sanRename(p.value(), p.text());
+            case SanActionPayload.ADD_MEMBER, SanActionPayload.REMOVE_MEMBER, SanActionPayload.CLAIM -> {
+                if (!c.canManage(sp)) return;
+                Component msg = members(sp, c, p);
+                if (msg != null) PacketDistributor.sendToPlayer(sp, new com.gitgaming.datacenter.network.TerminalMessagePayload(containerId, msg));
+            }
             default -> {
                 return;
             }
         }
         send(sp, true);
+    }
+
+    /** Adds, removes or claims; returns the message for the player. */
+    @Nullable
+    private static Component members(ServerPlayer sp, ControllerBlockEntity c, SanActionPayload p) {
+        if (p.action() == SanActionPayload.CLAIM) {
+            if (c.getAccess().hasOwner()) return null;
+            c.setOwner(sp.getUUID(), sp.getGameProfile().getName());
+            return Component.translatable("message.datacenter.security.claimed");
+        }
+        if (!c.getAccess().hasOwner()) return Component.translatable("message.datacenter.security.claim_first");
+        String name = p.text().trim();
+        if (name.isEmpty()) return null;
+        if (p.action() == SanActionPayload.REMOVE_MEMBER) {
+            return c.removeMember(name) != null ? Component.translatable("message.datacenter.security.removed", name)
+                    : Component.translatable("message.datacenter.security.not_member", name);
+        }
+        var profile = sp.server.getProfileCache() == null ? java.util.Optional.<com.mojang.authlib.GameProfile>empty()
+                : sp.server.getProfileCache().get(name);
+        ServerPlayer online = sp.server.getPlayerList().getPlayerByName(name);
+        com.mojang.authlib.GameProfile gp = online != null ? online.getGameProfile() : profile.orElse(null);
+        if (gp == null) return Component.translatable("message.datacenter.security.unknown", name);
+        if (c.getAccess().isOwner(gp.getId())) return Component.translatable("message.datacenter.security.is_owner", gp.getName());
+        if (c.getAccess().members().size() >= com.gitgaming.datacenter.security.NetworkAccess.MAX_MEMBERS) {
+            return Component.translatable("message.datacenter.security.full", com.gitgaming.datacenter.security.NetworkAccess.MAX_MEMBERS);
+        }
+        return c.addMember(gp.getId(), gp.getName()) ? Component.translatable("message.datacenter.security.added", gp.getName())
+                : Component.translatable("message.datacenter.security.already", gp.getName());
     }
 
     @Override

@@ -16,7 +16,9 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
  * Admin commands (permission level 2), handy for servers and automated tests:
  * <pre>/datacenter craft &lt;controller pos&gt; &lt;item&gt; [amount]
  * /datacenter cancel &lt;controller pos&gt; [job]   (job 1 = first in the queue; none = all)
- * /datacenter cloud &lt;cloud terminal pos&gt;   (1 if the terminal reaches an online network)</pre>
+ * /datacenter cloud &lt;cloud terminal pos&gt;   (1 if the terminal reaches an online network)
+ * /datacenter owner &lt;controller pos&gt; &lt;player&gt;|none   (none = nobody owns it: open to everyone)
+ * /datacenter members &lt;controller pos&gt; [add &lt;player&gt; | remove &lt;name&gt;]   (returns the number of members)</pre>
  */
 public final class DatacenterCommands {
     private DatacenterCommands() {}
@@ -30,6 +32,20 @@ public final class DatacenterCommands {
                                         .executes(ctx -> craft(ctx, 1))
                                         .then(Commands.argument("amount", IntegerArgumentType.integer(1, 4096))
                                                 .executes(ctx -> craft(ctx, IntegerArgumentType.getInteger(ctx, "amount")))))))
+                .then(Commands.literal("owner")
+                        .then(Commands.argument("controller", BlockPosArgument.blockPos())
+                                .then(Commands.literal("none").executes(ctx -> owner(ctx, null)))
+                                .then(Commands.argument("player", net.minecraft.commands.arguments.GameProfileArgument.gameProfile())
+                                        .executes(ctx -> owner(ctx, single(ctx))))))
+                .then(Commands.literal("members")
+                        .then(Commands.argument("controller", BlockPosArgument.blockPos())
+                                .executes(DatacenterCommands::listMembers)
+                                .then(Commands.literal("add")
+                                        .then(Commands.argument("player", net.minecraft.commands.arguments.GameProfileArgument.gameProfile())
+                                                .executes(ctx -> addMember(ctx, single(ctx)))))
+                                .then(Commands.literal("remove")
+                                        .then(Commands.argument("name", com.mojang.brigadier.arguments.StringArgumentType.word())
+                                                .executes(DatacenterCommands::removeMember)))))
                 .then(Commands.literal("cancel")
                         .then(Commands.argument("controller", BlockPosArgument.blockPos())
                                 .executes(ctx -> cancel(ctx, -1))
@@ -50,6 +66,64 @@ public final class DatacenterCommands {
         Datacenter.LOGGER.info("[datacenter cloud] {}", msg.getString());
         ctx.getSource().sendSuccess(() -> msg, false);
         return online ? 1 : 0;
+    }
+
+    @org.jetbrains.annotations.Nullable
+    private static ControllerBlockEntity controller(CommandContext<CommandSourceStack> ctx) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        BlockPos pos = BlockPosArgument.getLoadedBlockPos(ctx, "controller");
+        if (ctx.getSource().getLevel().getBlockEntity(pos) instanceof ControllerBlockEntity c) return c;
+        ctx.getSource().sendFailure(Component.literal("No network controller at " + pos.toShortString()));
+        return null;
+    }
+
+    private static com.mojang.authlib.GameProfile single(CommandContext<CommandSourceStack> ctx) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        var profiles = net.minecraft.commands.arguments.GameProfileArgument.getGameProfiles(ctx, "player");
+        if (profiles.size() != 1) throw new com.mojang.brigadier.exceptions.SimpleCommandExceptionType(Component.literal("Name exactly one player")).create();
+        return profiles.iterator().next();
+    }
+
+    private static int owner(CommandContext<CommandSourceStack> ctx, @org.jetbrains.annotations.Nullable com.mojang.authlib.GameProfile gp)
+            throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        ControllerBlockEntity c = controller(ctx);
+        if (c == null) return 0;
+        c.setOwner(gp == null ? null : gp.getId(), gp == null ? "" : gp.getName());
+        ctx.getSource().sendSuccess(() -> gp == null ? Component.literal("The network has no owner now: open to everyone")
+                : Component.translatable("message.datacenter.security.owner", gp.getName(), c.getAccess().members().size()), true);
+        return 1;
+    }
+
+    private static int listMembers(CommandContext<CommandSourceStack> ctx) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        ControllerBlockEntity c = controller(ctx);
+        if (c == null) return 0;
+        var a = c.getAccess();
+        String owner = a.hasOwner() ? a.ownerName() : "-";
+        ctx.getSource().sendSuccess(() -> Component.literal("Owner: " + owner + " · members (" + a.members().size() + "): "
+                + String.join(", ", a.memberNames())), false);
+        return a.members().size();
+    }
+
+    private static int addMember(CommandContext<CommandSourceStack> ctx, com.mojang.authlib.GameProfile gp)
+            throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        ControllerBlockEntity c = controller(ctx);
+        if (c == null) return 0;
+        if (!c.addMember(gp.getId(), gp.getName())) {
+            ctx.getSource().sendFailure(Component.translatable("message.datacenter.security.already", gp.getName()));
+            return 0;
+        }
+        ctx.getSource().sendSuccess(() -> Component.translatable("message.datacenter.security.added", gp.getName()), true);
+        return c.getAccess().members().size();
+    }
+
+    private static int removeMember(CommandContext<CommandSourceStack> ctx) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        ControllerBlockEntity c = controller(ctx);
+        if (c == null) return 0;
+        String name = com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "name");
+        if (c.removeMember(name) == null) {
+            ctx.getSource().sendFailure(Component.translatable("message.datacenter.security.not_member", name));
+            return 0;
+        }
+        ctx.getSource().sendSuccess(() -> Component.translatable("message.datacenter.security.removed", name), true);
+        return 1;
     }
 
     /** Cancels one job (1 = the first in the queue) or, without a number, all of them. */

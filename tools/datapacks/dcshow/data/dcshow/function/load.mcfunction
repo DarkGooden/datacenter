@@ -35,7 +35,7 @@ setblock 5 201 5 datacenter:cooling_fan[facing=north]
 setblock 0 200 4 datacenter:chiller[facing=north]{energy:500000,water:{Fluid:{id:"minecraft:water",amount:16000}}}
 setblock 7 200 4 datacenter:fiber_cable[east=true,west=true]
 setblock 8 200 4 datacenter:terminal[facing=north]{lunMask:255}
-setblock 9 200 4 datacenter:controller[facing=north]{craftMask:255,lunNames:["Production","Archive","Tape vault","Backups","","","","Quarantine"],jobs:[{target:{id:"minecraft:beacon",count:1},amount:2L,total:2,done:0,dispatched:0,idle:-1000000,steps:[{recipe:"minecraft:beacon",runs:2}]},{target:{id:"minecraft:conduit",count:1},amount:1L,total:1,done:0,dispatched:0,idle:-1000000,steps:[{recipe:"minecraft:conduit",runs:1}]}]}
+setblock 9 200 4 datacenter:controller[facing=north]{craftMask:255,lunNames:["Production","Archive","Tape vault","Backups","","","","Quarantine"],owner:[I;11,22,33,44],ownerName:"ZetrixPT",members:[{id:[I;1,2,3,4],name:"Ana"},{id:[I;5,6,7,8],name:"Rui"},{id:[I;9,9,9,9],name:"Marta"}],jobs:[{target:{id:"minecraft:beacon",count:1},amount:2L,total:2,done:0,dispatched:0,idle:-1000000,steps:[{recipe:"minecraft:beacon",runs:2}]},{target:{id:"minecraft:conduit",count:1},amount:1L,total:1,done:0,dispatched:0,idle:-1000000,steps:[{recipe:"minecraft:conduit",runs:1}]}]}
 setblock 10 200 4 datacenter:creative_power[facing=north]
 setblock 9 201 4 datacenter:fiber_cable[up=true,down=true]
 setblock 9 202 4 datacenter:fiber_cable[down=true,west=true,east=true]

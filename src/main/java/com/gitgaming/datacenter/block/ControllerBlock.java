@@ -84,6 +84,17 @@ public class ControllerBlock extends BaseEntityBlock implements NetworkNode {
                 : createTickerHelper(type, ModBlockEntities.CONTROLLER.get(), ControllerBlockEntity::serverTick);
     }
 
+    /** The player who places the controller owns the network. */
+    @Override
+    public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable net.minecraft.world.entity.LivingEntity placer,
+                            net.minecraft.world.item.ItemStack stack) {
+        super.setPlacedBy(level, pos, state, placer, stack);
+        if (!level.isClientSide && placer instanceof Player player && !(player instanceof net.neoforged.neoforge.common.util.FakePlayer)
+                && level.getBlockEntity(pos) instanceof ControllerBlockEntity controller) {
+            controller.setOwner(player.getUUID(), player.getGameProfile().getName());
+        }
+    }
+
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState now, boolean moving) {
         if (!state.is(now.getBlock()) && level.getBlockEntity(pos) instanceof ControllerBlockEntity controller) {
@@ -105,6 +116,11 @@ public class ControllerBlock extends BaseEntityBlock implements NetworkNode {
                 player.displayClientMessage(Component.translatable("message.datacenter.controller.status",
                         status, s.racks(), DriveItem.fmt(s.used()), DriveItem.fmt(s.capacity()),
                         DriveItem.fmt(s.energy()), DriveItem.fmt(s.energyCapacity()), s.usage()), false);
+                var access = controller.getAccess();
+                player.displayClientMessage(access.hasOwner()
+                        ? Component.translatable("message.datacenter.security.owner", access.ownerName(), access.members().size())
+                        .withStyle(ChatFormatting.GRAY)
+                        : Component.translatable("message.datacenter.security.no_owner").withStyle(ChatFormatting.GOLD), false);
                 if (s.pue() > 0) {
                     player.displayClientMessage(Component.translatable("message.datacenter.controller.pue",
                             String.format(java.util.Locale.ROOT, "%.2f", s.pueValue()), s.usage(), s.facility())

@@ -28,6 +28,8 @@ public record TerminalMessagePayload(int containerId, Component message) impleme
         ctx.enqueueWork(() -> {
             if (ctx.player().containerMenu instanceof TerminalMenu menu && menu.containerId == p.containerId) {
                 menu.setClientMessage(p.message, ctx.player().level().getGameTime());
+            } else if (ctx.player().containerMenu instanceof com.gitgaming.datacenter.san.SanMenu san && san.containerId == p.containerId) {
+                san.setClientMessage(p.message, ctx.player().level().getGameTime());
             }
         });
     }

@@ -69,4 +69,9 @@ execute if data block 13 100 0 Items[{id:"minecraft:bone",count:5}] run say DCTE
 execute if data block 12 100 2 Items[{id:"minecraft:spruce_planks",count:4}] unless data block 12 100 2 Items[{id:"minecraft:stick"}] run say DCTEST_IMPORT_BLACKLIST_TAG
 execute if data block 1 100 0 jobs[{target:{id:"minecraft:diamond_block"}}] run datacenter cancel 1 100 0 1
 execute unless data block 1 100 0 jobs[{target:{id:"minecraft:diamond_block"}}] run say DCTEST_JOB_CANCELLED
+execute if data block 30 100 10 {ownerName:"Ana"} if data block 30 100 10 members[{name:"Rui"}] run say DCTEST_OWNER_SAVED
+datacenter members 30 100 10 remove rui
+execute if data block 30 100 10 {ownerName:"Ana"} unless data block 30 100 10 members[{name:"Rui"}] run say DCTEST_MEMBER_REMOVED
+datacenter owner 30 100 10 none
+execute unless data block 30 100 10 owner run say DCTEST_OWNER_CLEARED
 say DCTEST_DONE

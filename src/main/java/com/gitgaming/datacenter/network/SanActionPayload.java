@@ -12,11 +12,12 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 /**
  * Client to server: a SAN console action. SET_LUN (pos, slot, value = LUN or -1), TOGGLE_HOST (pos, slot = host
- * kind, value = LUN bit), RENAME (value = LUN, text = new name).
+ * kind, value = LUN bit), RENAME (value = LUN, text = new name), ADD_MEMBER / REMOVE_MEMBER (text = player name),
+ * CLAIM (become the owner of a network nobody owns).
  */
 public record SanActionPayload(int containerId, int action, BlockPos pos, int slot, int value, String text)
         implements CustomPacketPayload {
-    public static final int SET_LUN = 0, TOGGLE_HOST = 1, RENAME = 2;
+    public static final int SET_LUN = 0, TOGGLE_HOST = 1, RENAME = 2, ADD_MEMBER = 3, REMOVE_MEMBER = 4, CLAIM = 5;
     public static final Type<SanActionPayload> TYPE = new Type<>(Datacenter.id("san_action"));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, SanActionPayload> STREAM_CODEC = StreamCodec.composite(

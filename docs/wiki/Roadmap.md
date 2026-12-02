@@ -65,7 +65,7 @@
 - [x] **Porta de Acesso**: a rede como inventário para tubos e funis de outros mods
 - [x] Fila de tarefas no terminal: cancelar uma tarefa só (e `/datacenter cancel`)
 - [x] Filtros dos módulos: lista negra, por tag e "manter N em stock"
-- [ ] Permissões em multiplayer
+- [x] Permissões em multiplayer: dono da rede e membros (separador Acesso da Consola SAN)
 
 ## 🔭 Ideias
 - [ ] Contenção de corredores (painéis que dão bónus)

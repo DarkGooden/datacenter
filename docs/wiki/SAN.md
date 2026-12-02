@@ -36,18 +36,19 @@ Um host com vários LUNs vê-os todos juntos, como um volume só. Dentro desses 
 
 ## Consola SAN
 
-Bloco de rede (liga-se como um terminal) com três separadores:
+Bloco de rede (liga-se como um terminal) com quatro separadores:
 
 - **Volumes:**
   - Mostra os 8 LUNs com a cor, o nome, a ocupação, o número de dispositivos e o número de hosts.
   - Clica no nome para o mudar (por exemplo *Produção*, *Arquivo*, *Backups*) e carrega em Enter para gravar.
-- **Armazenamento:**
+- **Discos:**
   - Lista todos os servidores de armazenamento, arrays e bibliotecas da rede, com a posição e a ocupação.
   - O botão à direita escolhe o LUN: clique esquerdo para o seguinte, clique direito para o anterior.
   - **—** quer dizer sem volume: o dispositivo fica invisível para todos.
 - **Hosts:**
   - Lista os terminais, os módulos e o motor de autocrafting.
   - Os 8 quadrados coloridos à direita ligam e desligam cada LUN para esse host.
+- **Acesso:** o dono e os membros da rede (ver [Dono e membros](#dono-e-membros)).
 
 ![Hosts](images/screenshots/gui_san_hosts.png)
 
@@ -63,7 +64,35 @@ Bloco de rede (liga-se como um terminal) com três separadores:
 | 7 | Quarentena | um array à parte | nenhum (o que lá está fica intocável) |
 
 - **Isolar o autocrafting:** se o motor de autocrafting não tiver o LUN do "cofre", nunca gasta os teus diamantes guardados lá.
-- **Separar jogadores:** num servidor multijogador, cada equipa pode ter o seu terminal com o seu LUN.
+- **Separar jogadores:** entre os membros de uma rede, cada um pode ter o seu terminal com o seu LUN.
+
+## Dono e membros
+
+![Separador Acesso: dono e três membros](images/screenshots/gui_san_access.png)
+
+Num servidor multijogador, cada rede tem um **dono**: o jogador que colocou o controlador. O dono junta **membros** no separador **Acesso** da Consola SAN: escreve o nome do jogador e carrega em **Juntar** (ou Enter). O **✖** ao lado de um membro retira-o. Até 32 membros por rede.
+
+Quem não é dono nem membro **não pode**:
+- abrir nenhum bloco da rede (terminais, racks, arrays, bibliotecas, módulos, consolas, porta de acesso, controlador);
+- partir blocos da rede;
+- ligar blocos à rede (cabos, terminais, módulos, outro controlador), por isso não consegue tirar itens com um módulo ou uma porta de acesso seus.
+
+Ao tentar, vê *Esta rede é de X: pede para te juntar como membro*.
+
+- Os membros usam a rede como o dono, mas só o dono junta e retira membros.
+- Os **operadores** (nível de permissão 2) passam sempre.
+- Clicar no controlador mostra o dono e o número de membros.
+- **Redes sem dono** (feitas antes da 0.6.1 ou colocadas por comando) estão abertas a todos até alguém carregar em **Reclamar** no separador Acesso.
+- Máquinas de outros mods que agem como jogadores (*fake players*) não são membros: não usam nem partem a rede.
+- Não protege contra explosões nem contra blocos empurrados por pistões: para isso usa um mod de proteção de terreno.
+- Desliga tudo com `networkSecurity = false` na [configuração](Configuracao.md).
+
+Comandos de admin (nível 2):
+
+```
+/datacenter owner <x y z do controlador> <jogador>|none
+/datacenter members <x y z do controlador> [add <jogador> | remove <nome>]
+```
 
 ## Gateway Cloud
 

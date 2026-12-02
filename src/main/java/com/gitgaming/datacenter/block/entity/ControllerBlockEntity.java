@@ -118,6 +118,7 @@ public class ControllerBlockEntity extends BlockEntity {
     /** FE/t of the cooling devices around this controller (PUE metric). */
     private long facilityUsage;
     private String stallReason = "";
+    private final com.gitgaming.datacenter.security.NetworkAccess access = new com.gitgaming.datacenter.security.NetworkAccess();
 
     public ControllerBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.CONTROLLER.get(), pos, state);
@@ -141,6 +142,34 @@ public class ControllerBlockEntity extends BlockEntity {
 
     public boolean hasConflict() {
         return conflict;
+    }
+
+    /** Owner and members of this network. Change it through the methods below so the change is saved. */
+    public com.gitgaming.datacenter.security.NetworkAccess getAccess() {
+        return access;
+    }
+
+    public void setOwner(@org.jetbrains.annotations.Nullable java.util.UUID id, String name) {
+        access.setOwner(id, name);
+        setChanged();
+    }
+
+    public boolean addMember(java.util.UUID id, String name) {
+        boolean added = access.addMember(id, name);
+        if (added) setChanged();
+        return added;
+    }
+
+    @org.jetbrains.annotations.Nullable
+    public java.util.UUID removeMember(String name) {
+        java.util.UUID id = access.removeMember(name);
+        if (id != null) setChanged();
+        return id;
+    }
+
+    /** May this player add or remove members? The owner, an operator, or anyone while the network has no owner. */
+    public boolean canManage(net.minecraft.world.entity.player.Player player) {
+        return !access.hasOwner() || access.isOwner(player.getUUID()) || player.hasPermissions(2);
     }
 
     // ---------------------------------------------------------------- ticking
@@ -670,7 +699,8 @@ public class ControllerBlockEntity extends BlockEntity {
             for (var h : hosts) if ((h.mask() & (1 << i)) != 0) hs++;
             luns.add(new com.gitgaming.datacenter.san.SanState.Lun(lunName(i), used, cap, devs, hs));
         }
-        return new com.gitgaming.datacenter.san.SanState(luns, devices, hosts, Config.SAN_REQUIRE_MAPPING.get());
+        return new com.gitgaming.datacenter.san.SanState(luns, devices, hosts, Config.SAN_REQUIRE_MAPPING.get(),
+                com.gitgaming.datacenter.san.SanState.Access.NONE);
     }
 
     /** Assigns a storage device (rack server slot, array or tape library) to a LUN (-1 = unassigned). */
@@ -1152,6 +1182,18 @@ public class ControllerBlockEntity extends BlockEntity {
             names.add(net.minecraft.nbt.StringTag.valueOf(lunNames[i] == null ? "" : lunNames[i]));
         }
         tag.put("lunNames", names);
+        if (access.hasOwner()) {
+            tag.put("owner", net.minecraft.nbt.NbtUtils.createUUID(access.owner()));
+            tag.putString("ownerName", access.ownerName());
+            ListTag members = new ListTag();
+            for (var e : access.members().entrySet()) {
+                CompoundTag m = new CompoundTag();
+                m.put("id", net.minecraft.nbt.NbtUtils.createUUID(e.getKey()));
+                m.putString("name", e.getValue());
+                members.add(m);
+            }
+            tag.put("members", members);
+        }
     }
 
     @Override
@@ -1166,6 +1208,14 @@ public class ControllerBlockEntity extends BlockEntity {
             String n = i < names.size() ? names.getString(i) : "";
             lunNames[i] = n.isEmpty() ? null : n;
         }
+        java.util.Map<java.util.UUID, String> members = new java.util.LinkedHashMap<>();
+        ListTag ml = tag.getList("members", Tag.TAG_COMPOUND);
+        for (int i = 0; i < ml.size(); i++) {
+            Tag id = ml.getCompound(i).get("id");
+            if (id != null) members.put(net.minecraft.nbt.NbtUtils.loadUUID(id), ml.getCompound(i).getString("name"));
+        }
+        Tag owner = tag.get("owner");
+        access.restore(owner == null ? null : net.minecraft.nbt.NbtUtils.loadUUID(owner), tag.getString("ownerName"), members);
         jobs.clear();
         ListTag list = tag.getList("jobs", Tag.TAG_COMPOUND);
         for (int i = 0; i < list.size(); i++) jobs.add(CraftJob.load(list.getCompound(i), registries));

@@ -14,8 +14,9 @@ Correções de fiabilidade.
 - **Performance**: o controlador procura os equipamentos uma vez por tick (antes, a cada operação); o terminal recebe só os itens que mudaram em vez da lista inteira; o autocrafting por máquinas lê o stock uma vez por passagem
 - **Fila de tarefas** no terminal (botão ☰ no autocrafting): cada tarefa com quantidade e progresso; clique cancela só essa, Shift + clique cancela todas; comando `/datacenter cancel <controlador> [tarefa]`
 - **Filtros dos módulos**: lista negra na importação (tudo menos o filtro), correspondência **por tag** (tábuas de carvalho apanham todas as tábuas) e **quantidade por slot** com a roda do rato: a exportação mantém N no inventário, a importação deixa N
-- JEI declarado como dependência opcional; testes unitários (`RaidLevel`, máscaras de LUN) e build automático no GitHub Actions
-- Teste automático: exportação "manter 5", importação em lista negra por tag, cancelar uma tarefa; Porta de Acesso (funil põe e funil tira), armazenamento aninhado, item com nome fora do autocrafting, tarefa à espera que não bloqueia a fila, tarefa parada retirada, chunks da cloud
+- **Dono e membros**: quem coloca o controlador é o dono da rede e junta membros no separador novo **Acesso** da Consola SAN; quem não é dono nem membro não abre, não parte e não liga blocos à rede (operadores passam sempre). Redes antigas ficam abertas até alguém as reclamar. Opção `networkSecurity`; comandos `/datacenter owner` e `/datacenter members`. O separador *Armazenamento* da consola passa a chamar-se *Discos*
+- JEI declarado como dependência opcional; testes unitários (`RaidLevel`, máscaras de LUN, regras de acesso) e build automático no GitHub Actions
+- Teste automático: dono e membros guardados, retirar membro, tirar o dono; exportação "manter 5", importação em lista negra por tag, cancelar uma tarefa; Porta de Acesso (funil põe e funil tira), armazenamento aninhado, item com nome fora do autocrafting, tarefa à espera que não bloqueia a fila, tarefa parada retirada, chunks da cloud
 
 ## 0.6.0 — Advanced Datacenter
 O mod passa a chamar-se **Advanced Datacenter** (autor ZetrixPT). O id interno continua `datacenter`, por isso os mundos e as configs mantêm-se.
