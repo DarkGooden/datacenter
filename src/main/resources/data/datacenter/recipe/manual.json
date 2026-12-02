@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:book"
+    },
+    {
+      "item": "datacenter:fiber_cable"
+    }
+  ],
+  "result": {
+    "id": "datacenter:manual",
+    "count": 1
+  }
+}

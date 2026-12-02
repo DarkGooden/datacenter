@@ -1,0 +1,32 @@
+{
+  "parent": "datacenter:single_pane",
+  "display": {
+    "icon": {
+      "id": "datacenter:cloud_gateway"
+    },
+    "title": {
+      "translate": "advancements.datacenter.cloud.title"
+    },
+    "description": {
+      "translate": "advancements.datacenter.cloud.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "datacenter:cloud_gateway"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

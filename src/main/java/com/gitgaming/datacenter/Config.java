@@ -31,6 +31,10 @@ public final class Config {
                     "crystal puller, lithography cleanroom, chip tester...). Needs a world reload (/reload) to apply.")
             .defineEnum("recipeMode", RecipeMode.REALISTIC);
 
+    public static final ModConfigSpec.BooleanValue SOUNDS = BUILDER
+            .comment("Play the network sounds: network on/off, crafting job done, rebuild/install done, temperature alarm.")
+            .define("sounds", true);
+
     static { BUILDER.push("energy"); }
 
     public static final ModConfigSpec.BooleanValue REQUIRE_ENERGY = BUILDER

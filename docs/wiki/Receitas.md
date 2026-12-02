@@ -47,6 +47,11 @@ As receitas desta página usam a mesa de crafting. `C` = **Circuit Board**.
 [painel vidro]      [painel vidro] [painel vidro]
 ```
 
+### Manual do Datacenter (sem forma)
+```
+[livro] + [Fiber Optic Cable]
+```
+
 ### Network Controller
 ```
 [ferro] [C]        [ferro]

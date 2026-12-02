@@ -73,7 +73,7 @@ As ventoinhas contam em qualquer face livre das duas metades (até 10). Numa fil
 | **Crítico** | ≥ 100 °C | Ver modo abaixo | vermelho a piscar |
 | **Offline** | Sem controlador/energia | Itens invisíveis, não aquece | vermelho escuro |
 
-O estado crítico tem **histerese**: só sai quando a temperatura desce abaixo de 70 °C — evita ligar/desligar em loop.
+O estado crítico tem **histerese**: só sai quando a temperatura desce abaixo de 70 °C — evita ligar/desligar em loop. Ao entrar em crítico, o rack ou array toca um **alarme** (opção `sounds`).
 
 ![GUI do rack em estado crítico](images/screenshots/gui_rack.png)
 

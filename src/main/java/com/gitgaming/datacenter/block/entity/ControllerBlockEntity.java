@@ -258,6 +258,8 @@ public class ControllerBlockEntity extends BlockEntity {
 
         if (state.getValue(ControllerBlock.ACTIVE) != powered) {
             level.setBlock(worldPosition, state.setValue(ControllerBlock.ACTIVE, powered), Block.UPDATE_ALL);
+            com.gitgaming.datacenter.registry.ModSounds.play(level, worldPosition, powered
+                    ? com.gitgaming.datacenter.registry.ModSounds.NETWORK_ONLINE : com.gitgaming.datacenter.registry.ModSounds.NETWORK_OFFLINE, 0.6f);
         }
     }
 

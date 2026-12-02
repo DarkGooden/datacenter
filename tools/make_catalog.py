@@ -392,6 +392,7 @@ D = {
     "cloud_terminal": "Storage Terminal that reaches a Cloud Gateway from any dimension: 0.3 s round trip (1 s across dimensions), 200 FE per action.",
     "cloud_link_card": "Use on a Cloud Gateway, then on Cloud Terminals, to pair them.",
     "wireless_terminal": "A Storage Terminal in your hand, linked to a Cloud Gateway.",
+    "manual": "A book with the basics of the mod: power, network, servers, SAN, heat, storage, automation and more.",
     "tape_library": "Cold archive with 6 LTO cartridges: huge capacity, no heat, slow robot.",
     "storage_array": "12-drive shelf forming one RAID 0/1/5/6/10 volume with hot spares and rebuilds.",
     "san_console": "SAN management: names of the 8 LUNs, device assignment and host mapping.",
@@ -450,7 +451,7 @@ MB_INFO = {
 SECTIONS = [
     ("Network and storage", ["controller", "fiber_cable", "terminal", "server_rack", "storage_array", "tape_library",
                               "san_console", "noc_display", "import_bus", "export_bus", "machine_interface", "access_port", "level_emitter", "stock_keeper", "cloud_gateway",
-                              "cloud_terminal", "cloud_link_card", "wireless_terminal", "cooling_fan",
+                              "cloud_terminal", "cloud_link_card", "wireless_terminal", "manual", "cooling_fan",
                               "creative_power"]),
     ("Servers and components", ["server_1u", "server_2u", "server_4u", "motherboard_single", "motherboard_dual", "os_compute",
                                   "os_storage", "os_hypervisor", "cpu_basic", "cpu_pro", "cpu_extreme", "ram_16gb", "ram_64gb",

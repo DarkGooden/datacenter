@@ -1,0 +1,35 @@
+{
+  "parent": "datacenter:root",
+  "display": {
+    "icon": {
+      "id": "datacenter:cpu_die"
+    },
+    "title": {
+      "translate": "advancements.datacenter.fab.title"
+    },
+    "description": {
+      "translate": "advancements.datacenter.fab.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "datacenter:cpu_die",
+              "datacenter:dram_die",
+              "datacenter:nand_die",
+              "datacenter:gpu_die"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

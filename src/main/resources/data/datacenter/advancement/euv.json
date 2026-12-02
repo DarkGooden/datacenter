@@ -1,0 +1,32 @@
+{
+  "parent": "datacenter:fab",
+  "display": {
+    "icon": {
+      "id": "datacenter:euv_lens"
+    },
+    "title": {
+      "translate": "advancements.datacenter.euv.title"
+    },
+    "description": {
+      "translate": "advancements.datacenter.euv.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "datacenter:euv_lens"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

@@ -18,6 +18,8 @@ Para montar uma rede mínima vais precisar de:
 | 1+ | Cooling Unit (recomendado) |
 | — | Uma fonte de FE: o Gerador a Combustão do mod, um gerador de outro mod ou a Creative UPS em criativo |
 
+> 📖 Um **Manual do Datacenter** (livro + Cabo de Fibra Ótica) resume tudo isto no jogo. Os **avanços** do mod (separador *Advanced Datacenter*) marcam os passos seguintes: servidores, terminal, arrays, fitas, refrigeração, chips, cloud e automação.
+
 No modo de receitas **REALISTIC** (o padrão), os CPUs, a RAM e os discos saem das [cadeias de produção](Producao.md). Se só queres o armazenamento, usa `recipeMode = SIMPLE` e `requireMapping = false` na [configuração](Configuracao.md).
 
 ## 1. Energia → Controlador

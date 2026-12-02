@@ -11,6 +11,9 @@ Automação.
 - Quantidades dos filtros até 1 000 000 (antes 9999); Ctrl + roda soma ±1000
 - **Jade** (opcional): ao olhar para um bloco da rede mostra se está online; o controlador mostra o dono, a carga de CPU e as tarefas; terminais e módulos mostram os LUNs mapeados e se estão em pausa pelo redstone; racks e arrays mostram o estado e a temperatura
 - **Licença MIT** (antes, todos os direitos reservados)
+- **Sons próprios**: a rede a ligar e a desligar, uma tarefa de autocrafting terminada, uma reconstrução de RAID ou instalação de SO terminada e o alarme de temperatura crítica (rack ou array). Opção `sounds` para os desligar
+- **Avanços** (12), do controlador à ótica EUV e ao Terminal sem Fios, no separador *Advanced Datacenter*
+- **Manual do Datacenter** (item novo, livro + fibra): 13 páginas com o essencial do mod, em inglês e português
 - O catálogo em PDF saiu do repositório: passa a vir anexado a cada release
 
 ## 0.6.1 — por lançar

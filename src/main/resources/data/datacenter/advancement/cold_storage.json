@@ -1,0 +1,32 @@
+{
+  "parent": "datacenter:redundancy",
+  "display": {
+    "icon": {
+      "id": "datacenter:lto_tape"
+    },
+    "title": {
+      "translate": "advancements.datacenter.cold_storage.title"
+    },
+    "description": {
+      "translate": "advancements.datacenter.cold_storage.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "datacenter:lto_tape"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

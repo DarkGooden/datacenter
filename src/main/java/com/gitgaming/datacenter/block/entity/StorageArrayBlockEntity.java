@@ -333,6 +333,9 @@ public class StorageArrayBlockEntity extends BlockEntity implements MenuProvider
         double cooling = Config.PASSIVE_COOLING.get() + fanCount * Config.FAN_COOLING.get();
         double criticalTemp = Config.CRITICAL_TEMP.get();
         temperature = Mth.clamp(temperature + gen - cooling, ServerRackBlockEntity.AMBIENT, criticalTemp + 25.0);
+        if (temperature >= criticalTemp && !critical) {
+            com.gitgaming.datacenter.registry.ModSounds.play(level, worldPosition, com.gitgaming.datacenter.registry.ModSounds.ALARM, 0.7f);
+        }
         if (temperature >= criticalTemp) critical = true;
         else if (temperature < Config.THROTTLE_TEMP.get()) critical = false;
 
@@ -349,7 +352,7 @@ public class StorageArrayBlockEntity extends BlockEntity implements MenuProvider
                 }
                 if (changed) {
                     dirtyBays = true;
-                    level.playSound(null, worldPosition, SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.BLOCKS, 0.5f, 1.6f);
+                    com.gitgaming.datacenter.registry.ModSounds.play(level, worldPosition, com.gitgaming.datacenter.registry.ModSounds.TASK_DONE, 0.5f);
                 }
             }
             double perDrive = Config.ARRAY_ITEMS_PER_DRIVE.get();

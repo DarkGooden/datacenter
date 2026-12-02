@@ -1,0 +1,33 @@
+{
+  "parent": "datacenter:single_pane",
+  "display": {
+    "icon": {
+      "id": "datacenter:stock_keeper"
+    },
+    "title": {
+      "translate": "advancements.datacenter.just_in_time.title"
+    },
+    "description": {
+      "translate": "advancements.datacenter.just_in_time.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "datacenter:stock_keeper",
+              "datacenter:level_emitter"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

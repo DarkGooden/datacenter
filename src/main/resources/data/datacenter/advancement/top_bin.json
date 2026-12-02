@@ -1,0 +1,33 @@
+{
+  "parent": "datacenter:euv",
+  "display": {
+    "icon": {
+      "id": "datacenter:cpu_extreme"
+    },
+    "title": {
+      "translate": "advancements.datacenter.top_bin.title"
+    },
+    "description": {
+      "translate": "advancements.datacenter.top_bin.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "datacenter:cpu_extreme",
+              "datacenter:gpu_pro"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

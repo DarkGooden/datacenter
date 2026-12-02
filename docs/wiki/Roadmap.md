@@ -75,7 +75,7 @@
 - [x] **Gestor de Stock**: autocrafting "manter em stock"
 - [x] **Jade**: estado da rede ao olhar para os blocos
 - [ ] Fluidos na rede
-- [ ] Sons próprios, avanços e guia no jogo
+- [x] **Sons próprios** (rede liga/desliga, tarefa terminada, reconstrução terminada, alarme), **avanços** (12) e **Manual do Datacenter** no jogo
 
 ## 🔭 Ideias
 - [ ] Contenção de corredores (painéis que dão bónus)

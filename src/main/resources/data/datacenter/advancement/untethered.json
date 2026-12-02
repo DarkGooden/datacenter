@@ -1,0 +1,32 @@
+{
+  "parent": "datacenter:cloud",
+  "display": {
+    "icon": {
+      "id": "datacenter:wireless_terminal"
+    },
+    "title": {
+      "translate": "advancements.datacenter.untethered.title"
+    },
+    "description": {
+      "translate": "advancements.datacenter.untethered.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "datacenter:wireless_terminal"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

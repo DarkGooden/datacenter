@@ -2199,6 +2199,143 @@ def automation():
     })
 
 
+# (name, parent, icon, items that unlock it, frame, EN title, EN description, PT title, PT description)
+ADVANCEMENTS = [
+    ("root", None, "controller", ["controller"], "task",
+     "Advanced Datacenter", "Get a Network Controller: the heart of a datacenter",
+     "Advanced Datacenter", "Arranja um Controlador de Rede: o coração de um datacenter"),
+    ("bare_metal", "root", "server_2u", ["server_1u", "server_2u", "server_4u"], "task",
+     "Bare Metal", "Assemble a server chassis",
+     "Bare Metal", "Monta um chassis de servidor"),
+    ("single_pane", "root", "terminal", ["terminal"], "task",
+     "Single Pane of Glass", "Make a Storage Terminal to see the whole network",
+     "Painel Único", "Faz um Terminal de Armazenamento para ver a rede toda"),
+    ("redundancy", "bare_metal", "storage_array", ["storage_array"], "task",
+     "Redundant Array", "Build a Storage Array: RAID keeps your items when a disk dies",
+     "Redundância", "Constrói um Storage Array: o RAID guarda os itens quando um disco morre"),
+    ("cold_storage", "redundancy", "lto_tape", ["lto_tape"], "task",
+     "Cold Storage", "Make an LTO tape for the Tape Library",
+     "Armazenamento a Frio", "Faz uma fita LTO para a Biblioteca de Fitas"),
+    ("keep_cool", "bare_metal", "chiller", ["chiller", "immersion_tank", "cooling_tower_controller"], "task",
+     "Keep It Cool", "Get a chiller, an immersion tank or a cooling tower",
+     "Sangue Frio", "Arranja um chiller, um tanque de imersão ou uma torre de arrefecimento"),
+    ("fab", "root", "cpu_die", ["cpu_die", "dram_die", "nand_die", "gpu_die"], "task",
+     "Fab Life", "Cut your first die from a wafer",
+     "Vida de Fábrica", "Corta o teu primeiro die de uma wafer"),
+    ("euv", "fab", "euv_lens", ["euv_lens"], "goal",
+     "Extreme Ultraviolet", "Make EUV optics for the lithography machine",
+     "Ultravioleta Extremo", "Faz a ótica EUV para a máquina de litografia"),
+    ("top_bin", "euv", "cpu_extreme", ["cpu_extreme", "gpu_pro"], "challenge",
+     "Top Bin", "Get an Extreme CPU or a Pro GPU",
+     "Topo de Gama", "Arranja um CPU Extreme ou uma GPU Pro"),
+    ("cloud", "single_pane", "cloud_gateway", ["cloud_gateway"], "task",
+     "Head in the Cloud", "Build a Cloud Gateway",
+     "Cabeça nas Nuvens", "Constrói um Gateway Cloud"),
+    ("untethered", "cloud", "wireless_terminal", ["wireless_terminal"], "goal",
+     "Untethered", "Make a Wireless Terminal",
+     "Sem Fios", "Faz um Terminal sem Fios"),
+    ("just_in_time", "single_pane", "stock_keeper", ["stock_keeper", "level_emitter"], "goal",
+     "Just in Time", "Automate the network with a Stock Keeper or a Level Emitter",
+     "Just in Time", "Automatiza a rede com um Gestor de Stock ou um Emissor de Nível"),
+]
+
+
+def advancements():
+    """Advancements (0.7): one per milestone, unlocked by having the item."""
+    for name, parent, icon, items, frame, en_t, en_d, pt_t, pt_d in ADVANCEMENTS:
+        display = {"icon": {"id": dc(icon)},
+                   "title": {"translate": f"advancements.datacenter.{name}.title"},
+                   "description": {"translate": f"advancements.datacenter.{name}.description"},
+                   "frame": frame, "show_toast": True, "announce_to_chat": parent is not None, "hidden": False}
+        adv = {}
+        if parent is None:
+            display["background"] = "minecraft:textures/block/gray_concrete.png"
+        else:
+            adv["parent"] = dc(parent)
+        adv["display"] = display
+        adv["criteria"] = {"has_item": {"trigger": "minecraft:inventory_changed",
+                                        "conditions": {"items": [{"items": [dc(i) for i in items]}]}}}
+        g.write_json(os.path.join(g.DATA, MODID, "advancement", f"{name}.json"), adv)
+        g.EN[f"advancements.datacenter.{name}.title"] = en_t
+        g.EN[f"advancements.datacenter.{name}.description"] = en_d
+        g.PT[f"advancements.datacenter.{name}.title"] = pt_t
+        g.PT[f"advancements.datacenter.{name}.description"] = pt_d
+
+
+def sounds():
+    """The mod's sounds (0.7): sounds.json, subtitles and the .ogg files from gen_sounds.py."""
+    import gen_sounds
+    gen_sounds.run(os.path.join(g.ASSETS, "sounds"))
+    g.write_json(os.path.join(g.ASSETS, "sounds.json"), {
+        name: {"sounds": [f"{MODID}:{name}"], "subtitle": f"subtitles.{MODID}.{name}"} for name in gen_sounds.SOUNDS})
+    for name, (en, pt) in gen_sounds.SOUNDS.items():
+        g.EN[f"subtitles.{MODID}.{name}"] = en
+        g.PT[f"subtitles.{MODID}.{name}"] = pt
+    g.EN["datacenter.configuration.sounds"] = "Network sounds"
+    g.PT["datacenter.configuration.sounds"] = "Sons da rede"
+
+
+def t_manual():
+    """The Datacenter Manual: a dark-blue book with a small rack and a cyan link on the cover."""
+    img = Image.new("RGBA", (16, 16))
+    d = ImageDraw.Draw(img)
+    d.rectangle([3, 1, 13, 14], fill=rgba((26, 46, 78)), outline=rgba((12, 20, 36)))
+    d.rectangle([2, 1, 3, 14], fill=rgba((16, 28, 50)))
+    d.line([(4, 15), (13, 15)], fill=rgba((220, 220, 210)))
+    d.rectangle([6, 4, 10, 10], fill=rgba((30, 32, 36)), outline=rgba((120, 124, 130)))
+    for y in (5, 7, 9):
+        d.line([(7, y), (9, y)], fill=rgba((64, 255, 96) if y != 7 else (47, 212, 255)))
+    d.line([(6, 12), (11, 12)], fill=rgba((47, 212, 255)))
+    return img
+
+
+# Manual pages (EN, PT): a vanilla book page holds about 14 short lines.
+MANUAL = [
+    ("§lAdvanced Datacenter§r\n\nBuild a datacenter: servers, storage, cooling and automation.\n\nThis manual covers the basics. The full guide is the mod's wiki.",
+     "§lAdvanced Datacenter§r\n\nConstrói um datacenter: servidores, armazenamento, refrigeração e automação.\n\nEste manual tem o essencial. O guia completo é a wiki do mod."),
+    ("§l1. Power§r\n\nPlace a Network Controller and give it power: a Combustion Generator, a Battery Bank or any FE source, through Power Cable.",
+     "§l1. Energia§r\n\nColoca um Controlador de Rede e dá-lhe energia: um Gerador a Combustão, um Banco de Baterias ou outra fonte de FE, com Cabo de Energia."),
+    ("§l2. Network§r\n\nConnect the controller, racks and terminals with Fiber Optic Cable. Network blocks also connect when they touch.\n\nOnly one controller per network!",
+     "§l2. Rede§r\n\nLiga o controlador, os racks e os terminais com Cabo de Fibra Ótica. Os blocos da rede também ligam quando se tocam.\n\nSó um controlador por rede!"),
+    ("§l3. Servers§r\n\nPut server chassis in a Server Rack. Each one needs a motherboard, a CPU, RAM, a boot drive and an OS. Data drives hold the items.",
+     "§l3. Servidores§r\n\nPõe chassis de servidor num Rack. Cada um precisa de motherboard, CPU, RAM, disco de arranque e SO. Os discos de dados guardam os itens."),
+    ("§l4. SAN§r\n\nIn the SAN Console, map the storage (LUNs) to each host: terminals, modules, the autocrafting engine.\n\nA host with no LUNs sees nothing.",
+     "§l4. SAN§r\n\nNa Consola SAN, mapeia o armazenamento (LUNs) a cada host: terminais, módulos, o motor de autocrafting.\n\nUm host sem LUNs não vê nada."),
+    ("§l5. Terminal§r\n\nThe Storage Terminal shows every item: click to take, Shift-click to store.\n\n⚒ opens autocrafting: any crafting recipe, with the missing parts made too.",
+     "§l5. Terminal§r\n\nO Terminal de Armazenamento mostra todos os itens: clica para tirar, Shift+clique para guardar.\n\n⚒ abre o autocrafting: qualquer receita, e as peças em falta."),
+    ("§l6. Heat§r\n\nServers heat up. Cool them with Cooling Fans, a Chiller, Immersion Tanks or a Cooling Tower.\n\nHot racks slow down, then shut down.",
+     "§l6. Calor§r\n\nOs servidores aquecem. Arrefece-os com Ventoinhas, um Chiller, Tanques de Imersão ou uma Torre de Arrefecimento.\n\nRacks quentes abrandam e depois desligam."),
+    ("§l7. Storage§r\n\nA Storage Array joins drives in RAID; a spare drive rebuilds a dead one.\n\nA Tape Library keeps cold data cheaply on LTO tapes.",
+     "§l7. Armazenamento§r\n\nUm Storage Array junta discos em RAID; um disco de reserva reconstrói um que morra.\n\nUma Biblioteca de Fitas guarda dados frios em fitas LTO."),
+    ("§l8. Logistics§r\n\nImport and Export Modules move items to and from inventories. The Access Port opens the network to pipes. The Machine Interface lends furnaces and machines to autocrafting.",
+     "§l8. Logística§r\n\nOs Módulos de Importação e Exportação movem itens de e para inventários. A Porta de Acesso abre a rede a tubos. A Interface de Máquinas empresta máquinas ao autocrafting."),
+    ("§l9. Automation§r\n\nLevel Emitter: a redstone signal from a stored amount.\n\nStock Keeper: keeps items crafted.\n\nModules can run only with, or only without, a signal.",
+     "§l9. Automação§r\n\nEmissor de Nível: sinal de redstone conforme o stock.\n\nGestor de Stock: mantém itens fabricados.\n\nOs módulos podem trabalhar só com sinal ou só sem sinal."),
+    ("§l10. Cloud§r\n\nA Cloud Gateway lets Cloud Terminals and the Wireless Terminal reach the network from anywhere, even other dimensions.",
+     "§l10. Cloud§r\n\nUm Gateway Cloud deixa os Terminais Cloud e o Terminal sem Fios chegar à rede de qualquer lado, até de outras dimensões."),
+    ("§l11. Multiplayer§r\n\nWhoever places the controller owns the network. Add members in the SAN Console, Access tab.\n\nOthers cannot open, break or extend it.",
+     "§l11. Multijogador§r\n\nQuem coloca o controlador é o dono da rede. Junta membros na Consola SAN, separador Acesso.\n\nOs outros não a abrem, partem nem ligam blocos."),
+    ("§l12. Chips§r\n\nIn realistic mode, CPUs, GPUs, RAM and drives come from the fab: crystal puller, lithography cleanroom, wafer saw and chip tester.\n\nJEI shows every step.",
+     "§l12. Chips§r\n\nNo modo realista, CPUs, GPUs, RAM e discos saem da fábrica: puxador de cristais, sala limpa de litografia, serra de wafers e testador.\n\nO JEI mostra cada passo."),
+]
+
+
+def manual():
+    """Datacenter Manual (0.7): an item that opens a book with the basics."""
+    g.save(t_manual(), "item", "manual")
+    g.item_model("manual", {"parent": "minecraft:item/generated", "textures": {"layer0": f"{MODID}:item/manual"}})
+    write_recipe("manual", {"type": "minecraft:crafting_shapeless", "category": "misc",
+                            "ingredients": [ing("minecraft:book"), ing(dc("fiber_cable"))],
+                            "result": {"id": dc("manual"), "count": 1}})
+    g.EN["item.datacenter.manual"] = "Datacenter Manual"
+    g.PT["item.datacenter.manual"] = "Manual do Datacenter"
+    g.EN["jei.datacenter.info.manual"] = "Use it to read the basics of the mod: power, network, servers, SAN, heat, storage, logistics, automation, cloud, multiplayer and chips."
+    g.PT["jei.datacenter.info.manual"] = "Usa-o para ler o essencial do mod: energia, rede, servidores, SAN, calor, armazenamento, logística, automação, cloud, multijogador e chips."
+    for i, (en, pt) in enumerate(MANUAL, 1):
+        g.EN[f"guide.datacenter.page.{i}"] = en
+        g.PT[f"guide.datacenter.page.{i}"] = pt
+
+
 def run(module):
     global g
     g = module
@@ -2219,3 +2356,6 @@ def run(module):
     baremetal_lang()
     san_lang_late()
     automation()
+    advancements()
+    sounds()
+    manual()

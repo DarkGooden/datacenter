@@ -1,0 +1,32 @@
+{
+  "network_online": {
+    "sounds": [
+      "datacenter:network_online"
+    ],
+    "subtitle": "subtitles.datacenter.network_online"
+  },
+  "network_offline": {
+    "sounds": [
+      "datacenter:network_offline"
+    ],
+    "subtitle": "subtitles.datacenter.network_offline"
+  },
+  "job_done": {
+    "sounds": [
+      "datacenter:job_done"
+    ],
+    "subtitle": "subtitles.datacenter.job_done"
+  },
+  "task_done": {
+    "sounds": [
+      "datacenter:task_done"
+    ],
+    "subtitle": "subtitles.datacenter.task_done"
+  },
+  "alarm": {
+    "sounds": [
+      "datacenter:alarm"
+    ],
+    "subtitle": "subtitles.datacenter.alarm"
+  }
+}

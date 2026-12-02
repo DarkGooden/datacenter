@@ -472,7 +472,7 @@ public class ServerRackBlockEntity extends BlockEntity implements MenuProvider, 
                 ItemStack installed = boot.copy();
                 installed.set(ModComponents.INSTALLED_OS.get(), ((OsMediaItem) media.getItem()).role());
                 parts[s].setStackInSlot(ServerParts.BOOT, installed);
-                level.playSound(null, worldPosition, SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.BLOCKS, 0.6f, 1.4f);
+                com.gitgaming.datacenter.registry.ModSounds.play(level, worldPosition, com.gitgaming.datacenter.registry.ModSounds.TASK_DONE, 0.6f);
                 setChanged();
             }
         }
@@ -653,6 +653,9 @@ public class ServerRackBlockEntity extends BlockEntity implements MenuProvider, 
         double criticalTemp = Config.CRITICAL_TEMP.get();
         temperature = Mth.clamp(temperature + gen - cooling, AMBIENT, criticalTemp + 25.0);
 
+        if (temperature >= criticalTemp && !critical) {
+            com.gitgaming.datacenter.registry.ModSounds.play(level, worldPosition, com.gitgaming.datacenter.registry.ModSounds.ALARM, 0.7f);
+        }
         if (temperature >= criticalTemp) critical = true;
         else if (temperature < Config.THROTTLE_TEMP.get()) critical = false;
 

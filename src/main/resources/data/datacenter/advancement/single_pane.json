@@ -1,0 +1,32 @@
+{
+  "parent": "datacenter:root",
+  "display": {
+    "icon": {
+      "id": "datacenter:terminal"
+    },
+    "title": {
+      "translate": "advancements.datacenter.single_pane.title"
+    },
+    "description": {
+      "translate": "advancements.datacenter.single_pane.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "datacenter:terminal"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

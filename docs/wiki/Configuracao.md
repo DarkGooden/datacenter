@@ -7,6 +7,7 @@ Ficheiro: `config/datacenter-common.toml`. Também editável no jogo em **Mods �
 | Opção | Padrão | Descrição |
 |---|---|---|
 | `difficulty` | `CASUAL` | `CASUAL`: sobreaquecimento só limita e desliga. `HARDCORE`: racks críticos corrompem discos. Ver [Calor](Calor-e-Refrigeracao.md). |
+| `sounds` | `true` | Sons da rede: rede liga/desliga, tarefa de autocrafting terminada, reconstrução ou instalação de SO terminada, alarme de temperatura crítica. |
 | `recipeMode` | `REALISTIC` | `REALISTIC`: CPUs, GPUs, RAM, discos, fitas e placas só saem das máquinas. `SIMPLE`: voltam as receitas de mesa de crafting. Precisa de `/reload`. Ver [Produção](Producao.md). |
 
 ## `[energy]`

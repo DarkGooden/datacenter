@@ -135,6 +135,7 @@ public final class CraftingEngine {
             boolean progress = runJob(level, job, crafts);
             if (job.isDone()) {
                 jobs.remove(j);
+                com.gitgaming.datacenter.registry.ModSounds.play(level, c.getBlockPos(), com.gitgaming.datacenter.registry.ModSounds.JOB_DONE, 0.5f);
                 break;
             }
             job.tickIdle(progress);

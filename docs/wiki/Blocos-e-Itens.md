@@ -89,6 +89,13 @@ O **Gateway Cloud** publica a rede. O **Terminal Cloud** chega-lhe a partir de q
 
 Um Storage Terminal na mão. Usa-o num Gateway Cloud para o ligar; depois abre-o em qualquer sítio: direto até 64 blocos do gateway, pela cloud mais longe. Ver [Cloud](Cloud.md#terminal-sem-fios).
 
+### Manual do Datacenter
+<img src="images/items/manual.png" width="96" align="right">
+
+Um livro com o essencial do mod em 13 páginas: energia, rede, servidores, SAN, terminal, calor, armazenamento, logística, automação, cloud, multijogador e chips. Faz-se com um livro e um Cabo de Fibra Ótica; usa-o (clique direito) para ler.
+
+![Manual do Datacenter aberto](images/screenshots/gui_manual.png)
+
 ### Consola SAN
 <img src="images/items/san_console.png" width="96" align="right">
 

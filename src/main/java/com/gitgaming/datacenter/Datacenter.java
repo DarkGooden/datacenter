@@ -27,6 +27,7 @@ public class Datacenter {
         ModComponents.REGISTER.register(modBus);
         ModBlocks.BLOCKS.register(modBus);
         ModItems.ITEMS.register(modBus);
+        com.gitgaming.datacenter.registry.ModSounds.SOUNDS.register(modBus);
         com.gitgaming.datacenter.registry.ModMaterials.init();
         com.gitgaming.datacenter.registry.ModRecipes.TYPES.register(modBus);
         com.gitgaming.datacenter.registry.ModRecipes.SERIALIZERS.register(modBus);
