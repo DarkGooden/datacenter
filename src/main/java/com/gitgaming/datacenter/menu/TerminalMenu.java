@@ -8,6 +8,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import com.gitgaming.datacenter.registry.ModBlocks;
 import com.gitgaming.datacenter.registry.ModMenus;
+import com.gitgaming.datacenter.storage.ItemKey;
 import com.gitgaming.datacenter.storage.NetworkStats;
 import com.gitgaming.datacenter.storage.StoredStack;
 import net.minecraft.core.BlockPos;
@@ -22,7 +23,11 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Terminal menu. Only the player inventory is made of real slots; the network grid is virtual and is
@@ -57,8 +62,11 @@ public class TerminalMenu extends AbstractContainerMenu {
     private int lastHash;
     private boolean everSent;
     private boolean busyServer;
+    /** What the client has: only the differences are sent. */
+    private final Map<ItemKey, Long> sent = new HashMap<>();
 
     // client-side view
+    private final Map<ItemKey, Long> clientItems = new LinkedHashMap<>();
     private List<StoredStack> entries = List.of();
     private NetworkStats stats = NetworkStats.OFFLINE;
     private boolean busy;
@@ -139,17 +147,28 @@ public class TerminalMenu extends AbstractContainerMenu {
 
     private void sendContents(ServerPlayer sp, boolean force) {
         ControllerBlockEntity c = controller();
-        List<StoredStack> list = c == null ? List.of() : c.snapshot(mask());
+        Map<ItemKey, Long> now = c == null ? Map.of() : c.contents(mask());
         NetworkStats st = c == null ? NetworkStats.OFFLINE : c.stats();
-        int hash = 31 * (31 * list.hashCode() + st.hashCode()) + Boolean.hashCode(busyServer);
-        if (!force && everSent && hash == lastHash) return;
+        List<StoredStack> delta = new ArrayList<>();
+        now.forEach((key, count) -> {
+            Long old = sent.get(key);
+            if (old == null || old.longValue() != count) delta.add(new StoredStack(key.stack(), count));
+        });
+        for (ItemKey key : sent.keySet()) {
+            if (!now.containsKey(key)) delta.add(new StoredStack(key.stack(), 0));
+        }
+        int hash = 31 * st.hashCode() + Boolean.hashCode(busyServer);
+        if (!force && everSent && delta.isEmpty() && hash == lastHash) return;
+        boolean full = !everSent;
         if (!everSent && c != null && mask() == 0 && com.gitgaming.datacenter.Config.SAN_REQUIRE_MAPPING.get()) {
             PacketDistributor.sendToPlayer(sp, new TerminalMessagePayload(containerId,
                     Component.translatable("message.datacenter.san.unmapped").withStyle(ChatFormatting.GOLD)));
         }
         everSent = true;
         lastHash = hash;
-        PacketDistributor.sendToPlayer(sp, new TerminalContentsPayload(containerId, list, st, busyServer));
+        sent.clear();
+        sent.putAll(now);
+        PacketDistributor.sendToPlayer(sp, new TerminalContentsPayload(containerId, delta, st, busyServer, full));
     }
 
     public void handleAction(ServerPlayer sp, int action, ItemStack template, int amount) {
@@ -247,8 +266,16 @@ public class TerminalMenu extends AbstractContainerMenu {
 
     // ---------------------------------------------------------------- client
 
-    public void setClientData(List<StoredStack> entries, NetworkStats stats, boolean busy) {
-        this.entries = entries;
+    public void setClientData(List<StoredStack> changes, NetworkStats stats, boolean busy, boolean full) {
+        if (full) clientItems.clear();
+        for (StoredStack e : changes) {
+            ItemKey key = new ItemKey(e.template());
+            if (e.count() <= 0) clientItems.remove(key);
+            else clientItems.put(key, e.count());
+        }
+        List<StoredStack> list = new ArrayList<>(clientItems.size());
+        clientItems.forEach((key, count) -> list.add(new StoredStack(key.stack(), count)));
+        this.entries = list;
         this.stats = stats;
         this.busy = busy;
         this.revision++;

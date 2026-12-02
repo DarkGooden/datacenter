@@ -10,6 +10,8 @@ Correções de fiabilidade.
 - **Terminal Cloud**: Shift + clique no inventário passa a esperar a latência e a custar FE como as outras ações
 - **Energia**: depois de ficar sem FE, a rede só volta a ligar quando o controlador tiver `restartReserveTicks` ticks de consumo (padrão 100) em vez de piscar a cada tick
 - **Cloud**: uma rede com Gateway Cloud mantém carregados **todos os chunks dos seus equipamentos**, com tickets próprios por controlador (partir um gateway já não descarrega chunks de outra rede nem de um `/forceload`). Mundos da 0.6.0: o chunk do gateway antigo fica em `/forceload`; remove-o com `/forceload remove` se não o quiseres
+- **Performance**: o controlador procura os equipamentos uma vez por tick (antes, a cada operação); o terminal recebe só os itens que mudaram em vez da lista inteira; o autocrafting por máquinas lê o stock uma vez por passagem
+- JEI declarado como dependência opcional; testes unitários (`RaidLevel`, máscaras de LUN) e build automático no GitHub Actions
 - Teste automático: armazenamento aninhado, item com nome fora do autocrafting, tarefa à espera que não bloqueia a fila, tarefa parada retirada, chunks da cloud
 
 ## 0.6.0 — Advanced Datacenter

@@ -49,6 +49,7 @@ import net.neoforged.neoforge.energy.IEnergyStorage;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
@@ -284,6 +285,7 @@ public class ControllerBlockEntity extends BlockEntity {
                 queue.add(next);
             }
         }
+        entityTick = Long.MIN_VALUE;
         updateCloudChunks(level, gateway, nodeChunks);
     }
 
@@ -321,45 +323,71 @@ public class ControllerBlockEntity extends BlockEntity {
         cloudChunks.clear();
     }
 
+    // The storage devices of the network, looked up once per tick instead of once per operation.
+    private long entityTick = Long.MIN_VALUE;
+    private List<ServerRackBlockEntity> rackCache = List.of();
+    private List<StorageArrayBlockEntity> arrayCache = List.of();
+    private List<TapeLibraryBlockEntity> libraryCache = List.of();
+    private List<StorageProvider> hotCache = List.of();
+    private List<StorageProvider> providerCache = List.of();
+
+    private void refreshEntities() {
+        if (level == null) return;
+        long now = level.getGameTime();
+        if (now == entityTick && !cacheStale()) return;
+        entityTick = now;
+        List<ServerRackBlockEntity> rs = new ArrayList<>(racks.size());
+        for (BlockPos p : racks) if (level.getBlockEntity(p) instanceof ServerRackBlockEntity r) rs.add(r);
+        List<StorageArrayBlockEntity> as = new ArrayList<>(arrays.size());
+        for (BlockPos p : arrays) if (level.getBlockEntity(p) instanceof StorageArrayBlockEntity x) as.add(x);
+        List<TapeLibraryBlockEntity> ls = new ArrayList<>(libraries.size());
+        for (BlockPos p : libraries) if (level.getBlockEntity(p) instanceof TapeLibraryBlockEntity t) ls.add(t);
+        List<StorageProvider> hot = new ArrayList<>(rs.size() + as.size());
+        hot.addAll(rs);
+        hot.addAll(as);
+        List<StorageProvider> all = new ArrayList<>(hot.size() + ls.size());
+        all.addAll(hot);
+        all.addAll(ls);
+        rackCache = Collections.unmodifiableList(rs);
+        arrayCache = Collections.unmodifiableList(as);
+        libraryCache = Collections.unmodifiableList(ls);
+        hotCache = Collections.unmodifiableList(hot);
+        providerCache = Collections.unmodifiableList(all);
+    }
+
+    /** A device broken since the lookup (same tick) must not be used again. */
+    private boolean cacheStale() {
+        for (BlockEntity be : rackCache) if (be.isRemoved()) return true;
+        for (BlockEntity be : arrayCache) if (be.isRemoved()) return true;
+        for (BlockEntity be : libraryCache) if (be.isRemoved()) return true;
+        return false;
+    }
+
     private List<TapeLibraryBlockEntity> libraryEntities() {
-        List<TapeLibraryBlockEntity> list = new ArrayList<>(libraries.size());
-        if (level == null) return list;
-        for (BlockPos p : libraries) {
-            if (level.getBlockEntity(p) instanceof TapeLibraryBlockEntity t) list.add(t);
-        }
-        return list;
+        refreshEntities();
+        return libraryCache;
     }
 
     private List<StorageArrayBlockEntity> arrayEntities() {
-        List<StorageArrayBlockEntity> list = new ArrayList<>(arrays.size());
-        if (level == null) return list;
-        for (BlockPos p : arrays) {
-            if (level.getBlockEntity(p) instanceof StorageArrayBlockEntity a) list.add(a);
-        }
-        return list;
+        refreshEntities();
+        return arrayCache;
     }
 
     /** Hot storage (racks and storage arrays). */
     private List<StorageProvider> hotStorage() {
-        List<StorageProvider> list = new ArrayList<>(rackEntities());
-        list.addAll(arrayEntities());
-        return list;
+        refreshEntities();
+        return hotCache;
     }
 
     /** Hot storage (racks, arrays) first, then cold storage (tape libraries). */
     private List<StorageProvider> providers() {
-        List<StorageProvider> list = hotStorage();
-        list.addAll(libraryEntities());
-        return list;
+        refreshEntities();
+        return providerCache;
     }
 
     private List<ServerRackBlockEntity> rackEntities() {
-        List<ServerRackBlockEntity> list = new ArrayList<>(racks.size());
-        if (level == null) return list;
-        for (BlockPos p : racks) {
-            if (level.getBlockEntity(p) instanceof ServerRackBlockEntity r) list.add(r);
-        }
-        return list;
+        refreshEntities();
+        return rackCache;
     }
 
     // ---------------------------------------------------------------- RAM: cache and sessions
@@ -536,11 +564,8 @@ public class ControllerBlockEntity extends BlockEntity {
     }
 
     /** Contents of the host's LUNs. */
-    public List<StoredStack> snapshot(int mask) {
-        Map<ItemKey, Long> merged = merged(effective(mask));
-        List<StoredStack> list = new ArrayList<>(merged.size());
-        merged.forEach((key, count) -> list.add(new StoredStack(key.stack(), count)));
-        return list;
+    public Map<ItemKey, Long> contents(int mask) {
+        return merged(effective(mask));
     }
 
     public NetworkStats stats() {
@@ -901,6 +926,7 @@ public class ControllerBlockEntity extends BlockEntity {
         List<RecipeIndex.In> ins = RecipeIndex.inputs(recipe);
         boolean progress = false;
         int found = 0, collected = 0;
+        Map<ItemKey, Long> stock = null;
         for (MachineSite m : machineSites) {
             if (!java.util.Objects.equals(siteKind(level, m), kind)) continue;
             net.neoforged.neoforge.items.IItemHandler h = siteHandler(level, m);
@@ -928,7 +954,7 @@ public class ControllerBlockEntity extends BlockEntity {
             // dispatch one run if the machine takes all of it
             if (job.remainingRuns() - job.dispatched() <= 0) continue;
             if (own != null && !ownMachineFree(own, recipe)) continue;
-            Map<ItemKey, Long> stock = craftStock();
+            if (stock == null) stock = craftStock();
             List<ItemStack> batch = new ArrayList<>();
             Map<ItemKey, Long> reserved = new HashMap<>();
             for (RecipeIndex.In in : ins) {
@@ -961,6 +987,7 @@ public class ControllerBlockEntity extends BlockEntity {
                 ItemStack left = net.neoforged.neoforge.items.ItemHandlerHelper.insertItemStacked(h, s.copyWithCount((int) got), false);
                 storeOrDrop(level, left);
             }
+            for (Map.Entry<ItemKey, Long> e : reserved.entrySet()) stock.merge(e.getKey(), -e.getValue(), Long::sum);
             job.addDispatched(1);
             progress = true;
         }

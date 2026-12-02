@@ -29,6 +29,9 @@ Para mudar uma receita, tradução ou textura, edita o script e volta a correr. 
 
 ## Testes
 
+### Testes unitários
+`./gradlew build` corre os testes JUnit de `src/test/java` (lógica pura, sem Minecraft: níveis de RAID, máscaras de LUN). O workflow `.github/workflows/build.yml` faz o mesmo em cada push e guarda o jar.
+
 ### Smoke test no servidor
 **JEI:** o mod compila contra a API do JEI (`compileOnly`); o plugin está em `compat/jei`. Para testar com o JEI no cliente de desenvolvimento: `./gradlew runClient -Pjei`.
 

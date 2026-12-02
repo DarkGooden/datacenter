@@ -12,8 +12,11 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Server to client: the full item list and stats of the network a terminal is showing. */
-public record TerminalContentsPayload(int containerId, List<StoredStack> entries, NetworkStats stats, boolean busy)
+/**
+ * Server to client: the items and stats of the network a terminal is showing. The first packet is {@code full};
+ * later ones only carry the entries whose count changed (count 0 = the item is gone).
+ */
+public record TerminalContentsPayload(int containerId, List<StoredStack> entries, NetworkStats stats, boolean busy, boolean full)
         implements CustomPacketPayload {
     public static final Type<TerminalContentsPayload> TYPE = new Type<>(Datacenter.id("terminal_contents"));
 
@@ -26,6 +29,7 @@ public record TerminalContentsPayload(int containerId, List<StoredStack> entries
         for (StoredStack e : p.entries) StoredStack.STREAM_CODEC.encode(buf, e);
         p.stats.write(buf);
         buf.writeBoolean(p.busy);
+        buf.writeBoolean(p.full);
     }
 
     private static TerminalContentsPayload read(RegistryFriendlyByteBuf buf) {
@@ -34,7 +38,7 @@ public record TerminalContentsPayload(int containerId, List<StoredStack> entries
         List<StoredStack> list = new ArrayList<>(Math.min(size, 4096));
         for (int i = 0; i < size; i++) list.add(StoredStack.STREAM_CODEC.decode(buf));
         NetworkStats stats = NetworkStats.read(buf);
-        return new TerminalContentsPayload(id, list, stats, buf.readBoolean());
+        return new TerminalContentsPayload(id, list, stats, buf.readBoolean(), buf.readBoolean());
     }
 
     @Override
@@ -45,7 +49,7 @@ public record TerminalContentsPayload(int containerId, List<StoredStack> entries
     public static void handle(TerminalContentsPayload p, IPayloadContext ctx) {
         ctx.enqueueWork(() -> {
             if (ctx.player().containerMenu instanceof TerminalMenu menu && menu.containerId == p.containerId) {
-                menu.setClientData(p.entries, p.stats, p.busy);
+                menu.setClientData(p.entries, p.stats, p.busy, p.full);
             }
         });
     }

@@ -42,6 +42,7 @@ Fonte FE ──► Controller ──(BFS por NetworkNode a cada 20 ticks)──�
           insert/extract/snapshot  ──► racks legíveis/graváveis ──► DriveItem.*
 ```
 
+- **Cache por tick**: o controlador resolve as posições de racks, arrays e bibliotecas em block entities uma vez por tick (`refreshEntities`), e de novo se algum for partido a meio do tick.
 - **Descoberta**: `ControllerBlockEntity.scan()` faz flood-fill por blocos que implementam `NetworkNode` (máx. 4096 nós). Encontrar outro controlador → `conflict`.
 - **Ligação**: racks e terminais guardam a posição do controlador e o tick da última ligação; sem ligação há mais de 5 ticks = offline.
 - **Armazenamento aninhado**: `Nesting.holdsStorage` recusa na inserção qualquer item que já traga dados (disco, servidor com discos cheios, array/biblioteca com dados, shulker ou bolsa com esses itens).
@@ -65,7 +66,7 @@ Fonte FE ──► Controller ──(BFS por NetworkNode a cada 20 ticks)──�
 |---|---|
 | LEDs do rack | `computeVisual()` empacota estado + atividade + tier por baia num `int`; enviado via `getUpdateTag` só quando muda (verificado a cada 4 ticks) |
 | GUI do rack | `ContainerData` (temperatura ×10, estado, ventoinhas) |
-| Terminal | `TerminalMenu.broadcastChanges` envia `TerminalContentsPayload` a cada 10 ticks se o hash mudou, e logo após cada ação |
+| Terminal | `TerminalMenu.broadcastChanges` compara o conteúdo com o que o cliente já tem a cada 10 ticks (e logo após cada ação) e envia em `TerminalContentsPayload` só as entradas que mudaram (contagem 0 = item removido); o primeiro pacote é completo |
 | Cliques no terminal | `TerminalActionPayload(containerId, ação, template)`, validado no servidor |
 
 ## Renderização
