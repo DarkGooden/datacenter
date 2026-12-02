@@ -15,7 +15,7 @@ Automação.
 - **Sons próprios**: a rede a ligar e a desligar, uma tarefa de autocrafting terminada, uma reconstrução de RAID ou instalação de SO terminada e o alarme de temperatura crítica (rack ou array). Opção `sounds` para os desligar
 - **Avanços** (12), do controlador à ótica EUV e ao Terminal sem Fios, no separador *Advanced Datacenter*
 - **Manual do Datacenter** (item novo, livro + fibra): 14 páginas com o essencial do mod, em inglês e português
-- O catálogo em PDF saiu do repositório: passa a vir anexado a cada release
+- O catálogo em PDF saiu do repositório: passa a vir anexado a cada release. Foi reorganizado em capítulos (primeiros passos, rede, servidores, armazenamento, SAN, logística, cloud, energia, refrigeração, máquinas, multiblocos, chips, componentes, minérios), cada um com uma explicação, factos principais e uma screenshot; todos os itens têm descrição e "Used in"; índice com páginas clicáveis e marcadores
 - Teste multijogador automático (`tools/mptest.sh`): servidor dedicado e um cliente sem op verificam que um não-membro é recusado, um membro entra e um membro retirado volta a ser recusado
 
 ## 0.6.1 — por lançar
