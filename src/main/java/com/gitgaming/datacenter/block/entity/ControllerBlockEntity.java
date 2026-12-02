@@ -135,6 +135,11 @@ public class ControllerBlockEntity extends BlockEntity {
         return energy;
     }
 
+    /** Share of the CPU budget used, smoothed (0..1). */
+    public double cpuLoad() {
+        return cpuLoad;
+    }
+
     public boolean isOnline() {
         return online;
     }
@@ -665,9 +670,10 @@ public class ControllerBlockEntity extends BlockEntity {
         hosts.add(new com.gitgaming.datacenter.san.SanState.Host(com.gitgaming.datacenter.san.SanState.HOST_CRAFTING, worldPosition, craftMask));
         if (level != null) {
             for (BlockPos p : terminals) {
-                if (level.getBlockEntity(p) instanceof TerminalBlockEntity t) {
+                if (level.getBlockEntity(p) instanceof TerminalBlockEntity t && !(t instanceof StockKeeperBlockEntity)) {
                     int kind = t instanceof CloudGatewayBlockEntity ? com.gitgaming.datacenter.san.SanState.HOST_CLOUD
                             : t instanceof AccessPortBlockEntity ? com.gitgaming.datacenter.san.SanState.HOST_PORT
+                            : t instanceof LevelEmitterBlockEntity ? com.gitgaming.datacenter.san.SanState.HOST_EMITTER
                             : com.gitgaming.datacenter.san.SanState.HOST_TERMINAL;
                     hosts.add(new com.gitgaming.datacenter.san.SanState.Host(kind, p, t.lunMask()));
                 }

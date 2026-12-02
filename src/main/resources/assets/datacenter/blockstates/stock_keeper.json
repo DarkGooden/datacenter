@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,powered=false": {
+      "model": "datacenter:block/stock_keeper"
+    },
+    "facing=north,powered=true": {
+      "model": "datacenter:block/stock_keeper"
+    },
+    "facing=east,powered=false": {
+      "model": "datacenter:block/stock_keeper",
+      "y": 90
+    },
+    "facing=east,powered=true": {
+      "model": "datacenter:block/stock_keeper",
+      "y": 90
+    },
+    "facing=south,powered=false": {
+      "model": "datacenter:block/stock_keeper",
+      "y": 180
+    },
+    "facing=south,powered=true": {
+      "model": "datacenter:block/stock_keeper",
+      "y": 180
+    },
+    "facing=west,powered=false": {
+      "model": "datacenter:block/stock_keeper",
+      "y": 270
+    },
+    "facing=west,powered=true": {
+      "model": "datacenter:block/stock_keeper",
+      "y": 270
+    }
+  }
+}

@@ -29,6 +29,13 @@ ordering = "NONE"
 side = "BOTH"
 
 [[dependencies.datacenter]]
+modId = "jade"
+type = "optional"
+versionRange = "[15.10,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.datacenter]]
 modId = "jei"
 type = "optional"
 versionRange = "[19.21,)"

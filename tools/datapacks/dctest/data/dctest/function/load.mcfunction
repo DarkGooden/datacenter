@@ -77,6 +77,13 @@ setblock 55 101 0 datacenter:cooling_tower_controller[facing=north]{energy:40000
 setblock 55 101 -1 datacenter:creative_power
 setblock 60 100 0 datacenter:chiller{energy:50000}
 setblock 61 100 0 datacenter:storage_array{temperature:90.0d}
+setblock 7 101 0 datacenter:level_emitter[facing=north]{lunMask:255,amounts:[I;100],filter:{Items:[{Slot:0b,id:"minecraft:bone",count:1}]}}
+setblock 8 101 0 datacenter:level_emitter[facing=north]{lunMask:255,below:1b,amounts:[I;100],filter:{Items:[{Slot:0b,id:"minecraft:bone",count:1}]}}
+setblock 9 101 0 datacenter:stock_keeper[facing=north]{amounts:[I;1,0,0,0,0,0,0,0,0],filter:{Items:[{Slot:0b,id:"minecraft:oak_button",count:1}]}}
+setblock 10 101 0 datacenter:export_bus[facing=up]{lunMask:255,redstone:1,filter:{Items:[{Slot:0b,id:"minecraft:bone",count:1}]}}
+setblock 10 102 0 minecraft:chest
+setblock 8 101 1 datacenter:export_bus[facing=south]{lunMask:255,redstone:2,amounts:[I;3,0,0,0,0,0,0,0,0],filter:{Items:[{Slot:0b,id:"minecraft:bone",count:1}]}}
+setblock 8 101 2 minecraft:chest
 say DCTEST_PLACED
 schedule function dctest:craft 60t
 schedule function dctest:smelt 160t

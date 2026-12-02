@@ -28,6 +28,10 @@ Cada tarefa aparece como um item com a quantidade e uma barra de progresso (lara
 
 Os itens já fabricados ficam na rede; os ingredientes que ainda não foram usados nunca saíram dela.
 
+### Manter em stock
+
+Para a rede fabricar sozinha sempre que um item baixa de uma quantidade, usa um [Gestor de Stock](Importacao-e-Exportacao.md#gestor-de-stock): até 9 itens, cada um com a sua quantidade.
+
 Os itens fabricados vão para a rede. Sobras (baldes vazios, etc.) também. Se a rede estiver cheia, caem por cima do controlador.
 
 ## Requisitos

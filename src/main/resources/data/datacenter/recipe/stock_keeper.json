@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ICI",
+    "TXT",
+    "IFI"
+  ],
+  "key": {
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "C": {
+      "item": "minecraft:crafter"
+    },
+    "T": {
+      "item": "datacenter:circuit_board"
+    },
+    "X": {
+      "item": "minecraft:comparator"
+    },
+    "F": {
+      "item": "datacenter:fiber_cable"
+    }
+  },
+  "result": {
+    "id": "datacenter:stock_keeper",
+    "count": 1
+  }
+}

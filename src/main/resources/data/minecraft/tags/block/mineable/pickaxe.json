@@ -54,6 +54,8 @@
     "datacenter:tower_fan",
     "datacenter:cloud_terminal",
     "datacenter:cloud_gateway",
-    "datacenter:access_port"
+    "datacenter:access_port",
+    "datacenter:level_emitter",
+    "datacenter:stock_keeper"
   ]
 }

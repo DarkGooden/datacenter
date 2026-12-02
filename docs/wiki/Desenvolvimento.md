@@ -35,6 +35,8 @@ Para mudar uma receita, tradução ou textura, edita o script e volta a correr. 
 ### Smoke test no servidor
 **JEI:** o mod compila contra a API do JEI (`compileOnly`); o plugin está em `compat/jei`. Para testar com o JEI no cliente de desenvolvimento: `./gradlew runClient -Pjei`.
 
+**Jade:** o plugin está em `compat/jade` e compila contra o jar do Jade (Modrinth Maven, `compileOnly`). Testa com `./gradlew runClient -Pjade`; o showcase já o liga.
+
 O datapack `tools/datapacks/dctest` monta uma rede e verifica dezenas de comportamentos (rede, RAID, fitas, arrays, autocrafting, máquinas, multiblocos, litografia, instalação de SO, isolamento de LUNs). Corre tudo com `JAVA_HOME=<jdk21> tools/dctest.sh`: cria um mundo novo, espera por `DCTEST_DONE` e lista as linhas `DCTEST_*`. Ver [tools/datapacks/README.md](../../tools/datapacks/README.md).
 
 ### Screenshots da wiki (automático)
@@ -43,7 +45,7 @@ tools/showcase.sh
 ```
 1. Cria o mundo `run/saves/Datacenter` com o datapack `dcshow` (cena de demonstração).
 2. Abre o cliente com `-PquickPlay=Datacenter -Pshowcase`.
-3. O `ShowcaseCapture` (só ativo com `-Ddatacenter.showcase=true`) ouve os marcadores `SHOT_*`/`GUI_*` no chat, esconde o HUD, abre GUIs e tira screenshots do framebuffer.
+3. O `ShowcaseCapture` (só ativo com `-Ddatacenter.showcase=true`) ouve os marcadores `SHOT_*`/`GUI_*`/`HUD_*` no chat (`HUD_*`: com o HUD e a sobreposição do Jade visíveis), esconde o HUD, abre GUIs e tira screenshots do framebuffer.
 4. Copia tudo para `docs/wiki/images/screenshots/`.
 
 Funciona sem acesso ao ambiente de trabalho (não simula teclado/rato).
@@ -68,7 +70,7 @@ Regra: **cada funcionalidade nova atualiza a página correspondente da wiki no m
 
 ## Catálogo em PDF
 
-`python tools/make_catalog.py` gera `docs/Advanced-Datacenter-Catalog.pdf`. O catálogo tem:
+`python tools/make_catalog.py` gera `docs/Advanced-Datacenter-Catalog.pdf` (precisa das fontes Segoe UI do Windows). O PDF não está no git: anexa-o à release no GitHub. O catálogo tem:
 - todos os blocos e itens, com ícone, nome PT/EN, descrição e todas as receitas desenhadas (mesa de crafting, fornalha e máquinas, com tempo, FE e probabilidades de binning);
 - as plantas dos multiblocos;
 - uma página de referência rápida.

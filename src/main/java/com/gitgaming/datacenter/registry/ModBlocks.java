@@ -82,6 +82,10 @@ public final class ModBlocks {
             () -> new MachineInterfaceBlock(machine()));
     public static final DeferredBlock<com.gitgaming.datacenter.block.AccessPortBlock> ACCESS_PORT = BLOCKS.register("access_port",
             () -> new com.gitgaming.datacenter.block.AccessPortBlock(machine()));
+    public static final DeferredBlock<com.gitgaming.datacenter.block.FilterDeviceBlock> LEVEL_EMITTER = BLOCKS.register("level_emitter",
+            () -> new com.gitgaming.datacenter.block.FilterDeviceBlock(machine(), true));
+    public static final DeferredBlock<com.gitgaming.datacenter.block.FilterDeviceBlock> STOCK_KEEPER = BLOCKS.register("stock_keeper",
+            () -> new com.gitgaming.datacenter.block.FilterDeviceBlock(machine(), false));
 
     public static final DeferredBlock<TapeLibraryBlock> TAPE_LIBRARY = BLOCKS.register("tape_library",
             () -> new TapeLibraryBlock(machine()));

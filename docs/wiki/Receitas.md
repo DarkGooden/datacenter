@@ -238,6 +238,20 @@ Todas têm `M` no centro e a linha de baixo `[Cu/Br] [redstone] [Cu/Br]`:
 [ferro] [funil] [ferro]
 ```
 
+### Emissor de Nível
+```
+[ferro] [tocha de redstone] [ferro]
+[C]     [comparador]        [C]
+[ferro] [fibra]             [ferro]
+```
+
+### Gestor de Stock
+```
+[ferro] [crafter]    [ferro]
+[C]     [comparador] [C]
+[ferro] [fibra]      [ferro]
+```
+
 ### Interface de Máquinas
 ```
 [ferro]    [C]         [ferro]

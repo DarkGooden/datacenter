@@ -2044,6 +2044,161 @@ def logistics_lang():
     })
 
 
+def t_emitter_front(on):
+    """Level Emitter: a bar gauge with a threshold mark and a redstone lamp."""
+    img = Image.new("RGBA", (32, 32))
+    grain(img, (0, 0, 31, 31), (34, 36, 40), 2, 1101)
+    d = ImageDraw.Draw(img)
+    d.rectangle([0, 0, 31, 31], outline=rgba((70, 73, 80)))
+    d.rectangle([3, 4, 18, 27], fill=rgba((12, 13, 15)), outline=rgba((120, 124, 130)))
+    for i, h in enumerate((6, 10, 15, 19)):
+        x = 5 + i * 3
+        d.rectangle([x, 26 - h, x + 1, 25], fill=rgba((47, 212, 255) if i < 3 else (63, 212, 106)))
+    d.line([4, 12, 17, 12], fill=rgba((255, 90, 80)))
+    lamp = (255, 60, 50) if on else (70, 20, 18)
+    d.ellipse([21, 6, 28, 13], fill=rgba(lamp), outline=rgba((20, 20, 22)))
+    if on:
+        img.putpixel((23, 8), rgba((255, 200, 190)))
+    d.rectangle([21, 17, 28, 19], fill=rgba((200, 204, 210)))
+    d.rectangle([21, 22, 28, 24], fill=rgba((200, 204, 210)))
+    d.polygon([(22, 18), (24, 17), (24, 19)], fill=rgba((40, 110, 210)))
+    return img
+
+
+def t_stock_front():
+    """Stock Keeper: shelves of boxes with a gear and a status LED."""
+    img = Image.new("RGBA", (32, 32))
+    grain(img, (0, 0, 31, 31), (34, 36, 40), 2, 1103)
+    d = ImageDraw.Draw(img)
+    d.rectangle([0, 0, 31, 31], outline=rgba((70, 73, 80)))
+    d.rectangle([2, 3, 29, 8], fill=rgba((200, 204, 210)))
+    d.line([4, 5, 16, 5], fill=rgba((60, 64, 72)))
+    d.polygon([(25, 4), (28, 6), (25, 7)], fill=rgba((40, 110, 210)))
+    colors = [(224, 194, 63), (255, 138, 47), (63, 212, 106), (127, 168, 255), (200, 107, 255), (47, 212, 255)]
+    for row, y in enumerate((11, 20)):
+        d.line([2, y + 8, 18, y + 8], fill=rgba((120, 124, 130)))
+        for i in range(3):
+            x = 3 + i * 5
+            c = colors[row * 3 + i]
+            d.rectangle([x, y + 2, x + 3, y + 7], fill=rgba(c), outline=rgba(tuple(v // 2 for v in c)))
+    cx, cy = 25, 20
+    for dx, dy in ((0, -5), (0, 5), (-5, 0), (5, 0), (-4, -4), (4, 4), (-4, 4), (4, -4)):
+        d.rectangle([cx + dx - 1, cy + dy - 1, cx + dx + 1, cy + dy + 1], fill=rgba((150, 156, 166)))
+    d.ellipse([cx - 4, cy - 4, cx + 4, cy + 4], fill=rgba((150, 156, 166)))
+    d.ellipse([cx - 1, cy - 1, cx + 1, cy + 1], fill=rgba((34, 36, 40)))
+    d.rectangle([26, 29, 28, 30], fill=rgba((64, 255, 96)))
+    return img
+
+
+def automation():
+    """Level Emitter, Stock Keeper and the redstone switch of the modules (0.7)."""
+    import json
+    g.save(t_emitter_front(False), "block", "level_emitter_front")
+    g.save(t_emitter_front(True), "block", "level_emitter_front_on")
+    g.save(t_stock_front(), "block", "stock_keeper_front")
+    side = {"side": f"{MODID}:block/storage_array_side", "top": f"{MODID}:block/rack_top"}
+    g.block_model("level_emitter", {"parent": "minecraft:block/orientable",
+                                    "textures": dict(side, front=f"{MODID}:block/level_emitter_front")})
+    g.block_model("level_emitter_on", {"parent": "minecraft:block/orientable",
+                                       "textures": dict(side, front=f"{MODID}:block/level_emitter_front_on")})
+    g.block_model("stock_keeper", {"parent": "minecraft:block/orientable",
+                                   "textures": dict(side, front=f"{MODID}:block/stock_keeper_front")})
+    rot = [("north", 0), ("east", 90), ("south", 180), ("west", 270)]
+
+    def variants(model_off, model_on):
+        out = {}
+        for f, y in rot:
+            for powered, m in (("false", model_off), ("true", model_on)):
+                v = {"model": f"{MODID}:block/{m}"}
+                if y:
+                    v["y"] = y
+                out[f"facing={f},powered={powered}"] = v
+        return {"variants": out}
+
+    g.blockstate("level_emitter", variants("level_emitter", "level_emitter_on"))
+    g.blockstate("stock_keeper", variants("stock_keeper", "stock_keeper"))
+    p = os.path.join(g.DATA, "minecraft", "tags", "block", "mineable", "pickaxe.json")
+    cur = json.load(open(p, encoding="utf-8"))["values"]
+    for name in ("level_emitter", "stock_keeper"):
+        g.item_model(name, {"parent": f"{MODID}:block/{name}"})
+        g.write_json(os.path.join(g.DATA, MODID, "loot_table", "blocks", f"{name}.json"), {
+            "type": "minecraft:block", "pools": [{"rolls": 1, "bonus_rolls": 0,
+                                                  "entries": [{"type": "minecraft:item", "name": dc(name)}],
+                                                  "conditions": [{"condition": "minecraft:survives_explosion"}]}]})
+        cur = cur + [dc(name)]
+    g.write_json(p, {"values": cur})
+    shaped("level_emitter", ["IRI", "CXC", "IFI"], {"I": "minecraft:iron_ingot", "R": "minecraft:redstone_torch",
+                                                    "C": dc("circuit_board"), "X": "minecraft:comparator",
+                                                    "F": dc("fiber_cable")})
+    shaped("stock_keeper", ["ICI", "TXT", "IFI"], {"I": "minecraft:iron_ingot", "C": "minecraft:crafter",
+                                                   "T": dc("circuit_board"), "X": "minecraft:comparator",
+                                                   "F": dc("fiber_cable")})
+    g.EN.update({
+        "block.datacenter.level_emitter": "Level Emitter",
+        "block.datacenter.stock_keeper": "Stock Keeper",
+        "gui.datacenter.san.host.emitter": "Level Emitter",
+        "gui.datacenter.redstone.0": "Redstone: ignored",
+        "gui.datacenter.redstone.1": "Redstone: works only with a signal",
+        "gui.datacenter.redstone.2": "Redstone: works only without a signal",
+        "gui.datacenter.redstone.hint": "Click to switch. The signal is read on this block",
+        "gui.datacenter.emitter.at_least": "Signal when the network holds at least the amount",
+        "gui.datacenter.emitter.below": "Signal when the network holds less than the amount",
+        "gui.datacenter.emitter.amount_at_least": "Signal from %s",
+        "gui.datacenter.emitter.amount_below": "Signal below %s",
+        "gui.datacenter.emitter.item": "Watched item",
+        "gui.datacenter.emitter.rule_at_least": "Signal at ≥ %s",
+        "gui.datacenter.emitter.rule_below": "Signal at < %s",
+        "gui.datacenter.emitter.now": "Now: %s",
+        "gui.datacenter.emitter.hint": "Redstone signal from how many its LUNs hold.",
+        "gui.datacenter.stock.items": "Items to keep in stock",
+        "gui.datacenter.stock.amount": "Keeps %s in stock",
+        "gui.datacenter.stock.amount_off": "No amount: ignored",
+        "gui.datacenter.stock.hint": "Crafts more when the network holds less.",
+        "gui.datacenter.io.amount_hint": "Scroll: ±1 · Shift: ±64 · Ctrl: ±1000",
+        "jei.datacenter.info.level_emitter": "Emits a redstone signal (strength 15) from how many of one item the network holds: from an amount up, or below it. By tag, every item sharing a tag with it counts. No signal while the network is offline. It is a SAN host: map its LUNs in a SAN Console.",
+        "jade.datacenter.owner": "Owner: %s",
+        "jade.datacenter.cpu": "CPU: %s%% of %s cores",
+        "jade.datacenter.jobs": "Crafting jobs: %s",
+        "jade.datacenter.luns": "LUNs mapped: %s",
+        "jade.datacenter.paused": "Paused by redstone",
+        "jade.datacenter.temperature": "Temperature: %s °C",
+        "config.jade.plugin_datacenter.network": "Advanced Datacenter: network status",
+        "jei.datacenter.info.stock_keeper": "Keeps up to 9 items in stock through autocrafting: whenever the network holds fewer than the amount set for an item (counting queued jobs), it queues a job for the rest. Needs CPU cores or a GPU in the network. Redstone can pause it.",
+    })
+    g.PT.update({
+        "block.datacenter.level_emitter": "Emissor de Nível",
+        "block.datacenter.stock_keeper": "Gestor de Stock",
+        "gui.datacenter.san.host.emitter": "Emissor de Nível",
+        "gui.datacenter.redstone.0": "Redstone: ignorado",
+        "gui.datacenter.redstone.1": "Redstone: só funciona com sinal",
+        "gui.datacenter.redstone.2": "Redstone: só funciona sem sinal",
+        "gui.datacenter.redstone.hint": "Clica para trocar. O sinal é lido neste bloco",
+        "gui.datacenter.emitter.at_least": "Sinal quando a rede tem pelo menos a quantidade",
+        "gui.datacenter.emitter.below": "Sinal quando a rede tem menos que a quantidade",
+        "gui.datacenter.emitter.amount_at_least": "Sinal a partir de %s",
+        "gui.datacenter.emitter.amount_below": "Sinal abaixo de %s",
+        "gui.datacenter.emitter.item": "Item vigiado",
+        "gui.datacenter.emitter.rule_at_least": "Sinal com ≥ %s",
+        "gui.datacenter.emitter.rule_below": "Sinal com < %s",
+        "gui.datacenter.emitter.now": "Agora: %s",
+        "gui.datacenter.emitter.hint": "Sinal de redstone conforme o stock nos LUNs.",
+        "gui.datacenter.stock.items": "Itens a manter em stock",
+        "gui.datacenter.stock.amount": "Mantém %s em stock",
+        "gui.datacenter.stock.amount_off": "Sem quantidade: ignorado",
+        "gui.datacenter.stock.hint": "Fabrica mais quando a rede tem menos.",
+        "gui.datacenter.io.amount_hint": "Roda: ±1 · Shift: ±64 · Ctrl: ±1000",
+        "jei.datacenter.info.level_emitter": "Emite um sinal de redstone (força 15) conforme quantos itens de um tipo a rede tem: a partir de uma quantidade, ou abaixo dela. Por tag, contam todos os itens que partilham uma tag com ele. Sem sinal com a rede offline. É um host SAN: mapeia os LUNs dele numa Consola SAN.",
+        "jade.datacenter.owner": "Dono: %s",
+        "jade.datacenter.cpu": "CPU: %s%% de %s núcleos",
+        "jade.datacenter.jobs": "Tarefas de autocrafting: %s",
+        "jade.datacenter.luns": "LUNs mapeados: %s",
+        "jade.datacenter.paused": "Em pausa pelo redstone",
+        "jade.datacenter.temperature": "Temperatura: %s °C",
+        "config.jade.plugin_datacenter.network": "Advanced Datacenter: estado da rede",
+        "jei.datacenter.info.stock_keeper": "Mantém até 9 itens em stock com autocrafting: sempre que a rede tem menos que a quantidade definida para um item (contando as tarefas na fila), põe uma tarefa na fila para o resto. Precisa de núcleos de CPU ou de uma GPU na rede. O redstone pode pausá-lo.",
+    })
+
+
 def run(module):
     global g
     g = module
@@ -2063,3 +2218,4 @@ def run(module):
     lang()
     baremetal_lang()
     san_lang_late()
+    automation()

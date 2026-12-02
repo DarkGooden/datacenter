@@ -5,7 +5,13 @@ Automação.
 
 - **Terminal sem Fios** (item novo): liga-se a um Gateway Cloud e abre o terminal na mão; até `range` blocos (64) cada ação custa 20 FE, mais longe ou noutra dimensão funciona pela cloud com a latência e o custo do Terminal Cloud. Config nova `[wireless]`
 - **Performance**: a rede só é percorrida de novo quando um bloco dela muda (antes, a cada segundo); o autocrafting passou para uma classe própria (`CraftingEngine`)
+- **Emissor de Nível** (bloco novo): sinal de redstone quando a rede tem pelo menos (ou menos que) N de um item, por item ou por tag; é um host SAN
+- **Gestor de Stock** (bloco novo): mantém até 9 itens em stock com o autocrafting, contando as tarefas já na fila
+- **Redstone nos módulos**: os Módulos de Importação/Exportação e o Gestor de Stock podem trabalhar só com sinal ou só sem sinal (botão R / ¬R)
+- Quantidades dos filtros até 1 000 000 (antes 9999); Ctrl + roda soma ±1000
+- **Jade** (opcional): ao olhar para um bloco da rede mostra se está online; o controlador mostra o dono, a carga de CPU e as tarefas; terminais e módulos mostram os LUNs mapeados e se estão em pausa pelo redstone; racks e arrays mostram o estado e a temperatura
 - **Licença MIT** (antes, todos os direitos reservados)
+- O catálogo em PDF saiu do repositório: passa a vir anexado a cada release
 
 ## 0.6.1 — por lançar
 Correções de fiabilidade.

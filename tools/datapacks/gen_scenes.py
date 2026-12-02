@@ -267,6 +267,13 @@ write("dctest/data/dctest/function/load.mcfunction", [
     # network owner and members: saved with the controller, changed by the admin commands
     'setblock 30 100 10 datacenter:controller{owner:[I;1,2,3,4],ownerName:"Ana",members:[{id:[I;5,6,7,8],name:"Rui"}]}',
     *production_test(),
+    'setblock 7 101 0 datacenter:level_emitter[facing=north]{lunMask:255,amounts:[I;100],filter:{Items:[{Slot:0b,id:"minecraft:bone",count:1}]}}',
+    'setblock 8 101 0 datacenter:level_emitter[facing=north]{lunMask:255,below:1b,amounts:[I;100],filter:{Items:[{Slot:0b,id:"minecraft:bone",count:1}]}}',
+    'setblock 9 101 0 datacenter:stock_keeper[facing=north]{amounts:[I;1,0,0,0,0,0,0,0,0],filter:{Items:[{Slot:0b,id:"minecraft:oak_button",count:1}]}}',
+    'setblock 10 101 0 datacenter:export_bus[facing=up]{lunMask:255,redstone:1,filter:{Items:[{Slot:0b,id:"minecraft:bone",count:1}]}}',
+    "setblock 10 102 0 minecraft:chest",
+    'setblock 8 101 1 datacenter:export_bus[facing=south]{lunMask:255,redstone:2,amounts:[I;3,0,0,0,0,0,0,0,0],filter:{Items:[{Slot:0b,id:"minecraft:bone",count:1}]}}',
+    "setblock 8 101 2 minecraft:chest",
     "say DCTEST_PLACED",
     "schedule function dctest:craft 60t",
     "schedule function dctest:smelt 160t",
@@ -342,6 +349,19 @@ write("dctest/data/dctest/function/check.mcfunction", [
     'execute if data block 30 100 10 {ownerName:"Ana"} unless data block 30 100 10 members[{name:"Rui"}] run say DCTEST_MEMBER_REMOVED',
     "datacenter owner 30 100 10 none",
     "execute unless data block 30 100 10 owner run say DCTEST_OWNER_CLEARED",
+    "execute if block 7 101 0 datacenter:level_emitter[powered=true] run say DCTEST_EMITTER_ON",
+    "execute if block 8 101 0 datacenter:level_emitter[powered=false] run say DCTEST_EMITTER_BELOW_OFF",
+    "execute if block 8 101 0 datacenter:level_emitter[powered=true] run say DCTEST_EMITTER_WRONG",
+    "execute unless data block 10 102 0 Items[0] run say DCTEST_REDSTONE_PAUSED",
+    "scoreboard players set #k dc 0",
+    'execute if data block 1 100 0 jobs[{target:{id:"minecraft:oak_button"}}] run scoreboard players set #k dc 1',
+    'execute if data block 3 100 0 parts[].Items[].components."datacenter:drive_contents"[{item:{id:"minecraft:oak_button"}}] run scoreboard players set #k dc 1',
+    'execute if data block 7 100 0 volume[{item:{id:"minecraft:oak_button"}}] run scoreboard players set #k dc 1',
+    'execute if data block 8 100 0 volume[{item:{id:"minecraft:oak_button"}}] run scoreboard players set #k dc 1',
+    'execute if data block 9 100 0 volume[{item:{id:"minecraft:oak_button"}}] run scoreboard players set #k dc 1',
+    'execute if data block 10 100 0 volume[{item:{id:"minecraft:oak_button"}}] run scoreboard players set #k dc 1',
+    "execute if score #k dc matches 1 run say DCTEST_STOCK_KEPT",
+    'execute if data block 8 101 2 Items[{id:"minecraft:bone",count:3}] run say DCTEST_REDSTONE_LOW_RUNS',
     "say DCTEST_DONE",
 ])
 
@@ -425,6 +445,12 @@ lines += [
     # access point for the Wireless Terminal shot
     "setblock 0 202 5 datacenter:cloud_gateway[facing=south]{lunMask:255}",
     "setblock 7 201 4 datacenter:san_console[facing=north]",
+    # automation: Level Emitter and Stock Keeper on top of the machine room
+    'setblock 13 202 4 datacenter:level_emitter[facing=north]{lunMask:255,amounts:[I;16000],'
+    'filter:{Items:[{Slot:0b,id:"minecraft:clay_ball",count:1}]}}',
+    'setblock 14 202 4 datacenter:stock_keeper[facing=north]{redstone:1,amounts:[I;64,256,32,16,0,0,0,0,0],'
+    'filter:{Items:[{Slot:0b,id:"minecraft:chest",count:1},{Slot:1b,id:"minecraft:torch",count:1},'
+    '{Slot:2b,id:"minecraft:iron_block",count:1},{Slot:3b,id:"minecraft:bookshelf",count:1}]}}',
     "kill @e[type=item]",
 ]
 # production hall behind the camera of the front shots: a row of machines (facing south) and two multiblocks

@@ -71,9 +71,9 @@
 - [x] Licença MIT
 - [x] Rede percorrida só quando muda; autocrafting numa classe própria
 - [x] **Terminal sem Fios**: direto perto do gateway, pela cloud mais longe
-- [ ] Redstone: emissor de nível e módulos controlados por sinal
-- [ ] Autocrafting "manter em stock"
-- [ ] Sobreposição Jade
+- [x] **Redstone**: Emissor de Nível e módulos controlados por sinal
+- [x] **Gestor de Stock**: autocrafting "manter em stock"
+- [x] **Jade**: estado da rede ao olhar para os blocos
 - [ ] Fluidos na rede
 - [ ] Sons próprios, avanços e guia no jogo
 

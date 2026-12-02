@@ -2,6 +2,7 @@ package com.gitgaming.datacenter.block.entity;
 
 import com.gitgaming.datacenter.Config;
 import com.gitgaming.datacenter.block.IoBusBlock;
+import com.gitgaming.datacenter.menu.FilterSettings;
 import com.gitgaming.datacenter.menu.IoBusMenu;
 import com.gitgaming.datacenter.registry.ModBlockEntities;
 import net.minecraft.core.BlockPos;
@@ -38,65 +39,22 @@ import java.util.List;
  *       many in the inventory.</li>
  * </ul>
  */
-public class IoBusBlockEntity extends BlockEntity implements MenuProvider {
+public class IoBusBlockEntity extends BlockEntity implements MenuProvider, com.gitgaming.datacenter.menu.FilterDevice {
     public static final int FILTER = 9;
-    /** Container data sends 16-bit values: amounts stay below this. */
-    public static final int MAX_AMOUNT = 9999;
-    /** Container data layout: flags (bit 0 blacklist, bit 1 tag mode), then one amount per filter slot. */
-    public static final int DATA_FLAGS = 0, DATA_AMOUNTS = 1, DATA_COUNT = 1 + FILTER;
     private static final int LINK_TIMEOUT = 5;
 
-    private final SimpleContainer filter = new SimpleContainer(FILTER) {
-        @Override
-        public void setChanged() {
-            super.setChanged();
-            IoBusBlockEntity.this.setChanged();
-        }
-    };
     @Nullable
     private BlockPos controllerPos;
     private long lastLinkTick = Long.MIN_VALUE / 2;
     /** SAN volumes this host may use (bit i = LUN i). */
     private int lunMask;
-    private boolean blacklist;
-    private boolean tagMode;
-    private final int[] amounts = new int[FILTER];
+    @Nullable
+    private FilterSettings settings;
 
-    private final net.minecraft.world.inventory.ContainerData data = new net.minecraft.world.inventory.ContainerData() {
-        @Override
-        public int get(int index) {
-            if (index == DATA_FLAGS) return (blacklist ? 1 : 0) | (tagMode ? 2 : 0);
-            return index - DATA_AMOUNTS < FILTER ? amounts[index - DATA_AMOUNTS] : 0;
-        }
-
-        @Override
-        public void set(int index, int value) {
-        }
-
-        @Override
-        public int getCount() {
-            return DATA_COUNT;
-        }
-    };
-
-    public net.minecraft.world.inventory.ContainerData getData() {
-        return data;
-    }
-
-    public void toggleBlacklist() {
-        blacklist = !blacklist && !isExport();
-        setChanged();
-    }
-
-    public void toggleTagMode() {
-        tagMode = !tagMode;
-        setChanged();
-    }
-
-    public void addAmount(int slot, int delta) {
-        if (slot < 0 || slot >= FILTER) return;
-        amounts[slot] = Math.max(0, Math.min(MAX_AMOUNT, amounts[slot] + delta));
-        setChanged();
+    @Override
+    public FilterSettings filterSettings() {
+        if (settings == null) settings = new FilterSettings(isExport() ? FilterSettings.EXPORT : FilterSettings.IMPORT, this::setChanged);
+        return settings;
     }
 
     public int lunMask() {
@@ -112,10 +70,6 @@ public class IoBusBlockEntity extends BlockEntity implements MenuProvider {
         super(ModBlockEntities.IO_BUS.get(), pos, state);
     }
 
-    public SimpleContainer getFilter() {
-        return filter;
-    }
-
     public boolean isExport() {
         return getBlockState().getBlock() instanceof IoBusBlock b && b.isExport();
     }
@@ -125,28 +79,14 @@ public class IoBusBlockEntity extends BlockEntity implements MenuProvider {
         this.lastLinkTick = now;
     }
 
+    public boolean isOnline() {
+        return controller() != null;
+    }
+
     @Nullable
     private ControllerBlockEntity controller() {
         if (level == null || controllerPos == null || level.getGameTime() - lastLinkTick > LINK_TIMEOUT) return null;
         return level.getBlockEntity(controllerPos) instanceof ControllerBlockEntity c && c.isOnline() ? c : null;
-    }
-
-    private boolean filterEmpty() {
-        for (int i = 0; i < FILTER; i++) if (!filter.getItem(i).isEmpty()) return false;
-        return true;
-    }
-
-    /** The filter slot an item matches (same item, or a shared tag in tag mode), -1 if none. */
-    private int matchIndex(ItemStack stack) {
-        for (int i = 0; i < FILTER; i++) if (matchesSlot(i, stack)) return i;
-        return -1;
-    }
-
-    private boolean matchesSlot(int slot, ItemStack stack) {
-        ItemStack f = filter.getItem(slot);
-        if (f.isEmpty() || stack.isEmpty()) return false;
-        if (ItemStack.isSameItem(f, stack)) return true;
-        return tagMode && f.getTags().anyMatch(stack::is);
     }
 
     /** How many items in the inventory match a filter slot. */
@@ -154,7 +94,7 @@ public class IoBusBlockEntity extends BlockEntity implements MenuProvider {
         int n = 0;
         for (int s = 0; s < target.getSlots(); s++) {
             ItemStack st = target.getStackInSlot(s);
-            if (matchesSlot(slot, st)) n += st.getCount();
+            if (filterSettings().matches(slot, st)) n += st.getCount();
         }
         return n;
     }
@@ -162,7 +102,7 @@ public class IoBusBlockEntity extends BlockEntity implements MenuProvider {
     public static void serverTick(Level level, BlockPos pos, BlockState state, IoBusBlockEntity bus) {
         if (level.getGameTime() % Config.IO_INTERVAL.get() != 0) return;
         ControllerBlockEntity c = bus.controller();
-        if (c == null) return;
+        if (c == null || !bus.filterSettings().redstoneAllows(level, pos)) return;
         Direction facing = state.getValue(IoBusBlock.FACING);
         IItemHandler target = level.getCapability(Capabilities.ItemHandler.BLOCK, pos.relative(facing), facing.getOpposite());
         if (target == null) return;
@@ -172,17 +112,19 @@ public class IoBusBlockEntity extends BlockEntity implements MenuProvider {
     }
 
     private void importItems(Level level, ControllerBlockEntity c, IItemHandler target, int budget) {
-        boolean all = filterEmpty();
+        FilterSettings f = filterSettings();
+        boolean all = f.isEmpty();
+        boolean blacklist = f.blacklist();
         // whitelist with amounts: how many of each filter slot may still leave the inventory
         int[] spare = new int[FILTER];
         java.util.Arrays.fill(spare, Integer.MAX_VALUE);
         if (!all && !blacklist) {
-            for (int i = 0; i < FILTER; i++) if (amounts[i] > 0) spare[i] = Math.max(0, countIn(target, i) - amounts[i]);
+            for (int i = 0; i < FILTER; i++) if (f.amount(i) > 0) spare[i] = Math.max(0, countIn(target, i) - f.amount(i));
         }
         for (int slot = 0; slot < target.getSlots() && budget > 0; slot++) {
             ItemStack peek = target.extractItem(slot, budget, true);
             if (peek.isEmpty()) continue;
-            int idx = all ? -1 : matchIndex(peek);
+            int idx = all ? -1 : f.matchIndex(peek);
             if (!all && (blacklist ? idx >= 0 : idx < 0)) continue;
             if (idx >= 0 && !blacklist && spare[idx] < peek.getCount()) {
                 if (spare[idx] <= 0) continue;
@@ -200,18 +142,19 @@ public class IoBusBlockEntity extends BlockEntity implements MenuProvider {
     }
 
     private void export(Level level, ControllerBlockEntity c, IItemHandler target, int budget) {
+        FilterSettings fs = filterSettings();
         java.util.Map<com.gitgaming.datacenter.storage.ItemKey, Long> contents = null;
         for (int i = 0; i < FILTER && budget > 0; i++) {
-            ItemStack filterItem = filter.getItem(i);
+            ItemStack filterItem = fs.item(i);
             if (filterItem.isEmpty()) continue;
             List<ItemStack> candidates = new java.util.ArrayList<>();
-            if (tagMode) {
+            if (fs.tagMode()) {
                 if (contents == null) contents = c.contents(lunMask);
-                for (var key : contents.keySet()) if (matchesSlot(i, key.stack())) candidates.add(key.stack());
+                for (var key : contents.keySet()) if (fs.matches(i, key.stack())) candidates.add(key.stack());
             } else {
                 candidates.add(filterItem);
             }
-            int room = amounts[i] > 0 ? amounts[i] - countIn(target, i) : Integer.MAX_VALUE;
+            int room = fs.amount(i) > 0 ? fs.amount(i) - countIn(target, i) : Integer.MAX_VALUE;
             for (ItemStack f : candidates) {
                 if (budget <= 0 || room <= 0) break;
                 int moved = exportOne(level, c, target, f, Math.min(budget, room));
@@ -252,25 +195,15 @@ public class IoBusBlockEntity extends BlockEntity implements MenuProvider {
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
-        CompoundTag f = new CompoundTag();
-        ContainerHelper.saveAllItems(f, filter.getItems(), registries);
-        tag.put("filter", f);
+        filterSettings().save(tag, registries);
         tag.putInt("lunMask", lunMask);
-        tag.putBoolean("blacklist", blacklist);
-        tag.putBoolean("tagMode", tagMode);
-        tag.putIntArray("amounts", amounts);
     }
 
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
-        filter.clearContent();
         lunMask = tag.getInt("lunMask");
-        blacklist = tag.getBoolean("blacklist");
-        tagMode = tag.getBoolean("tagMode");
-        int[] a = tag.getIntArray("amounts");
-        for (int i = 0; i < FILTER; i++) amounts[i] = i < a.length ? Math.max(0, Math.min(MAX_AMOUNT, a[i])) : 0;
-        if (tag.contains("filter")) ContainerHelper.loadAllItems(tag.getCompound("filter"), filter.getItems(), registries);
+        filterSettings().load(tag, registries);
     }
 
     @Override

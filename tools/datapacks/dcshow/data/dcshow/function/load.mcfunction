@@ -62,6 +62,8 @@ fill 1 202 4 6 202 4 datacenter:fiber_cable[east=true,west=true,down=true]
 setblock 0 202 4 datacenter:fiber_cable[east=true]
 setblock 0 202 5 datacenter:cloud_gateway[facing=south]{lunMask:255}
 setblock 7 201 4 datacenter:san_console[facing=north]
+setblock 13 202 4 datacenter:level_emitter[facing=north]{lunMask:255,amounts:[I;16000],filter:{Items:[{Slot:0b,id:"minecraft:clay_ball",count:1}]}}
+setblock 14 202 4 datacenter:stock_keeper[facing=north]{redstone:1,amounts:[I;64,256,32,16,0,0,0,0,0],filter:{Items:[{Slot:0b,id:"minecraft:chest",count:1},{Slot:1b,id:"minecraft:torch",count:1},{Slot:2b,id:"minecraft:iron_block",count:1},{Slot:3b,id:"minecraft:bookshelf",count:1}]}}
 kill @e[type=item]
 setblock -4 200 -6 datacenter:creative_power
 setblock -3 200 -6 datacenter:creative_power

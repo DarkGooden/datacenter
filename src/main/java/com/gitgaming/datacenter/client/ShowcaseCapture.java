@@ -50,6 +50,12 @@ public final class ShowcaseCapture {
                 String name = word.toLowerCase(Locale.ROOT);
                 mc.options.hideGui = true;
                 schedule(50, () -> shoot(name));
+            } else if (word.startsWith("HUD_")) {
+                // the world with the HUD (and the Jade overlay) on, chat cleared
+                String name = word.toLowerCase(Locale.ROOT);
+                mc.options.hideGui = false;
+                schedule(50, () -> mc.gui.getChat().clearMessages(false));
+                schedule(70, () -> shoot(name));
             } else if (word.startsWith("GUI_")) {
                 // GUI_NAME[@x,y,z][#arg]: use that block instead of the one under the crosshair; arg "s<n>" opens
                 // server n of a rack, arg "craft" switches a terminal to its craft tab, "jobs" to its job list, "item" uses the held item instead of a block

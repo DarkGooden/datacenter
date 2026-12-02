@@ -38,7 +38,7 @@ kill_dev_java
 rm -f "$WORLD/session.lock" run/logs/latest.log
 
 echo "== capturing"
-(./gradlew runClient -PquickPlay=Datacenter -Pshowcase --console=plain > run/client.log 2>&1 &)
+(./gradlew runClient -PquickPlay=Datacenter -Pshowcase -Pjade --console=plain > run/client.log 2>&1 &)
 wait_for run/logs/latest.log "SHOWCASE_DONE" 900
 sleep 3
 kill_dev_java

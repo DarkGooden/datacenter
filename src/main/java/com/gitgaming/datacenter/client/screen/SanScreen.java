@@ -236,6 +236,7 @@ public class SanScreen extends AbstractContainerScreen<SanMenu> {
             case SanState.HOST_EXPORT -> "export";
             case SanState.HOST_CLOUD -> "cloud";
             case SanState.HOST_PORT -> "port";
+            case SanState.HOST_EMITTER -> "emitter";
             default -> "crafting";
         };
         g.drawString(font, Component.translatable("gui.datacenter.san.host." + kind), x + 12, ry + 1, GuiDraw.TEXT, false);

@@ -385,6 +385,8 @@ D = {
     "import_bus": "Pulls items from the inventory it is mounted on into the network (filterable).",
     "export_bus": "Pushes the filtered items from the network into the inventory it is mounted on.",
     "machine_interface": "Lets autocrafting drive the adjacent furnaces, this mod's machines and other mods' machines (craftMachines).",
+    "level_emitter": "Emits a redstone signal from how many of one item the network holds: at least N, or below N, by item or by tag.",
+    "stock_keeper": "Keeps up to 9 items in stock: queues autocrafting jobs whenever the network holds fewer than the set amount.",
     "access_port": "Shows the network to pipes, hoppers and other mods' machines as one inventory (SAN host): items in and out on every side.",
     "cloud_gateway": "Publishes the network to Cloud Terminals anywhere (SAN host, 40 FE/t, keeps the network's chunks loaded).",
     "cloud_terminal": "Storage Terminal that reaches a Cloud Gateway from any dimension: 0.3 s round trip (1 s across dimensions), 200 FE per action.",
@@ -447,7 +449,7 @@ MB_INFO = {
 
 SECTIONS = [
     ("Network and storage", ["controller", "fiber_cable", "terminal", "server_rack", "storage_array", "tape_library",
-                              "san_console", "noc_display", "import_bus", "export_bus", "machine_interface", "access_port", "cloud_gateway",
+                              "san_console", "noc_display", "import_bus", "export_bus", "machine_interface", "access_port", "level_emitter", "stock_keeper", "cloud_gateway",
                               "cloud_terminal", "cloud_link_card", "wireless_terminal", "cooling_fan",
                               "creative_power"]),
     ("Servers and components", ["server_1u", "server_2u", "server_4u", "motherboard_single", "motherboard_dual", "os_compute",

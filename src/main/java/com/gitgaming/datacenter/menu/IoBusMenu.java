@@ -1,7 +1,5 @@
 package com.gitgaming.datacenter.menu;
 
-import com.gitgaming.datacenter.block.IoBusBlock;
-import com.gitgaming.datacenter.block.entity.IoBusBlockEntity;
 import com.gitgaming.datacenter.registry.ModMenus;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -11,48 +9,56 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.inventory.ContainerLevelAccess;
+import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
+import org.jetbrains.annotations.Nullable;
 
 /**
- * Filter configuration of an import/export bus: 9 "ghost" slots that hold a copy of an item, never the item, the
- * blacklist and tag switches and an amount per slot. Buttons arrive through {@link #clickMenuButton}.
+ * Filter menu of a {@link FilterDevice}: import/export modules, Level Emitter and Stock Keeper. Its "ghost" slots
+ * hold a copy of an item, never the item; switches and amounts are {@link FilterSettings} buttons that arrive
+ * through {@link #clickMenuButton}. The opener writes the block position and the device kind.
  */
 public class IoBusMenu extends AbstractContainerMenu {
     public static final int FILTER_X = 8, FILTER_Y = 30, INV_Y = 84, HOTBAR_Y = 142;
-    private static final int FILTER = IoBusBlockEntity.FILTER;
 
-    public static final int BUTTON_BLACKLIST = 0, BUTTON_TAGS = 1, BUTTON_AMOUNT = 100;
-    /** Amount button steps, in order: id = BUTTON_AMOUNT + slot * 4 + step. */
-    public static final int[] AMOUNT_STEPS = {1, -1, 64, -64};
-
+    private final int kind;
+    private final int filterSlots;
     private final Container filter;
-    private final net.minecraft.world.inventory.ContainerData data;
-    @org.jetbrains.annotations.Nullable
-    private final IoBusBlockEntity bus;
+    private final ContainerData data;
+    @Nullable
+    private final FilterSettings settings;
     private final ContainerLevelAccess access;
     private final BlockPos pos;
 
     public IoBusMenu(int containerId, Inventory inventory, RegistryFriendlyByteBuf buf) {
-        this(containerId, inventory, new SimpleContainer(FILTER), buf.readBlockPos(),
-                new net.minecraft.world.inventory.SimpleContainerData(IoBusBlockEntity.DATA_COUNT), null);
+        this(containerId, inventory, buf.readBlockPos(), buf.readVarInt());
     }
 
-    public IoBusMenu(int containerId, Inventory inventory, IoBusBlockEntity bus) {
-        this(containerId, inventory, bus.getFilter(), bus.getBlockPos(), bus.getData(), bus);
+    private IoBusMenu(int containerId, Inventory inventory, BlockPos pos, int kind) {
+        this(containerId, inventory, pos, kind, new SimpleContainer(FilterSettings.slots(kind)),
+                new SimpleContainerData(FilterSettings.dataCount(kind)), null);
     }
 
-    private IoBusMenu(int containerId, Inventory inventory, Container filter, BlockPos pos,
-                      net.minecraft.world.inventory.ContainerData data, @org.jetbrains.annotations.Nullable IoBusBlockEntity bus) {
+    public IoBusMenu(int containerId, Inventory inventory, FilterDevice device) {
+        this(containerId, inventory, device.getBlockPos(), device.filterSettings().kind(), device.filterSettings().filter(),
+                device.filterSettings(), device.filterSettings());
+    }
+
+    private IoBusMenu(int containerId, Inventory inventory, BlockPos pos, int kind, Container filter, ContainerData data,
+                      @Nullable FilterSettings settings) {
         super(ModMenus.IO_BUS.get(), containerId);
+        this.kind = kind;
+        this.filterSlots = FilterSettings.slots(kind);
         this.filter = filter;
         this.data = data;
-        this.bus = bus;
-        addDataSlots(data);
+        this.settings = settings;
         this.pos = pos;
         this.access = ContainerLevelAccess.create(inventory.player.level(), pos);
-        for (int i = 0; i < FILTER; i++) {
+        addDataSlots(data);
+        for (int i = 0; i < filterSlots; i++) {
             addSlot(new Slot(filter, i, FILTER_X + i * 18, FILTER_Y) {
                 @Override
                 public boolean mayPickup(Player player) {
@@ -75,42 +81,62 @@ public class IoBusMenu extends AbstractContainerMenu {
         }
     }
 
+    /** What the opener writes: the block position and the device kind. */
+    public static void writeOpenData(RegistryFriendlyByteBuf buf, FilterDevice device) {
+        buf.writeBlockPos(device.getBlockPos());
+        buf.writeVarInt(device.filterSettings().kind());
+    }
+
     public BlockPos getPos() {
         return pos;
     }
 
+    public int kind() {
+        return kind;
+    }
+
+    public int filterSlots() {
+        return filterSlots;
+    }
+
+    public boolean isExport() {
+        return kind == FilterSettings.EXPORT;
+    }
+
     public boolean isBlacklist() {
-        return (data.get(IoBusBlockEntity.DATA_FLAGS) & 1) != 0;
+        return (FilterSettings.flags(data) & 1) != 0;
     }
 
     public boolean isTagMode() {
-        return (data.get(IoBusBlockEntity.DATA_FLAGS) & 2) != 0;
+        return (FilterSettings.flags(data) & 2) != 0;
+    }
+
+    public int redstone() {
+        return (FilterSettings.flags(data) >> 2) & 3;
+    }
+
+    public boolean isBelow() {
+        return (FilterSettings.flags(data) & 16) != 0;
     }
 
     public int amount(int slot) {
-        return data.get(IoBusBlockEntity.DATA_AMOUNTS + slot);
+        return FilterSettings.amount(data, slot);
+    }
+
+    /** The Level Emitter's current count. */
+    public long live() {
+        return FilterSettings.live(data, kind);
     }
 
     @Override
     public boolean clickMenuButton(Player player, int id) {
-        if (bus == null) return false;
-        if (id == BUTTON_BLACKLIST) bus.toggleBlacklist();
-        else if (id == BUTTON_TAGS) bus.toggleTagMode();
-        else if (id >= BUTTON_AMOUNT && id < BUTTON_AMOUNT + FILTER * AMOUNT_STEPS.length) {
-            int k = id - BUTTON_AMOUNT;
-            bus.addAmount(k / AMOUNT_STEPS.length, AMOUNT_STEPS[k % AMOUNT_STEPS.length]);
-        } else return false;
-        return true;
-    }
-
-    public boolean isExport(Player player) {
-        return player.level().getBlockState(pos).getBlock() instanceof IoBusBlock b && b.isExport();
+        return settings != null && settings.press(id);
     }
 
     /** Clicking a filter slot copies the carried item into it (or clears it); nothing is consumed. */
     @Override
     public void clicked(int slotId, int button, ClickType clickType, Player player) {
-        if (slotId >= 0 && slotId < FILTER) {
+        if (slotId >= 0 && slotId < filterSlots) {
             ItemStack carried = getCarried();
             filter.setItem(slotId, carried.isEmpty() ? ItemStack.EMPTY : carried.copyWithCount(1));
             filter.setChanged();
@@ -122,13 +148,13 @@ public class IoBusMenu extends AbstractContainerMenu {
     /** Shift-clicking an inventory item adds it to the first free filter slot. */
     @Override
     public ItemStack quickMoveStack(Player player, int index) {
-        if (index < FILTER) return ItemStack.EMPTY;
+        if (index < filterSlots) return ItemStack.EMPTY;
         ItemStack stack = slots.get(index).getItem();
         if (stack.isEmpty()) return ItemStack.EMPTY;
-        for (int i = 0; i < FILTER; i++) {
+        for (int i = 0; i < filterSlots; i++) {
             if (ItemStack.isSameItem(filter.getItem(i), stack)) return ItemStack.EMPTY;
         }
-        for (int i = 0; i < FILTER; i++) {
+        for (int i = 0; i < filterSlots; i++) {
             if (filter.getItem(i).isEmpty()) {
                 filter.setItem(i, stack.copyWithCount(1));
                 filter.setChanged();

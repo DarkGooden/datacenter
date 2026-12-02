@@ -21,7 +21,8 @@ Pequenos módulos de rede (caixa com portas SFP e uma fibra ligada) que se **mon
 |---|---|---|
 | **Lista branca / negra** (✔ / ✖) | Botão no título, só na importação | ✔ importa só os itens do filtro; ✖ importa **tudo menos** eles (o título do filtro passa a *Nunca importar*). |
 | **Item exato / por tag** (= / #) | Botão no título | Por tag, um item do filtro apanha também todos os itens que partilham uma tag com ele: tábuas de carvalho apanham todas as tábuas (`#minecraft:planks`), um lingote de ferro apanha os outros lingotes (`#c:ingots`). Na exportação envia todos os itens guardados que correspondem. |
-| **Quantidade** | Roda do rato sobre um slot (±1, Shift ±64; até 9999) | Exportação: **mantém N** no inventário (só envia o que falta). Importação em lista branca: **deixa N** no inventário. 0 = sem limite. O número aparece no canto do slot. |
+| **Redstone** (R / ¬R) | Botão no título | Cinzento: ignora o redstone. **R** vermelho: só trabalha **com** sinal no bloco do módulo. **¬R**: só trabalha **sem** sinal. |
+| **Quantidade** | Roda do rato sobre um slot (±1, Shift ±64, Ctrl ±1000; até 1 000 000) | Exportação: **mantém N** no inventário (só envia o que falta). Importação em lista branca: **deixa N** no inventário. 0 = sem limite. O número aparece no canto do slot. |
 
 ![Módulo de Importação em lista negra por tag: nunca importa troncos](images/screenshots/gui_io_import.png)
 
@@ -40,6 +41,32 @@ Um painel de ligações (*patch panel*) que mostra a rede a **tubos, funis e má
 - É um **host SAN**: só vê os LUNs mapeados nela na [Consola SAN](SAN.md) (host *Porta de Acesso*). Sem LUNs mapeados não guarda nem tira nada.
 - As transferências contam no **orçamento de CPU** e gastam energia como as de um terminal.
 - Clica na porta para ver se está online e quantos LUNs tem mapeados.
+
+## Emissor de Nível
+
+Um painel com uma barra de nível e uma lâmpada que dá um **sinal de redstone (força 15)** conforme quantos itens de um tipo a rede tem.
+
+![Emissor de Nível: sinal com 16k ou mais bolas de argila](images/screenshots/gui_emitter.png)
+
+- Clica nele para escolher o **item vigiado** (1 slot fantasma) e a **quantidade** (roda do rato sobre o slot: ±1, Shift ±64, Ctrl ±1000).
+- **≥ / <** (botão no título): sinal quando a rede tem **pelo menos** a quantidade, ou **menos** que ela.
+- **= / #**: por tag, contam todos os itens que partilham uma tag com o item vigiado (todas as tábuas, todos os lingotes...).
+- O ecrã mostra a regra e a contagem atual (*Agora: 1,2k*). A contagem é atualizada a cada meio segundo.
+- Com a rede offline, não dá sinal.
+- É um **host SAN** (host *Emissor de Nível*): só conta os itens dos LUNs mapeados nele.
+
+Exemplo: um emissor "< 64 carvão" liga uma fábrica de carvão vegetal quando o stock baixa; um emissor "≥ 10 000 pedra" desliga a pedreira com um módulo de importação em modo **¬R**.
+
+## Gestor de Stock
+
+Mantém até **9 itens em stock** com o [autocrafting](Autocrafting.md): sempre que a rede tem menos que a quantidade definida para um item, põe uma tarefa na fila para fabricar o que falta.
+
+![Gestor de Stock: baús, tochas, blocos de ferro e estantes, só com sinal de redstone](images/screenshots/gui_stock.png)
+
+- Clica nele, põe os itens nos slots fantasma e define a quantidade de cada um com a roda do rato. Um slot com quantidade 0 é ignorado.
+- Verifica a cada 5 segundos. Conta o que já está na fila: não pede outra vez o que uma tarefa já vai fabricar. Pede no máximo 1024 itens de cada vez.
+- Usa os LUNs e o stock do motor de autocrafting, e precisa de núcleos de CPU ou de uma GPU na rede, como qualquer craft. Se faltarem ingredientes, tenta de novo mais tarde.
+- **Redstone** (R / ¬R): pausa o gestor com ou sem sinal; por exemplo, liga-o a um Emissor de Nível para só fabricar enquanto houver energia de sobra.
 
 ## Interface de Máquinas
 

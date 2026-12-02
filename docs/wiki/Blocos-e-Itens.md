@@ -62,6 +62,11 @@ Ecrã de parede do "centro de operações": liga-se à rede como um terminal e m
 
 A **Porta de Acesso** mostra a rede a tubos e funis de outros mods como um inventário.
 
+### Emissor de Nível, Gestor de Stock
+<img src="images/items/level_emitter.png" width="64" align="right"><img src="images/items/stock_keeper.png" width="64" align="right">
+
+O **Emissor de Nível** dá um sinal de redstone conforme o stock de um item; o **Gestor de Stock** mantém itens fabricados até uma quantidade. Ver [Importação, exportação e máquinas](Importacao-e-Exportacao.md#emissor-de-nível).
+
 Ver [Importação, exportação e máquinas](Importacao-e-Exportacao.md).
 
 ### Chiller Arrefecido a Água

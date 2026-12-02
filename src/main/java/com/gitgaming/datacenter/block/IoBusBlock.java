@@ -111,7 +111,7 @@ public class IoBusBlock extends BaseEntityBlock implements NetworkNode {
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof IoBusBlockEntity bus) {
-            player.openMenu(bus, buf -> buf.writeBlockPos(pos));
+            player.openMenu(bus, buf -> com.gitgaming.datacenter.menu.IoBusMenu.writeOpenData(buf, bus));
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }

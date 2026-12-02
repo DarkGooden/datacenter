@@ -74,4 +74,17 @@ datacenter members 30 100 10 remove rui
 execute if data block 30 100 10 {ownerName:"Ana"} unless data block 30 100 10 members[{name:"Rui"}] run say DCTEST_MEMBER_REMOVED
 datacenter owner 30 100 10 none
 execute unless data block 30 100 10 owner run say DCTEST_OWNER_CLEARED
+execute if block 7 101 0 datacenter:level_emitter[powered=true] run say DCTEST_EMITTER_ON
+execute if block 8 101 0 datacenter:level_emitter[powered=false] run say DCTEST_EMITTER_BELOW_OFF
+execute if block 8 101 0 datacenter:level_emitter[powered=true] run say DCTEST_EMITTER_WRONG
+execute unless data block 10 102 0 Items[0] run say DCTEST_REDSTONE_PAUSED
+scoreboard players set #k dc 0
+execute if data block 1 100 0 jobs[{target:{id:"minecraft:oak_button"}}] run scoreboard players set #k dc 1
+execute if data block 3 100 0 parts[].Items[].components."datacenter:drive_contents"[{item:{id:"minecraft:oak_button"}}] run scoreboard players set #k dc 1
+execute if data block 7 100 0 volume[{item:{id:"minecraft:oak_button"}}] run scoreboard players set #k dc 1
+execute if data block 8 100 0 volume[{item:{id:"minecraft:oak_button"}}] run scoreboard players set #k dc 1
+execute if data block 9 100 0 volume[{item:{id:"minecraft:oak_button"}}] run scoreboard players set #k dc 1
+execute if data block 10 100 0 volume[{item:{id:"minecraft:oak_button"}}] run scoreboard players set #k dc 1
+execute if score #k dc matches 1 run say DCTEST_STOCK_KEPT
+execute if data block 8 101 2 Items[{id:"minecraft:bone",count:3}] run say DCTEST_REDSTONE_LOW_RUNS
 say DCTEST_DONE

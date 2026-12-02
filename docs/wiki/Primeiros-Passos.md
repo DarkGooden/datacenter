@@ -32,6 +32,10 @@ Liga o controlador ao rack e ao terminal com **Fiber Optic Cable**. Racks, termi
 
 > ⚠️ Só pode existir **um controlador por rede**. Dois controladores ligados entram em conflito e a rede desliga.
 
+> 💡 Com o **Jade** instalado, olhar para um bloco da rede mostra se está online; o controlador mostra também o dono, a carga de CPU e as tarefas.
+
+![Jade a olhar para o controlador](images/screenshots/hud_jade_controller.png)
+
 ## 3. Servidores no rack
 
 Coloca o **Server Rack** (ocupa 2 blocos de altura) e clica nele. Põe um **Servidor 2U** num dos 8 slots e clica no **⚙** por baixo dele. No ecrã do servidor:

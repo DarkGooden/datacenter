@@ -52,6 +52,12 @@ public final class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.gitgaming.datacenter.block.entity.AccessPortBlockEntity>> ACCESS_PORT =
             BLOCK_ENTITIES.register("access_port", () -> BlockEntityType.Builder
                     .of(com.gitgaming.datacenter.block.entity.AccessPortBlockEntity::new, ModBlocks.ACCESS_PORT.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.gitgaming.datacenter.block.entity.LevelEmitterBlockEntity>> LEVEL_EMITTER =
+            BLOCK_ENTITIES.register("level_emitter", () -> BlockEntityType.Builder
+                    .of(com.gitgaming.datacenter.block.entity.LevelEmitterBlockEntity::new, ModBlocks.LEVEL_EMITTER.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.gitgaming.datacenter.block.entity.StockKeeperBlockEntity>> STOCK_KEEPER =
+            BLOCK_ENTITIES.register("stock_keeper", () -> BlockEntityType.Builder
+                    .of(com.gitgaming.datacenter.block.entity.StockKeeperBlockEntity::new, ModBlocks.STOCK_KEEPER.get()).build(null));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TapeLibraryBlockEntity>> TAPE_LIBRARY =
             BLOCK_ENTITIES.register("tape_library", () -> BlockEntityType.Builder

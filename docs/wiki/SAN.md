@@ -30,7 +30,8 @@ Os servidores com SO de Computação não aparecem na lista, porque não exporta
 | **Módulo de Importação** | para onde vão os itens importados |
 | **Módulo de Exportação** | de onde saem os itens exportados |
 | **Porta de Acesso** | o que os tubos e funis de outros mods podem pôr e tirar |
-| **Motor de autocrafting** (o controlador) | onde procura ingredientes e guarda os resultados (também os das fornalhas) |
+| **Emissor de Nível** | que itens conta para o sinal de redstone |
+| **Motor de autocrafting** (o controlador) | onde procura ingredientes e guarda os resultados (também os das fornalhas); o Gestor de Stock conta o stock aqui |
 
 Um host com vários LUNs vê-os todos juntos, como um volume só. Dentro desses LUNs, a rede continua a preferir o armazenamento quente (racks e arrays) e só depois usa as fitas.
 
