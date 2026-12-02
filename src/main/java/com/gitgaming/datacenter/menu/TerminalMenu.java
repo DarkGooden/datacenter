@@ -57,7 +57,7 @@ public class TerminalMenu extends AbstractContainerMenu {
     private final Player player;
     private final ContainerLevelAccess access;
     @Nullable
-    private final TerminalBlockEntity terminal;
+    private final TerminalHost terminal;
 
     // server-side sync state
     private int syncCooldown;
@@ -78,14 +78,19 @@ public class TerminalMenu extends AbstractContainerMenu {
     private long messageTime;
 
     public TerminalMenu(int containerId, Inventory inventory, RegistryFriendlyByteBuf buf) {
-        this(containerId, inventory, null, buf.readBlockPos());
+        this(containerId, inventory, null, buf.readBlockPos(), true);
     }
 
     public TerminalMenu(int containerId, Inventory inventory, TerminalBlockEntity terminal) {
-        this(containerId, inventory, terminal, terminal.getBlockPos());
+        this(containerId, inventory, terminal, terminal.getBlockPos(), true);
     }
 
-    private TerminalMenu(int containerId, Inventory inventory, @Nullable TerminalBlockEntity terminal, BlockPos pos) {
+    /** A host that is not a block (Wireless Terminal); pos is only used as the menu's reference point. */
+    public TerminalMenu(int containerId, Inventory inventory, TerminalHost host, BlockPos pos) {
+        this(containerId, inventory, (TerminalHost) host, pos, true);
+    }
+
+    private TerminalMenu(int containerId, Inventory inventory, @Nullable TerminalHost terminal, BlockPos pos, boolean unused) {
         super(ModMenus.TERMINAL.get(), containerId);
         this.player = inventory.player;
         this.terminal = terminal;
@@ -102,8 +107,7 @@ public class TerminalMenu extends AbstractContainerMenu {
 
     @Override
     public boolean stillValid(Player player) {
-        return access.evaluate((level, pos) -> level.getBlockState(pos).getBlock() instanceof com.gitgaming.datacenter.block.TerminalBlock
-                && player.distanceToSqr(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5) <= 64.0, true);
+        return terminal == null || terminal.stillValid(player);
     }
 
     /** Cloud Terminal actions waiting for their round trip. */
@@ -112,7 +116,7 @@ public class TerminalMenu extends AbstractContainerMenu {
     private final java.util.ArrayDeque<Pending> pending = new java.util.ArrayDeque<>();
 
     private int latency() {
-        return terminal instanceof com.gitgaming.datacenter.cloud.CloudTerminalBlockEntity ct ? ct.latency() : 0;
+        return terminal == null ? 0 : terminal.latency();
     }
 
     private int mask() {
@@ -187,8 +191,7 @@ public class TerminalMenu extends AbstractContainerMenu {
     private void runAction(ServerPlayer sp, int action, ItemStack template, int amount) {
         ControllerBlockEntity c = controller();
         if (c == null) return;
-        if (terminal instanceof com.gitgaming.datacenter.cloud.CloudTerminalBlockEntity
-                && !c.payCloud(com.gitgaming.datacenter.Config.CLOUD_OPERATION_COST.get())) {
+        if (terminal != null && !c.payCloud(terminal.actionCost())) {
             PacketDistributor.sendToPlayer(sp, new TerminalMessagePayload(containerId,
                     Component.translatable("message.datacenter.cloud.no_energy").withStyle(ChatFormatting.RED)));
             return;

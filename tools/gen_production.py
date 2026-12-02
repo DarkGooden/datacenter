@@ -1743,7 +1743,25 @@ def t_link_card():
     return img
 
 
+def t_wireless_terminal():
+    """A handheld terminal: dark body, cyan screen with item cells, antenna."""
+    img = Image.new("RGBA", (16, 16))
+    d = ImageDraw.Draw(img)
+    d.line([(11, 0), (11, 3)], fill=rgba((150, 160, 170)))
+    d.point((11, 0), fill=rgba((255, 90, 80)))
+    d.rounded_rectangle([3, 3, 13, 15], radius=1, fill=rgba((44, 50, 58)), outline=rgba((20, 24, 30)))
+    d.rectangle([4, 4, 12, 10], fill=rgba((12, 26, 34)))
+    for i, c in enumerate([(47, 212, 255), (63, 212, 106), (224, 194, 63), (255, 138, 47), (200, 107, 255), (127, 168, 255)]):
+        x, y = 5 + (i % 3) * 3, 5 + (i // 3) * 3
+        d.rectangle([x, y, x + 1, y + 1], fill=rgba(c))
+    d.line([(5, 12), (11, 12)], fill=rgba((90, 100, 112)))
+    d.line([(5, 14), (8, 14)], fill=rgba((47, 212, 255)))
+    return img
+
+
 def cloud():
+    g.save(t_wireless_terminal(), "item", "wireless_terminal")
+    g.item_model("wireless_terminal", {"parent": "minecraft:item/generated", "textures": {"layer0": f"{MODID}:item/wireless_terminal"}})
     g.save(t_cloud_screen(), "block", "cloud_terminal_screen")
     g.save(t_gateway_front(False), "block", "cloud_gateway_front")
     g.save(t_gateway_front(True), "block", "cloud_gateway_front_on")
@@ -1775,6 +1793,8 @@ def cloud():
                                                            "R": "minecraft:redstone"}, result=dc("cloud_gateway"), mode="simple")
     shaped("cloud_terminal", [" E ", "CTC"], {"E": "minecraft:ender_eye", "C": dc("circuit_board"), "T": dc("terminal")})
     shaped("cloud_link_card", ["PCP"], {"P": "minecraft:paper", "C": dc("circuit_board")})
+    shaped("wireless_terminal", [" A ", "ITI", " B "], {"A": "minecraft:lightning_rod", "I": "minecraft:iron_ingot",
+                                                       "T": dc("terminal"), "B": dc("cloud_link_card")})
     g.EN.update({
         "block.datacenter.cloud_gateway": "Cloud Gateway",
         "block.datacenter.cloud_terminal": "Cloud Terminal",
@@ -1926,6 +1946,17 @@ def logistics_lang():
         "gui.datacenter.io.amount_import": "Leaves %s in the inventory",
         "gui.datacenter.io.amount_hint": "Scroll: ±1 · Shift+scroll: ±64",
         "gui.datacenter.io.import_hint": "Pulls items into the network. Empty filter: everything.",
+        "item.datacenter.wireless_terminal": "Wireless Terminal",
+        "tooltip.datacenter.wireless.unlinked": "Not linked: use it on a Cloud Gateway",
+        "tooltip.datacenter.wireless.linked": "Linked to the gateway in %s at %s, %s, %s",
+        "tooltip.datacenter.wireless.range": "Direct within %s blocks of the gateway; farther away through the cloud",
+        "message.datacenter.wireless.linked": "Wireless Terminal linked to the gateway at %s, %s, %s",
+        "message.datacenter.wireless.unlinked": "Use the Wireless Terminal on a Cloud Gateway first",
+        "message.datacenter.wireless.out_of_range": "Out of range: get within %s blocks of the gateway",
+        "jei.datacenter.info.wireless_terminal": "A Storage Terminal in your hand. Use it on a Cloud Gateway to link it, then use it anywhere. Within range of the gateway (64 blocks) every action costs 20 FE; farther away, or in another dimension, it works through the cloud with the Cloud Terminal latency and cost. It sees the LUNs mapped to the gateway.",
+        "datacenter.configuration.wireless": "Wireless Terminal",
+        "datacenter.configuration.range": "Range (blocks)",
+        "datacenter.configuration.throughCloud": "Through the cloud out of range",
         "gui.datacenter.san.tab.access": "Access",
         "gui.datacenter.san.no_owner": "Nobody owns this network",
         "gui.datacenter.san.claim": "Claim",
@@ -1974,6 +2005,17 @@ def logistics_lang():
         "gui.datacenter.io.amount_import": "Deixa %s no inventário",
         "gui.datacenter.io.amount_hint": "Roda: ±1 · Shift+roda: ±64",
         "gui.datacenter.io.import_hint": "Puxa itens para a rede. Filtro vazio: tudo.",
+        "item.datacenter.wireless_terminal": "Terminal sem Fios",
+        "tooltip.datacenter.wireless.unlinked": "Sem ligação: usa-o num Gateway Cloud",
+        "tooltip.datacenter.wireless.linked": "Ligado ao gateway em %s, %s, %s, %s",
+        "tooltip.datacenter.wireless.range": "Direto até %s blocos do gateway; mais longe, pela cloud",
+        "message.datacenter.wireless.linked": "Terminal sem Fios ligado ao gateway em %s, %s, %s",
+        "message.datacenter.wireless.unlinked": "Usa primeiro o Terminal sem Fios num Gateway Cloud",
+        "message.datacenter.wireless.out_of_range": "Fora de alcance: aproxima-te até %s blocos do gateway",
+        "jei.datacenter.info.wireless_terminal": "Um Terminal de Armazenamento na mão. Usa-o num Gateway Cloud para o ligar e depois usa-o em qualquer lado. Ao alcance do gateway (64 blocos) cada ação custa 20 FE; mais longe, ou noutra dimensão, funciona pela cloud com a latência e o custo do Terminal Cloud. Vê os LUNs mapeados no gateway.",
+        "datacenter.configuration.wireless": "Terminal sem Fios",
+        "datacenter.configuration.range": "Alcance (blocos)",
+        "datacenter.configuration.throughCloud": "Pela cloud fora de alcance",
         "gui.datacenter.san.tab.access": "Acesso",
         "gui.datacenter.san.no_owner": "Esta rede não tem dono",
         "gui.datacenter.san.claim": "Reclamar",

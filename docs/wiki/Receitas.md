@@ -266,6 +266,13 @@ Todas têm `M` no centro e a linha de baixo `[Cu/Br] [redstone] [Cu/Br]`:
 [papel] [circuito] [papel]
 ```
 
+### Terminal sem Fios
+```
+          [para-raios]
+[ferro] [Storage Terminal] [ferro]
+        [Cartão de Ligação Cloud]
+```
+
 ## Arquivo
 
 ### Cartucho de Fita LTO *(SIMPLE)*

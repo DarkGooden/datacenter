@@ -82,11 +82,15 @@ public final class NetworkSecurity {
         return found;
     }
 
+    /** May this player use this network? */
+    public static boolean allowed(Player player, ControllerBlockEntity c) {
+        return !enabled() || player.hasPermissions(2) || c.getAccess().canAccess(player.getUUID());
+    }
+
     /** @return the controller that refuses this player, or null if the player may use the block */
     public static ControllerBlockEntity refusing(Player player, Level level, BlockPos pos) {
-        if (!enabled() || player.hasPermissions(2)) return null;
         for (ControllerBlockEntity c : controllersOf(level, pos)) {
-            if (!c.getAccess().canAccess(player.getUUID())) return c;
+            if (!allowed(player, c)) return c;
         }
         return null;
     }

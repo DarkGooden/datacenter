@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " A ",
+    "ITI",
+    " B "
+  ],
+  "key": {
+    "A": {
+      "item": "minecraft:lightning_rod"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "T": {
+      "item": "datacenter:terminal"
+    },
+    "B": {
+      "item": "datacenter:cloud_link_card"
+    }
+  },
+  "result": {
+    "id": "datacenter:wireless_terminal",
+    "count": 1
+  }
+}

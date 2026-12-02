@@ -67,6 +67,16 @@
 - [x] Filtros dos módulos: lista negra, por tag e "manter N em stock"
 - [x] Permissões em multiplayer: dono da rede e membros (separador Acesso da Consola SAN)
 
+## 🚧 v0.7 — Automação
+- [x] Licença MIT
+- [x] Rede percorrida só quando muda; autocrafting numa classe própria
+- [x] **Terminal sem Fios**: direto perto do gateway, pela cloud mais longe
+- [ ] Redstone: emissor de nível e módulos controlados por sinal
+- [ ] Autocrafting "manter em stock"
+- [ ] Sobreposição Jade
+- [ ] Fluidos na rede
+- [ ] Sons próprios, avanços e guia no jogo
+
 ## 🔭 Ideias
 - [ ] Contenção de corredores (painéis que dão bónus)
 - [ ] Contratos de clientes (SLA de uptime) e faturação

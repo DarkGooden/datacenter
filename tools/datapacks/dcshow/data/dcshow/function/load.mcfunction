@@ -60,6 +60,7 @@ setblock 11 201 4 datacenter:noc_display[facing=north]
 fill 7 202 4 8 202 4 datacenter:fiber_cable[east=true,west=true]
 fill 1 202 4 6 202 4 datacenter:fiber_cable[east=true,west=true,down=true]
 setblock 0 202 4 datacenter:fiber_cable[east=true]
+setblock 0 202 5 datacenter:cloud_gateway[facing=south]{lunMask:255}
 setblock 7 201 4 datacenter:san_console[facing=north]
 kill @e[type=item]
 setblock -4 200 -6 datacenter:creative_power

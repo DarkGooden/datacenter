@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.0 — por lançar
+Automação.
+
+- **Terminal sem Fios** (item novo): liga-se a um Gateway Cloud e abre o terminal na mão; até `range` blocos (64) cada ação custa 20 FE, mais longe ou noutra dimensão funciona pela cloud com a latência e o custo do Terminal Cloud. Config nova `[wireless]`
+- **Performance**: a rede só é percorrida de novo quando um bloco dela muda (antes, a cada segundo); o autocrafting passou para uma classe própria (`CraftingEngine`)
+- **Licença MIT** (antes, todos os direitos reservados)
+
 ## 0.6.1 — por lançar
 Correções de fiabilidade.
 
@@ -11,11 +18,10 @@ Correções de fiabilidade.
 - **Energia**: depois de ficar sem FE, a rede só volta a ligar quando o controlador tiver `restartReserveTicks` ticks de consumo (padrão 100) em vez de piscar a cada tick
 - **Cloud**: uma rede com Gateway Cloud mantém carregados **todos os chunks dos seus equipamentos**, com tickets próprios por controlador (partir um gateway já não descarrega chunks de outra rede nem de um `/forceload`). Mundos da 0.6.0: o chunk do gateway antigo fica em `/forceload`; remove-o com `/forceload remove` se não o quiseres
 - **Porta de Acesso** (bloco novo): mostra a rede a tubos, funis e máquinas de outros mods como um único inventário, em todos os lados; é um host SAN (host *Porta de Acesso*) e usa o orçamento de CPU e a energia da rede
-- **Performance**: a rede só é percorrida de novo quando um bloco dela muda (antes, a cada segundo); o autocrafting passou para uma classe própria (`CraftingEngine`); o controlador procura os equipamentos uma vez por tick (antes, a cada operação); o terminal recebe só os itens que mudaram em vez da lista inteira; o autocrafting por máquinas lê o stock uma vez por passagem
+- **Performance**: o controlador procura os equipamentos uma vez por tick (antes, a cada operação); o terminal recebe só os itens que mudaram em vez da lista inteira; o autocrafting por máquinas lê o stock uma vez por passagem
 - **Fila de tarefas** no terminal (botão ☰ no autocrafting): cada tarefa com quantidade e progresso; clique cancela só essa, Shift + clique cancela todas; comando `/datacenter cancel <controlador> [tarefa]`
 - **Filtros dos módulos**: lista negra na importação (tudo menos o filtro), correspondência **por tag** (tábuas de carvalho apanham todas as tábuas) e **quantidade por slot** com a roda do rato: a exportação mantém N no inventário, a importação deixa N
 - **Dono e membros**: quem coloca o controlador é o dono da rede e junta membros no separador novo **Acesso** da Consola SAN; quem não é dono nem membro não abre, não parte e não liga blocos à rede (operadores passam sempre). Redes antigas ficam abertas até alguém as reclamar. Opção `networkSecurity`; comandos `/datacenter owner` e `/datacenter members`. O separador *Armazenamento* da consola passa a chamar-se *Discos*
-- **Licença MIT** (antes, todos os direitos reservados)
 - JEI declarado como dependência opcional; testes unitários (`RaidLevel`, máscaras de LUN, regras de acesso) e build automático no GitHub Actions
 - Teste automático: dono e membros guardados, retirar membro, tirar o dono; exportação "manter 5", importação em lista negra por tag, cancelar uma tarefa; Porta de Acesso (funil põe e funil tira), armazenamento aninhado, item com nome fora do autocrafting, tarefa à espera que não bloqueia a fila, tarefa parada retirada, chunks da cloud
 

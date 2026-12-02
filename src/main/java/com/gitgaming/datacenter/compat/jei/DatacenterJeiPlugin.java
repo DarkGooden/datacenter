@@ -57,6 +57,7 @@ public class DatacenterJeiPlugin implements IModPlugin {
         for (var cloud : java.util.List.of(ModItems.CLOUD_GATEWAY, ModItems.CLOUD_TERMINAL, ModItems.CLOUD_LINK_CARD)) {
             registration.addIngredientInfo(cloud.get(), Component.translatable("jei.datacenter.info.cloud"));
         }
+        registration.addIngredientInfo(ModItems.WIRELESS_TERMINAL.get(), Component.translatable("jei.datacenter.info.wireless_terminal"));
         registration.addIngredientInfo(ModItems.MACHINE_INTERFACE.get(), Component.translatable("jei.datacenter.info.machine_interface"));
         registration.addIngredientInfo(ModItems.ACCESS_PORT.get(), Component.translatable("jei.datacenter.info.access_port"));
         for (var media : List.of(ModItems.OS_COMPUTE, ModItems.OS_STORAGE, ModItems.OS_HYPERVISOR)) {

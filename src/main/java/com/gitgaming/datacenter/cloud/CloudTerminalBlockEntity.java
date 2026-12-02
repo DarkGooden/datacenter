@@ -76,7 +76,13 @@ public class CloudTerminalBlockEntity extends TerminalBlockEntity {
         return level != null && gatewayDim != null && !level.dimension().equals(gatewayDim);
     }
 
+    @Override
+    public long actionCost() {
+        return Config.CLOUD_OPERATION_COST.get();
+    }
+
     /** Ticks every action waits for its round trip. */
+    @Override
     public int latency() {
         return crossDimension() ? Config.CLOUD_DIMENSION_LATENCY.get() : Config.CLOUD_LATENCY.get();
     }

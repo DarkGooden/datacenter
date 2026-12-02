@@ -12,7 +12,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
-public class TerminalBlockEntity extends BlockEntity implements MenuProvider {
+public class TerminalBlockEntity extends BlockEntity implements MenuProvider, com.gitgaming.datacenter.menu.TerminalHost {
     private static final int LINK_TIMEOUT = 5;
 
     @Nullable
@@ -61,6 +61,12 @@ public class TerminalBlockEntity extends BlockEntity implements MenuProvider {
     protected void loadAdditional(net.minecraft.nbt.CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         lunMask = tag.getInt("lunMask");
+    }
+
+    @Override
+    public boolean stillValid(Player player) {
+        return level != null && !isRemoved() && level.getBlockEntity(worldPosition) == this
+                && player.distanceToSqr(worldPosition.getX() + 0.5, worldPosition.getY() + 0.5, worldPosition.getZ() + 0.5) <= 64.0;
     }
 
     @Override

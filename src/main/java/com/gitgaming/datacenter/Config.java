@@ -166,6 +166,19 @@ public final class Config {
             .comment("A network with a Cloud Gateway keeps the chunks of all its devices loaded (controller, racks, cables...).")
             .define("chunkLoad", true);
 
+    static { BUILDER.pop(); BUILDER.push("wireless"); }
+
+    public static final ModConfigSpec.IntValue WIRELESS_RANGE = BUILDER
+            .comment("Blocks around its Cloud Gateway where a Wireless Terminal works directly (no latency).")
+            .defineInRange("range", 64, 0, 100_000);
+    public static final ModConfigSpec.IntValue WIRELESS_OPERATION_COST = BUILDER
+            .comment("FE the network pays for each Wireless Terminal action within range (on top of the normal cost).")
+            .defineInRange("operationCost", 20, 0, 1_000_000);
+    public static final ModConfigSpec.BooleanValue WIRELESS_CLOUD = BUILDER
+            .comment("true: out of range, or in another dimension, the Wireless Terminal still works through the cloud",
+                    "with the Cloud Terminal latency and operation cost. false: it only works within range.")
+            .define("throughCloud", true);
+
     static { BUILDER.pop(); BUILDER.push("io"); }
 
     public static final ModConfigSpec.IntValue IO_INTERVAL = BUILDER

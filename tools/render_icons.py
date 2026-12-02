@@ -253,6 +253,7 @@ def main():
                                                      tex("block", "storage_array_side"))),
         ("cloud_terminal", "Cloud Terminal", terminal_icon("cloud_terminal_screen")),
         ("cloud_link_card", "Cloud Link Card", flat_item("cloud_link_card")),
+        ("wireless_terminal", "Wireless Terminal", flat_item("wireless_terminal")),
     ]
     for key, _, img in entries:
         img.save(os.path.join(OUT, key + ".png"))

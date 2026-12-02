@@ -75,6 +75,16 @@ Também em `[compute]`:
 
 Ver [Cloud](Cloud.md).
 
+## `[wireless]`
+
+| Opção | Padrão | Descrição |
+|---|---|---|
+| `range` | 64 | Blocos à volta do gateway onde o Terminal sem Fios funciona direto, sem espera |
+| `operationCost` | 20 | FE por ação do Terminal sem Fios dentro do alcance |
+| `throughCloud` | `true` | Fora do alcance ou noutra dimensão funciona pela cloud, com a latência e o custo do Terminal Cloud; `false`: só dentro do alcance |
+
+Ver [Cloud](Cloud.md#terminal-sem-fios).
+
 ## `[io]`
 
 | Opção | Padrão | Descrição |

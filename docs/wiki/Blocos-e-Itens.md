@@ -79,6 +79,11 @@ O **Tanque de Refrigeração por Imersão** arrefece muito os racks e arrays em 
 
 O **Gateway Cloud** publica a rede. O **Terminal Cloud** chega-lhe a partir de qualquer sítio, até de outra dimensão, com latência e um custo em FE por ação. O **Cartão de Ligação Cloud** emparelha os dois. Ver [Cloud](Cloud.md).
 
+### Terminal sem Fios
+<img src="images/items/wireless_terminal.png" width="96" align="right">
+
+Um Storage Terminal na mão. Usa-o num Gateway Cloud para o ligar; depois abre-o em qualquer sítio: direto até 64 blocos do gateway, pela cloud mais longe. Ver [Cloud](Cloud.md#terminal-sem-fios).
+
 ### Consola SAN
 <img src="images/items/san_console.png" width="96" align="right">
 

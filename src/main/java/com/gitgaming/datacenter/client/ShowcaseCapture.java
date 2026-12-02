@@ -52,7 +52,7 @@ public final class ShowcaseCapture {
                 schedule(50, () -> shoot(name));
             } else if (word.startsWith("GUI_")) {
                 // GUI_NAME[@x,y,z][#arg]: use that block instead of the one under the crosshair; arg "s<n>" opens
-                // server n of a rack, arg "craft" switches a terminal to its craft tab, "jobs" to its job list
+                // server n of a rack, arg "craft" switches a terminal to its craft tab, "jobs" to its job list, "item" uses the held item instead of a block
                 String[] hash = word.split("#", 2);
                 String arg = hash.length > 1 ? hash[1] : "";
                 String[] parts = hash[0].split("@");
@@ -64,7 +64,8 @@ public final class ShowcaseCapture {
                 }
                 mc.options.hideGui = true;
                 BlockPos target = at;
-                schedule(40, () -> useBlock(target));
+                if (arg.equals("item")) schedule(40, ShowcaseCapture::useHeldItem);
+                else schedule(40, () -> useBlock(target));
                 schedule(60, () -> {
                     if (arg.startsWith("s") && mc.player != null && mc.player.containerMenu instanceof RackMenu rack) {
                         PacketDistributor.sendToServer(new OpenServerPayload(rack.containerId, Integer.parseInt(arg.substring(1))));
@@ -102,6 +103,12 @@ public final class ShowcaseCapture {
 
     private static void schedule(int delay, Runnable action) {
         TASKS.add(new Task(tick + delay, action));
+    }
+
+    /** Uses the item in the main hand (Wireless Terminal). */
+    private static void useHeldItem() {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player != null && mc.gameMode != null) mc.gameMode.useItem(mc.player, InteractionHand.MAIN_HAND);
     }
 
     private static void useBlock(BlockPos at) {

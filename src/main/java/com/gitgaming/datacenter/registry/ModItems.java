@@ -29,6 +29,8 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> CLOUD_TERMINAL = block(ModBlocks.CLOUD_TERMINAL);
     public static final DeferredItem<com.gitgaming.datacenter.cloud.CloudLinkCardItem> CLOUD_LINK_CARD = ITEMS.register("cloud_link_card",
             () -> new com.gitgaming.datacenter.cloud.CloudLinkCardItem(new Item.Properties()));
+    public static final DeferredItem<com.gitgaming.datacenter.cloud.WirelessTerminalItem> WIRELESS_TERMINAL = ITEMS.register("wireless_terminal",
+            () -> new com.gitgaming.datacenter.cloud.WirelessTerminalItem(new Item.Properties()));
     public static final DeferredItem<BlockItem> FIBER_CABLE = block(ModBlocks.FIBER_CABLE);
     public static final DeferredItem<BlockItem> COOLING_FAN = block(ModBlocks.COOLING_FAN);
     public static final DeferredItem<BlockItem> CREATIVE_POWER = ITEMS.register("creative_power",
