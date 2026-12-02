@@ -73,7 +73,7 @@ Regra: **cada funcionalidade nova atualiza a página correspondente da wiki no m
 
 ## Catálogo em PDF
 
-`python tools/make_catalog.py [versão]` gera `docs/Advanced-Datacenter-Catalog.pdf` (precisa das fontes Segoe UI do Windows). A versão impressa vem de `mod_version` (ou do argumento, por exemplo `0.7` antes de subir a versão). O PDF não está no git: anexa-o à release no GitHub. O catálogo tem:
+`python tools/make_catalog.py [versão] [--lang en|pt|all]` gera `docs/Advanced-Datacenter-Catalog.pdf` (inglês) e `docs/Advanced-Datacenter-Catalogo.pdf` (português); por omissão faz os dois (precisa das fontes Segoe UI do Windows). A versão impressa vem de `mod_version` (ou do argumento, por exemplo `0.7` antes de subir a versão). Os PDFs não estão no git: anexa os dois à release no GitHub. O catálogo tem:
 - um índice com o número de cada página (clicável) e marcadores no PDF;
 - um capítulo "Getting started" com os passos da primeira rede;
 - 13 capítulos, um por parte do mod (rede, servidores, armazenamento, SAN, logística, cloud, energia, refrigeração, máquinas, multiblocos, chips, componentes, minérios). Cada um abre com como funciona, uma caixa de factos principais e uma screenshot, e divide-se em subsecções;
@@ -81,6 +81,6 @@ Regra: **cada funcionalidade nova atualiza a página correspondente da wiki no m
 - as plantas dos multiblocos no capítulo dos multiblocos;
 - um apêndice de referência rápida (discos, RAID, servidores, calor, máquinas, opções).
 
-Os capítulos e as descrições estão em `CHAPTERS` e `D`, no próprio script. Um item novo que não esteja em nenhum capítulo dá um aviso.
+Os capítulos e as descrições em inglês estão em `CHAPTERS` e `D`, no próprio script; os textos em português estão em `tools/catalog_pt.py` (os capítulos alinham pela ordem, e as listas de itens vêm do inglês). Os nomes vêm dos ficheiros de língua do mod e, para o vanilla em português, do índice de assets descarregado pelo Gradle. Um item novo que não esteja em nenhum capítulo, ou sem descrição em português, dá um aviso.
 
 Usa as texturas do mod e as do Minecraft vanilla, que vêm do jar `build/moddev/artifacts/*client-extra*.jar` (corre `./gradlew build` antes). Precisa do `reportlab` (`pip install reportlab`). Corre o script depois de `generate_assets.py` e `render_icons.py`.

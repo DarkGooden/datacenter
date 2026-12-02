@@ -31,9 +31,17 @@ RES = os.path.join(ROOT, "src", "main", "resources")
 ASSETS = os.path.join(RES, "assets", "datacenter")
 DATA = os.path.join(RES, "data")
 ICONS = os.path.join(ROOT, "docs", "wiki", "images", "items")
-OUT = os.path.join(ROOT, "docs", "Advanced-Datacenter-Catalog.pdf")
-# the version printed on the catalogue: the first argument (e.g. 0.7, for a release not yet bumped), else gradle.properties
-VERSION = sys.argv[1] if len(sys.argv) > 1 else ".".join(re.search(r"^mod_version=(\S+)", open(os.path.join(ROOT, "gradle.properties"),
+OUTS = {"en": os.path.join(ROOT, "docs", "Advanced-Datacenter-Catalog.pdf"),
+        "pt": os.path.join(ROOT, "docs", "Advanced-Datacenter-Catalogo.pdf")}
+# arguments: [version] [--lang en|pt|all]. The version printed on the catalogue (e.g. 0.7, for a release not yet bumped)
+# defaults to gradle.properties; both languages are built unless --lang picks one.
+_args = [a for a in sys.argv[1:]]
+LANGS = ["en", "pt"]
+if "--lang" in _args:
+    _i = _args.index("--lang")
+    LANGS = LANGS if _args[_i + 1] == "all" else [_args[_i + 1]]
+    del _args[_i:_i + 2]
+VERSION = _args[0] if _args else ".".join(re.search(r"^mod_version=(\S+)", open(os.path.join(ROOT, "gradle.properties"),
     encoding="utf-8").read(), re.M).group(1).split(".")[:2])
 MC_JAR = glob.glob(os.path.join(ROOT, "build", "moddev", "artifacts", "*client-extra*.jar"))
 
@@ -41,6 +49,22 @@ LANG = json.load(open(os.path.join(ASSETS, "lang", "en_us.json"), encoding="utf-
 EN = json.load(open(os.path.join(ASSETS, "lang", "en_us.json"), encoding="utf-8"))
 mc = zipfile.ZipFile(MC_JAR[0]) if MC_JAR else None
 MC_LANG = json.loads(mc.read("assets/minecraft/lang/en_us.json")) if mc else {}
+MC_LANG_EN = MC_LANG
+
+
+def mc_lang(code):
+    """Vanilla names in another language: the client jar only has en_us, the rest is in the downloaded asset index."""
+    props = os.path.join(ROOT, "build", "moddev", "minecraft_assets.properties")
+    try:
+        txt = open(props, encoding="utf-8").read()
+        root = re.search(r"^assets_root=(.*)$", txt, re.M).group(1).replace("\\\\", "/").replace("\\:", ":").replace("\\", "/")
+        index = re.search(r"^asset_index=(.*)$", txt, re.M).group(1).strip()
+        objs = json.load(open(os.path.join(root, "indexes", index + ".json"), encoding="utf-8"))["objects"]
+        h = objs[f"minecraft/lang/{code}.json"]["hash"]
+        return json.load(open(os.path.join(root, "objects", h[:2], h), encoding="utf-8"))
+    except (OSError, KeyError, AttributeError) as e:
+        print(f"WARNING: no vanilla {code} names ({e}); using English")
+        return MC_LANG_EN
 
 pdfmetrics.registerFont(TTFont("Segoe", "C:/Windows/Fonts/segoeui.ttf"))
 pdfmetrics.registerFont(TTFont("SegoeB", "C:/Windows/Fonts/segoeuib.ttf"))
@@ -51,6 +75,50 @@ PIL_SMALL = ImageFont.truetype("C:/Windows/Fonts/segoeui.ttf", 11)
 ACCENT = colors.HexColor("#1F9FC4")
 DARK = colors.HexColor("#1C2128")
 DIM = colors.HexColor("#5E6B78")
+
+# ----------------------------------------------------------------------------- texts of the page itself
+
+UI_EN = {
+    "doc_title": "Advanced Datacenter — Catalog of blocks, items and recipes",
+    "footer": "Advanced Datacenter — catalog v{v}",
+    "subtitle": "Catalog of blocks, items, recipes and machines",
+    "byline": "by ZetrixPT · Minecraft 1.21.1 / NeoForge · version {v}",
+    "cover": "Cover",
+    "contents": "Contents",
+    "chapter": "CHAPTER {n}",
+    "key_facts": "Key facts",
+    "used_in": "Used in: ",
+    "and_more": "and {n} more",
+    "no_recipe": "No recipe of its own: obtained as a by-product, by binning or from another machine.",
+    "crafting": "Crafting table",
+    "smelting": "Furnace / blast furnace",
+    "binning": " — binning (DUV / EUV)",
+    "simple_only": "[SIMPLE mode only]",
+    "realistic_only": "[REALISTIC mode only]",
+    "any": " (any)",
+    "or": " or ",
+    "tool": "tool",
+    "blueprints": "Blueprints",
+    "blueprints_hint": "Layer 1 is the bottom one; the top row of each layer is the front (where the controller C faces). "
+                       "The controller's screen points out the first missing block.",
+    "layer": "Layer {n}",
+    "reference": "Appendix: quick reference",
+    "quick_reference": "Quick reference",
+    "intro": ("Advanced Datacenter is a digital storage mod built like a real datacenter: racks of bare-metal servers with a "
+              "motherboard, CPUs, RAM and an operating system; storage arrays with RAID; tape libraries; a SAN with volumes and "
+              "mapping; hot/cold aisles, chillers, immersion and the PUE metric; cloud terminals in any dimension. Everything is "
+              "produced through GregTech-style production chains, from tin ore to a CPU binned in a lithography cleanroom."),
+    "how_to_read": ("How to read this catalog: each chapter opens with how that part of the mod works and its key numbers, then "
+                    "lists its blocks and items. Every entry shows the icon, the name and registry id, a description, what it is "
+                    "used in and every recipe that makes it. Recipes marked [SIMPLE mode only] or [REALISTIC mode only] depend on "
+                    "the recipeMode option; machine recipes show time and FE."),
+}
+UI = UI_EN
+
+
+def tx(key, **kw):
+    return UI[key].format(**kw) if kw else UI[key]
+
 
 # ----------------------------------------------------------------------------- names
 
@@ -315,7 +383,7 @@ def ing_label(ing, count=1):
     item, tag = ing_item(ing)
     n = name(item)
     if tag:
-        n += " (any)"
+        n += tx("any")
     return f"{count}× {n}" if count > 1 else n
 
 
@@ -336,7 +404,7 @@ def summary(kind, r):
         return f"{ing_label(r['ingredient'])}  →  {name(r['result']['id'])}"
     ins = " + ".join(ing_label(e["ingredient"], e.get("count", 1)) for e in r["inputs"])
     if r.get("tool"):
-        ins += f"   [tool: {ing_label(r['tool'])}]"
+        ins += f"   [{tx('tool')}: {ing_label(r['tool'])}]"
     outs = []
     for o in r["outputs"]:
         t = f"{o['item'].get('count', 1)}× {name(o['item']['id'])}"
@@ -349,7 +417,7 @@ def summary(kind, r):
         elif o.get("chance", 1) < 1:
             t += f" ({round(o['chance'] * 100)}%)"
         outs.append(t)
-    sep = " or " if r.get("binning") else " + "
+    sep = tx("or") if r.get("binning") else " + "
     total = r.get("time", 100) * r.get("energy", 16)
     return f"{ins}  →  {sep.join(outs)}   ·   {r.get('time', 100) / 20:.0f} s, {total:,} FE".replace(",", " ")
 
@@ -363,17 +431,17 @@ def recipe_images(item_id):
             continue
         seen.add(key)
         if kind == "craft":
-            img, label = crafting_image(r), "Crafting table"
+            img, label = crafting_image(r), tx("crafting")
         elif kind == "smelt":
-            img, label = smelting_image(r), "Furnace / blast furnace"
+            img, label = smelting_image(r), tx("smelting")
         else:
             m = r["machine"]
             label = name("datacenter:" + (m + "_controller" if m in gp.MULTIBLOCKS else m))
             if r.get("binning"):
-                label += " — binning (DUV / EUV)"
+                label += tx("binning")
             img = processing_image(r)
         if mode:
-            label += "  [" + ("SIMPLE" if mode == "simple" else "REALISTIC") + " mode only]"
+            label += "  " + tx("simple_only" if mode == "simple" else "realistic_only")
         out.append((label, img, summary(kind, r)))
     return out
 
@@ -504,7 +572,8 @@ for _m, (_h, _p) in ORE_INFO.items():
     D[f"deepslate_{_m}_ore"] = f"Deepslate variant of {_m} ore, deeper underground. Same drops."
     D[f"raw_{_m}"] = (f"Crush it into 2 dusts (ore doubling) or smelt it for one ingot." if _m != "bauxite"
                       else "Aluminium ore: crush it into bauxite dust; only the arc furnace reduces it to aluminium.")
-METAL_NOTE = {"bronze": "an alloy of copper and tin from the alloy furnace", "steel": "iron and coal hardened in the alloy or arc furnace",
+METAL_NOTE = {"tin": "smelted from tin ore, raw tin or tin dust", "silver": "smelted from silver ore, raw silver or silver dust",
+              "bronze": "an alloy of copper and tin from the alloy furnace", "steel": "iron and coal hardened in the alloy or arc furnace",
               "electrum": "an alloy of gold and silver", "solder": "a tin and silver alloy for chip packaging",
               "aluminum": "reduced from bauxite in the arc furnace"}
 for _m in gp.INGOTS:
@@ -764,7 +833,7 @@ def wrap(c, s, font, size, width):
 class Doc:
     def __init__(self, path, pages=None):
         self.c = canvas.Canvas(path, pagesize=A4)
-        self.c.setTitle("Advanced Datacenter — Catalog of blocks, items and recipes")
+        self.c.setTitle(tx("doc_title"))
         self.c.setAuthor("ZetrixPT")
         self.W, self.H = A4
         self.M = 16 * mm
@@ -783,7 +852,7 @@ class Doc:
         c.rect(0, self.H - 4, self.W, 4, stroke=0, fill=1)
         c.setFont("Segoe", 8)
         c.setFillColor(DIM)
-        c.drawString(self.M, 10 * mm, f"Advanced Datacenter — catalog v{VERSION}")
+        c.drawString(self.M, 10 * mm, tx("footer", v=VERSION))
         c.drawRightString(self.W - self.M, 10 * mm, f"{self.section}   ·   {self.page}")
         self.y = self.H - self.M
 
@@ -815,7 +884,7 @@ class Doc:
 
 
 def cover(doc):
-    doc.section = "Cover"
+    doc.section = tx("cover")
     doc.new_page()
     c = doc.c
     c.setFillColor(DARK)
@@ -824,33 +893,26 @@ def cover(doc):
     c.setFont("SegoeB", 34)
     c.drawString(doc.M, doc.H - 40 * mm, "Advanced Datacenter")
     c.setFont("Segoe", 15)
-    c.drawString(doc.M, doc.H - 52 * mm, "Catalog of blocks, items, recipes and machines")
+    c.drawString(doc.M, doc.H - 52 * mm, tx("subtitle"))
     c.setFont("Segoe", 10)
     c.setFillColor(colors.HexColor("#8D9AA8"))
-    c.drawString(doc.M, doc.H - 62 * mm, f"by ZetrixPT · Minecraft 1.21.1 / NeoForge · version {VERSION}")
+    c.drawString(doc.M, doc.H - 62 * mm, tx("byline", v=VERSION))
     shot = os.path.join(SHOTS, "shot_front_day.png")
     if os.path.exists(shot):
         doc.img(Image.open(shot).convert("RGB"), doc.M, doc.H - 100 * mm, doc.W - 2 * doc.M)
     doc.y = doc.H - 100 * mm - (doc.W - 2 * doc.M) * 900 / 1600 - 8 * mm
-    intro = ("Advanced Datacenter is a digital storage mod built like a real datacenter: racks of bare-metal servers with a "
-             "motherboard, CPUs, RAM and an operating system; storage arrays with RAID; tape libraries; a SAN with volumes and "
-             "mapping; hot/cold aisles, chillers, immersion and the PUE metric; cloud terminals in any dimension. Everything is "
-             "produced through GregTech-style production chains, from tin ore to a CPU binned in a lithography cleanroom.")
-    doc.text(intro, doc.M, 11)
+    doc.text(tx("intro"), doc.M, 11)
     doc.y -= 4 * mm
-    doc.text("How to read this catalog: each chapter opens with how that part of the mod works and its key numbers, then lists "
-             "its blocks and items. Every entry shows the icon, the name and registry id, a description, what it is used in and "
-             "every recipe that makes it. Recipes marked [SIMPLE mode only] or [REALISTIC mode only] depend on the recipeMode "
-             "option; machine recipes show time and FE.", doc.M, 9.5, color=DIM)
+    doc.text(tx("how_to_read"), doc.M, 9.5, color=DIM)
 
 
 def toc(doc):
-    doc.section = "Contents"
+    doc.section = tx("contents")
     doc.new_page()
     c = doc.c
     c.setFont("SegoeB", 20)
     c.setFillColor(DARK)
-    c.drawString(doc.M, doc.y - 20, "Contents")
+    c.drawString(doc.M, doc.y - 20, tx("contents"))
     doc.y -= 38
 
     def row(key, label, size, font, color, indent):
@@ -880,9 +942,9 @@ def toc(doc):
         for j, (sub, _, items) in enumerate(ch["subs"], 1):
             row(f"ch{i}s{j}", f"{sub}  ({len(items)})", 8.5, "Segoe", DIM, 8 * mm)
         if ch.get("blueprints"):
-            row(f"ch{i}bp", "Blueprints", 8.5, "Segoe", DIM, 8 * mm)
+            row(f"ch{i}bp", tx("blueprints"), 8.5, "Segoe", DIM, 8 * mm)
     doc.y -= 3
-    row("ref", "Appendix: quick reference", 11, "SegoeB", DARK, 0)
+    row("ref", tx("reference"), 11, "SegoeB", DARK, 0)
 
 
 def chapter_header(doc, i, ch):
@@ -894,7 +956,7 @@ def chapter_header(doc, i, ch):
     c.rect(0, doc.H - 4 - band, doc.W, band, stroke=0, fill=1)
     c.setFillColor(ACCENT)
     c.setFont("SegoeB", 11)
-    c.drawString(doc.M, doc.H - 4 - 10 * mm, f"CHAPTER {i}")
+    c.drawString(doc.M, doc.H - 4 - 10 * mm, tx("chapter", n=i))
     c.setFillColor(colors.white)
     c.setFont("SegoeB", 24)
     c.drawString(doc.M, doc.H - 4 - 20 * mm, ch["title"])
@@ -904,13 +966,14 @@ def chapter_header(doc, i, ch):
     for p in ch["intro"]:
         doc.text(p, doc.M, 10.5, leading=1.42)
         doc.y -= 3 * mm
+    label_w = max([c.stringWidth(st, "SegoeB", 10) for st, _ in ch.get("steps", [])] + [0]) + 5 * mm
     for t, s in ch.get("steps", []):
         doc.need(26)
         top = doc.y
         c.setFont("SegoeB", 10)
         c.setFillColor(ACCENT)
         c.drawString(doc.M, doc.y - 10, t)
-        doc.text(s, doc.M + 32 * mm, 9.5)
+        doc.text(s, doc.M + label_w, 9.5)
         doc.y = min(doc.y, top - 14) - 4
     if ch.get("steps"):
         doc.y -= 2 * mm
@@ -926,7 +989,7 @@ def chapter_header(doc, i, ch):
         c.rect(doc.M, top - h, 1.2 * mm, h, stroke=0, fill=1)
         c.setFont("SegoeB", 10)
         c.setFillColor(DARK)
-        c.drawString(doc.M + 6 * mm, top - 7 * mm, "Key facts")
+        c.drawString(doc.M + 6 * mm, top - 7 * mm, tx("key_facts"))
         y = top - 11 * mm
         for ls in lines:
             for k, line in enumerate(ls):
@@ -982,8 +1045,15 @@ def sub_header(doc, i, j, title, intro):
 def entry(doc, path):
     item_id = "datacenter:" + path
     recipes = recipe_images(item_id)
-    doc.need(70 if not recipes else 70 + 40)
     c = doc.c
+    # keep the header, the description and the first recipe on one page
+    width = doc.W - 2 * doc.M - 20 * mm
+    head = 30 + len(wrap(c, D.get(path, ""), "Segoe", 9.5, width)) * 9.5 * 1.35
+    uses = used_in(item_id)
+    if uses:
+        head += 1 + len(wrap(c, tx("used_in") + ", ".join(uses[:9]), "Segoe", 8.5, width)) * 8.5 * 1.35
+    first = recipes[0][1].height * 0.6 + 30 if recipes else 0
+    doc.need(max(17 * mm, head) + first + 6)
     top = doc.y
     doc.img(icon(item_id), doc.M, top, 16 * mm)
     c.setFont("SegoeB", 12)
@@ -996,15 +1066,13 @@ def entry(doc, path):
     desc = D.get(path)
     if desc:
         doc.text(desc, doc.M + 20 * mm, 9.5)
-    uses = used_in(item_id)
     if uses:
-        shown = uses if len(uses) <= 8 else uses[:8] + [f"and {len(uses) - 8} more"]
+        shown = uses if len(uses) <= 8 else uses[:8] + [tx("and_more", n=len(uses) - 8)]
         doc.y -= 1
-        doc.text("Used in: " + ", ".join(shown), doc.M + 20 * mm, 8.5, color=ACCENT)
+        doc.text(tx("used_in") + ", ".join(shown), doc.M + 20 * mm, 8.5, color=ACCENT)
     doc.y = min(doc.y, top - 17 * mm) - 2
     if not recipes and path not in ("creative_power",) and not path.endswith("_ore"):
-        doc.text("No recipe of its own: obtained as a by-product, by binning or from another machine.",
-                 doc.M + 20 * mm, 8.5, "SegoeI", DIM)
+        doc.text(tx("no_recipe"), doc.M + 20 * mm, 8.5, "SegoeI", DIM)
     for label, img, text in recipes:
         scale = 0.6
         w = img.width * scale
@@ -1031,16 +1099,16 @@ def blueprints(doc, key):
     c.rect(doc.M, doc.y - 15, 1.2 * mm, 15, stroke=0, fill=1)
     c.setFont("SegoeB", 14)
     c.setFillColor(DARK)
-    c.drawString(doc.M + 4 * mm, doc.y - 13, "Blueprints")
-    doc.mark(key, "Blueprints", 1)
+    c.drawString(doc.M + 4 * mm, doc.y - 13, tx("blueprints"))
+    doc.mark(key, tx("blueprints"), 1)
     doc.y -= 22
-    doc.text("Layer 1 is the bottom one; the top row of each layer is the front (where the controller C faces). "
-             "The controller's screen points out the first missing block.", doc.M, 9.5, "SegoeI", DIM)
+    doc.text(tx("blueprints_hint"), doc.M, 9.5, "SegoeI", DIM)
     doc.y -= 6
     cell = 5.2 * mm
     colours = {"H": "#8A3A2A", "E": "#202024", "C": "#2FD4FF", ".": "#FFFFFF", "K": "#E08040", "Q": "#EFEAE0",
                "G": "#BEE3EE", "R": "#E8ECF0", "W": "#C9D3DC", "F": "#F4F6F8", "L": "#9A5CE6", " ": "#FFFFFF", "T": "#9A9A96", "B": "#3F76E4"}
-    for _, (title, layers, legend) in MB_INFO.items():
+    for key_mb, (title, layers, legend) in MB_INFO.items():
+        title, legend = MB_TEXT.get(key_mb, (title, legend))
         size = len(layers[0]) * cell
         doc.need(size + 40)
         c.setFont("SegoeB", 12)
@@ -1051,7 +1119,7 @@ def blueprints(doc, key):
         for li, layer in enumerate(layers):
             c.setFont("Segoe", 8)
             c.setFillColor(DIM)
-            c.drawString(x, doc.y - 8, f"Layer {li + 1}")
+            c.drawString(x, doc.y - 8, tx("layer", n=li + 1))
             for r, row in enumerate(layer):
                 for col, ch in enumerate(row):
                     c.setFillColor(colors.HexColor(colours.get(ch, "#FFFFFF")))
@@ -1067,28 +1135,65 @@ def blueprints(doc, key):
         doc.y -= 8
 
 
+REFERENCE_EN = [
+    ("Drives", [["Drive", "Items", "Types", "Heat", "FE/t"],
+                ["HDD", "8 192", "32", "x1.0", "2"], ["SSD", "32 768", "63", "x0.6", "3"],
+                ["NVMe", "131 072", "63", "x1.8", "5"], ["LTO tape", "1 000 000", "—", "none", "—"]], [40, 34, 26, 26, 26]),
+    ("RAID levels (Storage Array)", [["Level", "Min. drives", "Usable", "Survives", "Write speed"],
+                                     ["RAID 0", "2", "n", "0 failures", "n"], ["RAID 1", "2", "1", "n-1", "1"],
+                                     ["RAID 5", "3", "n-1", "1", "n/4"], ["RAID 6", "4", "n-2", "2", "n/6"],
+                                     ["RAID 10", "4 (even)", "n/2", "1 per pair", "n/2"]], [30, 30, 30, 40, 48]),
+    ("Servers", [["Chassis", "Bays", "PCIe", "Heat", "Motherboard", "CPU", "DIMM"],
+                 ["1U", "2", "0", "x1.3", "Single-socket", "1", "4"], ["2U", "4", "1", "x1.0", "Dual-socket", "2", "8"],
+                 ["4U", "8", "2", "x0.8", "", "", ""]], [22, 18, 16, 18, 40, 18, 18]),
+    (None, [["CPU", "Cores", "Heat", "Power", "Operating system", "Role"],
+            ["8-core", "8", "x1", "x1", "Storage", "serves its data drives"],
+            ["16-core", "16", "x2", "x2", "Compute", "CPU, RAM and GPU for crafting"],
+            ["64-core", "64", "x5", "x4", "Hypervisor", "both, at 75 %"]], [22, 16, 16, 16, 34, 74]),
+    ("Heat states", [["State", "When", "Effect"],
+                     ["Online", "< 70 °C", "normal"],
+                     ["Throttled", ">= 70 °C", "takes no new items; still readable"],
+                     ["Critical", ">= 100 °C", "CASUAL: shuts down · HARDCORE: drives corrupt, CPUs burn"]], [30, 30, 118]),
+    ("Machines (power draw)", [["Machine", "FE/t", "Machine", "FE/t"],
+                               ["Crusher / Wiremill", "16", "Arc Furnace", "120"],
+                               ["Metal Press / Chip Tester", "20", "Crystal Puller", "200"],
+                               ["Alloy Furnace / Wafer Saw", "24", "Lithography Cleanroom", "400"],
+                               ["Chemical Reactor", "30-40", "Chiller", "80"],
+                               ["Immersion Tank", "10", "Cooling Tower", "100"],
+                               ["Assembler", "24-128", "Generator (produces)", "60"]], [55, 25, 55, 25]),
+    ("Main options (config/datacenter-common.toml)", [["Option", "Default", "Effect"],
+        ["recipeMode", "REALISTIC", "SIMPLE brings back crafting-table recipes for components"],
+        ["[san] requireMapping", "true", "false: every host sees all storage"],
+        ["difficulty", "CASUAL", "HARDCORE: overheating corrupts drives and burns CPUs"],
+        ["[machines] machineSpeed", "1.0", "machine speed multiplier"],
+        ["[machines] duv/euvQuality", "40 / 85", "lithography quality (decides binning)"],
+        ["[compute] osInstallSeconds", "20", "OS install time"],
+        ["ioItemsPerOperation", "64", "items a module moves per operation"],
+        ["ioFluidPerOperation", "1000", "fluid (mB) a module moves per operation"],
+        ["sounds", "true", "the mod's own sounds (alarms, job done)"]], [52, 24, 102]),
+]
+REFERENCE = REFERENCE_EN
+
+
 def reference(doc):
-    doc.section = "Quick reference"
+    doc.section = tx("quick_reference")
     doc.new_page()
     c = doc.c
-    doc.mark("ref", "Appendix: quick reference", 0)
+    doc.mark("ref", tx("reference"), 0)
 
-    def h(t):
+    def h(title):
         doc.need(40)
         c.setFont("SegoeB", 13)
         c.setFillColor(DARK)
-        c.drawString(doc.M, doc.y - 13, t)
+        c.drawString(doc.M, doc.y - 13, title)
         doc.y -= 20
 
     def table(rows, widths):
         for i, row in enumerate(rows):
             doc.need(14)
             x = doc.M
-            if i == 0:
-                c.setFillColor(colors.HexColor("#E8EEF3"))
-                c.rect(doc.M, doc.y - 12, sum(widths), 13, stroke=0, fill=1)
-            elif i % 2 == 0:
-                c.setFillColor(colors.HexColor("#F6F8FA"))
+            if i == 0 or i % 2 == 0:
+                c.setFillColor(colors.HexColor("#E8EEF3" if i == 0 else "#F6F8FA"))
                 c.rect(doc.M, doc.y - 12, sum(widths), 13, stroke=0, fill=1)
             for cell, wdt in zip(row, widths):
                 c.setFont("SegoeB" if i == 0 else "Segoe", 8.5)
@@ -1100,54 +1205,49 @@ def reference(doc):
 
     c.setFont("SegoeB", 20)
     c.setFillColor(DARK)
-    c.drawString(doc.M, doc.y - 20, "Appendix: quick reference")
+    c.drawString(doc.M, doc.y - 20, tx("reference"))
     doc.y -= 36
-    h("Drives")
-    table([["Drive", "Items", "Types", "Heat", "FE/t"],
-           ["HDD", "8 192", "32", "x1.0", "2"],
-           ["SSD", "32 768", "63", "x0.6", "3"],
-           ["NVMe", "131 072", "63", "x1.8", "5"],
-           ["LTO tape", "1 000 000", "—", "none", "—"]], [40 * mm, 34 * mm, 26 * mm, 26 * mm, 26 * mm])
-    h("RAID levels (Storage Array)")
-    table([["Level", "Min. drives", "Usable", "Survives", "Write speed"],
-           ["RAID 0", "2", "n", "0 failures", "n"],
-           ["RAID 1", "2", "1", "n-1", "1"],
-           ["RAID 5", "3", "n-1", "1", "n/4"],
-           ["RAID 6", "4", "n-2", "2", "n/6"],
-           ["RAID 10", "4 (even)", "n/2", "1 per pair", "n/2"]], [30 * mm, 30 * mm, 30 * mm, 40 * mm, 48 * mm])
-    h("Servers")
-    table([["Chassis", "Bays", "PCIe", "Heat", "Motherboard", "CPU", "DIMM"],
-           ["1U", "2", "0", "x1.3", "Single-socket", "1", "4"],
-           ["2U", "4", "1", "x1.0", "Dual-socket", "2", "8"],
-           ["4U", "8", "2", "x0.8", "", "", ""]], [22 * mm, 18 * mm, 16 * mm, 18 * mm, 40 * mm, 18 * mm, 18 * mm])
-    table([["CPU", "Cores", "Heat", "Power", "Operating system", "Role"],
-           ["8-core", "8", "x1", "x1", "Storage", "serves its data drives"],
-           ["16-core", "16", "x2", "x2", "Compute", "CPU, RAM and GPU for crafting"],
-           ["64-core", "64", "x5", "x4", "Hypervisor", "both, at 75 %"]], [22 * mm, 16 * mm, 16 * mm, 16 * mm, 34 * mm, 74 * mm])
-    h("Heat states")
-    table([["State", "When", "Effect"],
-           ["Online", "< 70 °C", "normal"],
-           ["Throttled", ">= 70 °C", "takes no new items; still readable"],
-           ["Critical", ">= 100 °C", "CASUAL: shuts down · HARDCORE: drives corrupt, CPUs burn"]], [30 * mm, 30 * mm, 118 * mm])
-    h("Machines (power draw)")
-    table([["Machine", "FE/t", "Machine", "FE/t"],
-           ["Crusher / Wiremill", "16", "Arc Furnace", "120"],
-           ["Metal Press / Chip Tester", "20", "Crystal Puller", "200"],
-           ["Alloy Furnace / Wafer Saw", "24", "Lithography Cleanroom", "400"],
-           ["Chemical Reactor", "30-40", "Chiller", "80"],
-           ["Immersion Tank", "10", "Cooling Tower", "100"],
-           ["Assembler", "24-128", "Generator (produces)", "60"]], [55 * mm, 25 * mm, 55 * mm, 25 * mm])
-    h("Main options (config/datacenter-common.toml)")
-    table([["Option", "Default", "Effect"],
-           ["recipeMode", "REALISTIC", "SIMPLE brings back crafting-table recipes for components"],
-           ["[san] requireMapping", "true", "false: every host sees all storage"],
-           ["difficulty", "CASUAL", "HARDCORE: overheating corrupts drives and burns CPUs"],
-           ["[machines] machineSpeed", "1.0", "machine speed multiplier"],
-           ["[machines] duv/euvQuality", "40 / 85", "lithography quality (decides binning)"],
-           ["[compute] osInstallSeconds", "20", "OS install time"],
-           ["ioItemsPerOperation", "64", "items a module moves per operation"],
-           ["ioFluidPerOperation", "1000", "fluid (mB) a module moves per operation"],
-           ["sounds", "true", "the mod's own sounds (alarms, job done)"]], [52 * mm, 24 * mm, 102 * mm])
+    for title, rows, widths in REFERENCE:
+        if title:
+            h(title)
+        table(rows, [w * mm for w in widths])
+
+
+CHAPTERS_EN = CHAPTERS
+D_EN = D
+MB_TEXT = {}
+
+
+def use(lang):
+    """Points every text the page uses at one language."""
+    global LANG, MC_LANG, D, CHAPTERS, UI, REFERENCE, MB_TEXT
+    if lang == "en":
+        LANG, MC_LANG, D, CHAPTERS, UI, REFERENCE, MB_TEXT = EN, MC_LANG_EN, D_EN, CHAPTERS_EN, UI_EN, REFERENCE_EN, {}
+        return
+    import catalog_pt as pt
+    LANG = json.load(open(os.path.join(ASSETS, "lang", "pt_pt.json"), encoding="utf-8"))
+    MC_LANG = mc_lang("pt_pt")
+    D = dict(pt.D)
+    for k in gp.MACHINES + [m + "_controller" for m in gp.MULTIBLOCKS]:
+        key = "tooltip.datacenter.machine." + k.replace("_controller", "")
+        if key in LANG:
+            D[k] = LANG[key]
+    pt.families(gp, D)
+    missing = sorted({p for ch in CHAPTERS_EN for _, _, items in ch["subs"] for p in items if p in D_EN and p not in D})
+    if missing:
+        print("WARNING: no Portuguese description for", missing)
+    if len(pt.CHAPTERS) != len(CHAPTERS_EN):
+        raise SystemExit("catalog_pt.CHAPTERS must have one entry per chapter")
+    CHAPTERS = []
+    for en, tr in zip(CHAPTERS_EN, pt.CHAPTERS):
+        if len(tr["subs"]) != len(en["subs"]):
+            raise SystemExit(f"catalog_pt: chapter {tr['title']} needs {len(en['subs'])} subsections")
+        ch = dict(en, title=tr["title"], intro=tr["intro"], facts=tr["facts"], steps=tr.get("steps", []),
+                  subs=[(st, si, items) for (st, si), (_, _, items) in zip(tr["subs"], en["subs"])])
+        if en.get("image"):
+            ch["image"] = (en["image"][0], tr["caption"])
+        CHAPTERS.append(ch)
+    UI, REFERENCE, MB_TEXT = pt.UI, pt.REFERENCE, pt.MULTIBLOCKS
 
 
 def build(path, known=None):
@@ -1178,9 +1278,11 @@ def main():
     missing = sorted(models - set(listed) - hidden)
     if missing:
         print("WARNING: items missing from the catalogue:", missing)
-    first = build(io.BytesIO())        # first pass: find the page of every chapter and section
-    doc = build(OUT, first.pages)       # second pass: the contents page shows them
-    print("catalogue written:", OUT, doc.page, "pages")
+    for lang in LANGS:
+        use(lang)
+        first = build(io.BytesIO())             # first pass: find the page of every chapter and section
+        doc = build(OUTS[lang], first.pages)    # second pass: the contents page shows them
+        print("catalogue written:", OUTS[lang], doc.page, "pages")
 
 
 if __name__ == "__main__":

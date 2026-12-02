@@ -24,7 +24,7 @@ Bem-vindo à wiki do **Advanced Datacenter** (por ZetrixPT), um mod de armazenam
 | [Receitas](Receitas.md) | Como fabricar cada bloco e item |
 | [Configuração](Configuracao.md) | Todas as opções e o que fazem |
 
-📘 **Catálogo em PDF (inglês)** com todos os blocos, itens, receitas e plantas: anexado a cada [release](https://github.com/DarkGooden/datacenter/releases/latest)
+📘 **Catálogo em PDF** (português e inglês), com um capítulo por parte do mod e todos os blocos, itens, receitas e plantas: anexado a cada [release](https://github.com/DarkGooden/datacenter/releases/latest)
 
 ## Para quem desenvolve
 
