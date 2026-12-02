@@ -39,6 +39,9 @@ Para mudar uma receita, tradução ou textura, edita o script e volta a correr. 
 
 O datapack `tools/datapacks/dctest` monta uma rede e verifica dezenas de comportamentos (rede, RAID, fitas, arrays, autocrafting, máquinas, multiblocos, litografia, instalação de SO, isolamento de LUNs). Corre tudo com `JAVA_HOME=<jdk21> tools/dctest.sh`: cria um mundo novo, espera por `DCTEST_DONE` e lista as linhas `DCTEST_*`. Ver [tools/datapacks/README.md](../../tools/datapacks/README.md).
 
+### Teste multijogador
+`JAVA_HOME=<jdk21> tools/mptest.sh` arranca o servidor de desenvolvimento (porta 25600, sem operadores) com o datapack `dcmp` e liga-lhe um cliente como **Rui** (`./gradlew runClient -PquickPlayServer=localhost:25600 -Pusername=Rui -Pshowcase`, pasta `run/client-Rui`). A rede é do jogador "Dev"; o Rui clica no terminal três vezes: sem ser membro (recusado), depois de `/datacenter members ... add Rui` (abre) e depois de o retirar (recusado). O script verifica no log do cliente que ecrã abriu em cada clique e escreve `MPTEST PASS` ou `MPTEST FAIL`.
+
 ### Screenshots da wiki (automático)
 ```bash
 tools/showcase.sh

@@ -274,6 +274,13 @@ write("dctest/data/dctest/function/load.mcfunction", [
     "setblock 10 102 0 minecraft:chest",
     'setblock 8 101 1 datacenter:export_bus[facing=south]{lunMask:255,redstone:2,amounts:[I;3,0,0,0,0,0,0,0,0],filter:{Items:[{Slot:0b,id:"minecraft:bone",count:1}]}}',
     "setblock 8 101 2 minecraft:chest",
+    # fluids: two water cauldrons imported, one empty cauldron filled back by an export module with a water bucket
+    "setblock 7 102 0 datacenter:import_bus[facing=up]{lunMask:255}",
+    "setblock 7 103 0 minecraft:water_cauldron[level=3]",
+    "setblock 9 102 0 datacenter:import_bus[facing=up]{lunMask:255}",
+    "setblock 9 103 0 minecraft:water_cauldron[level=3]",
+    'setblock 8 102 0 datacenter:export_bus[facing=up]{lunMask:255,filter:{Items:[{Slot:0b,id:"minecraft:water_bucket",count:1}]}}',
+    "setblock 8 103 0 minecraft:cauldron",
     "say DCTEST_PLACED",
     "schedule function dctest:craft 60t",
     "schedule function dctest:smelt 160t",
@@ -362,6 +369,15 @@ write("dctest/data/dctest/function/check.mcfunction", [
     'execute if data block 10 100 0 volume[{item:{id:"minecraft:oak_button"}}] run scoreboard players set #k dc 1',
     "execute if score #k dc matches 1 run say DCTEST_STOCK_KEPT",
     'execute if data block 8 101 2 Items[{id:"minecraft:bone",count:3}] run say DCTEST_REDSTONE_LOW_RUNS',
+    "execute if block 7 103 0 minecraft:cauldron if block 9 103 0 minecraft:cauldron run say DCTEST_FLUID_IMPORTED",
+    "execute if block 8 103 0 minecraft:water_cauldron[level=3] run say DCTEST_FLUID_EXPORTED",
+    "scoreboard players set #w dc 0",
+    'execute if data block 3 100 0 parts[].Items[].components."datacenter:drive_contents"[{item:{id:"datacenter:fluid_drop"}}] run scoreboard players set #w dc 1',
+    'execute if data block 7 100 0 volume[{item:{id:"datacenter:fluid_drop"}}] run scoreboard players set #w dc 1',
+    'execute if data block 8 100 0 volume[{item:{id:"datacenter:fluid_drop"}}] run scoreboard players set #w dc 1',
+    'execute if data block 9 100 0 volume[{item:{id:"datacenter:fluid_drop"}}] run scoreboard players set #w dc 1',
+    'execute if data block 10 100 0 volume[{item:{id:"datacenter:fluid_drop"}}] run scoreboard players set #w dc 1',
+    "execute if score #w dc matches 1 run say DCTEST_FLUID_STORED",
     "say DCTEST_DONE",
 ])
 
@@ -432,7 +448,9 @@ lines += [
     'filter:{Items:[{Slot:0b,id:"minecraft:iron_ingot",count:1},{Slot:1b,id:"minecraft:clay_ball",count:1}]}}',
     "setblock 16 201 4 datacenter:fiber_cable[west=true,down=true]",
     'setblock 16 200 4 datacenter:tape_library[facing=north]{lun:2,tapes:{Size:6,Items:[{Slot:0,id:"datacenter:lto_tape",count:1,'
-    'components:{"datacenter:drive_contents":[{item:{id:"minecraft:clay_ball"},count:20000L},{item:{id:"minecraft:bone"},count:9000L}]}},'
+    'components:{"datacenter:drive_contents":[{item:{id:"minecraft:clay_ball"},count:20000L},{item:{id:"minecraft:bone"},count:9000L},'
+    '{item:{id:"datacenter:fluid_drop",components:{"datacenter:fluid":{id:"minecraft:water",amount:1}}},count:96000L},'
+    '{item:{id:"datacenter:fluid_drop",components:{"datacenter:fluid":{id:"minecraft:lava",amount:1}}},count:24000L}]}},'
     '{Slot:1,id:"datacenter:lto_tape",count:1},{Slot:2,id:"datacenter:lto_tape",count:1}]}}',
     storage_array(17, 200, 4, "RAID6", [f"S{i}" for i in range(12)], 61, volume="arr6", lun=1),
     storage_array(17, 201, 4, "RAID5", [f"H{i}" for i in range(9)], 51, volume="arr5",

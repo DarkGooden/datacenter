@@ -2317,6 +2317,8 @@ MANUAL = [
      "§l11. Multijogador§r\n\nQuem coloca o controlador é o dono da rede. Junta membros na Consola SAN, separador Acesso.\n\nOs outros não a abrem, partem nem ligam blocos."),
     ("§l12. Chips§r\n\nIn realistic mode, CPUs, GPUs, RAM and drives come from the fab: crystal puller, lithography cleanroom, wafer saw and chip tester.\n\nJEI shows every step.",
      "§l12. Chips§r\n\nNo modo realista, CPUs, GPUs, RAM e discos saem da fábrica: puxador de cristais, sala limpa de litografia, serra de wafers e testador.\n\nO JEI mostra cada passo."),
+    ("§l13. Fluids§r\n\nThe network stores fluids too: a bucket takes the room of one item.\n\nIn the terminal, right-click with a full bucket to pour, click a fluid with an empty one to fill.",
+     "§l13. Fluidos§r\n\nA rede também guarda fluidos: um balde ocupa o espaço de um item.\n\nNo terminal, clique direito com um balde cheio despeja; clique num fluido com um vazio enche."),
 ]
 
 
@@ -2329,11 +2331,53 @@ def manual():
                             "result": {"id": dc("manual"), "count": 1}})
     g.EN["item.datacenter.manual"] = "Datacenter Manual"
     g.PT["item.datacenter.manual"] = "Manual do Datacenter"
-    g.EN["jei.datacenter.info.manual"] = "Use it to read the basics of the mod: power, network, servers, SAN, heat, storage, logistics, automation, cloud, multiplayer and chips."
-    g.PT["jei.datacenter.info.manual"] = "Usa-o para ler o essencial do mod: energia, rede, servidores, SAN, calor, armazenamento, logística, automação, cloud, multijogador e chips."
+    g.EN["jei.datacenter.info.manual"] = "Use it to read the basics of the mod: power, network, servers, SAN, heat, storage, logistics, automation, cloud, multiplayer, chips and fluids."
+    g.PT["jei.datacenter.info.manual"] = "Usa-o para ler o essencial do mod: energia, rede, servidores, SAN, calor, armazenamento, logística, automação, cloud, multijogador, chips e fluidos."
     for i, (en, pt) in enumerate(MANUAL, 1):
         g.EN[f"guide.datacenter.page.{i}"] = en
         g.PT[f"guide.datacenter.page.{i}"] = pt
+
+
+def t_fluid_drop(highlight):
+    """A drop: layer 0 is a light-grey body the fluid's colour tints, layer 1 an untinted outline and shine."""
+    img = Image.new("RGBA", (16, 16))
+    d = ImageDraw.Draw(img)
+    body = [(8, 1), (9, 3), (11, 6), (12, 9), (12, 11), (11, 13), (9, 14), (7, 14), (5, 13), (4, 11), (4, 9), (5, 6), (7, 3)]
+    if not highlight:
+        d.polygon(body, fill=rgba((235, 235, 235)))
+        d.ellipse([5, 8, 11, 14], fill=rgba((205, 205, 205)))
+    else:
+        d.line(body + [body[0]], fill=rgba((20, 24, 30), 200))
+        d.line([(6, 9), (6, 11)], fill=rgba((255, 255, 255), 220))
+        d.point((7, 7), fill=rgba((255, 255, 255), 200))
+    return img
+
+
+def fluids():
+    """Fluids in the network (0.7): the hidden fluid drop item and its strings."""
+    g.save(t_fluid_drop(False), "item", "fluid_drop")
+    g.save(t_fluid_drop(True), "item", "fluid_drop_overlay")
+    g.item_model("fluid_drop", {"parent": "minecraft:item/generated", "textures": {
+        "layer0": f"{MODID}:item/fluid_drop", "layer1": f"{MODID}:item/fluid_drop_overlay"}})
+    g.EN.update({
+        "item.datacenter.fluid_drop": "Fluid",
+        "tooltip.datacenter.fluid": "Fluid in the network: amounts in mB (1000 mB = 1 bucket)",
+        "tooltip.datacenter.fluid_hint": "Click it holding an empty bucket or tank to fill it; right-click the grid with a full one to pour it in",
+        "datacenter.configuration.ioFluidPerOperation": "Fluid per operation (mB)",
+    })
+    g.PT.update({
+        "item.datacenter.fluid_drop": "Fluido",
+        "tooltip.datacenter.fluid": "Fluido na rede: quantidades em mB (1000 mB = 1 balde)",
+        "tooltip.datacenter.fluid_hint": "Clica nele com um balde ou tanque vazio para o encher; clique direito na grelha com um cheio para o despejar",
+        "datacenter.configuration.ioFluidPerOperation": "Fluido por operação (mB)",
+    })
+    g.EN["gui.datacenter.io.import_hint"] = "Pulls items and fluids into the network. Empty filter: everything."
+    g.PT["gui.datacenter.io.import_hint"] = "Puxa itens e fluidos para a rede. Filtro vazio: tudo."
+    g.EN["gui.datacenter.io.export_hint"] = "Pushes the filter items, or a bucket's fluid, into the block in front."
+    g.PT["gui.datacenter.io.export_hint"] = "Envia os itens do filtro, ou o fluido de um balde, para o bloco à frente."
+    # the modules and the Access Port now also move fluids
+    g.EN["jei.datacenter.info.access_port"] += " Fluid pipes can fill and drain the network's fluids too."
+    g.PT["jei.datacenter.info.access_port"] += " Os tubos de fluidos também enchem e esvaziam os fluidos da rede."
 
 
 def run(module):
@@ -2359,3 +2403,4 @@ def run(module):
     advancements()
     sounds()
     manual()
+    fluids()

@@ -125,8 +125,8 @@
   "tooltip.datacenter.gpu.crafts": "+%s crafts por tick (autocrafting)",
   "tooltip.datacenter.server.gpu": "GPU: +%s crafts/tick",
   "gui.datacenter.io.filter": "Filtro",
-  "gui.datacenter.io.import_hint": "Puxa itens para a rede. Filtro vazio: tudo.",
-  "gui.datacenter.io.export_hint": "Envia os itens do filtro para o inventário à frente.",
+  "gui.datacenter.io.import_hint": "Puxa itens e fluidos para a rede. Filtro vazio: tudo.",
+  "gui.datacenter.io.export_hint": "Envia os itens do filtro, ou o fluido de um balde, para o bloco à frente.",
   "datacenter.configuration.io": "Importação / exportação",
   "datacenter.configuration.ioInterval": "Ticks entre operações",
   "datacenter.configuration.ioItemsPerOperation": "Itens por operação",
@@ -253,7 +253,7 @@
   "message.datacenter.access_port.online": "Porta de Acesso online, %s LUN(s) mapeado(s). Mapeia-os numa Consola SAN (host \"Porta de Acesso\")",
   "message.datacenter.access_port.offline": "Porta de Acesso fora de uma rede online",
   "gui.datacenter.san.host.port": "Porta de Acesso",
-  "jei.datacenter.info.access_port": "Mostra a rede a tubos, funis e máquinas de outros mods como um inventário grande, em todos os lados: podem pôr itens e tirar qualquer item guardado. É um host SAN: mapeia os LUNs dela numa Consola SAN. As transferências usam o orçamento de CPU e a energia da rede, como um terminal.",
+  "jei.datacenter.info.access_port": "Mostra a rede a tubos, funis e máquinas de outros mods como um inventário grande, em todos os lados: podem pôr itens e tirar qualquer item guardado. É um host SAN: mapeia os LUNs dela numa Consola SAN. As transferências usam o orçamento de CPU e a energia da rede, como um terminal. Os tubos de fluidos também enchem e esvaziam os fluidos da rede.",
   "datacenter.configuration.restartReserveTicks": "Reserva para religar (ticks de consumo)",
   "datacenter.configuration.craftStallTimeout": "Tempo limite de tarefa parada (s)",
   "gui.datacenter.craft.list": "Fila de tarefas",
@@ -618,5 +618,9 @@
   "guide.datacenter.page.10": "§l9. Automação§r\n\nEmissor de Nível: sinal de redstone conforme o stock.\n\nGestor de Stock: mantém itens fabricados.\n\nOs módulos podem trabalhar só com sinal ou só sem sinal.",
   "guide.datacenter.page.11": "§l10. Cloud§r\n\nUm Gateway Cloud deixa os Terminais Cloud e o Terminal sem Fios chegar à rede de qualquer lado, até de outras dimensões.",
   "guide.datacenter.page.12": "§l11. Multijogador§r\n\nQuem coloca o controlador é o dono da rede. Junta membros na Consola SAN, separador Acesso.\n\nOs outros não a abrem, partem nem ligam blocos.",
-  "guide.datacenter.page.13": "§l12. Chips§r\n\nNo modo realista, CPUs, GPUs, RAM e discos saem da fábrica: puxador de cristais, sala limpa de litografia, serra de wafers e testador.\n\nO JEI mostra cada passo."
+  "guide.datacenter.page.13": "§l12. Chips§r\n\nNo modo realista, CPUs, GPUs, RAM e discos saem da fábrica: puxador de cristais, sala limpa de litografia, serra de wafers e testador.\n\nO JEI mostra cada passo.",
+  "item.datacenter.fluid_drop": "Fluido",
+  "tooltip.datacenter.fluid": "Fluido na rede: quantidades em mB (1000 mB = 1 balde)",
+  "tooltip.datacenter.fluid_hint": "Clica nele com um balde ou tanque vazio para o encher; clique direito na grelha com um cheio para o despejar",
+  "datacenter.configuration.ioFluidPerOperation": "Fluido por operação (mB)"
 }

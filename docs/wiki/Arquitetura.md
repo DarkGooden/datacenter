@@ -33,6 +33,8 @@ Os itens vivem no **data component** `datacenter:drive_contents` do próprio dis
 - o mundo guarda-os como qualquer item (persistência grátis);
 - cada alteração cria um `DriveContents` novo (imutável) → a sincronização de slots deteta a mudança.
 
+**Fluidos** guardam-se como um item escondido, `datacenter:fluid_drop`, com o fluido no componente `datacenter:fluid` e uma unidade por mB. `FluidUnits` pesa-os ao balde: 1000 mB (ou menos) de um fluido num sítio ocupam 1 unidade de capacidade, e o mesmo vale para o orçamento de CPU e a largura de banda dos arrays e das fitas. `NetworkFluidHandler` mostra os fluidos de uns LUNs como `IFluidHandler` (Porta de Acesso, módulos, baldes no terminal); a gota nunca sai da rede como item.
+
 ## Rede
 
 ```

@@ -68,7 +68,8 @@ public final class ShowcaseCapture {
                     String[] c = parts[1].split(",");
                     at = new BlockPos(Integer.parseInt(c[0]), Integer.parseInt(c[1]), Integer.parseInt(c[2]));
                 }
-                mc.options.hideGui = true;
+                // arg "hud": keep the HUD (action bar messages) in the shot
+                mc.options.hideGui = !arg.equals("hud");
                 BlockPos target = at;
                 if (arg.equals("item")) schedule(40, ShowcaseCapture::useHeldItem);
                 else schedule(40, () -> useBlock(target));
@@ -85,7 +86,11 @@ public final class ShowcaseCapture {
                 });
                 // park the cursor in a corner so no tooltip covers the screenshot
                 schedule(100, ShowcaseCapture::parkCursor);
-                schedule(110, () -> shoot(name));
+                schedule(110, () -> {
+                    // which screen the click opened, for scripted checks (tools/mptest.sh)
+                    Datacenter.LOGGER.info("Showcase {}: screen {}", name, mc.screen == null ? "none" : mc.screen.getClass().getSimpleName());
+                    shoot(name);
+                });
                 schedule(120, () -> {
                     if (mc.player != null) mc.player.closeContainer();
                 });

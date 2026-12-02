@@ -191,6 +191,9 @@ public final class Config {
     public static final ModConfigSpec.IntValue IO_ITEMS_PER_OP = BUILDER
             .comment("Maximum items an import/export bus moves per operation.")
             .defineInRange("ioItemsPerOperation", 64, 1, 1_000_000);
+    public static final ModConfigSpec.IntValue IO_FLUID_PER_OP = BUILDER
+            .comment("Maximum fluid (mB) an import/export bus moves per operation.")
+            .defineInRange("ioFluidPerOperation", 1000, 1, 1_000_000);
 
     static { BUILDER.pop(); BUILDER.push("tape"); }
 

@@ -476,12 +476,15 @@ public class StorageArrayBlockEntity extends BlockEntity implements MenuProvider
         Long have = volume.get(key);
         if (existingOnly != (have != null)) return 0;
         if (have == null && volume.size() >= totalTypes()) return 0;
-        long n = Math.min(Math.min(amount, totalCapacity() - volumeTotal), (long) writeTokens);
+        long before = have == null ? 0 : have;
+        long n = Math.min(com.gitgaming.datacenter.storage.FluidUnits.maxInsert(template, before, totalCapacity() - volumeTotal, amount),
+                com.gitgaming.datacenter.storage.FluidUnits.allowance(template, (long) writeTokens));
         if (n <= 0) return 0;
         if (!simulate) {
-            volume.put(have == null ? new ItemKey(template.copyWithCount(1)) : key, (have == null ? 0 : have) + n);
-            volumeTotal += n;
-            writeTokens -= n;
+            volume.put(have == null ? new ItemKey(template.copyWithCount(1)) : key, before + n);
+            long units = com.gitgaming.datacenter.storage.FluidUnits.units(template, before + n) - com.gitgaming.datacenter.storage.FluidUnits.units(template, before);
+            volumeTotal += units;
+            writeTokens -= units;
             activity(true, cached);
             setChanged();
         }
@@ -494,13 +497,14 @@ public class StorageArrayBlockEntity extends BlockEntity implements MenuProvider
         ItemKey key = new ItemKey(template);
         Long have = volume.get(key);
         if (have == null) return 0;
-        long n = Math.min(Math.min(amount, have), (long) readTokens);
+        long n = Math.min(Math.min(amount, have), com.gitgaming.datacenter.storage.FluidUnits.allowance(template, (long) readTokens));
         if (n <= 0) return 0;
         if (!simulate) {
             if (n >= have) volume.remove(key);
             else volume.put(key, have - n);
-            volumeTotal -= n;
-            readTokens -= n;
+            long units = com.gitgaming.datacenter.storage.FluidUnits.units(template, have) - com.gitgaming.datacenter.storage.FluidUnits.units(template, have - n);
+            volumeTotal -= units;
+            readTokens -= units;
             activity(false, cached);
             setChanged();
         }
@@ -663,10 +667,8 @@ public class StorageArrayBlockEntity extends BlockEntity implements MenuProvider
             volumeTotal = 0;
             DriveContents.CODEC.parse(registries.createSerializationContext(NbtOps.INSTANCE), tag.get("volume")).result()
                     .ifPresent(c -> {
-                        for (StoredStack e : c.entries()) {
-                            volume.merge(new ItemKey(e.template()), e.count(), Long::sum);
-                            volumeTotal += e.count();
-                        }
+                        for (StoredStack e : c.entries()) volume.merge(new ItemKey(e.template()), e.count(), Long::sum);
+                        volume.forEach((k, v) -> volumeTotal += com.gitgaming.datacenter.storage.FluidUnits.units(k.stack(), v));
                     });
         }
         if (tag.contains("temperature")) temperature = tag.getDouble("temperature");

@@ -111,10 +111,6 @@ public class TapeLibraryBlockEntity extends BlockEntity implements MenuProvider,
         lib.tokens = Math.min(lib.tokens + rate, rate * 20L);
     }
 
-    private long budget(long amount) {
-        return Math.min(amount, tokens);
-    }
-
     private void spend(long n) {
         tokens -= n;
         if (n > 0 && level != null) lastActivity = level.getGameTime();
@@ -126,7 +122,7 @@ public class TapeLibraryBlockEntity extends BlockEntity implements MenuProvider,
     @Override
     public long insert(ItemStack template, long amount, boolean simulate, boolean existingOnly, boolean cached, int mask) {
         if (!StorageProvider.visible(lun, mask) || !isOnline()) return 0;
-        long want = budget(amount);
+        long want = Math.min(amount, com.gitgaming.datacenter.storage.FluidUnits.allowance(template, tokens));
         long done = 0;
         for (int i = 0; i < SLOTS && done < want; i++) {
             ItemStack tape = tapes.getStackInSlot(i);
@@ -134,20 +130,20 @@ public class TapeLibraryBlockEntity extends BlockEntity implements MenuProvider,
             if (existingOnly != DriveItem.contains(tape, template)) continue;
             done += DriveItem.insert(tape, template, want - done, simulate);
         }
-        if (!simulate) spend(done);
+        if (!simulate) spend(com.gitgaming.datacenter.storage.FluidUnits.units(template, done));
         return done;
     }
 
     @Override
     public long extract(ItemStack template, long amount, boolean simulate, boolean cached, int mask) {
         if (!StorageProvider.visible(lun, mask) || !isOnline()) return 0;
-        long want = budget(amount);
+        long want = Math.min(amount, com.gitgaming.datacenter.storage.FluidUnits.allowance(template, tokens));
         long done = 0;
         for (int i = 0; i < SLOTS && done < want; i++) {
             ItemStack tape = tapes.getStackInSlot(i);
             if (tape.getItem() instanceof DriveItem) done += DriveItem.extract(tape, template, want - done, simulate);
         }
-        if (!simulate) spend(done);
+        if (!simulate) spend(com.gitgaming.datacenter.storage.FluidUnits.units(template, done));
         return done;
     }
 

@@ -87,4 +87,13 @@ execute if data block 9 100 0 volume[{item:{id:"minecraft:oak_button"}}] run sco
 execute if data block 10 100 0 volume[{item:{id:"minecraft:oak_button"}}] run scoreboard players set #k dc 1
 execute if score #k dc matches 1 run say DCTEST_STOCK_KEPT
 execute if data block 8 101 2 Items[{id:"minecraft:bone",count:3}] run say DCTEST_REDSTONE_LOW_RUNS
+execute if block 7 103 0 minecraft:cauldron if block 9 103 0 minecraft:cauldron run say DCTEST_FLUID_IMPORTED
+execute if block 8 103 0 minecraft:water_cauldron[level=3] run say DCTEST_FLUID_EXPORTED
+scoreboard players set #w dc 0
+execute if data block 3 100 0 parts[].Items[].components."datacenter:drive_contents"[{item:{id:"datacenter:fluid_drop"}}] run scoreboard players set #w dc 1
+execute if data block 7 100 0 volume[{item:{id:"datacenter:fluid_drop"}}] run scoreboard players set #w dc 1
+execute if data block 8 100 0 volume[{item:{id:"datacenter:fluid_drop"}}] run scoreboard players set #w dc 1
+execute if data block 9 100 0 volume[{item:{id:"datacenter:fluid_drop"}}] run scoreboard players set #w dc 1
+execute if data block 10 100 0 volume[{item:{id:"datacenter:fluid_drop"}}] run scoreboard players set #w dc 1
+execute if score #w dc matches 1 run say DCTEST_FLUID_STORED
 say DCTEST_DONE

@@ -74,7 +74,7 @@
 - [x] **Redstone**: Emissor de Nível e módulos controlados por sinal
 - [x] **Gestor de Stock**: autocrafting "manter em stock"
 - [x] **Jade**: estado da rede ao olhar para os blocos
-- [ ] Fluidos na rede
+- [x] **Fluidos na rede**: guardados nos discos, arrays e fitas (1 balde = 1 item), baldes no terminal, módulos e Porta de Acesso
 - [x] **Sons próprios** (rede liga/desliga, tarefa terminada, reconstrução terminada, alarme), **avanços** (12) e **Manual do Datacenter** no jogo
 
 ## 🔭 Ideias

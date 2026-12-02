@@ -21,9 +21,10 @@ public record DriveContents(List<StoredStack> entries) {
         entries = List.copyOf(entries);
     }
 
+    /** Capacity units used: items one each, fluids by the bucket (see {@link FluidUnits}). */
     public long totalItems() {
         long total = 0;
-        for (StoredStack e : entries) total += e.count();
+        for (StoredStack e : entries) total += FluidUnits.units(e.template(), e.count());
         return total;
     }
 

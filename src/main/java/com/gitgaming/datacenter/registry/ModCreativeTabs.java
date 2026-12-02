@@ -16,7 +16,9 @@ public final class ModCreativeTabs {
             () -> CreativeModeTab.builder()
                     .title(Component.translatable("itemGroup.datacenter"))
                     .icon(() -> new ItemStack(ModItems.SERVER_RACK.get()))
-                    .displayItems((params, output) -> ModItems.ITEMS.getEntries().forEach(e -> output.accept(e.get())))
+                    .displayItems((params, output) -> ModItems.ITEMS.getEntries().forEach(e -> {
+                        if (e != ModItems.FLUID_DROP) output.accept(e.get());
+                    }))
                     .build());
 
     private ModCreativeTabs() {}

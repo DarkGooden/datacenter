@@ -27,6 +27,13 @@ public class DatacenterJeiPlugin implements IModPlugin {
     }
 
     @Override
+    public void onRuntimeAvailable(mezz.jei.api.runtime.IJeiRuntime runtime) {
+        // the fluid drop is how the network stores fluids, never an item to look up
+        runtime.getIngredientManager().removeIngredientsAtRuntime(mezz.jei.api.constants.VanillaTypes.ITEM_STACK,
+                java.util.List.of(new net.minecraft.world.item.ItemStack(ModItems.FLUID_DROP.get())));
+    }
+
+    @Override
     public void registerCategories(IRecipeCategoryRegistration registration) {
         for (MachineType t : MachineType.values()) {
             registration.addRecipeCategories(new MachineCategory(registration.getJeiHelpers().getGuiHelper(), t));

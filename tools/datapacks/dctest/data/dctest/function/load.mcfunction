@@ -84,6 +84,12 @@ setblock 10 101 0 datacenter:export_bus[facing=up]{lunMask:255,redstone:1,filter
 setblock 10 102 0 minecraft:chest
 setblock 8 101 1 datacenter:export_bus[facing=south]{lunMask:255,redstone:2,amounts:[I;3,0,0,0,0,0,0,0,0],filter:{Items:[{Slot:0b,id:"minecraft:bone",count:1}]}}
 setblock 8 101 2 minecraft:chest
+setblock 7 102 0 datacenter:import_bus[facing=up]{lunMask:255}
+setblock 7 103 0 minecraft:water_cauldron[level=3]
+setblock 9 102 0 datacenter:import_bus[facing=up]{lunMask:255}
+setblock 9 103 0 minecraft:water_cauldron[level=3]
+setblock 8 102 0 datacenter:export_bus[facing=up]{lunMask:255,filter:{Items:[{Slot:0b,id:"minecraft:water_bucket",count:1}]}}
+setblock 8 103 0 minecraft:cauldron
 say DCTEST_PLACED
 schedule function dctest:craft 60t
 schedule function dctest:smelt 160t

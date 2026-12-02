@@ -24,6 +24,16 @@ neoForge {
                 programArguments.addAll('--quickPlaySingleplayer', project.property('quickPlay').toString(),
                         '--width', '1600', '--height', '900')
             }
+            // Optional: -PquickPlayServer=host:port -Pusername=Name joins a server as another player, in its own
+            // game directory (run/client-Name) so it can run next to runServer (see tools/mptest.sh).
+            if (project.hasProperty('quickPlayServer')) {
+                programArguments.addAll('--quickPlayMultiplayer', project.property('quickPlayServer').toString(),
+                        '--width', '1600', '--height', '900')
+            }
+            if (project.hasProperty('username')) {
+                programArguments.addAll('--username', project.property('username').toString())
+                gameDirectory = project.file("run/client-${project.property('username')}")
+            }
             // Optional: -Pshowcase enables automatic wiki screenshots (see tools/datapacks/dcshow).
             if (project.hasProperty('showcase')) {
                 systemProperty 'datacenter.showcase', 'true'

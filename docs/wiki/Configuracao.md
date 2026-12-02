@@ -91,6 +91,7 @@ Ver [Cloud](Cloud.md#terminal-sem-fios).
 | Opção | Padrão | Descrição |
 |---|---|---|
 | `ioInterval` | 10 | Ticks entre operações de um módulo de importação/exportação |
+| `ioFluidPerOperation` | 1000 | Fluido (mB) que um módulo move por operação |
 | `ioItemsPerOperation` | 64 | Itens movidos por operação |
 
 ## `[tape]`

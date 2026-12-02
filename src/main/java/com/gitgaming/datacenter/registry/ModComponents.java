@@ -19,6 +19,13 @@ public final class ModComponents {
                     .networkSynchronized(DriveContents.STREAM_CODEC)
                     .build());
 
+    /** The fluid a fluid drop stands for. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<net.neoforged.neoforge.fluids.SimpleFluidContent>> FLUID =
+            REGISTER.register("fluid", () -> DataComponentType.<net.neoforged.neoforge.fluids.SimpleFluidContent>builder()
+                    .persistent(net.neoforged.neoforge.fluids.SimpleFluidContent.CODEC)
+                    .networkSynchronized(net.neoforged.neoforge.fluids.SimpleFluidContent.STREAM_CODEC)
+                    .build());
+
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<ServerParts>> SERVER_PARTS =
             REGISTER.register("server_parts", () -> DataComponentType.<ServerParts>builder()
                     .persistent(ServerParts.CODEC)

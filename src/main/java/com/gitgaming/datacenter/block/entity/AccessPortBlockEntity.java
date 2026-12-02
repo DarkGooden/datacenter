@@ -41,7 +41,9 @@ public class AccessPortBlockEntity extends TerminalBlockEntity {
             } else {
                 Map<ItemKey, Long> contents = c.contents(lunMask());
                 List<StoredStack> list = new ArrayList<>(contents.size());
-                contents.forEach((key, count) -> list.add(new StoredStack(key.stack(), count)));
+                contents.forEach((key, count) -> {
+                    if (!com.gitgaming.datacenter.storage.FluidUnits.isFluid(key.stack())) list.add(new StoredStack(key.stack(), count));
+                });
                 view = list;
             }
         }
@@ -66,6 +68,7 @@ public class AccessPortBlockEntity extends TerminalBlockEntity {
         @Override
         public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
             if (stack.isEmpty()) return ItemStack.EMPTY;
+            if (com.gitgaming.datacenter.storage.FluidUnits.isFluid(stack)) return stack;
             ControllerBlockEntity c = getOnlineController();
             if (c == null) return stack;
             long done = c.insert(stack, stack.getCount(), simulate, lunMask());
@@ -100,6 +103,14 @@ public class AccessPortBlockEntity extends TerminalBlockEntity {
 
     public IItemHandler handler() {
         return handler;
+    }
+
+    /** The fluids of its LUNs, for pipes: one tank per stored fluid plus an empty one to fill. */
+    private final com.gitgaming.datacenter.storage.NetworkFluidHandler fluids =
+            new com.gitgaming.datacenter.storage.NetworkFluidHandler(this::getOnlineController, this::lunMask, null);
+
+    public net.neoforged.neoforge.fluids.capability.IFluidHandler fluids() {
+        return fluids;
     }
 
     @Override

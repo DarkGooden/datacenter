@@ -49,6 +49,8 @@ public class TerminalMenu extends AbstractContainerMenu {
     public static final int ACTION_INSERT_SLOT = 7;
     /** Cancels one job: amount = its place in the queue, template = its target (checked on the server). */
     public static final int ACTION_CANCEL_JOB = 8;
+    /** Fills the carried container (bucket, tank item...) with the template's fluid. */
+    public static final int ACTION_FILL = 9;
 
     private static final int SYNC_INTERVAL = 10;
     /** Refresh interval for terminals beyond the network's RAM session limit. */
@@ -213,8 +215,17 @@ public class TerminalMenu extends AbstractContainerMenu {
                 PacketDistributor.sendToPlayer(sp, new TerminalMessagePayload(containerId,
                         Component.translatable("message.datacenter.craft.cancelled")));
             }
+            case ACTION_FILL -> {
+                if (template.isEmpty() || carried.isEmpty() || !com.gitgaming.datacenter.storage.FluidUnits.isFluid(template)) return;
+                var fluid = com.gitgaming.datacenter.storage.FluidUnits.fluid(template, 1);
+                var handler = new com.gitgaming.datacenter.storage.NetworkFluidHandler(() -> c, this::mask, fluid);
+                var r = net.neoforged.neoforge.fluids.FluidUtil.tryFillContainerAndStow(carried, handler,
+                        new net.neoforged.neoforge.items.wrapper.PlayerMainInvWrapper(sp.getInventory()), Integer.MAX_VALUE, sp, true);
+                if (r.isSuccess()) setCarried(r.getResult());
+            }
             case ACTION_INSERT_ALL, ACTION_INSERT_ONE -> {
                 if (carried.isEmpty()) return;
+                if (action == ACTION_INSERT_ONE && pour(sp, c, carried)) break;
                 long want = action == ACTION_INSERT_ALL ? carried.getCount() : 1;
                 long n = c.insert(carried, want, false, mask());
                 if (n > 0) {
@@ -239,7 +250,7 @@ public class TerminalMenu extends AbstractContainerMenu {
                 slot.setChanged();
             }
             case ACTION_TAKE_STACK, ACTION_TAKE_HALF -> {
-                if (template.isEmpty() || !carried.isEmpty()) return;
+                if (template.isEmpty() || !carried.isEmpty() || com.gitgaming.datacenter.storage.FluidUnits.isFluid(template)) return;
                 long stored = c.count(template, mask());
                 if (stored <= 0) return;
                 int max = template.getMaxStackSize();
@@ -250,7 +261,7 @@ public class TerminalMenu extends AbstractContainerMenu {
                 if (got > 0) setCarried(template.copyWithCount((int) got));
             }
             case ACTION_TAKE_TO_INVENTORY -> {
-                if (template.isEmpty()) return;
+                if (template.isEmpty() || com.gitgaming.datacenter.storage.FluidUnits.isFluid(template)) return;
                 long got = c.extract(template, template.getMaxStackSize(), false, mask());
                 if (got <= 0) return;
                 ItemStack stack = template.copyWithCount((int) got);
@@ -267,6 +278,16 @@ public class TerminalMenu extends AbstractContainerMenu {
         }
         broadcastChanges();
         sendContents(sp, true);
+    }
+
+    /** Right click with a container holding a fluid: pours the fluid into the network (false: not a fluid container). */
+    private boolean pour(ServerPlayer sp, ControllerBlockEntity c, ItemStack carried) {
+        if (net.neoforged.neoforge.fluids.FluidUtil.getFluidContained(carried).isEmpty()) return false;
+        var handler = new com.gitgaming.datacenter.storage.NetworkFluidHandler(() -> c, this::mask, null);
+        var r = net.neoforged.neoforge.fluids.FluidUtil.tryEmptyContainerAndStow(carried, handler,
+                new net.neoforged.neoforge.items.wrapper.PlayerMainInvWrapper(sp.getInventory()), Integer.MAX_VALUE, sp, true);
+        if (r.isSuccess()) setCarried(r.getResult());
+        return true;
     }
 
     @Override

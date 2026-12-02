@@ -515,24 +515,26 @@ public class ControllerBlockEntity extends BlockEntity {
     /** @return how many items were (or would be) stored on the host's LUNs. Limited by this tick's CPU budget. */
     public long insert(ItemStack stack, long amount, boolean simulate, int mask) {
         if (Nesting.holdsStorage(stack)) return 0;
-        amount = Math.min(amount, budget);
+        amount = Math.min(amount, com.gitgaming.datacenter.storage.FluidUnits.allowance(stack, budget));
         if (amount <= 0) return 0;
         long done = insertInternal(stack, amount, simulate, effective(mask));
         if (!simulate) {
-            budget -= done;
-            movedThisTick += done;
+            long units = com.gitgaming.datacenter.storage.FluidUnits.units(stack, done);
+            budget -= units;
+            movedThisTick += units;
         }
         return done;
     }
 
     /** @return how many items were (or would be) removed from the host's LUNs. Limited by this tick's CPU budget. */
     public long extract(ItemStack template, long amount, boolean simulate, int mask) {
-        amount = Math.min(amount, budget);
+        amount = Math.min(amount, com.gitgaming.datacenter.storage.FluidUnits.allowance(template, budget));
         if (amount <= 0) return 0;
         long done = extractInternal(template, amount, simulate, effective(mask));
         if (!simulate) {
-            budget -= done;
-            movedThisTick += done;
+            long units = com.gitgaming.datacenter.storage.FluidUnits.units(template, done);
+            budget -= units;
+            movedThisTick += units;
         }
         return done;
     }

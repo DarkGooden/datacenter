@@ -56,10 +56,10 @@ public class DriveItem extends Item {
         if (!(drive.getItem() instanceof DriveItem item) || amount <= 0) return 0;
         DriveContents c = contents(drive);
         long free = item.tier.capacity() - c.totalItems();
-        if (free <= 0) return 0;
         int idx = indexOf(c, template);
         if (idx < 0 && c.types() >= item.tier.maxTypes()) return 0;
-        long n = Math.min(free, amount);
+        long n = com.gitgaming.datacenter.storage.FluidUnits.maxInsert(template, idx < 0 ? 0 : c.entries().get(idx).count(), free, amount);
+        if (n <= 0) return 0;
         if (!simulate) {
             List<StoredStack> list = new ArrayList<>(c.entries());
             if (idx >= 0) {

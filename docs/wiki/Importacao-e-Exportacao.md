@@ -26,6 +26,14 @@ Pequenos módulos de rede (caixa com portas SFP e uma fibra ligada) que se **mon
 
 ![Módulo de Importação em lista negra por tag: nunca importa troncos](images/screenshots/gui_io_import.png)
 
+### Fluidos
+
+Os módulos também movem **fluidos** quando o bloco à frente tem um tanque (caldeirão, tanques e máquinas de outros mods):
+
+- **Importação**: filtro vazio puxa todos os fluidos. Para escolher, põe no filtro um **balde cheio** (ou outro recipiente com fluido): um balde de água importa só água; em lista negra, tudo menos água. A quantidade do slot deixa esse tanto (em mB) no tanque.
+- **Exportação**: um balde de lava no filtro envia lava da rede para o tanque; a quantidade do slot mantém esse tanto (em mB) lá dentro.
+- Até `ioFluidPerOperation` mB por operação (1000).
+
 Exemplo: um módulo de exportação numa fornalha com carvão a 16 mantém sempre 16 carvões lá dentro; um módulo de importação num baú de minério com lista negra por tag de um tronco tira tudo menos madeira.
 
 - Cada módulo faz uma operação a cada `ioInterval` ticks (10), movendo até `ioItemsPerOperation` itens (64).
@@ -37,6 +45,7 @@ Um painel de ligações (*patch panel*) que mostra a rede a **tubos, funis e má
 
 - **Pôr:** um funil, tubo ou máquina que empurre itens para a porta guarda-os na rede.
 - **Tirar:** um funil por baixo, ou um tubo de extração, tira qualquer item guardado. Cada tipo de item aparece como um slot.
+- **Fluidos**: os tubos de fluidos também enchem e esvaziam a porta; cada fluido guardado aparece como um tanque.
 - Ao contrário dos módulos, a porta **não faz nada sozinha**: são os outros blocos que puxam e empurram. Serve para ligar a rede a sistemas de logística (Create, Mekanism, Pipez...).
 - É um **host SAN**: só vê os LUNs mapeados nela na [Consola SAN](SAN.md) (host *Porta de Acesso*). Sem LUNs mapeados não guarda nem tira nada.
 - As transferências contam no **orçamento de CPU** e gastam energia como as de um terminal.

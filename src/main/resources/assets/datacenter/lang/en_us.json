@@ -125,8 +125,8 @@
   "tooltip.datacenter.gpu.crafts": "+%s crafts per tick (autocrafting)",
   "tooltip.datacenter.server.gpu": "GPU: +%s crafts/tick",
   "gui.datacenter.io.filter": "Filter",
-  "gui.datacenter.io.import_hint": "Pulls items into the network. Empty filter: everything.",
-  "gui.datacenter.io.export_hint": "Pushes the filter items into the inventory in front.",
+  "gui.datacenter.io.import_hint": "Pulls items and fluids into the network. Empty filter: everything.",
+  "gui.datacenter.io.export_hint": "Pushes the filter items, or a bucket's fluid, into the block in front.",
   "datacenter.configuration.io": "Import / export",
   "datacenter.configuration.ioInterval": "Ticks between operations",
   "datacenter.configuration.ioItemsPerOperation": "Items per operation",
@@ -253,7 +253,7 @@
   "message.datacenter.access_port.online": "Access Port online, %s LUN(s) mapped. Map them in a SAN Console (host \"Access Port\")",
   "message.datacenter.access_port.offline": "Access Port not on an online network",
   "gui.datacenter.san.host.port": "Access Port",
-  "jei.datacenter.info.access_port": "Shows the network to pipes, hoppers and other mods' machines as one big inventory, on every side: they can put items in and take any stored item out. It is a SAN host: map its LUNs in a SAN Console. Transfers use the network's CPU budget and energy like a terminal.",
+  "jei.datacenter.info.access_port": "Shows the network to pipes, hoppers and other mods' machines as one big inventory, on every side: they can put items in and take any stored item out. It is a SAN host: map its LUNs in a SAN Console. Transfers use the network's CPU budget and energy like a terminal. Fluid pipes can fill and drain the network's fluids too.",
   "datacenter.configuration.restartReserveTicks": "Restart reserve (ticks of usage)",
   "datacenter.configuration.craftStallTimeout": "Stalled job timeout (s)",
   "gui.datacenter.craft.list": "Job queue",
@@ -618,5 +618,9 @@
   "guide.datacenter.page.10": "§l9. Automation§r\n\nLevel Emitter: a redstone signal from a stored amount.\n\nStock Keeper: keeps items crafted.\n\nModules can run only with, or only without, a signal.",
   "guide.datacenter.page.11": "§l10. Cloud§r\n\nA Cloud Gateway lets Cloud Terminals and the Wireless Terminal reach the network from anywhere, even other dimensions.",
   "guide.datacenter.page.12": "§l11. Multiplayer§r\n\nWhoever places the controller owns the network. Add members in the SAN Console, Access tab.\n\nOthers cannot open, break or extend it.",
-  "guide.datacenter.page.13": "§l12. Chips§r\n\nIn realistic mode, CPUs, GPUs, RAM and drives come from the fab: crystal puller, lithography cleanroom, wafer saw and chip tester.\n\nJEI shows every step."
+  "guide.datacenter.page.13": "§l12. Chips§r\n\nIn realistic mode, CPUs, GPUs, RAM and drives come from the fab: crystal puller, lithography cleanroom, wafer saw and chip tester.\n\nJEI shows every step.",
+  "item.datacenter.fluid_drop": "Fluid",
+  "tooltip.datacenter.fluid": "Fluid in the network: amounts in mB (1000 mB = 1 bucket)",
+  "tooltip.datacenter.fluid_hint": "Click it holding an empty bucket or tank to fill it; right-click the grid with a full one to pour it in",
+  "datacenter.configuration.ioFluidPerOperation": "Fluid per operation (mB)"
 }

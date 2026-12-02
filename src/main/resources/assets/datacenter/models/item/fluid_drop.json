@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "datacenter:item/fluid_drop",
+    "layer1": "datacenter:item/fluid_drop_overlay"
+  }
+}

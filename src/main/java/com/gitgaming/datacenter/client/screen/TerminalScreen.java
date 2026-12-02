@@ -381,7 +381,14 @@ public class TerminalScreen extends AbstractContainerScreen<TerminalMenu> {
             return true;
         }
         if (inGrid(mx, my) && (button == 0 || button == 1)) {
-            if (!menu.getCarried().isEmpty()) {
+            int hovered = hoveredIndex(mx, my);
+            ItemStack carried = menu.getCarried();
+            if (!carried.isEmpty() && button == 0 && hovered >= 0
+                    && com.gitgaming.datacenter.storage.FluidUnits.isFluid(view.get(hovered).template())
+                    && net.neoforged.neoforge.fluids.FluidUtil.getFluidHandler(carried).isPresent()) {
+                // a container on the cursor over a fluid: fill it
+                send(TerminalMenu.ACTION_FILL, view.get(hovered).template());
+            } else if (!carried.isEmpty()) {
                 send(button == 1 ? TerminalMenu.ACTION_INSERT_ONE : TerminalMenu.ACTION_INSERT_ALL, ItemStack.EMPTY);
             } else {
                 int idx = hoveredIndex(mx, my);

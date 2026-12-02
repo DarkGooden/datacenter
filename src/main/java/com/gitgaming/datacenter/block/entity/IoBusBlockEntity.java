@@ -22,6 +22,9 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.FluidUtil;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemHandlerHelper;
 import org.jetbrains.annotations.Nullable;
@@ -105,10 +108,86 @@ public class IoBusBlockEntity extends BlockEntity implements MenuProvider, com.g
         if (c == null || !bus.filterSettings().redstoneAllows(level, pos)) return;
         Direction facing = state.getValue(IoBusBlock.FACING);
         IItemHandler target = level.getCapability(Capabilities.ItemHandler.BLOCK, pos.relative(facing), facing.getOpposite());
-        if (target == null) return;
-        int budget = Config.IO_ITEMS_PER_OP.get();
-        if (bus.isExport()) bus.export(level, c, target, budget);
-        else bus.importItems(level, c, target, budget);
+        if (target != null) {
+            int budget = Config.IO_ITEMS_PER_OP.get();
+            if (bus.isExport()) bus.export(level, c, target, budget);
+            else bus.importItems(level, c, target, budget);
+        }
+        IFluidHandler tank = level.getCapability(Capabilities.FluidHandler.BLOCK, pos.relative(facing), facing.getOpposite());
+        if (tank != null) {
+            IFluidHandler network = new com.gitgaming.datacenter.storage.NetworkFluidHandler(() -> c, bus::lunMask, null);
+            int budget = Config.IO_FLUID_PER_OP.get();
+            if (bus.isExport()) bus.exportFluids(network, tank, budget);
+            else bus.importFluids(network, tank, budget);
+        }
+    }
+
+    // ---------------------------------------------------------------- fluids (a container in the filter stands for its fluid)
+
+    /** The fluid a filter slot stands for (a bucket or tank item holding it), empty if none. */
+    private FluidStack filterFluid(int slot) {
+        ItemStack f = filterSettings().item(slot);
+        return f.isEmpty() ? FluidStack.EMPTY : FluidUtil.getFluidContained(f).orElse(FluidStack.EMPTY);
+    }
+
+    private int fluidMatchIndex(FluidStack fluid) {
+        for (int i = 0; i < FILTER; i++) {
+            FluidStack f = filterFluid(i);
+            if (!f.isEmpty() && FluidStack.isSameFluid(f, fluid)) return i;
+        }
+        return -1;
+    }
+
+    private static int fluidIn(IFluidHandler tank, FluidStack fluid) {
+        int n = 0;
+        for (int t = 0; t < tank.getTanks(); t++) {
+            FluidStack in = tank.getFluidInTank(t);
+            if (FluidStack.isSameFluidSameComponents(in, fluid)) n += in.getAmount();
+        }
+        return n;
+    }
+
+    /** Pulls fluids from the tank in front: all with an empty filter, else those of the filter's containers (or the others, in a blacklist). */
+    private void importFluids(IFluidHandler network, IFluidHandler tank, int budget) {
+        FilterSettings f = filterSettings();
+        boolean all = f.isEmpty();
+        for (int t = 0; t < tank.getTanks() && budget > 0; t++) {
+            FluidStack in = tank.getFluidInTank(t);
+            if (in.isEmpty()) continue;
+            int idx = all ? -1 : fluidMatchIndex(in);
+            if (!all && (f.blacklist() ? idx >= 0 : idx < 0)) continue;
+            int want = Math.min(budget, in.getAmount());
+            if (idx >= 0 && !f.blacklist() && f.amount(idx) > 0) want = Math.min(want, fluidIn(tank, in) - f.amount(idx));
+            if (want <= 0) continue;
+            FluidStack can = tank.drain(in.copyWithAmount(want), IFluidHandler.FluidAction.SIMULATE);
+            int accept = can.isEmpty() ? 0 : network.fill(can, IFluidHandler.FluidAction.SIMULATE);
+            if (accept <= 0) continue;
+            FluidStack got = tank.drain(in.copyWithAmount(accept), IFluidHandler.FluidAction.EXECUTE);
+            if (got.isEmpty()) continue;
+            int stored = network.fill(got, IFluidHandler.FluidAction.EXECUTE);
+            budget -= stored;
+            if (stored < got.getAmount()) tank.fill(got.copyWithAmount(got.getAmount() - stored), IFluidHandler.FluidAction.EXECUTE);
+        }
+    }
+
+    /** Pushes the fluids of the filter's containers into the tank in front (up to the slot's amount in mB, if set). */
+    private void exportFluids(IFluidHandler network, IFluidHandler tank, int budget) {
+        FilterSettings fs = filterSettings();
+        for (int i = 0; i < FILTER && budget > 0; i++) {
+            FluidStack f = filterFluid(i);
+            if (f.isEmpty()) continue;
+            int want = budget;
+            if (fs.amount(i) > 0) want = Math.min(want, fs.amount(i) - fluidIn(tank, f));
+            if (want <= 0) continue;
+            FluidStack can = network.drain(f.copyWithAmount(want), IFluidHandler.FluidAction.SIMULATE);
+            int accept = can.isEmpty() ? 0 : tank.fill(can, IFluidHandler.FluidAction.SIMULATE);
+            if (accept <= 0) continue;
+            FluidStack got = network.drain(f.copyWithAmount(accept), IFluidHandler.FluidAction.EXECUTE);
+            if (got.isEmpty()) continue;
+            int put = tank.fill(got, IFluidHandler.FluidAction.EXECUTE);
+            budget -= put;
+            if (put < got.getAmount()) network.fill(got.copyWithAmount(got.getAmount() - put), IFluidHandler.FluidAction.EXECUTE);
+        }
     }
 
     private void importItems(Level level, ControllerBlockEntity c, IItemHandler target, int budget) {

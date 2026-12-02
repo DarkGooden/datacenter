@@ -77,6 +77,15 @@ Clica no **Storage Terminal**:
 
 A caixa de pesquisa filtra pelo nome; `@mod` filtra pelo mod (ex.: `@minecraft ferro`). O botão **#/A/@** muda a ordenação (quantidade, nome, mod). Em cima vês o espaço usado e tipos, e à direita os núcleos e a RAM da rede; em baixo à direita a energia. O botão **⚒** abre o [Autocrafting](Autocrafting.md).
 
+### Fluidos
+
+A rede guarda **fluidos** além de itens. No terminal, um fluido aparece como uma gota da cor dele, com a quantidade em mB:
+
+- **Despejar**: com um balde (ou tanque) cheio no cursor, **clique direito** na grelha.
+- **Encher**: com um balde vazio no cursor, **clique** no fluido.
+- 1000 mB (um balde) ocupam o espaço de 1 item nos discos, arrays e fitas.
+- Para automatizar, usa [módulos ou a Porta de Acesso](Importacao-e-Exportacao.md#fluidos).
+
 ## 6. Arrefecer
 
 Cada disco aquece o rack. Põe **Cooling Units** encostadas aos racks (qualquer lado, qualquer metade — atrás dos racks é o mais realista). Ver [Calor e refrigeração](Calor-e-Refrigeracao.md).

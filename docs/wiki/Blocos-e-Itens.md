@@ -92,7 +92,7 @@ Um Storage Terminal na mão. Usa-o num Gateway Cloud para o ligar; depois abre-o
 ### Manual do Datacenter
 <img src="images/items/manual.png" width="96" align="right">
 
-Um livro com o essencial do mod em 13 páginas: energia, rede, servidores, SAN, terminal, calor, armazenamento, logística, automação, cloud, multijogador e chips. Faz-se com um livro e um Cabo de Fibra Ótica; usa-o (clique direito) para ler.
+Um livro com o essencial do mod em 14 páginas: energia, rede, servidores, SAN, terminal, calor, armazenamento, logística, automação, cloud, multijogador, chips e fluidos. Faz-se com um livro e um Cabo de Fibra Ótica; usa-o (clique direito) para ler.
 
 ![Manual do Datacenter aberto](images/screenshots/gui_manual.png)
 

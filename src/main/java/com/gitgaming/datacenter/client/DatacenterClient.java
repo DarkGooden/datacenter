@@ -26,6 +26,7 @@ public class DatacenterClient {
     public DatacenterClient(IEventBus modBus, ModContainer container) {
         modBus.addListener(DatacenterClient::registerScreens);
         modBus.addListener(DatacenterClient::registerRenderers);
+        modBus.addListener(FluidDropColors::register);
         // In-game config screen (Mods > Datacenter > Config): lets players switch CASUAL / HARDCORE.
         container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
         ShowcaseCapture.init();
