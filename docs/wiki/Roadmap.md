@@ -63,7 +63,8 @@
 - [x] Cloud: chunks da rede inteira com tickets próprios
 - [x] Performance: equipamentos por tick, terminal só com diferenças
 - [x] **Porta de Acesso**: a rede como inventário para tubos e funis de outros mods
-- [ ] Cancelar uma tarefa só; filtros por tag e "manter N em stock" nos módulos
+- [x] Fila de tarefas no terminal: cancelar uma tarefa só (e `/datacenter cancel`)
+- [x] Filtros dos módulos: lista negra, por tag e "manter N em stock"
 - [ ] Permissões em multiplayer
 
 ## 🔭 Ideias

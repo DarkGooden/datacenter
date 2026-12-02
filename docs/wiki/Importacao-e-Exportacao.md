@@ -8,10 +8,25 @@ Pequenos módulos de rede (caixa com portas SFP e uma fibra ligada) que se **mon
 
 | Módulo | O que faz |
 |---|---|
-| **Importação** (seta verde) | Puxa itens do inventário para a rede. Filtro vazio = puxa tudo; com filtro, só os itens do filtro. |
-| **Exportação** (seta laranja) | Envia os itens do filtro da rede para o inventário (até encher). |
+| **Importação** (seta verde) | Puxa itens do inventário para a rede. Filtro vazio = puxa tudo; com filtro, só os itens do filtro (ou tudo menos eles, em lista negra). |
+| **Exportação** (seta laranja) | Envia os itens do filtro da rede para o inventário (até encher, ou até à quantidade de cada slot). |
 
 - Clica no módulo para abrir o **filtro** (9 slots "fantasma"): clica com um item na mão para o copiar para o slot, com a mão vazia para limpar; Shift+clique no teu inventário adiciona-o.
+
+### Opções do filtro
+
+![Módulo de Exportação: ferro até 64 e argila até 128](images/screenshots/gui_io_export.png)
+
+| Opção | Onde | O que faz |
+|---|---|---|
+| **Lista branca / negra** (✔ / ✖) | Botão no título, só na importação | ✔ importa só os itens do filtro; ✖ importa **tudo menos** eles (o título do filtro passa a *Nunca importar*). |
+| **Item exato / por tag** (= / #) | Botão no título | Por tag, um item do filtro apanha também todos os itens que partilham uma tag com ele: tábuas de carvalho apanham todas as tábuas (`#minecraft:planks`), um lingote de ferro apanha os outros lingotes (`#c:ingots`). Na exportação envia todos os itens guardados que correspondem. |
+| **Quantidade** | Roda do rato sobre um slot (±1, Shift ±64; até 9999) | Exportação: **mantém N** no inventário (só envia o que falta). Importação em lista branca: **deixa N** no inventário. 0 = sem limite. O número aparece no canto do slot. |
+
+![Módulo de Importação em lista negra por tag: nunca importa troncos](images/screenshots/gui_io_import.png)
+
+Exemplo: um módulo de exportação numa fornalha com carvão a 16 mantém sempre 16 carvões lá dentro; um módulo de importação num baú de minério com lista negra por tag de um tronco tira tudo menos madeira.
+
 - Cada módulo faz uma operação a cada `ioInterval` ticks (10), movendo até `ioItemsPerOperation` itens (64).
 - As transferências contam no **orçamento de CPU** da rede, como tudo o resto.
 

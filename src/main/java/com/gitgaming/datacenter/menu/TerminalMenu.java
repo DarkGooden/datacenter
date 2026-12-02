@@ -47,6 +47,8 @@ public class TerminalMenu extends AbstractContainerMenu {
     public static final int ACTION_CANCEL_JOBS = 6;
     /** Shift-click on an inventory slot (amount = slot index): goes through the same path as the grid actions. */
     public static final int ACTION_INSERT_SLOT = 7;
+    /** Cancels one job: amount = its place in the queue, template = its target (checked on the server). */
+    public static final int ACTION_CANCEL_JOB = 8;
 
     private static final int SYNC_INTERVAL = 10;
     /** Refresh interval for terminals beyond the network's RAM session limit. */
@@ -68,6 +70,7 @@ public class TerminalMenu extends AbstractContainerMenu {
     // client-side view
     private final Map<ItemKey, Long> clientItems = new LinkedHashMap<>();
     private List<StoredStack> entries = List.of();
+    private List<com.gitgaming.datacenter.crafting.JobView> jobs = List.of();
     private NetworkStats stats = NetworkStats.OFFLINE;
     private boolean busy;
     private int revision;
@@ -157,7 +160,8 @@ public class TerminalMenu extends AbstractContainerMenu {
         for (ItemKey key : sent.keySet()) {
             if (!now.containsKey(key)) delta.add(new StoredStack(key.stack(), 0));
         }
-        int hash = 31 * st.hashCode() + Boolean.hashCode(busyServer);
+        List<com.gitgaming.datacenter.crafting.JobView> jobs = c == null ? List.of() : c.jobViews();
+        int hash = 31 * (31 * st.hashCode() + jobs.hashCode()) + Boolean.hashCode(busyServer);
         if (!force && everSent && delta.isEmpty() && hash == lastHash) return;
         boolean full = !everSent;
         if (!everSent && c != null && mask() == 0 && com.gitgaming.datacenter.Config.SAN_REQUIRE_MAPPING.get()) {
@@ -168,7 +172,7 @@ public class TerminalMenu extends AbstractContainerMenu {
         lastHash = hash;
         sent.clear();
         sent.putAll(now);
-        PacketDistributor.sendToPlayer(sp, new TerminalContentsPayload(containerId, delta, st, busyServer, full));
+        PacketDistributor.sendToPlayer(sp, new TerminalContentsPayload(containerId, delta, st, busyServer, full, jobs));
     }
 
     public void handleAction(ServerPlayer sp, int action, ItemStack template, int amount) {
@@ -190,7 +194,7 @@ public class TerminalMenu extends AbstractContainerMenu {
             return;
         }
         ItemStack carried = getCarried();
-        if (!c.hasCompute() && action != ACTION_CANCEL_JOBS) {
+        if (!c.hasCompute() && action != ACTION_CANCEL_JOBS && action != ACTION_CANCEL_JOB) {
             PacketDistributor.sendToPlayer(sp, new TerminalMessagePayload(containerId,
                     Component.translatable("message.datacenter.no_compute").withStyle(ChatFormatting.RED)));
             return;
@@ -213,6 +217,12 @@ public class TerminalMenu extends AbstractContainerMenu {
                 if (n > 0) {
                     carried.shrink((int) n);
                     setCarried(carried.isEmpty() ? ItemStack.EMPTY : carried);
+                }
+            }
+            case ACTION_CANCEL_JOB -> {
+                if (c.cancelJob(amount, template)) {
+                    PacketDistributor.sendToPlayer(sp, new TerminalMessagePayload(containerId,
+                            Component.translatable("message.datacenter.craft.job_cancelled", template.getHoverName())));
                 }
             }
             case ACTION_INSERT_SLOT -> {
@@ -266,7 +276,9 @@ public class TerminalMenu extends AbstractContainerMenu {
 
     // ---------------------------------------------------------------- client
 
-    public void setClientData(List<StoredStack> changes, NetworkStats stats, boolean busy, boolean full) {
+    public void setClientData(List<StoredStack> changes, NetworkStats stats, boolean busy, boolean full,
+                              List<com.gitgaming.datacenter.crafting.JobView> jobs) {
+        this.jobs = jobs;
         if (full) clientItems.clear();
         for (StoredStack e : changes) {
             ItemKey key = new ItemKey(e.template());
@@ -300,6 +312,10 @@ public class TerminalMenu extends AbstractContainerMenu {
 
     public List<StoredStack> getEntries() {
         return entries;
+    }
+
+    public List<com.gitgaming.datacenter.crafting.JobView> getJobs() {
+        return jobs;
     }
 
     public NetworkStats getStats() {

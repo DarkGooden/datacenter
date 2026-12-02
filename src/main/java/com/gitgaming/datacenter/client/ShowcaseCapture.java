@@ -52,7 +52,7 @@ public final class ShowcaseCapture {
                 schedule(50, () -> shoot(name));
             } else if (word.startsWith("GUI_")) {
                 // GUI_NAME[@x,y,z][#arg]: use that block instead of the one under the crosshair; arg "s<n>" opens
-                // server n of a rack, arg "craft" switches a terminal to its craft tab
+                // server n of a rack, arg "craft" switches a terminal to its craft tab, "jobs" to its job list
                 String[] hash = word.split("#", 2);
                 String arg = hash.length > 1 ? hash[1] : "";
                 String[] parts = hash[0].split("@");
@@ -70,6 +70,8 @@ public final class ShowcaseCapture {
                         PacketDistributor.sendToServer(new OpenServerPayload(rack.containerId, Integer.parseInt(arg.substring(1))));
                     } else if (arg.equals("craft") && mc.screen instanceof TerminalScreen terminal) {
                         terminal.setCraftMode(true);
+                    } else if (arg.equals("jobs") && mc.screen instanceof TerminalScreen terminal) {
+                        terminal.showJobs();
                     } else if (arg.startsWith("tab") && mc.screen instanceof com.gitgaming.datacenter.client.screen.SanScreen san) {
                         san.selectTab(Integer.parseInt(arg.substring(3)));
                     }

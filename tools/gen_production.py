@@ -1902,6 +1902,58 @@ def access_port():
         "mantém o chunk carregado", "mantém carregados os chunks da rede")
 
 
+def logistics_lang():
+    """Job list in the terminal and the import/export module filters (0.6.1)."""
+    g.EN.update({
+        "gui.datacenter.craft.list": "Job queue",
+        "gui.datacenter.craft.back": "Back to the recipes",
+        "gui.datacenter.craft.queue": "Job queue",
+        "gui.datacenter.craft.job": "Job %s · %s items · %s%%",
+        "gui.datacenter.craft.job_waiting": "Waiting for ingredients or a machine",
+        "gui.datacenter.craft.job_running": "Running",
+        "gui.datacenter.craft.job_hint": "Click: cancel this job · Shift+click: cancel all",
+        "message.datacenter.craft.job_cancelled": "Job cancelled: %s",
+        "gui.datacenter.io.mode_item": "Match: exact item",
+        "gui.datacenter.io.mode_tag": "Match: by tag",
+        "gui.datacenter.io.mode_hint": "By tag, a filter item also matches every item that shares one of its tags",
+        "gui.datacenter.io.whitelist": "Whitelist: only the filter items",
+        "gui.datacenter.io.blacklist": "Blacklist: everything but the filter items",
+        "gui.datacenter.io.list_hint": "Click to switch",
+        "gui.datacenter.io.filter_blacklist": "Never import",
+        "gui.datacenter.io.amount_off_export": "No limit: fills the inventory",
+        "gui.datacenter.io.amount_off_import": "No limit: takes them all",
+        "gui.datacenter.io.amount_export": "Keeps %s in the inventory",
+        "gui.datacenter.io.amount_import": "Leaves %s in the inventory",
+        "gui.datacenter.io.amount_hint": "Scroll: ±1 · Shift+scroll: ±64",
+        "gui.datacenter.io.import_hint": "Pulls items into the network. Empty filter: everything.",
+        "gui.datacenter.io.export_hint": "Pushes the filter items into the inventory in front.",
+    })
+    g.PT.update({
+        "gui.datacenter.craft.list": "Fila de tarefas",
+        "gui.datacenter.craft.back": "Voltar às receitas",
+        "gui.datacenter.craft.queue": "Fila de tarefas",
+        "gui.datacenter.craft.job": "Tarefa %s · %s itens · %s%%",
+        "gui.datacenter.craft.job_waiting": "À espera de ingredientes ou de uma máquina",
+        "gui.datacenter.craft.job_running": "A correr",
+        "gui.datacenter.craft.job_hint": "Clique: cancela esta tarefa · Shift+clique: cancela todas",
+        "message.datacenter.craft.job_cancelled": "Tarefa cancelada: %s",
+        "gui.datacenter.io.mode_item": "Correspondência: item exato",
+        "gui.datacenter.io.mode_tag": "Correspondência: por tag",
+        "gui.datacenter.io.mode_hint": "Por tag, um item do filtro também apanha todos os itens que partilham uma tag com ele",
+        "gui.datacenter.io.whitelist": "Lista branca: só os itens do filtro",
+        "gui.datacenter.io.blacklist": "Lista negra: tudo menos os itens do filtro",
+        "gui.datacenter.io.list_hint": "Clica para trocar",
+        "gui.datacenter.io.filter_blacklist": "Nunca importar",
+        "gui.datacenter.io.amount_off_export": "Sem limite: enche o inventário",
+        "gui.datacenter.io.amount_off_import": "Sem limite: tira tudo",
+        "gui.datacenter.io.amount_export": "Mantém %s no inventário",
+        "gui.datacenter.io.amount_import": "Deixa %s no inventário",
+        "gui.datacenter.io.amount_hint": "Roda: ±1 · Shift+roda: ±64",
+        "gui.datacenter.io.import_hint": "Puxa itens para a rede. Filtro vazio: tudo.",
+        "gui.datacenter.io.export_hint": "Envia os itens do filtro para o inventário à frente.",
+    })
+
+
 def run(module):
     global g
     g = module
@@ -1916,6 +1968,7 @@ def run(module):
     cooling3()
     cloud()
     access_port()
+    logistics_lang()
     restrict_simple()
     lang()
     baremetal_lang()

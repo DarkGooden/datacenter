@@ -256,6 +256,14 @@ write("dctest/data/dctest/function/load.mcfunction", [
     "setblock 11 100 0 datacenter:access_port{lunMask:64}",
     'setblock 11 101 0 minecraft:hopper[facing=down]{Items:[{Slot:0b,id:"minecraft:flint",count:3}]}',
     "setblock 11 99 0 minecraft:hopper[facing=down]",
+    # module filters: export bones only up to 5 in the chest; import with a tag blacklist of oak planks keeps
+    # every plank (they share #minecraft:planks) and takes the sticks
+    'setblock 12 100 0 datacenter:export_bus[facing=east]{lunMask:255,amounts:[I;5,0,0,0,0,0,0,0,0],'
+    'filter:{Items:[{Slot:0b,id:"minecraft:bone",count:1}]}}',
+    "setblock 13 100 0 minecraft:chest",
+    'setblock 12 100 1 datacenter:import_bus[facing=south]{lunMask:255,blacklist:1b,tagMode:1b,'
+    'filter:{Items:[{Slot:0b,id:"minecraft:oak_planks",count:1}]}}',
+    'setblock 12 100 2 minecraft:chest{Items:[{Slot:0b,id:"minecraft:spruce_planks",count:4},{Slot:1b,id:"minecraft:stick",count:2}]}',
     *production_test(),
     "say DCTEST_PLACED",
     "schedule function dctest:craft 60t",
@@ -323,6 +331,10 @@ write("dctest/data/dctest/function/check.mcfunction", [
     "execute if data block 1 100 0 cloudChunks[0] run say DCTEST_CLOUD_CHUNKS",
     "execute unless data block 11 101 0 Items[0] run say DCTEST_PORT_INSERT",
     'execute if data block 11 99 0 Items[{id:"minecraft:feather"}] run say DCTEST_PORT_EXTRACT',
+    'execute if data block 13 100 0 Items[{id:"minecraft:bone",count:5}] run say DCTEST_EXPORT_KEEP',
+    'execute if data block 12 100 2 Items[{id:"minecraft:spruce_planks",count:4}] unless data block 12 100 2 Items[{id:"minecraft:stick"}] run say DCTEST_IMPORT_BLACKLIST_TAG',
+    'execute if data block 1 100 0 jobs[{target:{id:"minecraft:diamond_block"}}] run datacenter cancel 1 100 0 1',
+    'execute unless data block 1 100 0 jobs[{target:{id:"minecraft:diamond_block"}}] run say DCTEST_JOB_CANCELLED',
     "say DCTEST_DONE",
 ])
 
@@ -368,7 +380,10 @@ lines += ['setblock 0 200 4 datacenter:chiller[facing=north]{energy:500000,water
 lines += [
     "setblock 7 200 4 datacenter:fiber_cable[east=true,west=true]",
     "setblock 8 200 4 datacenter:terminal[facing=north]{lunMask:255}",
-    "setblock 9 200 4 datacenter:controller[facing=north]{craftMask:255,lunNames:[\"Production\",\"Archive\",\"Tape vault\",\"Backups\",\"\",\"\",\"\",\"Quarantine\"]}",
+    # two jobs that wait for ever (no nether star, no heart of the sea) for the job list screenshot
+    "setblock 9 200 4 datacenter:controller[facing=north]{craftMask:255,lunNames:[\"Production\",\"Archive\",\"Tape vault\",\"Backups\",\"\",\"\",\"\",\"Quarantine\"],"
+    "jobs:[{target:{id:\"minecraft:beacon\",count:1},amount:2L,total:2,done:0,dispatched:0,idle:-1000000,steps:[{recipe:\"minecraft:beacon\",runs:2}]},"
+    "{target:{id:\"minecraft:conduit\",count:1},amount:1L,total:1,done:0,dispatched:0,idle:-1000000,steps:[{recipe:\"minecraft:conduit\",runs:1}]}]}",
     "setblock 10 200 4 datacenter:creative_power[facing=north]",
     "setblock 9 201 4 datacenter:fiber_cable[up=true,down=true]",
     "setblock 9 202 4 datacenter:fiber_cable[down=true,west=true,east=true]",
@@ -383,9 +398,10 @@ lines += [
     "setblock 13 201 4 datacenter:fiber_cable[west=true,east=true]",
     'setblock 14 200 4 minecraft:chest[facing=north]{Items:[{Slot:0b,id:"minecraft:cobblestone",count:64},'
     '{Slot:1b,id:"minecraft:oak_log",count:32}]}',
-    "setblock 14 201 4 datacenter:import_bus[facing=down]{lunMask:1}",
+    'setblock 14 201 4 datacenter:import_bus[facing=down]{lunMask:1,blacklist:1b,tagMode:1b,filter:{Items:[{Slot:0b,id:"minecraft:oak_log",count:1}]}}',
     "setblock 15 200 4 minecraft:barrel[facing=north]",
-    'setblock 15 201 4 datacenter:export_bus[facing=down]{lunMask:3,filter:{Items:[{Slot:0b,id:"minecraft:iron_ingot",count:1}]}}',
+    'setblock 15 201 4 datacenter:export_bus[facing=down]{lunMask:3,amounts:[I;64,128,0,0,0,0,0,0,0],'
+    'filter:{Items:[{Slot:0b,id:"minecraft:iron_ingot",count:1},{Slot:1b,id:"minecraft:clay_ball",count:1}]}}',
     "setblock 16 201 4 datacenter:fiber_cable[west=true,down=true]",
     'setblock 16 200 4 datacenter:tape_library[facing=north]{lun:2,tapes:{Size:6,Items:[{Slot:0,id:"datacenter:lto_tape",count:1,'
     'components:{"datacenter:drive_contents":[{item:{id:"minecraft:clay_ball"},count:20000L},{item:{id:"minecraft:bone"},count:9000L}]}},'

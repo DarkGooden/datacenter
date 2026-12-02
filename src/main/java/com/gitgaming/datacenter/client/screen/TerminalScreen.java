@@ -45,6 +45,9 @@ public class TerminalScreen extends AbstractContainerScreen<TerminalMenu> {
     private List<StoredStack> view = List.of();
     /** Craft tab: the grid lists everything the network can autocraft. */
     private boolean craftMode;
+    /** Craft tab, job list: the grid shows the queued jobs; clicking one cancels it. */
+    private boolean jobsMode;
+    private List<com.gitgaming.datacenter.crafting.JobView> jobView = List.of();
 
     public TerminalScreen(TerminalMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
@@ -65,6 +68,10 @@ public class TerminalScreen extends AbstractContainerScreen<TerminalMenu> {
     // ---------------------------------------------------------------- view
 
     private void refreshView() {
+        if (jobsMode && menu.getJobs().isEmpty()) {
+            jobsMode = false;
+            seenRevision = -1;
+        }
         String query = search.getValue();
         if (seenRevision == menu.getRevision() && lastQuery.equals(query)) return;
         seenRevision = menu.getRevision();
@@ -83,7 +90,10 @@ public class TerminalScreen extends AbstractContainerScreen<TerminalMenu> {
             }
         }
         q = nameQuery.toString();
-        if (craftMode) {
+        if (jobsMode) {
+            jobView = menu.getJobs();
+            for (var j : jobView) list.add(new StoredStack(j.target(), j.amount()));
+        } else if (craftMode) {
             if (minecraft != null && minecraft.level != null) {
                 RecipeIndex index = RecipeIndex.of(minecraft.level.getRecipeManager(), minecraft.level.registryAccess());
                 for (ItemStack out : index.craftables()) {
@@ -144,7 +154,13 @@ public class TerminalScreen extends AbstractContainerScreen<TerminalMenu> {
         if (idx >= 0 && menu.getCarried().isEmpty()) {
             StoredStack e = view.get(idx);
             List<Component> lines = new ArrayList<>(getTooltipFromContainerItem(e.template()));
-            if (craftMode) {
+            if (jobsMode && idx < jobView.size()) {
+                var j = jobView.get(idx);
+                lines.add(Component.translatable("gui.datacenter.craft.job", idx + 1, j.amount(), j.progress()).withStyle(ChatFormatting.AQUA));
+                lines.add(Component.translatable(j.waiting() ? "gui.datacenter.craft.job_waiting" : "gui.datacenter.craft.job_running")
+                        .withStyle(j.waiting() ? ChatFormatting.GOLD : ChatFormatting.GREEN));
+                lines.add(Component.translatable("gui.datacenter.craft.job_hint").withStyle(ChatFormatting.GRAY));
+            } else if (craftMode) {
                 long per = Math.max(1, e.count());
                 lines.add(Component.translatable("gui.datacenter.craft.hint", per, per * 8, per * 64).withStyle(ChatFormatting.AQUA));
             } else {
@@ -157,7 +173,7 @@ public class TerminalScreen extends AbstractContainerScreen<TerminalMenu> {
         } else if (overSort(mouseX, mouseY)) {
             g.renderTooltip(font, Component.translatable("gui.datacenter.sort." + sortMode), mouseX, mouseY);
         } else if (overCancel(mouseX, mouseY)) {
-            g.renderTooltip(font, Component.translatable("gui.datacenter.craft.cancel"), mouseX, mouseY);
+            g.renderTooltip(font, Component.translatable(jobsMode ? "gui.datacenter.craft.back" : "gui.datacenter.craft.list"), mouseX, mouseY);
         } else {
             renderTooltip(g, mouseX, mouseY);
         }
@@ -175,8 +191,8 @@ public class TerminalScreen extends AbstractContainerScreen<TerminalMenu> {
         }
         if (showCancel()) {
             int cx = x + cancelX();
-            GuiDraw.button(g, cx, y + 17, CANCEL_W, 11, overCancel(mouseX, mouseY));
-            g.drawCenteredString(font, "✖", cx + CANCEL_W / 2, y + 19, GuiDraw.RED);
+            GuiDraw.button(g, cx, y + 17, CANCEL_W, 11, overCancel(mouseX, mouseY) || jobsMode);
+            g.drawCenteredString(font, "☰", cx + CANCEL_W / 2, y + 19, jobsMode ? GuiDraw.ACCENT : GuiDraw.TEXT);
         }
         for (int r = 0; r < ROWS; r++) {
             for (int c = 0; c < COLS; c++) GuiDraw.slot(g, x + GRID_X + c * 18, y + GRID_Y + r * 18);
@@ -199,7 +215,15 @@ public class TerminalScreen extends AbstractContainerScreen<TerminalMenu> {
             StoredStack e = view.get(idx);
             int ix = x + GRID_X + (i % COLS) * 18, iy = y + GRID_Y + (i / COLS) * 18;
             g.renderItem(e.template(), ix, iy);
-            if (!craftMode || e.count() > 1) drawCount(g, ix, iy, e.count());
+            if (!craftMode || jobsMode || e.count() > 1) drawCount(g, ix, iy, e.count());
+            if (jobsMode && idx < jobView.size()) {
+                var j = jobView.get(idx);
+                g.pose().pushPose();
+                g.pose().translate(0, 0, 310);
+                g.fill(ix, iy + 15, ix + 16, iy + 16, 0xFF101419);
+                g.fill(ix, iy + 15, ix + Math.round(16 * j.progress() / 100f), iy + 16, j.waiting() ? GuiDraw.ORANGE : GuiDraw.GREEN);
+                g.pose().popPose();
+            }
         }
 
         int hovered = hoveredIndex(mouseX, mouseY);
@@ -237,7 +261,8 @@ public class TerminalScreen extends AbstractContainerScreen<TerminalMenu> {
 
     @Override
     protected void renderLabels(GuiGraphics g, int mouseX, int mouseY) {
-        g.drawString(font, craftMode ? Component.translatable("gui.datacenter.tab.craft") : title, titleLabelX, titleLabelY,
+        g.drawString(font, jobsMode ? Component.translatable("gui.datacenter.craft.queue")
+                        : craftMode ? Component.translatable("gui.datacenter.tab.craft") : title, titleLabelX, titleLabelY,
                 GuiDraw.TEXT, false);
         boolean showMessage = minecraft != null && minecraft.level != null
                 && minecraft.level.getGameTime() - menu.getMessageTime() < MESSAGE_TICKS && !menu.getMessage().getString().isEmpty();
@@ -279,6 +304,15 @@ public class TerminalScreen extends AbstractContainerScreen<TerminalMenu> {
 
     public void setCraftMode(boolean craft) {
         craftMode = craft;
+        jobsMode = false;
+        seenRevision = -1;
+        scroll = 0;
+    }
+
+    /** Opens the job list of the craft tab (wiki screenshots). */
+    public void showJobs() {
+        craftMode = true;
+        jobsMode = true;
         seenRevision = -1;
         scroll = 0;
     }
@@ -312,6 +346,7 @@ public class TerminalScreen extends AbstractContainerScreen<TerminalMenu> {
     public boolean mouseClicked(double mx, double my, int button) {
         if (button == 0 && overTab(mx, my)) {
             craftMode = !craftMode;
+            jobsMode = false;
             seenRevision = -1;
             scroll = 0;
             return true;
@@ -322,7 +357,17 @@ public class TerminalScreen extends AbstractContainerScreen<TerminalMenu> {
             return true;
         }
         if (button == 0 && overCancel(mx, my)) {
-            send(TerminalMenu.ACTION_CANCEL_JOBS, ItemStack.EMPTY);
+            jobsMode = !jobsMode;
+            seenRevision = -1;
+            scroll = 0;
+            return true;
+        }
+        if (jobsMode && inGrid(mx, my)) {
+            int idx = hoveredIndex(mx, my);
+            if (button == 0 && idx >= 0 && idx < jobView.size()) {
+                if (hasShiftDown()) send(TerminalMenu.ACTION_CANCEL_JOBS, ItemStack.EMPTY);
+                else send(TerminalMenu.ACTION_CANCEL_JOB, jobView.get(idx).target(), idx);
+            }
             return true;
         }
         if (craftMode && inGrid(mx, my) && (button == 0 || button == 1)) {

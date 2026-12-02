@@ -65,4 +65,8 @@ execute if data block 1 100 0 jobs[{target:{id:"minecraft:emerald_block"}}] run 
 execute if data block 1 100 0 cloudChunks[0] run say DCTEST_CLOUD_CHUNKS
 execute unless data block 11 101 0 Items[0] run say DCTEST_PORT_INSERT
 execute if data block 11 99 0 Items[{id:"minecraft:feather"}] run say DCTEST_PORT_EXTRACT
+execute if data block 13 100 0 Items[{id:"minecraft:bone",count:5}] run say DCTEST_EXPORT_KEEP
+execute if data block 12 100 2 Items[{id:"minecraft:spruce_planks",count:4}] unless data block 12 100 2 Items[{id:"minecraft:stick"}] run say DCTEST_IMPORT_BLACKLIST_TAG
+execute if data block 1 100 0 jobs[{target:{id:"minecraft:diamond_block"}}] run datacenter cancel 1 100 0 1
+execute unless data block 1 100 0 jobs[{target:{id:"minecraft:diamond_block"}}] run say DCTEST_JOB_CANCELLED
 say DCTEST_DONE

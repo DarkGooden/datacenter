@@ -14,7 +14,19 @@ A rede sabe fabricar **qualquer receita da mesa de crafting** (vanilla e de outr
    - **direito** → 8 crafts,
    - **Shift** → 64 crafts.
 3. A linha de baixo mostra o resultado: *A fabricar 64 × Baú (2 passos)*, ou o que falta (*Falta: 3× Tronco de carvalho*), ou se precisas de mais RAM.
-4. Em cima vês *Tarefas: 2 · 66%*. O **✖** cancela todas as tarefas.
+4. Em cima vês *Tarefas: 2 · 66%*. O botão **☰** abre a **fila de tarefas**.
+
+### Fila de tarefas
+
+![Fila de tarefas: um farol e um conduto à espera](images/screenshots/gui_jobs.png)
+
+Cada tarefa aparece como um item com a quantidade e uma barra de progresso (laranja: à espera de ingredientes ou de uma máquina; verde: a correr). O tooltip mostra o número da tarefa, os itens e a percentagem.
+
+- **Clique** numa tarefa: cancela só essa.
+- **Shift + clique**: cancela todas.
+- **☰** outra vez volta às receitas. Quando a fila esvazia, o terminal volta sozinho às receitas.
+
+Os itens já fabricados ficam na rede; os ingredientes que ainda não foram usados nunca saíram dela.
 
 Os itens fabricados vão para a rede. Sobras (baldes vazios, etc.) também. Se a rede estiver cheia, caem por cima do controlador.
 
@@ -63,3 +75,9 @@ Exemplo, pó de cobre a partir de lingotes: o planeador vê a receita do tritura
 ```
 
 Pede um craft diretamente ao controlador (nível de permissão 2). Útil em servidores e nos testes automáticos.
+
+```
+/datacenter cancel <x y z do controlador> [tarefa]
+```
+
+Cancela a tarefa número *tarefa* (1 = a primeira da fila) ou, sem número, todas.

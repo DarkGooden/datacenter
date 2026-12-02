@@ -759,6 +759,26 @@ public class ControllerBlockEntity extends BlockEntity {
     }
 
     /**
+     * Cancels one job. {@code target} must be what the player saw at that place in the queue, so a click on a list
+     * that changed in the meantime never cancels another job.
+     *
+     * @return false if there is no such job
+     */
+    public boolean cancelJob(int index, ItemStack target) {
+        if (index < 0 || index >= jobs.size()) return false;
+        if (!target.isEmpty() && !ItemStack.isSameItemSameComponents(jobs.get(index).target(), target)) return false;
+        jobs.remove(index);
+        setChanged();
+        return true;
+    }
+
+    public List<com.gitgaming.datacenter.crafting.JobView> jobViews() {
+        List<com.gitgaming.datacenter.crafting.JobView> list = new ArrayList<>(jobs.size());
+        for (CraftJob j : jobs) list.add(com.gitgaming.datacenter.crafting.JobView.of(j));
+        return list;
+    }
+
+    /**
      * Runs the first job of the queue. A job that is only waiting (nothing in a machine, nothing it can craft) lets
      * the next one run, so one missing ingredient never blocks the whole queue; a job with no progress for
      * {@code craftStallTimeout} seconds is dropped.

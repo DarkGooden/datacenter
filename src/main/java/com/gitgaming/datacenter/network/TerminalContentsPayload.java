@@ -16,7 +16,8 @@ import java.util.List;
  * Server to client: the items and stats of the network a terminal is showing. The first packet is {@code full};
  * later ones only carry the entries whose count changed (count 0 = the item is gone).
  */
-public record TerminalContentsPayload(int containerId, List<StoredStack> entries, NetworkStats stats, boolean busy, boolean full)
+public record TerminalContentsPayload(int containerId, List<StoredStack> entries, NetworkStats stats, boolean busy, boolean full,
+                                      List<com.gitgaming.datacenter.crafting.JobView> jobs)
         implements CustomPacketPayload {
     public static final Type<TerminalContentsPayload> TYPE = new Type<>(Datacenter.id("terminal_contents"));
 
@@ -30,6 +31,8 @@ public record TerminalContentsPayload(int containerId, List<StoredStack> entries
         p.stats.write(buf);
         buf.writeBoolean(p.busy);
         buf.writeBoolean(p.full);
+        buf.writeVarInt(p.jobs.size());
+        for (var j : p.jobs) com.gitgaming.datacenter.crafting.JobView.STREAM_CODEC.encode(buf, j);
     }
 
     private static TerminalContentsPayload read(RegistryFriendlyByteBuf buf) {
@@ -38,7 +41,11 @@ public record TerminalContentsPayload(int containerId, List<StoredStack> entries
         List<StoredStack> list = new ArrayList<>(Math.min(size, 4096));
         for (int i = 0; i < size; i++) list.add(StoredStack.STREAM_CODEC.decode(buf));
         NetworkStats stats = NetworkStats.read(buf);
-        return new TerminalContentsPayload(id, list, stats, buf.readBoolean(), buf.readBoolean());
+        boolean busy = buf.readBoolean(), full = buf.readBoolean();
+        int n = Math.min(buf.readVarInt(), 64);
+        List<com.gitgaming.datacenter.crafting.JobView> jobs = new ArrayList<>(n);
+        for (int i = 0; i < n; i++) jobs.add(com.gitgaming.datacenter.crafting.JobView.STREAM_CODEC.decode(buf));
+        return new TerminalContentsPayload(id, list, stats, busy, full, jobs);
     }
 
     @Override
@@ -49,7 +56,7 @@ public record TerminalContentsPayload(int containerId, List<StoredStack> entries
     public static void handle(TerminalContentsPayload p, IPayloadContext ctx) {
         ctx.enqueueWork(() -> {
             if (ctx.player().containerMenu instanceof TerminalMenu menu && menu.containerId == p.containerId) {
-                menu.setClientData(p.entries, p.stats, p.busy, p.full);
+                menu.setClientData(p.entries, p.stats, p.busy, p.full, p.jobs);
             }
         });
     }

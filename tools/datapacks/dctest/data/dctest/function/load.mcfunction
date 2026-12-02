@@ -35,6 +35,10 @@ setblock 10 100 0 datacenter:storage_array[facing=north]{bays:{Size:12,Items:[{S
 setblock 11 100 0 datacenter:access_port{lunMask:64}
 setblock 11 101 0 minecraft:hopper[facing=down]{Items:[{Slot:0b,id:"minecraft:flint",count:3}]}
 setblock 11 99 0 minecraft:hopper[facing=down]
+setblock 12 100 0 datacenter:export_bus[facing=east]{lunMask:255,amounts:[I;5,0,0,0,0,0,0,0,0],filter:{Items:[{Slot:0b,id:"minecraft:bone",count:1}]}}
+setblock 13 100 0 minecraft:chest
+setblock 12 100 1 datacenter:import_bus[facing=south]{lunMask:255,blacklist:1b,tagMode:1b,filter:{Items:[{Slot:0b,id:"minecraft:oak_planks",count:1}]}}
+setblock 12 100 2 minecraft:chest{Items:[{Slot:0b,id:"minecraft:spruce_planks",count:4},{Slot:1b,id:"minecraft:stick",count:2}]}
 setblock 20 100 0 datacenter:combustion_generator{energy:50000,fuel:{Size:1,Items:[{Slot:0,id:"minecraft:coal",count:16}]}}
 setblock 21 100 0 datacenter:power_cable
 setblock 22 100 0 datacenter:crusher[facing=north]{items:{Size:12,Items:[{Slot:0,id:"datacenter:raw_tin",count:4}]},energy:0}
