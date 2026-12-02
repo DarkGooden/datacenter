@@ -1,5 +1,7 @@
 package com.gitgaming.datacenter.block;
 
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.Level;
 import com.gitgaming.datacenter.storage.NetworkNode;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.Direction;
@@ -34,5 +36,25 @@ public class MachineInterfaceBlock extends HorizontalDirectionalBlock implements
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext ctx) {
         return defaultBlockState().setValue(FACING, ctx.getHorizontalDirection().getOpposite());
+    }
+
+    @Override
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moving) {
+        com.gitgaming.datacenter.storage.NetworkChanges.changed(level, state, newState);
+        super.onRemove(state, level, pos, newState, moving);
+    }
+
+    @Override
+    protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean moving) {
+        super.onPlace(state, level, pos, oldState, moving);
+        com.gitgaming.datacenter.storage.NetworkChanges.changed(level, oldState, state);
+    }
+
+    /** A machine placed or removed next to the interface changes what autocrafting can use. */
+    @Override
+    protected void neighborChanged(BlockState state, Level level, BlockPos pos, net.minecraft.world.level.block.Block neighbor,
+                                   BlockPos from, boolean moving) {
+        super.neighborChanged(state, level, pos, neighbor, from, moving);
+        if (level.getBlockState(from).getBlock() != neighbor) com.gitgaming.datacenter.storage.NetworkChanges.changed(level);
     }
 }

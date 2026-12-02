@@ -97,6 +97,7 @@ public class ControllerBlock extends BaseEntityBlock implements NetworkNode {
 
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState now, boolean moving) {
+        com.gitgaming.datacenter.storage.NetworkChanges.changed(level, state, now);
         if (!state.is(now.getBlock()) && level.getBlockEntity(pos) instanceof ControllerBlockEntity controller) {
             controller.releaseCloudChunks();
         }
@@ -129,5 +130,11 @@ public class ControllerBlock extends BaseEntityBlock implements NetworkNode {
             }
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    @Override
+    protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean moving) {
+        super.onPlace(state, level, pos, oldState, moving);
+        com.gitgaming.datacenter.storage.NetworkChanges.changed(level, oldState, state);
     }
 }

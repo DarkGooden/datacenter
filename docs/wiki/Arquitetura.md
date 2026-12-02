@@ -36,14 +36,14 @@ Os itens vivem no **data component** `datacenter:drive_contents` do próprio dis
 ## Rede
 
 ```
-Fonte FE ──► Controller ──(BFS por NetworkNode a cada 20 ticks)──► racks[], terminals[]
+Fonte FE ──► Controller ──(BFS por NetworkNode quando a rede muda)──► racks[], terminals[]
                  │ cada tick: consome FE, chama rack.link() / terminal.link()
                  ▼
           insert/extract/snapshot  ──► racks legíveis/graváveis ──► DriveItem.*
 ```
 
 - **Cache por tick**: o controlador resolve as posições de racks, arrays e bibliotecas em block entities uma vez por tick (`refreshEntities`), e de novo se algum for partido a meio do tick.
-- **Descoberta**: `ControllerBlockEntity.scan()` faz flood-fill por blocos que implementam `NetworkNode` (máx. 4096 nós). Encontrar outro controlador → `conflict`.
+- **Descoberta**: `ControllerBlockEntity.scan()` faz flood-fill por blocos que implementam `NetworkNode` (máx. 4096 nós). Encontrar outro controlador → `conflict`. Só corre quando `NetworkChanges` regista uma mudança (um bloco de rede posto ou partido, ou uma máquina ao lado de uma Interface de Máquinas), no máximo a cada 5 ticks, e de qualquer forma a cada 100 ticks (chunks que carregam).
 - **Ligação**: racks e terminais guardam a posição do controlador e o tick da última ligação; sem ligação há mais de 5 ticks = offline.
 - **Armazenamento aninhado**: `Nesting.holdsStorage` recusa na inserção qualquer item que já traga dados (disco, servidor com discos cheios, array/biblioteca com dados, shulker ou bolsa com esses itens).
 - **Inserção**: 2 passagens — primeiro discos que já têm o item, depois qualquer disco com espaço. Racks limitados (≥ throttle) são ignorados.
@@ -72,8 +72,8 @@ Fonte FE ──► Controller ──(BFS por NetworkNode a cada 20 ticks)──�
 ## Renderização
 
 - **Servidores**: `ServerRackBlockEntity` guarda 8 chassis (`ServerBayHandler`) e 8 handlers de peças (`ServerParts`: CPU 0-1, RAM 2-5, discos 6-7). Ao sair do rack, as peças são empacotadas no componente `datacenter:server_parts` do item; o `RackMenu.ServerSlot` expõe sempre a versão empacotada para que todos os caminhos de clique do vanilla levem as peças.
-- **Computação** (`ControllerBlockEntity`): a cada tick soma núcleos/RAM dos servidores arrancados → orçamento de itens (`itemsPerCore`), cache LRU de `ItemKey` (custo/4, sem calor), sessões de terminal por RAM e tarefas de crafting (`crafting/`: `RecipeIndex`, `CraftingPlanner`, `CraftJob`).
-- **E/S**: `IoBusBlockEntity` (importação/exportação via capability `ItemHandler.BLOCK`, filtro em `SimpleContainer`). `MachineInterfaceBlock` não tem BE: o scan do controlador regista as `FurnaceBlockEntity` vizinhas e `smeltTick` envia material/combustível e recolhe resultados a cada 10 ticks (`CraftJob.dispatched`).
+- **Computação** (`ControllerBlockEntity`): a cada tick soma núcleos/RAM dos servidores arrancados → orçamento de itens (`itemsPerCore`), cache LRU de `ItemKey` (custo/4, sem calor), sessões de terminal por RAM e tarefas de crafting. O autocrafting vive em `crafting/CraftingEngine` (fila, crafts em armazenamento, fornalhas e máquinas), que o controlador cria e chama a cada tick; usa `RecipeIndex`, `CraftingPlanner` e `CraftJob`.
+- **E/S**: `IoBusBlockEntity` (importação/exportação via capability `ItemHandler.BLOCK`, filtro em `SimpleContainer`). `MachineInterfaceBlock` não tem BE: o scan do controlador regista as `FurnaceBlockEntity` vizinhas e `CraftingEngine.smeltTick` envia material/combustível e recolhe resultados a cada 10 ticks (`CraftJob.dispatched`).
 - **Armazenamento** (`StorageProvider`): racks e Storage Arrays são armazenamento quente, a `TapeLibraryBlockEntity` é armazenamento frio; o controlador insere primeiro no quente (duas passagens: quem já tem o item, depois o resto) e só depois nas fitas.
 - **Storage Array**: `StorageArrayBlockEntity` guarda o volume (`Map<ItemKey, Long>`) no próprio bloco; os discos são membros marcados com o componente `datacenter:array_member` (id do array, papel, nível). `refresh()` encontra os papéis nas baías, atribui hot spares e (só com o volume vazio) recria o array. `RaidLevel` define capacidade, tolerância (`readable(n, missingMask)`), velocidade e calor por nível. Partir o bloco grava tudo em `BLOCK_ENTITY_DATA` do item. `StorageArrayRenderer` desenha os discos e LEDs à frente da face.
 - **NOC**: `NocDisplayBlockEntity` amostra `NetworkStats` a cada segundo (histórico de 40) e `NocDisplayRenderer` desenha o painel (quads primeiro, texto depois, para não fechar o buffer).

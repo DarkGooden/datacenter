@@ -1,5 +1,6 @@
 package com.gitgaming.datacenter.block;
 
+import net.minecraft.world.level.Level;
 import com.gitgaming.datacenter.storage.NetworkNode;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
@@ -92,5 +93,17 @@ public class FiberCableBlock extends Block implements NetworkNode {
             if (state.getValue(PROPS.get(d))) mask |= 1 << d.ordinal();
         }
         return SHAPES[mask];
+    }
+
+    @Override
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moving) {
+        com.gitgaming.datacenter.storage.NetworkChanges.changed(level, state, newState);
+        super.onRemove(state, level, pos, newState, moving);
+    }
+
+    @Override
+    protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean moving) {
+        super.onPlace(state, level, pos, oldState, moving);
+        com.gitgaming.datacenter.storage.NetworkChanges.changed(level, oldState, state);
     }
 }

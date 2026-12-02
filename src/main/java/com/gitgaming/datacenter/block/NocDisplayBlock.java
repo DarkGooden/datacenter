@@ -95,4 +95,16 @@ public class NocDisplayBlock extends BaseEntityBlock implements NetworkNode {
         return level.isClientSide ? null
                 : createTickerHelper(type, ModBlockEntities.NOC_DISPLAY.get(), NocDisplayBlockEntity::serverTick);
     }
+
+    @Override
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moving) {
+        com.gitgaming.datacenter.storage.NetworkChanges.changed(level, state, newState);
+        super.onRemove(state, level, pos, newState, moving);
+    }
+
+    @Override
+    protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean moving) {
+        super.onPlace(state, level, pos, oldState, moving);
+        com.gitgaming.datacenter.storage.NetworkChanges.changed(level, oldState, state);
+    }
 }

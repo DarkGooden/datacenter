@@ -88,9 +88,16 @@ public class TapeLibraryBlock extends BaseEntityBlock implements NetworkNode {
 
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
+        com.gitgaming.datacenter.storage.NetworkChanges.changed(level, state, newState);
         if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof TapeLibraryBlockEntity lib) {
             lib.dropContents();
         }
         super.onRemove(state, level, pos, newState, movedByPiston);
+    }
+
+    @Override
+    protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean moving) {
+        super.onPlace(state, level, pos, oldState, moving);
+        com.gitgaming.datacenter.storage.NetworkChanges.changed(level, oldState, state);
     }
 }
