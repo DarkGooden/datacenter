@@ -1,7 +1,7 @@
 # Changelog
 
-## 0.7.0 — por lançar
-Automação.
+## 0.7.0 — Automação (2026-12-03)
+Inclui também as correções da 0.6.1, que não teve lançamento próprio.
 
 - **Terminal sem Fios** (item novo): liga-se a um Gateway Cloud e abre o terminal na mão; até `range` blocos (64) cada ação custa 20 FE, mais longe ou noutra dimensão funciona pela cloud com a latência e o custo do Terminal Cloud. Config nova `[wireless]`
 - **Performance**: a rede só é percorrida de novo quando um bloco dela muda (antes, a cada segundo); o autocrafting passou para uma classe própria (`CraftingEngine`)
@@ -21,7 +21,7 @@ Automação.
 - O catálogo em PDF saiu do repositório: passa a vir anexado a cada release. Foi reorganizado em capítulos (primeiros passos, rede, servidores, armazenamento, SAN, logística, cloud, energia, refrigeração, máquinas, multiblocos, chips, componentes, minérios), cada um com uma explicação, factos principais e uma screenshot; todos os itens têm descrição e "Used in"; índice com páginas clicáveis e marcadores; há agora também uma versão em português (`Advanced-Datacenter-Catalogo.pdf`)
 - Teste multijogador automático (`tools/mptest.sh`): servidor dedicado e um cliente sem op verificam que um não-membro é recusado, um membro entra e um membro retirado volta a ser recusado
 
-## 0.6.1 — por lançar
+## 0.6.1 — incluída na 0.7.0
 Correções de fiabilidade.
 
 - **Armazenamento dentro de armazenamento**: a rede já não guarda servidores com discos cheios, Storage Arrays ou bibliotecas partidos com dados, nem caixas de shulker ou bolsas com esses itens (antes só recusava discos com dados)

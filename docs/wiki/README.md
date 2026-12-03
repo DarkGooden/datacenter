@@ -38,4 +38,4 @@ Bem-vindo à wiki do **Advanced Datacenter** (por ZetrixPT), um mod de armazenam
 
 ## Estado atual
 
-**Versão 0.6.0** — *Advanced Datacenter*: corredor quente/frio, PUE, cloud entre dimensões e máquinas (do mod e de outros mods) no autocrafting. **0.5.0** — datacenter real à GregTech: minérios e ligas, máquinas e multiblocos, fabrico de chips com litografia e binning, servidores bare metal com instalação de SO, SAN com volumes e mapeamento, energia própria. Antes disso: RAID, fitas, autocrafting, NOC.
+**Versão 0.7.0** — *Automação*: Terminal sem Fios, redstone (Emissor de Nível, Gestor de Stock), fluidos na rede, padrões de processamento com fluidos, contenção de corredores, clientes com SLA e faturação, sons, avanços e o Manual no jogo. **0.6.0** — *Advanced Datacenter*: corredor quente/frio, PUE, cloud entre dimensões e máquinas (do mod e de outros mods) no autocrafting. **0.5.0** — datacenter real à GregTech: minérios e ligas, máquinas e multiblocos, fabrico de chips com litografia e binning, servidores bare metal com instalação de SO, SAN com volumes e mapeamento, energia própria. Antes disso: RAID, fitas, autocrafting, NOC.

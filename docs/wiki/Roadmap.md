@@ -57,7 +57,7 @@
 - [x] Cloud: Gateway Cloud, Terminal Cloud (qualquer dimensão, com latência e custo em FE), Cartão de Ligação
 - [x] Autocrafting com as máquinas do mod e de outros mods (`craftMachines`)
 
-## 🚧 v0.6.1 — Fiabilidade e integração
+## ✅ v0.6.1 — Fiabilidade e integração
 - [x] Sem armazenamento dentro de armazenamento; autocrafting não gasta itens especiais
 - [x] Fila de autocrafting que não bloqueia; tarefas paradas retiradas
 - [x] Cloud: chunks da rede inteira com tickets próprios
@@ -67,7 +67,7 @@
 - [x] Filtros dos módulos: lista negra, por tag e "manter N em stock"
 - [x] Permissões em multiplayer: dono da rede e membros (separador Acesso da Consola SAN)
 
-## 🚧 v0.7 — Automação
+## ✅ v0.7 — Automação
 - [x] Licença MIT
 - [x] Rede percorrida só quando muda; autocrafting numa classe própria
 - [x] **Terminal sem Fios**: direto perto do gateway, pela cloud mais longe

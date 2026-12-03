@@ -14,6 +14,15 @@ Inspirado no Applied Energistics 2, mas com identidade própria: em vez de canai
 
 ![Blocos e itens](docs/wiki/images/gallery.png)
 
+## Novidades da v0.7
+
+- **Terminal sem Fios**, **Emissor de Nível**, **Gestor de Stock** e módulos controlados por redstone
+- **Fluidos na rede**: guardados nos discos, movidos pelos módulos e pela Porta de Acesso
+- **Padrões de processamento**: receitas de máquina definidas pelo jogador, com fluidos, num Fornecedor de Padrões
+- **Contenção de corredores**: Painéis de Contenção dão +25 % de arrefecimento por corredor
+- **Clientes**: contratos de alojamento com SLA de uptime, pagos em esmeraldas numa Consola de Faturação
+- Sons próprios, 12 avanços e o **Manual do Datacenter** no jogo; licença MIT
+
 ## Novidades da v0.6
 
 - **Corredor quente/frio**: a orientação das unidades in-row conta e racks que aspiram o ar quente de outros aquecem mais

@@ -4,7 +4,7 @@ license = "MIT"
 
 [[mods]]
 modId = "datacenter"
-version = "0.6.0"
+version = "0.7.0"
 displayName = "Advanced Datacenter"
 authors = "ZetrixPT"
 description = '''
