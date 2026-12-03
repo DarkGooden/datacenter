@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/orientable_with_bottom",
+  "textures": {
+    "front": "datacenter:block/pattern_provider_front",
+    "side": "datacenter:block/pattern_provider_side",
+    "top": "datacenter:block/pattern_provider_side",
+    "bottom": "datacenter:block/pattern_provider_side"
+  }
+}

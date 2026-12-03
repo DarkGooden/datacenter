@@ -41,5 +41,8 @@ public final class ModMenus {
     public static final DeferredHolder<MenuType<?>, MenuType<com.gitgaming.datacenter.san.SanMenu>> SAN =
             MENUS.register("san_console", () -> IMenuTypeExtension.create(com.gitgaming.datacenter.san.SanMenu::new));
 
+    public static final DeferredHolder<MenuType<?>, MenuType<com.gitgaming.datacenter.menu.PatternMenu>> PATTERN =
+            MENUS.register("processing_pattern", () -> IMenuTypeExtension.create(com.gitgaming.datacenter.menu.PatternMenu::new));
+
     private ModMenus() {}
 }

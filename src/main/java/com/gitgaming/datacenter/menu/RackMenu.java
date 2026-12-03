@@ -120,7 +120,12 @@ public class RackMenu extends AbstractContainerMenu {
     }
 
     public boolean isRecirculating() {
-        return data.get(2) >= 1000;
+        return ((data.get(2) / 1000) & 1) != 0;
+    }
+
+    /** {@link com.gitgaming.datacenter.storage.Airflow#containment} bits. */
+    public int containment() {
+        return data.get(2) / 2000;
     }
 
     /** Server side: open the configuration screen of the server in {@code slot}. */

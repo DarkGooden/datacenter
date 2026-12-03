@@ -64,6 +64,10 @@ setblock 0 202 5 datacenter:cloud_gateway[facing=south]{lunMask:255}
 setblock 7 201 4 datacenter:san_console[facing=north]
 setblock 13 202 4 datacenter:level_emitter[facing=north]{lunMask:255,amounts:[I;16000],filter:{Items:[{Slot:0b,id:"minecraft:clay_ball",count:1}]}}
 setblock 14 202 4 datacenter:stock_keeper[facing=north]{redstone:1,amounts:[I;64,256,32,16,0,0,0,0,0],filter:{Items:[{Slot:0b,id:"minecraft:chest",count:1},{Slot:1b,id:"minecraft:torch",count:1},{Slot:2b,id:"minecraft:iron_block",count:1},{Slot:3b,id:"minecraft:bookshelf",count:1}]}}
+fill 1 202 3 6 202 3 datacenter:containment_panel
+setblock 10 201 4 datacenter:billing_console[facing=north]{Items:[{Slot:0b,id:"datacenter:contract_business",count:1,components:{"datacenter:contract":{seconds:900,up:897,billed:56L,last:1000}}},{Slot:1b,id:"datacenter:contract_basic",count:1,components:{"datacenter:contract":{seconds:900,up:880,billed:6L,breaches:1,last:978}}},{Slot:4b,id:"datacenter:contract_enterprise",count:1}]}
+setblock 15 202 4 datacenter:pattern_provider[facing=east]{Items:[{Slot:0b,id:"datacenter:processing_pattern",count:1,components:{"datacenter:pattern":{inputs:[{id:"minecraft:gravel",count:4}],fluids:[{id:"minecraft:water",amount:1000}],outputs:[{id:"minecraft:clay_ball",count:4},{id:"minecraft:flint",count:1}]}}},{Slot:1b,id:"datacenter:processing_pattern",count:1,components:{"datacenter:pattern":{inputs:[{id:"minecraft:cobblestone",count:1}],fluids:[{id:"minecraft:lava",amount:250}],outputs:[{id:"minecraft:obsidian",count:1}]}}}]}
+setblock 16 202 4 minecraft:barrel[facing=north]
 kill @e[type=item]
 setblock -4 200 -6 datacenter:creative_power
 setblock -3 200 -6 datacenter:creative_power

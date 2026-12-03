@@ -87,6 +87,16 @@ public final class ModBlocks {
     public static final DeferredBlock<com.gitgaming.datacenter.block.FilterDeviceBlock> STOCK_KEEPER = BLOCKS.register("stock_keeper",
             () -> new com.gitgaming.datacenter.block.FilterDeviceBlock(machine(), false));
 
+    public static final DeferredBlock<com.gitgaming.datacenter.block.ContainmentPanelBlock> CONTAINMENT_PANEL = BLOCKS.register("containment_panel",
+            () -> new com.gitgaming.datacenter.block.ContainmentPanelBlock(BlockBehaviour.Properties.of().mapColor(MapColor.NONE)
+                    .strength(1.0f).sound(SoundType.GLASS).noOcclusion().isValidSpawn((st, l, ps, e) -> false)
+                    .isRedstoneConductor((st, l, ps) -> false).isSuffocating((st, l, ps) -> false).isViewBlocking((st, l, ps) -> false)));
+
+    public static final DeferredBlock<com.gitgaming.datacenter.billing.BillingConsoleBlock> BILLING_CONSOLE = BLOCKS.register("billing_console",
+            () -> new com.gitgaming.datacenter.billing.BillingConsoleBlock(machine()));
+    public static final DeferredBlock<com.gitgaming.datacenter.block.PatternProviderBlock> PATTERN_PROVIDER = BLOCKS.register("pattern_provider",
+            () -> new com.gitgaming.datacenter.block.PatternProviderBlock(machine()));
+
     public static final DeferredBlock<TapeLibraryBlock> TAPE_LIBRARY = BLOCKS.register("tape_library",
             () -> new TapeLibraryBlock(machine()));
 

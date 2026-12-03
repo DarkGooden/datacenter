@@ -1,0 +1,27 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "datacenter:block/pattern_provider"
+    },
+    "facing=east": {
+      "model": "datacenter:block/pattern_provider",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "datacenter:block/pattern_provider",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "datacenter:block/pattern_provider",
+      "y": 270
+    },
+    "facing=up": {
+      "model": "datacenter:block/pattern_provider",
+      "x": 270
+    },
+    "facing=down": {
+      "model": "datacenter:block/pattern_provider",
+      "x": 90
+    }
+  }
+}

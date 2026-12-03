@@ -69,6 +69,21 @@ O **Emissor de Nível** dá um sinal de redstone conforme o stock de um item; o 
 
 Ver [Importação, exportação e máquinas](Importacao-e-Exportacao.md).
 
+### Painel de Contenção
+<img src="images/items/containment_panel.png" width="96" align="right">
+
+Vidro com moldura para fechar os corredores: por cima do corredor frio ou quente, dá +25 % de arrefecimento a ar aos racks e arrays de cada lado contido. Ver [Calor e refrigeração](Calor-e-Refrigeracao.md#contenção-de-corredores).
+
+### Consola de Faturação e contratos
+<img src="images/items/billing_console.png" width="96" align="right"><img src="images/items/contract_enterprise.png" width="64" align="right">
+
+A **Consola de Faturação** leva até 9 **contratos de alojamento** (Básico, Empresarial, Corporativo). Cada contrato aluga núcleos de CPU e paga esmeraldas a cada ciclo em que o uptime cumpre o SLA. Ver [Clientes e faturação](Contratos-e-Faturacao.md).
+
+### Fornecedor de Padrões e Padrão de Processamento
+<img src="images/items/pattern_provider.png" width="96" align="right"><img src="images/items/processing_pattern.png" width="64" align="right">
+
+O **Padrão de Processamento** define uma receita de máquina: itens e fluidos que entram, itens que saem. O **Fornecedor de Padrões**, encostado à máquina, deixa o autocrafting usá-lo. Ver [Autocrafting](Autocrafting.md#padrões-de-processamento).
+
 ### Chiller Arrefecido a Água
 <img src="images/items/chiller.png" width="96" align="right">
 
@@ -92,7 +107,7 @@ Um Storage Terminal na mão. Usa-o num Gateway Cloud para o ligar; depois abre-o
 ### Manual do Datacenter
 <img src="images/items/manual.png" width="96" align="right">
 
-Um livro com o essencial do mod em 14 páginas: energia, rede, servidores, SAN, terminal, calor, armazenamento, logística, automação, cloud, multijogador, chips e fluidos. Faz-se com um livro e um Cabo de Fibra Ótica; usa-o (clique direito) para ler.
+Um livro com o essencial do mod em 17 páginas: energia, rede, servidores, SAN, terminal, calor, armazenamento, logística, automação, cloud, multijogador, chips, fluidos, contenção, clientes e padrões. Faz-se com um livro e um Cabo de Fibra Ótica; usa-o (clique direito) para ler.
 
 ![Manual do Datacenter aberto](images/screenshots/gui_manual.png)
 

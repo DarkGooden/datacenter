@@ -96,6 +96,8 @@ public class ServerRackBlockEntity extends BlockEntity implements MenuProvider, 
     private final long[] lastActivity = new long[SLOTS];
     private double fanCount;
     private boolean recirculating;
+    /** {@link com.gitgaming.datacenter.storage.Airflow#containment} bits. */
+    private int containment;
     private long lastSentVisual = -1;
     /** Client-side copy of the packed visual state (see {@link #computeVisual}). */
     private long clientVisual;
@@ -106,7 +108,7 @@ public class ServerRackBlockEntity extends BlockEntity implements MenuProvider, 
             return switch (index) {
                 case 0 -> (int) Math.round(temperature * 10);
                 case 1 -> getStatus().ordinal();
-                case 2 -> (int) Math.round(fanCount * 10) + (recirculating ? 1000 : 0);
+                case 2 -> (int) Math.round(fanCount * 10) + (recirculating ? 1000 : 0) + containment * 2000;
                 default -> 0;
             };
         }
@@ -622,7 +624,9 @@ public class ServerRackBlockEntity extends BlockEntity implements MenuProvider, 
         long now = level.getGameTime();
         if (now % 20 == 0) {
             net.minecraft.core.Direction front = getBlockState().getValue(com.gitgaming.datacenter.block.ServerRackBlock.FACING);
-            fanCount = com.gitgaming.datacenter.storage.Airflow.fans(level, worldPosition, front, true);
+            containment = com.gitgaming.datacenter.storage.Airflow.containment(level, worldPosition, front, 2);
+            fanCount = com.gitgaming.datacenter.storage.Airflow.fans(level, worldPosition, front, true)
+                    * com.gitgaming.datacenter.storage.Airflow.containmentFactor(containment);
             recirculating = com.gitgaming.datacenter.storage.Airflow.recirculating(level, worldPosition, front);
             checkRaid(level);
         }
@@ -762,6 +766,7 @@ public class ServerRackBlockEntity extends BlockEntity implements MenuProvider, 
 
     /** Heat pulled out by a chiller this tick (never below ambient). */
     public void chill(double degrees) {
+        degrees *= com.gitgaming.datacenter.storage.Airflow.containmentFactor(containment);
         temperature = Math.max(ServerRackBlockEntity.AMBIENT, temperature - degrees);
         lastChilled = level == null ? 0 : level.getGameTime();
     }
@@ -1006,6 +1011,7 @@ public class ServerRackBlockEntity extends BlockEntity implements MenuProvider, 
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         tag.putBoolean("recirculating", recirculating);
+        tag.putInt("containment", containment);
         tag.put("servers", servers.serializeNBT(registries));
         ListTag list = new ListTag();
         for (int i = 0; i < SLOTS; i++) {

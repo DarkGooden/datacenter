@@ -59,6 +59,17 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> LEVEL_EMITTER = block(ModBlocks.LEVEL_EMITTER);
     public static final DeferredItem<BlockItem> STOCK_KEEPER = block(ModBlocks.STOCK_KEEPER);
     public static final DeferredItem<BlockItem> STORAGE_ARRAY = block(ModBlocks.STORAGE_ARRAY);
+    public static final DeferredItem<BlockItem> CONTAINMENT_PANEL = block(ModBlocks.CONTAINMENT_PANEL);
+    public static final DeferredItem<BlockItem> BILLING_CONSOLE = block(ModBlocks.BILLING_CONSOLE);
+    public static final DeferredItem<BlockItem> PATTERN_PROVIDER = block(ModBlocks.PATTERN_PROVIDER);
+    public static final DeferredItem<com.gitgaming.datacenter.item.PatternItem> PROCESSING_PATTERN = ITEMS.register("processing_pattern",
+            () -> new com.gitgaming.datacenter.item.PatternItem(new Item.Properties().stacksTo(1)));
+    public static final DeferredItem<com.gitgaming.datacenter.billing.ContractItem> CONTRACT_BASIC = ITEMS.register("contract_basic",
+            () -> new com.gitgaming.datacenter.billing.ContractItem(com.gitgaming.datacenter.billing.ContractTier.BASIC, new Item.Properties()));
+    public static final DeferredItem<com.gitgaming.datacenter.billing.ContractItem> CONTRACT_BUSINESS = ITEMS.register("contract_business",
+            () -> new com.gitgaming.datacenter.billing.ContractItem(com.gitgaming.datacenter.billing.ContractTier.BUSINESS, new Item.Properties().rarity(Rarity.UNCOMMON)));
+    public static final DeferredItem<com.gitgaming.datacenter.billing.ContractItem> CONTRACT_ENTERPRISE = ITEMS.register("contract_enterprise",
+            () -> new com.gitgaming.datacenter.billing.ContractItem(com.gitgaming.datacenter.billing.ContractTier.ENTERPRISE, new Item.Properties().rarity(Rarity.RARE)));
     public static final DeferredItem<BlockItem> TAPE_LIBRARY = block(ModBlocks.TAPE_LIBRARY);
     public static final DeferredItem<DriveItem> LTO_TAPE = ITEMS.register("lto_tape",
             () -> new DriveItem(DriveTier.TAPE, new Item.Properties()));

@@ -1,11 +1,14 @@
 package com.gitgaming.datacenter.crafting;
 
+import com.gitgaming.datacenter.storage.FluidUnits;
+import com.gitgaming.datacenter.storage.ItemKey;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeHolder;
+import net.neoforged.neoforge.fluids.FluidStack;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -16,45 +19,72 @@ import java.util.Set;
 
 /**
  * Works out how to craft an item from what is in storage, recursively crafting missing intermediates
- * (logs -> planks -> sticks...). Steps come out in dependency order.
+ * (logs -> planks -> sticks...). Steps come out in dependency order. Besides recipes it plans with Processing
+ * Patterns, which may also take fluids from storage.
  */
 public final class CraftingPlanner {
     private static final int MAX_DEPTH = 12;
 
-    public record Plan(List<CraftJob.Step> steps, Map<Item, Long> missing, long items) {
+    public record Plan(List<CraftJob.Step> steps, Map<Item, Long> missing, Map<ItemKey, Long> missingFluids, long items) {
         public boolean ok() {
-            return missing.isEmpty() && !steps.isEmpty();
+            return missing.isEmpty() && missingFluids.isEmpty() && !steps.isEmpty();
+        }
+    }
+
+    /** One way to make an item: a recipe or a pattern, reduced to what planning needs. */
+    private record Option(ResourceLocation id, int per, List<RecipeIndex.In> inputs, List<FluidStack> fluids) {
+        static Option of(RecipeHolder<?> h, HolderLookup.Provider registries) {
+            return new Option(h.id(), Math.max(1, h.value().getResultItem(registries).getCount()),
+                    RecipeIndex.inputs(h.value()), List.of());
+        }
+
+        static Option of(Pattern p) {
+            List<RecipeIndex.In> ins = new ArrayList<>();
+            for (ItemStack s : p.inputs()) ins.add(new RecipeIndex.In(Ingredient.of(s.getItem()), s.getCount()));
+            return new Option(p.id(), Math.max(1, p.primary().getCount()), ins, p.fluids());
         }
     }
 
     private final RecipeIndex index;
     private final HolderLookup.Provider registries;
     private final Map<Item, Long> avail;
+    private final Map<ItemKey, Long> fluidAvail;
+    private final Map<Item, List<Pattern>> patterns;
     private final Map<Item, Long> missing = new LinkedHashMap<>();
+    private final Map<ItemKey, Long> missingFluids = new LinkedHashMap<>();
     private final List<CraftJob.Step> steps = new ArrayList<>();
     private final Set<Item> inProgress = new HashSet<>();
-    private final java.util.Set<Object> machines;
+    private final Set<Object> machines;
     private long items;
 
     private CraftingPlanner(RecipeIndex index, HolderLookup.Provider registries, Map<Item, Long> available,
-                            java.util.Set<Object> machines) {
+                            Map<ItemKey, Long> fluids, Map<Item, List<Pattern>> patterns, Set<Object> machines) {
         this.index = index;
         this.machines = machines;
         this.registries = registries;
         this.avail = new LinkedHashMap<>(available);
+        this.fluidAvail = new LinkedHashMap<>(fluids);
+        this.patterns = patterns;
     }
 
     /**
      * Plans crafting {@code amount} of {@code target} (the target itself is always crafted, never taken from storage).
      *
+     * @param fluids   stored fluids: fluid drop template -> mB
+     * @param patterns the network's Processing Patterns by the item they make
      * @param machines what the machines on the Machine Interfaces can run: {@link RecipeIndex#kind} values (furnace
      *                 recipe types, this mod's machine types, other mods' recipe types)
      */
     public static Plan plan(RecipeIndex index, HolderLookup.Provider registries, Map<Item, Long> available,
-                            Item target, long amount, java.util.Set<Object> machines) {
-        CraftingPlanner p = new CraftingPlanner(index, registries, available, machines);
+                            Map<ItemKey, Long> fluids, Map<Item, List<Pattern>> patterns,
+                            Item target, long amount, Set<Object> machines) {
+        CraftingPlanner p = new CraftingPlanner(index, registries, available, fluids, patterns, machines);
         p.craft(target, amount, 0);
-        return new Plan(p.steps, p.missing, p.items);
+        return new Plan(p.steps, p.missing, p.missingFluids, p.items);
+    }
+
+    private boolean craftable(Item item) {
+        return index.isCraftable(item) || patterns.containsKey(item);
     }
 
     private void need(Item item, long count, int depth) {
@@ -66,53 +96,65 @@ public final class CraftingPlanner {
     }
 
     private void craft(Item item, long count, int depth) {
-        RecipeHolder<?> holder = depth > MAX_DEPTH || inProgress.contains(item) ? null : pick(item);
-        if (holder == null) {
+        Option option = depth > MAX_DEPTH || inProgress.contains(item) ? null : pick(item);
+        if (option == null) {
             missing.merge(item, count, Long::sum);
             return;
         }
         inProgress.add(item);
-        Recipe<?> recipe = holder.value();
-        int per = Math.max(1, recipe.getResultItem(registries).getCount());
-        long runs = (count + per - 1) / per;
+        long runs = (count + option.per() - 1) / option.per();
         Map<Item, Long> needs = new LinkedHashMap<>();
-        int ingredientCount = 0;
-        for (RecipeIndex.In in : RecipeIndex.inputs(recipe)) {
+        long ingredientCount = 0;
+        for (RecipeIndex.In in : option.inputs()) {
             needs.merge(choose(in.ingredient()), runs * in.count(), Long::sum);
             ingredientCount += in.count();
         }
         for (Map.Entry<Item, Long> e : needs.entrySet()) need(e.getKey(), e.getValue(), depth + 1);
+        for (FluidStack f : option.fluids()) {
+            ItemKey key = new ItemKey(FluidUnits.template(f));
+            long want = runs * f.getAmount(), have = fluidAvail.getOrDefault(key, 0L), use = Math.min(have, want);
+            if (use > 0) fluidAvail.put(key, have - use);
+            if (want > use) missingFluids.merge(key, want - use, Long::sum);
+            ingredientCount += FluidUnits.ceil(f.getAmount());
+        }
         inProgress.remove(item);
-        steps.add(new CraftJob.Step(holder.id(), (int) Math.min(Integer.MAX_VALUE, runs)));
-        avail.merge(item, runs * per - count, Long::sum);
-        items += runs * (ingredientCount + per);
+        steps.add(new CraftJob.Step(option.id(), (int) Math.min(Integer.MAX_VALUE, runs)));
+        avail.merge(item, runs * option.per() - count, Long::sum);
+        items += runs * (ingredientCount + option.per());
     }
 
     /**
-     * Prefers a recipe whose ingredients are all in storage right now, then one whose missing ingredients can at
-     * least be crafted (sticks from planks rather than from bamboo), then the first one.
+     * Patterns first (the player set them up for this item), then recipes. Prefers an option whose ingredients are
+     * all in storage right now, then one whose missing ingredients can at least be crafted (sticks from planks
+     * rather than from bamboo), then the first one.
      */
-    private RecipeHolder<?> pick(Item item) {
-        List<RecipeHolder<?>> options = index.recipesFor(item).stream()
-                .filter(h -> RecipeIndex.kind(h) == null || machines.contains(RecipeIndex.kind(h))).toList();
+    private Option pick(Item item) {
+        List<Option> options = new ArrayList<>();
+        for (Pattern p : patterns.getOrDefault(item, List.of())) options.add(Option.of(p));
+        for (RecipeHolder<?> h : index.recipesFor(item)) {
+            if (RecipeIndex.kind(h) == null || machines.contains(RecipeIndex.kind(h))) options.add(Option.of(h, registries));
+        }
         if (options.isEmpty()) return null;
-        for (RecipeHolder<?> h : options) if (usable(h, false)) return h;
-        for (RecipeHolder<?> h : options) if (usable(h, true)) return h;
+        for (Option o : options) if (usable(o, false)) return o;
+        for (Option o : options) if (usable(o, true)) return o;
         return options.get(0);
     }
 
-    private boolean usable(RecipeHolder<?> h, boolean allowCrafting) {
-        for (Ingredient ing : h.value().getIngredients()) {
-            if (ing.isEmpty()) continue;
+    private boolean usable(Option o, boolean allowCrafting) {
+        for (RecipeIndex.In in : o.inputs()) {
+            if (in.ingredient().isEmpty()) continue;
             boolean found = false;
-            for (ItemStack s : ing.getItems()) {
+            for (ItemStack s : in.ingredient().getItems()) {
                 Item i = s.getItem();
-                if (avail.getOrDefault(i, 0L) > 0 || (allowCrafting && index.isCraftable(i) && !inProgress.contains(i))) {
+                if (avail.getOrDefault(i, 0L) > 0 || (allowCrafting && craftable(i) && !inProgress.contains(i))) {
                     found = true;
                     break;
                 }
             }
             if (!found) return false;
+        }
+        for (FluidStack f : o.fluids()) {
+            if (fluidAvail.getOrDefault(new ItemKey(FluidUnits.template(f)), 0L) <= 0) return false;
         }
         return true;
     }
@@ -131,7 +173,7 @@ public final class CraftingPlanner {
         }
         if (best != null) return best;
         for (ItemStack s : opts) {
-            if (index.isCraftable(s.getItem()) && !inProgress.contains(s.getItem())) return s.getItem();
+            if (craftable(s.getItem()) && !inProgress.contains(s.getItem())) return s.getItem();
         }
         return opts.length > 0 ? opts[0].getItem() : net.minecraft.world.item.Items.AIR;
     }

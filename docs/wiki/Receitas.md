@@ -257,6 +257,39 @@ Todas têm `M` no centro e a linha de baixo `[Cu/Br] [redstone] [Cu/Br]`:
 [ferro] [fibra]      [ferro]
 ```
 
+### Fornecedor de Padrões
+```
+[ferro] [funil]                  [ferro]
+[C]     [Interface de Máquinas]  [C]
+[ferro] [fibra]                  [ferro]
+```
+
+### Padrão de Processamento (sem forma)
+```
+[papel] + [papel] + [redstone] + [lápis-lazúli]
+```
+
+### Consola de Faturação
+```
+[ferro] [papel]     [ferro]
+[C]     [esmeralda] [C]
+[ferro] [fibra]     [ferro]
+```
+
+### Contratos de alojamento (sem forma)
+```
+Básico:      [papel] + [papel] + [saco de tinta] + [pena] + [esmeralda]
+Empresarial: [papel] + [papel] + [saco de tinta] + [pena] + [lingote de ouro] + [esmeralda] + [esmeralda]
+Corporativo: [papel] + [papel] + [saco de tinta] + [pena] + [diamante] + [bloco de esmeralda]
+```
+
+### Painel de Contenção (×8)
+```
+[vidro] [vidro] [vidro]
+[ferro]         [ferro]
+[vidro] [vidro] [vidro]
+```
+
 ### Interface de Máquinas
 ```
 [ferro]    [C]         [ferro]

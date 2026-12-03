@@ -38,7 +38,7 @@ Os itens fabricados vão para a rede. Sobras (baldes vazios, etc.) também. Se a
 
 | Recurso | Para quê |
 |---|---|
-| **CPU** | Sem núcleos não há tarefas. Faz `núcleos / 8` crafts por tick (mínimo 1). |
+| **CPU** | Sem núcleos não há tarefas. Faz `núcleos / 8` crafts por tick (mínimo 1). Os núcleos alugados a [clientes](Contratos-e-Faturacao.md) não contam. |
 | **GPU** | Cada GPU soma +4 (GPU) ou +16 (GPU Pro) crafts por tick. |
 | **Máquinas** | Para receitas de fundição e de processamento: fornalhas ou máquinas encostadas a uma Interface de Máquinas (ver abaixo). |
 | **RAM** | Uma tarefa pode envolver até `256 itens × GB`. Uma tarefa de 64 baús (~1 200 itens) precisa de ~5 GB. |
@@ -67,10 +67,36 @@ Tudo o que encostas a uma [Interface de Máquinas](Importacao-e-Exportacao.md) p
 - **Envio:** a rede envia **uma execução de cada vez** a cada máquina livre e espalha o trabalho por todas. Uma máquina deste mod só recebe material se as entradas não tiverem outra coisa e se tiver no máximo 4 execuções em fila.
 - **Recolha:** a cada 0,5 s a rede recolhe o resultado. Nas máquinas deste mod recolhe também os **subprodutos**, para a máquina nunca entupir.
 - **Outros mods:** a rede usa a *capability* de itens da máquina. Põe os ingredientes pelo lado que toca na interface e tira de lá o resultado.
-  - Máquinas que precisam de fluidos, de energia própria ou de uma ferramenta são da tua responsabilidade.
+  - Máquinas que precisam de fluidos: usa um [Padrão de Processamento](#padrões-de-processamento). A energia própria e as ferramentas são da tua responsabilidade.
   - As receitas de outros mods que só sabem o resultado depois de ver o input são ignoradas.
 
 Exemplo, pó de cobre a partir de lingotes: o planeador vê a receita do triturador, envia `1 lingote de cobre` por execução e recolhe o pó.
+
+## Padrões de processamento
+
+Para máquinas que o planeador não conhece, ou receitas com **fluidos**, define tu a receita num **Padrão de Processamento**:
+
+1. **Faz um padrão:** 2 papéis, redstone e lápis-lazúli.
+2. **Abre-o:** usa o padrão na mão (clique direito).
+   - Até **9 itens** de entrada, à esquerda: clica num slot com o item. O clique esquerdo copia o stack inteiro e o direito só um.
+   - Até **3 fluidos** de entrada, ao meio: clica com um balde ou tanque cheio.
+   - Até **3 itens** de saída, à direita. A **primeira saída** é a que o autocrafting planeia; as outras são subprodutos e também são recolhidas.
+   - **Quantidades:** a roda do rato muda ±1 nos itens e ±100 mB nos fluidos. Com Shift, ±16 e ±1000 mB.
+   - **Limpar:** mão vazia limpa um slot; agachar + usar limpa o padrão todo.
+3. Põe o padrão num **Fornecedor de Padrões** encostado à máquina. O fornecedor vira-se para o bloco em que o colocas e leva até 9 padrões. Tem de estar ligado à rede: toca num cabo ou noutro bloco da rede.
+4. O item da primeira saída aparece no separador ⚒ do terminal. O Gestor de Stock e o JEI também o podem pedir.
+
+Os padrões têm **prioridade** sobre as receitas normais do mesmo item.
+
+![Editor de um padrão: 4 gravilha + 1000 mB de água dão 4 bolas de barro e uma pederneira](images/screenshots/gui_pattern.png)
+
+**Como corre:**
+- **Envio:** a cada 0,5 s a rede põe na máquina **uma execução**: os itens pela *capability* de itens e os fluidos pela de fluidos. Só envia se a máquina aceitar tudo.
+- **Recolha:** a rede tira da máquina as saídas do padrão e deixa lá o resto. A tarefa avança quando volta a primeira saída.
+- **Vários fornecedores:** o mesmo padrão em vários fornecedores (e máquinas) reparte o trabalho por todos.
+- **Fluidos:** saem da rede ([fluidos na rede](Primeiros-Passos.md#fluidos)). Se faltarem, o pedido diz quanto falta, por exemplo *Falta: 1000 mB Água*.
+
+![Fornecedor de Padrões com dois padrões](images/screenshots/gui_provider.png)
 
 ## Comando de admin
 

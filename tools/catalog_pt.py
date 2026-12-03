@@ -58,7 +58,14 @@ D = {
     "cloud_terminal": "Terminal de Armazenamento que chega a um Gateway Cloud de qualquer dimensão: 0,3 s por ida e volta (1 s entre dimensões), 200 FE por ação.",
     "cloud_link_card": "Usa-se num Gateway Cloud e depois nos Terminais Cloud, para os emparelhar.",
     "wireless_terminal": "Um Terminal de Armazenamento na mão, ligado a um Gateway Cloud.",
-    "manual": "Um livro com o essencial do mod em 14 páginas: energia, rede, servidores, SAN, calor, armazenamento, automação, cloud, chips e fluidos.",
+    "manual": "Um livro com o essencial do mod em 17 páginas: energia, rede, servidores, SAN, calor, armazenamento, automação, cloud, chips, fluidos, contenção, clientes e padrões.",
+    "containment_panel": "Vidro com moldura para fechar um corredor: por cima do corredor frio ou do quente dá +25 % de arrefecimento a ar aos racks e arrays desse corredor.",
+    "billing_console": "Corre até 9 contratos de clientes: verifica o serviço a cada segundo e paga as esmeraldas dos clientes para a rede a cada ciclo.",
+    "contract_basic": "Um cliente que aluga 8 núcleos de CPU com SLA de 95 %; paga 2 esmeraldas por ciclo de 20 minutos numa Consola de Faturação.",
+    "contract_business": "Um cliente que aluga 32 núcleos de CPU com SLA de 99 %; paga 8 esmeraldas por ciclo.",
+    "contract_enterprise": "Um cliente que aluga 128 núcleos de CPU com SLA de 99,9 %; paga 32 esmeraldas por ciclo.",
+    "pattern_provider": "Encostado a qualquer máquina, leva até 9 Padrões de Processamento e deixa o autocrafting usá-los lá, com itens e fluidos.",
+    "processing_pattern": "Uma receita de máquina definida por ti: até 9 itens e 3 fluidos para dentro, até 3 itens para fora. Usa-o para editar; agachar + usar limpa-o.",
     "tape_library": "Arquivo frio com 6 cartuchos LTO: capacidade enorme, sem calor, robot lento.",
     "storage_array": "Prateleira de 12 discos que forma um volume RAID 0/1/5/6/10 com hot spares e reconstrução.",
     "san_console": "Gestão da SAN: nomes dos 8 LUNs, atribuição de dispositivos, mapeamento de hosts, dono e membros.",
@@ -202,9 +209,11 @@ CHAPTERS = [
      "facts": ["Sem nenhum servidor online nenhum item se move: o terminal mostra SEM SERVIDORES.",
                "Os núcleos de CPU dão o débito e a velocidade do autocrafting (núcleos / 8 crafts por tick); cada GPU soma 4 ou 16.",
                "A RAM limita as sessões de terminal, a cache e o tamanho de uma tarefa (256 itens por GB).",
-               "Um servidor em overclock duplica o calor dos CPUs."],
+               "Um servidor em overclock duplica o calor dos CPUs.",
+               "Os clientes alugam núcleos e pagam esmeraldas em cada ciclo que cumpra o SLA; os núcleos alugados não contam para o autocrafting."],
      "subs": [("Rack e chassis", "Um rack leva 8 servidores. Chassis maiores levam mais discos e aquecem menos."),
-              ("Placas-mãe e sistemas operativos", ""), ("CPUs, memória e GPUs", "")]},
+              ("Placas-mãe e sistemas operativos", ""), ("CPUs, memória e GPUs", ""),
+              ("Clientes e faturação", "Um ciclo abaixo do SLA paga metade e conta uma falha; ao fim de 3 falhas o cliente sai.")]},
     {"title": "Armazenamento", "caption": "Um Storage Array em RAID 5",
      "intro": ["Os itens e os fluidos ficam dentro dos próprios discos, por isso um disco guarda o que tem quando sai do rack. "
                "Há três sítios para pôr discos: as baías de dados de um servidor, um Storage Array que junta 12 discos num só "
@@ -233,7 +242,8 @@ CHAPTERS = [
      "facts": ["Importação: a quantidade deixa esse tanto na origem. Exportação: a quantidade mantém esse tanto no destino.",
                "Até ioItemsPerOperation itens (64) e ioFluidPerOperation mB (1000) por operação.",
                "O autocrafting desce 12 níveis e escolhe a receita cujos ingredientes tens.",
-               "O Gestor de Stock conta as tarefas na fila, por isso nunca pede a mais."],
+               "O Gestor de Stock conta as tarefas na fila, por isso nunca pede a mais.",
+               "Os Padrões de Processamento ensinam ao autocrafting qualquer receita de máquina, com fluidos, através de um Fornecedor de Padrões."],
      "subs": [("Mover itens e fluidos", ""), ("Redstone", ""), ("Autocrafting", "")]},
     {"title": "Cloud e sem fios", "caption": "O Terminal sem Fios na mão",
      "intro": ["Um Gateway Cloud publica a rede para que os terminais lhe cheguem de qualquer sítio, outras dimensões incluídas. "
@@ -254,7 +264,8 @@ CHAPTERS = [
      "intro": ["Cada disco, CPU e pente de RAM aquece o seu rack ou array. Acima de 70 °C um rack deixa de aceitar itens novos; a "
                "100 °C fica crítico (em HARDCORE os discos corrompem e os CPUs queimam). Organiza os racks em corredores quente e "
                "frio como num datacenter a sério: um rack que respira o ar quente de outro aquece 25 % mais.",
-               "A refrigeração vai das unidades in-row aos chillers, à torre de arrefecimento e aos tanques de imersão."],
+               "A refrigeração vai das unidades in-row aos chillers, à torre de arrefecimento e aos tanques de imersão. Os Painéis "
+               "de Contenção por cima dos corredores melhoram o arrefecimento a ar em 25 % por corredor contido."],
      "facts": ["Uma Unidade de Refrigeração tira 0,05 °/tick na força toda (virada para o mesmo lado que o rack).",
                "8 servidores com CPU de 8 núcleos, 16 GB e 2 HDD chegam aos 70 °C em ~27 s sem refrigeração; 2 unidades mantêm-nos estáveis.",
                "O Ecrã NOC mostra o PUE: energia total a dividir pela energia de TI."],

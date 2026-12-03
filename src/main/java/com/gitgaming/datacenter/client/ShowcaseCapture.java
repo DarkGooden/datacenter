@@ -84,8 +84,9 @@ public final class ShowcaseCapture {
                         san.selectTab(Integer.parseInt(arg.substring(3)));
                     }
                 });
-                // park the cursor in a corner so no tooltip covers the screenshot
-                schedule(100, ShowcaseCapture::parkCursor);
+                // park the cursor in a corner so no tooltip covers the screenshot, or ("hover<n>") over slot n
+                if (arg.startsWith("hover")) schedule(100, () -> hoverSlot(Integer.parseInt(arg.substring(5))));
+                else schedule(100, ShowcaseCapture::parkCursor);
                 schedule(110, () -> {
                     // which screen the click opened, for scripted checks (tools/mptest.sh)
                     Datacenter.LOGGER.info("Showcase {}: screen {}", name, mc.screen == null ? "none" : mc.screen.getClass().getSimpleName());
@@ -136,14 +137,29 @@ public final class ShowcaseCapture {
 
     /** Moves the GUI mouse position to the top-left corner (dev-only screenshot helper). */
     private static void parkCursor() {
+        moveCursor(2, 2);
+    }
+
+    /** Puts the mouse over a slot of the open container screen, so the shot shows its tooltip. */
+    private static void hoverSlot(int index) {
         Minecraft mc = Minecraft.getInstance();
-        org.lwjgl.glfw.GLFW.glfwSetCursorPos(mc.getWindow().getWindow(), 2, 2);
+        if (!(mc.screen instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?> s)
+                || index >= s.getMenu().slots.size()) return;
+        net.minecraft.world.inventory.Slot slot = s.getMenu().slots.get(index);
+        double scale = mc.getWindow().getGuiScale();
+        moveCursor((s.getGuiLeft() + slot.x + 8) * scale, (s.getGuiTop() + slot.y + 8) * scale);
+    }
+
+    private static void moveCursor(double x, double y) {
+        Minecraft mc = Minecraft.getInstance();
+        org.lwjgl.glfw.GLFW.glfwSetCursorPos(mc.getWindow().getWindow(), x, y);
         try {
-            for (String f : new String[]{"xpos", "ypos"}) {
-                java.lang.reflect.Field field = net.minecraft.client.MouseHandler.class.getDeclaredField(f);
-                field.setAccessible(true);
-                field.setDouble(mc.mouseHandler, 2.0);
-            }
+            java.lang.reflect.Field fx = net.minecraft.client.MouseHandler.class.getDeclaredField("xpos");
+            java.lang.reflect.Field fy = net.minecraft.client.MouseHandler.class.getDeclaredField("ypos");
+            fx.setAccessible(true);
+            fy.setAccessible(true);
+            fx.setDouble(mc.mouseHandler, x);
+            fy.setDouble(mc.mouseHandler, y);
         } catch (ReflectiveOperationException e) {
             Datacenter.LOGGER.warn("Showcase: could not move the cursor", e);
         }

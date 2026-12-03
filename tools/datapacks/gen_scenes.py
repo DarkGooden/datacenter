@@ -218,7 +218,7 @@ write("dctest/data/dctest/function/load.mcfunction", [
     "setblock 1 100 2 datacenter:fiber_cable",
     'setblock 3 100 2 minecraft:chest{Items:[{Slot:0b,id:"minecraft:cobblestone",count:20},'
     '{Slot:1b,id:"minecraft:raw_iron",count:8},{Slot:2b,id:"minecraft:coal",count:8},'
-    '{Slot:3b,id:"minecraft:copper_ingot",count:4}]}',
+    '{Slot:3b,id:"minecraft:copper_ingot",count:4},{Slot:4b,id:"minecraft:sand",count:8}]}',
     "setblock 2 100 2 datacenter:import_bus[facing=east]{lunMask:255}",
     "setblock -1 100 2 minecraft:chest",
     # second import: a server with a loaded drive must stay in the chest (no storage inside storage); the renamed
@@ -281,8 +281,24 @@ write("dctest/data/dctest/function/load.mcfunction", [
     "setblock 9 103 0 minecraft:water_cauldron[level=3]",
     'setblock 8 102 0 datacenter:export_bus[facing=up]{lunMask:255,filter:{Items:[{Slot:0b,id:"minecraft:water_bucket",count:1}]}}',
     "setblock 8 103 0 minecraft:cauldron",
+    # aisle containment: a rack with Containment Panels over its cold (front) and hot (back) aisles
+    *rack(44, 100, 10, [server(**basic, drives=["N"])]),
+    "setblock 44 102 9 datacenter:containment_panel",
+    "setblock 44 102 11 datacenter:containment_panel",
+    # customer contracts: one about to end a good cycle (paid), one about to end a bad one with 2 breaches (cancelled)
+    'setblock 2 100 -1 datacenter:billing_console{Items:['
+    '{Slot:0b,id:"datacenter:contract_basic",count:1,components:{"datacenter:contract":{seconds:1190,up:1190}}},'
+    '{Slot:1b,id:"datacenter:contract_basic",count:1,components:{"datacenter:contract":{seconds:1195,up:0,breaches:2}}}]}',
+    # processing patterns: 2 sand -> 1 gravel in a chest (the "machine"), 1000 mB water -> ice in a cauldron
+    'setblock 2 100 -2 datacenter:pattern_provider[facing=north]{Items:[{Slot:0b,id:"datacenter:processing_pattern",count:1,'
+    'components:{"datacenter:pattern":{inputs:[{id:"minecraft:sand",count:2}],outputs:[{id:"minecraft:gravel",count:1}]}}}]}',
+    "setblock 2 100 -3 minecraft:chest",
+    'setblock 3 100 -2 datacenter:pattern_provider[facing=north]{Items:[{Slot:0b,id:"datacenter:processing_pattern",count:1,'
+    'components:{"datacenter:pattern":{fluids:[{id:"minecraft:water",amount:1000}],outputs:[{id:"minecraft:ice",count:1}]}}}]}',
+    "setblock 3 100 -3 minecraft:cauldron",
     "say DCTEST_PLACED",
     "schedule function dctest:craft 60t",
+    "schedule function dctest:machine 420t",
     "schedule function dctest:smelt 160t",
     "schedule function dctest:check 760t",
 ])
@@ -293,9 +309,16 @@ write("dctest/data/dctest/function/smelt.mcfunction", [
     "datacenter craft 1 100 0 minecraft:sugar 1",
     "say DCTEST_SMELT_REQUESTED",
 ])
+# the pattern "machine": the chest got the sand of both runs; turn it into the output, then ask for ice (fluid pattern)
+write("dctest/data/dctest/function/machine.mcfunction", [
+    'execute if data block 2 100 -3 Items[{id:"minecraft:sand",count:4}] run say DCTEST_PATTERN_DISPATCHED',
+    'execute if data block 2 100 -3 Items[{id:"minecraft:sand"}] run data merge block 2 100 -3 {Items:[{Slot:0b,id:"minecraft:gravel",count:2}]}',
+    "datacenter craft 1 100 0 minecraft:ice 1",
+])
 write("dctest/data/dctest/function/craft.mcfunction", [
     "datacenter craft 1 100 0 minecraft:chest 1",
     "datacenter craft 1 100 0 minecraft:bow 1",
+    "datacenter craft 1 100 0 minecraft:gravel 2",
     "say DCTEST_CRAFT_REQUESTED",
 ])
 write("dctest/data/dctest/function/check.mcfunction", [
@@ -378,6 +401,18 @@ write("dctest/data/dctest/function/check.mcfunction", [
     'execute if data block 9 100 0 volume[{item:{id:"datacenter:fluid_drop"}}] run scoreboard players set #w dc 1',
     'execute if data block 10 100 0 volume[{item:{id:"datacenter:fluid_drop"}}] run scoreboard players set #w dc 1',
     "execute if score #w dc matches 1 run say DCTEST_FLUID_STORED",
+    "execute if data block 44 100 10 {containment:3} run say DCTEST_CONTAINMENT",
+    'execute if data block 2 100 -1 Items[{Slot:0b,components:{"datacenter:contract":{billed:2L}}}] unless data block 2 100 -1 Items[{Slot:0b,components:{"datacenter:contract":{cancelled:1b}}}] run say DCTEST_CONTRACT_PAID',
+    'execute if data block 2 100 -1 Items[{Slot:1b,components:{"datacenter:contract":{billed:1L,breaches:3,cancelled:1b}}}] run say DCTEST_CONTRACT_CANCELLED',
+    "scoreboard players set #g dc 0",
+    'execute if data block 3 100 0 parts[].Items[].components."datacenter:drive_contents"[{item:{id:"minecraft:gravel"}}] run scoreboard players set #g dc 1',
+    *[f'execute if data block {x} 100 0 volume[{{item:{{id:"minecraft:gravel"}}}}] run scoreboard players set #g dc 1' for x in (7, 8, 9, 10)],
+    'execute if score #g dc matches 1 unless data block 2 100 -3 Items[0] run say DCTEST_PATTERN_COLLECTED',
+    "schedule function dctest:late 200t",
+])
+# the fluid pattern waits behind the machine jobs: checked later
+write("dctest/data/dctest/function/late.mcfunction", [
+    "execute if block 3 100 -3 minecraft:water_cauldron[level=3] run say DCTEST_PATTERN_FLUID",
     "say DCTEST_DONE",
 ])
 
@@ -469,6 +504,19 @@ lines += [
     'setblock 14 202 4 datacenter:stock_keeper[facing=north]{redstone:1,amounts:[I;64,256,32,16,0,0,0,0,0],'
     'filter:{Items:[{Slot:0b,id:"minecraft:chest",count:1},{Slot:1b,id:"minecraft:torch",count:1},'
     '{Slot:2b,id:"minecraft:iron_block",count:1},{Slot:3b,id:"minecraft:bookshelf",count:1}]}}',
+    # cold aisle containment: Containment Panels over the aisle in front of the rack row
+    "fill 1 202 3 6 202 3 datacenter:containment_panel",
+    # customer contracts on the network, and a Pattern Provider feeding a barrel
+    'setblock 10 201 4 datacenter:billing_console[facing=north]{Items:['
+    '{Slot:0b,id:"datacenter:contract_business",count:1,components:{"datacenter:contract":{seconds:900,up:897,billed:56L,last:1000}}},'
+    '{Slot:1b,id:"datacenter:contract_basic",count:1,components:{"datacenter:contract":{seconds:900,up:880,billed:6L,breaches:1,last:978}}},'
+    '{Slot:4b,id:"datacenter:contract_enterprise",count:1}]}',
+    'setblock 15 202 4 datacenter:pattern_provider[facing=east]{Items:[{Slot:0b,id:"datacenter:processing_pattern",count:1,'
+    'components:{"datacenter:pattern":{inputs:[{id:"minecraft:gravel",count:4}],fluids:[{id:"minecraft:water",amount:1000}],'
+    'outputs:[{id:"minecraft:clay_ball",count:4},{id:"minecraft:flint",count:1}]}}},'
+    '{Slot:1b,id:"datacenter:processing_pattern",count:1,components:{"datacenter:pattern":{inputs:[{id:"minecraft:cobblestone",count:1}],'
+    'fluids:[{id:"minecraft:lava",amount:250}],outputs:[{id:"minecraft:obsidian",count:1}]}}}]}',
+    "setblock 16 202 4 minecraft:barrel[facing=north]",
     "kill @e[type=item]",
 ]
 # production hall behind the camera of the front shots: a row of machines (facing south) and two multiblocks

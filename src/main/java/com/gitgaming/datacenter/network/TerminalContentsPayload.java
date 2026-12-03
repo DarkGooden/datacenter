@@ -17,7 +17,7 @@ import java.util.List;
  * later ones only carry the entries whose count changed (count 0 = the item is gone).
  */
 public record TerminalContentsPayload(int containerId, List<StoredStack> entries, NetworkStats stats, boolean busy, boolean full,
-                                      List<com.gitgaming.datacenter.crafting.JobView> jobs)
+                                      List<com.gitgaming.datacenter.crafting.JobView> jobs, List<net.minecraft.world.item.ItemStack> patterns)
         implements CustomPacketPayload {
     public static final Type<TerminalContentsPayload> TYPE = new Type<>(Datacenter.id("terminal_contents"));
 
@@ -33,6 +33,7 @@ public record TerminalContentsPayload(int containerId, List<StoredStack> entries
         buf.writeBoolean(p.full);
         buf.writeVarInt(p.jobs.size());
         for (var j : p.jobs) com.gitgaming.datacenter.crafting.JobView.STREAM_CODEC.encode(buf, j);
+        net.minecraft.world.item.ItemStack.LIST_STREAM_CODEC.encode(buf, p.patterns);
     }
 
     private static TerminalContentsPayload read(RegistryFriendlyByteBuf buf) {
@@ -45,7 +46,8 @@ public record TerminalContentsPayload(int containerId, List<StoredStack> entries
         int n = Math.min(buf.readVarInt(), 64);
         List<com.gitgaming.datacenter.crafting.JobView> jobs = new ArrayList<>(n);
         for (int i = 0; i < n; i++) jobs.add(com.gitgaming.datacenter.crafting.JobView.STREAM_CODEC.decode(buf));
-        return new TerminalContentsPayload(id, list, stats, busy, full, jobs);
+        List<net.minecraft.world.item.ItemStack> patterns = net.minecraft.world.item.ItemStack.LIST_STREAM_CODEC.decode(buf);
+        return new TerminalContentsPayload(id, list, stats, busy, full, jobs, patterns);
     }
 
     @Override
@@ -57,6 +59,7 @@ public record TerminalContentsPayload(int containerId, List<StoredStack> entries
         ctx.enqueueWork(() -> {
             if (ctx.player().containerMenu instanceof TerminalMenu menu && menu.containerId == p.containerId) {
                 menu.setClientData(p.entries, p.stats, p.busy, p.full, p.jobs);
+                menu.setPatternOutputs(p.patterns);
             }
         });
     }

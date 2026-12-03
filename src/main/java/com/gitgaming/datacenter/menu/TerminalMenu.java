@@ -167,7 +167,8 @@ public class TerminalMenu extends AbstractContainerMenu {
             if (!now.containsKey(key)) delta.add(new StoredStack(key.stack(), 0));
         }
         List<com.gitgaming.datacenter.crafting.JobView> jobs = c == null ? List.of() : c.jobViews();
-        int hash = 31 * (31 * st.hashCode() + jobs.hashCode()) + Boolean.hashCode(busyServer);
+        List<ItemStack> patterns = c == null ? List.of() : c.patternOutputs();
+        int hash = 31 * (31 * (31 * st.hashCode() + jobs.hashCode()) + ItemStack.hashStackList(patterns)) + Boolean.hashCode(busyServer);
         if (!force && everSent && delta.isEmpty() && hash == lastHash) return;
         boolean full = !everSent;
         if (!everSent && c != null && mask() == 0 && com.gitgaming.datacenter.Config.SAN_REQUIRE_MAPPING.get()) {
@@ -178,7 +179,7 @@ public class TerminalMenu extends AbstractContainerMenu {
         lastHash = hash;
         sent.clear();
         sent.putAll(now);
-        PacketDistributor.sendToPlayer(sp, new TerminalContentsPayload(containerId, delta, st, busyServer, full, jobs));
+        PacketDistributor.sendToPlayer(sp, new TerminalContentsPayload(containerId, delta, st, busyServer, full, jobs, patterns));
     }
 
     public void handleAction(ServerPlayer sp, int action, ItemStack template, int amount) {
@@ -336,6 +337,17 @@ public class TerminalMenu extends AbstractContainerMenu {
 
     public List<StoredStack> getEntries() {
         return entries;
+    }
+
+    private List<ItemStack> patternOutputs = List.of();
+
+    /** Client: what the network's Processing Patterns make (shown in the craft tab). */
+    public void setPatternOutputs(List<ItemStack> outputs) {
+        patternOutputs = outputs;
+    }
+
+    public List<ItemStack> getPatternOutputs() {
+        return patternOutputs;
     }
 
     public List<com.gitgaming.datacenter.crafting.JobView> getJobs() {

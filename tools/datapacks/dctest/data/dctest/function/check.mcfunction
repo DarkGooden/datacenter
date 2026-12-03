@@ -96,4 +96,14 @@ execute if data block 8 100 0 volume[{item:{id:"datacenter:fluid_drop"}}] run sc
 execute if data block 9 100 0 volume[{item:{id:"datacenter:fluid_drop"}}] run scoreboard players set #w dc 1
 execute if data block 10 100 0 volume[{item:{id:"datacenter:fluid_drop"}}] run scoreboard players set #w dc 1
 execute if score #w dc matches 1 run say DCTEST_FLUID_STORED
-say DCTEST_DONE
+execute if data block 44 100 10 {containment:3} run say DCTEST_CONTAINMENT
+execute if data block 2 100 -1 Items[{Slot:0b,components:{"datacenter:contract":{billed:2L}}}] unless data block 2 100 -1 Items[{Slot:0b,components:{"datacenter:contract":{cancelled:1b}}}] run say DCTEST_CONTRACT_PAID
+execute if data block 2 100 -1 Items[{Slot:1b,components:{"datacenter:contract":{billed:1L,breaches:3,cancelled:1b}}}] run say DCTEST_CONTRACT_CANCELLED
+scoreboard players set #g dc 0
+execute if data block 3 100 0 parts[].Items[].components."datacenter:drive_contents"[{item:{id:"minecraft:gravel"}}] run scoreboard players set #g dc 1
+execute if data block 7 100 0 volume[{item:{id:"minecraft:gravel"}}] run scoreboard players set #g dc 1
+execute if data block 8 100 0 volume[{item:{id:"minecraft:gravel"}}] run scoreboard players set #g dc 1
+execute if data block 9 100 0 volume[{item:{id:"minecraft:gravel"}}] run scoreboard players set #g dc 1
+execute if data block 10 100 0 volume[{item:{id:"minecraft:gravel"}}] run scoreboard players set #g dc 1
+execute if score #g dc matches 1 unless data block 2 100 -3 Items[0] run say DCTEST_PATTERN_COLLECTED
+schedule function dctest:late 200t

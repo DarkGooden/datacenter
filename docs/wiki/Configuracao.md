@@ -33,6 +33,7 @@ Ficheiro: `config/datacenter-common.toml`. Também editável no jogo em **Mods �
 | `aisleSideCooling` | 0.75 | Fração do arrefecimento de uma unidade virada de lado para o rack |
 | `aisleWrongCooling` | 0.5 | Fração do arrefecimento de uma unidade virada para o corredor quente (costas do rack) |
 | `recirculationHeat` | 1.25 | Multiplicador de calor de um rack/array que aspira o ar quente de outro (ver [corredor quente/frio](Calor-e-Refrigeracao.md#corredor-quente--corredor-frio)) |
+| `containmentBonus` | 0.25 | Arrefecimento a ar extra (unidades in-row e chillers) por cada corredor contido com Painéis de Contenção (ver [contenção](Calor-e-Refrigeracao.md#contenção-de-corredores)) |
 | `throttleTemperature` | 70 | A partir daqui o rack não aceita escrita |
 | `criticalTemperature` | 100 | Crítico: desliga (casual) / corrompe (hardcore) |
 | `corruptionChance` | 0.05 | Hardcore: probabilidade/segundo/disco de corrupção |
@@ -148,6 +149,20 @@ O calor do array usa as opções de `[heat]` (`heatPerDrive`, `activityHeat`, `f
 | `machineSpeed` | 1.0 | Multiplicador de velocidade de todas as receitas (a energia total mantém-se) |
 | `duvQuality` | 40 | Qualidade (0-100) da litografia com lente DUV |
 | `euvQuality` | 85 | Qualidade (0-100) da litografia com ótica EUV |
+
+## `[contracts]`
+
+Ver [Clientes e faturação](Contratos-e-Faturacao.md).
+
+| Opção | Padrão | Descrição |
+|---|---|---|
+| `contractCycle` | 1200 | Segundos de um ciclo de faturação (1200 = um dia de Minecraft) |
+| `contractBreaches` | 3 | Ciclos abaixo do SLA até o cliente rescindir |
+| `contractPenalty` | 0.5 | Parte do pagamento retida num ciclo abaixo do SLA |
+| `contractCurrency` | `minecraft:emerald` | Item com que os clientes pagam |
+| `contractBasicCores` / `contractBasicSla` / `contractBasicPay` | 8 / 95.0 / 2 | Contrato Básico: núcleos, SLA (%) e pagamento por ciclo |
+| `contractBusinessCores` / `contractBusinessSla` / `contractBusinessPay` | 32 / 99.0 / 8 | Contrato Empresarial |
+| `contractEnterpriseCores` / `contractEnterpriseSla` / `contractEnterprisePay` | 128 / 99.9 / 32 | Contrato Corporativo |
 
 > Os valores padrão só se aplicam a ficheiros novos: depois de atualizar o mod, apaga `config/datacenter-common.toml` se quiseres os valores novos.
 

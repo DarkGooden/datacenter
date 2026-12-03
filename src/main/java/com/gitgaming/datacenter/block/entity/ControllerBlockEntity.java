@@ -1,5 +1,6 @@
 package com.gitgaming.datacenter.block.entity;
 
+
 import com.gitgaming.datacenter.Config;
 import com.gitgaming.datacenter.block.ControllerBlock;
 import com.gitgaming.datacenter.block.MachineInterfaceBlock;
@@ -674,7 +675,8 @@ public class ControllerBlockEntity extends BlockEntity {
         hosts.add(new com.gitgaming.datacenter.san.SanState.Host(com.gitgaming.datacenter.san.SanState.HOST_CRAFTING, worldPosition, craftMask));
         if (level != null) {
             for (BlockPos p : terminals) {
-                if (level.getBlockEntity(p) instanceof TerminalBlockEntity t && !(t instanceof StockKeeperBlockEntity)) {
+                if (level.getBlockEntity(p) instanceof TerminalBlockEntity t && !(t instanceof StockKeeperBlockEntity)
+                        && !(t instanceof PatternProviderBlockEntity) && !(t instanceof com.gitgaming.datacenter.billing.BillingConsoleBlockEntity)) {
                     int kind = t instanceof CloudGatewayBlockEntity ? com.gitgaming.datacenter.san.SanState.HOST_CLOUD
                             : t instanceof AccessPortBlockEntity ? com.gitgaming.datacenter.san.SanState.HOST_PORT
                             : t instanceof LevelEmitterBlockEntity ? com.gitgaming.datacenter.san.SanState.HOST_EMITTER
@@ -782,6 +784,56 @@ public class ControllerBlockEntity extends BlockEntity {
 
     public List<MachineSite> machineSites() {
         return machineSites;
+    }
+
+    /** Pattern Providers on the network. */
+    public List<PatternProviderBlockEntity> patternProviders() {
+        List<PatternProviderBlockEntity> list = new ArrayList<>();
+        if (level == null) return list;
+        for (BlockPos p : terminals) {
+            if (level.getBlockEntity(p) instanceof PatternProviderBlockEntity pp) list.add(pp);
+        }
+        return list;
+    }
+
+    /** Every distinct pattern on the network, by the item it makes. */
+    public Map<net.minecraft.world.item.Item, List<com.gitgaming.datacenter.crafting.Pattern>> patternIndex() {
+        Map<net.minecraft.world.item.Item, List<com.gitgaming.datacenter.crafting.Pattern>> map = new LinkedHashMap<>();
+        for (PatternProviderBlockEntity pp : patternProviders()) {
+            for (com.gitgaming.datacenter.crafting.Pattern pt : pp.patterns()) {
+                List<com.gitgaming.datacenter.crafting.Pattern> list = map.computeIfAbsent(pt.primary().getItem(), k -> new ArrayList<>());
+                if (!list.contains(pt)) list.add(pt);
+            }
+        }
+        return map;
+    }
+
+    /** One stack per item the patterns make (count = one run), for the terminal's craft tab. */
+    public List<ItemStack> patternOutputs() {
+        List<ItemStack> list = new ArrayList<>();
+        for (List<com.gitgaming.datacenter.crafting.Pattern> ps : patternIndex().values()) list.add(ps.get(0).primary().copy());
+        return list;
+    }
+
+    /** CPU cores the customer contracts of the network's Billing Consoles reserve. */
+    public int contractCores() {
+        int n = 0;
+        if (level == null) return 0;
+        for (BlockPos p : terminals) {
+            if (level.getBlockEntity(p) instanceof com.gitgaming.datacenter.billing.BillingConsoleBlockEntity b) n += b.activeCores();
+        }
+        return n;
+    }
+
+    /**
+     * Whether the customers' service is up: the network is online, the compute nodes and hypervisors have the cores
+     * the contracts reserve, and no rack or storage array is critical.
+     */
+    public boolean serviceUp() {
+        if (!online || cores < contractCores()) return false;
+        for (ServerRackBlockEntity r : rackEntities()) if (r.getStatus() == ServerRackBlockEntity.Status.CRITICAL) return false;
+        for (StorageArrayBlockEntity a : arrayEntities()) if (a.getStatus() == StorageArrayBlockEntity.Status.CRITICAL) return false;
+        return true;
     }
 
     public double cores() {

@@ -56,6 +56,9 @@
     "datacenter:cloud_gateway",
     "datacenter:access_port",
     "datacenter:level_emitter",
-    "datacenter:stock_keeper"
+    "datacenter:stock_keeper",
+    "datacenter:containment_panel",
+    "datacenter:billing_console",
+    "datacenter:pattern_provider"
   ]
 }

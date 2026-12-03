@@ -55,6 +55,12 @@ public final class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.gitgaming.datacenter.block.entity.LevelEmitterBlockEntity>> LEVEL_EMITTER =
             BLOCK_ENTITIES.register("level_emitter", () -> BlockEntityType.Builder
                     .of(com.gitgaming.datacenter.block.entity.LevelEmitterBlockEntity::new, ModBlocks.LEVEL_EMITTER.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.gitgaming.datacenter.billing.BillingConsoleBlockEntity>> BILLING_CONSOLE =
+            BLOCK_ENTITIES.register("billing_console", () -> BlockEntityType.Builder
+                    .of(com.gitgaming.datacenter.billing.BillingConsoleBlockEntity::new, ModBlocks.BILLING_CONSOLE.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.gitgaming.datacenter.block.entity.PatternProviderBlockEntity>> PATTERN_PROVIDER =
+            BLOCK_ENTITIES.register("pattern_provider", () -> BlockEntityType.Builder
+                    .of(com.gitgaming.datacenter.block.entity.PatternProviderBlockEntity::new, ModBlocks.PATTERN_PROVIDER.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.gitgaming.datacenter.block.entity.StockKeeperBlockEntity>> STOCK_KEEPER =
             BLOCK_ENTITIES.register("stock_keeper", () -> BlockEntityType.Builder
                     .of(com.gitgaming.datacenter.block.entity.StockKeeperBlockEntity::new, ModBlocks.STOCK_KEEPER.get()).build(null));

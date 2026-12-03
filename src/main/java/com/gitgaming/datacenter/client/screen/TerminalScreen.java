@@ -96,8 +96,11 @@ public class TerminalScreen extends AbstractContainerScreen<TerminalMenu> {
         } else if (craftMode) {
             if (minecraft != null && minecraft.level != null) {
                 RecipeIndex index = RecipeIndex.of(minecraft.level.getRecipeManager(), minecraft.level.registryAccess());
+                for (ItemStack out : menu.getPatternOutputs()) {
+                    if (matches(out, q, mods)) list.add(new StoredStack(out, out.getCount()));
+                }
                 for (ItemStack out : index.craftables()) {
-                    if (matches(out, q, mods)) {
+                    if (matches(out, q, mods) && menu.getPatternOutputs().stream().noneMatch(p -> p.is(out.getItem()))) {
                         list.add(new StoredStack(out, out.getCount()));
                     }
                 }

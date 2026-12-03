@@ -259,6 +259,14 @@ def main():
         ("cloud_link_card", "Cloud Link Card", flat_item("cloud_link_card")),
         ("wireless_terminal", "Wireless Terminal", flat_item("wireless_terminal")),
         ("manual", "Datacenter Manual", flat_item("manual")),
+        ("containment_panel", "Containment Panel", iso_block(tex("block", "containment_panel"), tex("block", "containment_panel"),
+                                                             tex("block", "containment_panel"))),
+        ("billing_console", "Billing Console", iso_block(tex("block", "rack_top"), tex("block", "billing_console_front"),
+                                                         tex("block", "storage_array_side"))),
+        ("pattern_provider", "Pattern Provider", iso_block(tex("block", "pattern_provider_side"), tex("block", "pattern_provider_front"),
+                                                           tex("block", "pattern_provider_side"))),
+        ("processing_pattern", "Processing Pattern", flat_item("processing_pattern")),
+        ("contract_enterprise", "Hosting Contract", flat_item("contract_enterprise")),
     ]
     for key, _, img in entries:
         img.save(os.path.join(OUT, key + ".png"))
@@ -276,7 +284,7 @@ def main():
     except OSError:
         font = title = ImageFont.load_default()
     d.rectangle([0, 0, gallery.width, 3], fill=(47, 212, 255, 255))
-    d.text((16, 12), "Advanced Datacenter v0.6 — blocks & items", font=title, fill=(227, 232, 238, 255))
+    d.text((16, 12), "Advanced Datacenter v0.7 — blocks & items", font=title, fill=(227, 232, 238, 255))
     for i, (key, label, img) in enumerate(entries):
         x, y = (i % cols) * cell_w, (i // cols) * cell_h + 50
         d.rounded_rectangle([x + 8, y + 4, x + cell_w - 8, y + cell_h - 8], 10, fill=(16, 20, 25, 255))

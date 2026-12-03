@@ -1,6 +1,7 @@
 package com.gitgaming.datacenter.storage;
 
 import com.gitgaming.datacenter.Config;
+import com.gitgaming.datacenter.block.ContainmentPanelBlock;
 import com.gitgaming.datacenter.block.CoolingFanBlock;
 import com.gitgaming.datacenter.block.ServerRackBlock;
 import com.gitgaming.datacenter.block.StorageArrayBlock;
@@ -19,6 +20,8 @@ import net.minecraft.world.level.block.state.BlockState;
  *       {@code aisleWrongCooling}.</li>
  *   <li>Recirculation: when the exhaust of another rack or array blows into this one's intake (a rack facing the
  *       same way within 2 blocks in front), this one heats {@code recirculationHeat} times faster.</li>
+ *   <li>Containment: an aisle roofed with Containment Panels keeps cold and hot air apart, so air cooling (units
+ *       and chillers) works {@code containmentBonus} better for each contained aisle.</li>
  * </ul>
  */
 public final class Airflow {
@@ -57,6 +60,33 @@ public final class Airflow {
             if (!s.isAir() && s.isCollisionShapeFullBlock(level, p)) return false; // a wall or containment panel
         }
         return false;
+    }
+
+    /** Containment bits: {@link #COLD} when the aisle in front is roofed with Containment Panels, {@link #HOT} behind. */
+    public static final int COLD = 1, HOT = 2;
+
+    /**
+     * Which aisles of the equipment at {@code pos} ({@code height} blocks tall) are contained: the aisle cell next to
+     * it is open and, going up from the equipment's top, the first block within 3 is a Containment Panel.
+     */
+    public static int containment(Level level, BlockPos pos, Direction front, int height) {
+        return (contained(level, pos, front, height) ? COLD : 0) | (contained(level, pos, front.getOpposite(), height) ? HOT : 0);
+    }
+
+    private static boolean contained(Level level, BlockPos pos, Direction side, int height) {
+        BlockPos aisle = pos.relative(side);
+        if (level.getBlockState(aisle).isCollisionShapeFullBlock(level, aisle)) return false;
+        for (int h = height; h < height + 3; h++) {
+            BlockState s = level.getBlockState(aisle.above(h));
+            if (s.getBlock() instanceof ContainmentPanelBlock) return true;
+            if (!s.isAir()) return false;
+        }
+        return false;
+    }
+
+    /** Air cooling multiplier from containment: +{@code containmentBonus} per contained aisle. */
+    public static double containmentFactor(int bits) {
+        return 1.0 + Config.CONTAINMENT_BONUS.get() * Integer.bitCount(bits & (COLD | HOT));
     }
 
     public static double heatFactor(boolean recirculating) {

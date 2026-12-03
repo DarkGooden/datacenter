@@ -53,6 +53,34 @@ Os racks e os storage arrays **aspiram ar à frente**, do lado da porta, que é 
 
 O ecrã do rack mostra as **unidades de refrigeração efetivas**, por exemplo *Refrigeração: 1.75* para duas unidades bem viradas e uma de lado.
 
+## Contenção de corredores
+
+Num datacenter a sério, os corredores são **fechados** para o ar frio e o ar quente não se misturarem. Usa o **Painel de Contenção** (vidro com moldura; 6 vidros + 2 ferro dão 8):
+
+- Põe uma fila de painéis **por cima do corredor frio**, à frente dos racks, à altura do topo deles: o bloco logo acima do rack ou até 2 mais acima.
+- Faz o mesmo **por cima do corredor quente**, atrás.
+- O corredor tem de estar livre ao nível do chão: uma parede ou uma unidade de refrigeração encostada nesse sítio não conta como corredor.
+
+| Corredores contidos | Arrefecimento a ar |
+|---|---|
+| nenhum | ×1 |
+| frio **ou** quente | ×1.25 |
+| frio **e** quente | ×1.5 |
+
+- **O que conta como arrefecimento a ar:** as unidades in-row e os chillers. O tanque de imersão e a refrigeração passiva não ganham nada.
+- **Bónus:** +25 % por corredor (`containmentBonus`).
+- **No ecrã do rack:** *Corredor frio contido*, *Corredor quente contido* ou os dois. O número de *Refrigeração* já inclui o bónus.
+
+![Corredor frio contido com painéis](images/screenshots/shot_containment.png)
+
+```
+   [painel][painel][painel]      <- teto do corredor quente
+   costas  costas  costas
+ [rack]  [rack]  [rack]    ^ frente
+   [painel][painel][painel]      <- teto do corredor frio
+ [rack]  [rack]  [rack]    v frente
+```
+
 ### Exemplos (valores padrão)
 
 | Rack | Ventoinhas | Balanço/tick | Resultado |
@@ -160,6 +188,7 @@ O **Tanque de Refrigeração por Imersão** encosta-se a um rack (qualquer metad
 | Tanque de imersão | 0.25 °/tick em cada rack encostado | 10 FE/t + fluido |
 | Chiller | 0.6 °/tick repartidos num raio de 8 | 80 FE/t + água |
 | Chiller + torre | 1.2 °/tick repartidos, sem água | + 100 FE/t da torre |
+| Contenção de corredores | ×1.25 por corredor nas unidades e nos chillers | só os painéis |
 
 ## PUE (eficiência energética)
 
@@ -181,4 +210,4 @@ PUE = (energia de TI + energia de refrigeração) / energia de TI
 | Chillers (80 FE/t) | 1.3–2.0 |
 | Chillers + torre de arrefecimento | mais FE, mas o dobro do arrefecimento por chiller |
 
-Um bom datacenter arrefece **tudo o que precisa** com o PUE mais baixo possível. Corredores quente/frio bem feitos e imersão nos racks mais quentes baixam o PUE.
+Um bom datacenter arrefece **tudo o que precisa** com o PUE mais baixo possível. Corredores quente/frio bem feitos e contidos, e imersão nos racks mais quentes, baixam o PUE: precisas de menos chillers para o mesmo calor.

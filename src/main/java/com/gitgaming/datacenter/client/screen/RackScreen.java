@@ -90,6 +90,8 @@ public class RackScreen extends AbstractContainerScreen<RackMenu> {
                 GuiDraw.temperatureColor(t), false);
         if (menu.isRecirculating()) {
             g.drawString(font, Component.translatable("gui.datacenter.rack.recirculation"), left, 80, GuiDraw.ORANGE, false);
+        } else if (menu.containment() != 0) {
+            g.drawString(font, Component.translatable("gui.datacenter.rack.contained." + menu.containment()), left, 80, GuiDraw.GREEN, false);
         } else {
             g.drawString(font, Component.translatable("gui.datacenter.rack.hint"), left, 80, 0xFF5E6B78, false);
         }

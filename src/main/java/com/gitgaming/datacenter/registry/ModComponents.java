@@ -52,5 +52,19 @@ public final class ModComponents {
                     .networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.VAR_INT)
                     .build());
 
+    /** Where a customer contract stands (see {@link com.gitgaming.datacenter.billing.ContractState}). */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<com.gitgaming.datacenter.billing.ContractState>> CONTRACT =
+            REGISTER.register("contract", () -> DataComponentType.<com.gitgaming.datacenter.billing.ContractState>builder()
+                    .persistent(com.gitgaming.datacenter.billing.ContractState.CODEC)
+                    .networkSynchronized(com.gitgaming.datacenter.billing.ContractState.STREAM_CODEC)
+                    .build());
+
+    /** A Processing Pattern's inputs and outputs. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<com.gitgaming.datacenter.crafting.Pattern>> PATTERN =
+            REGISTER.register("pattern", () -> DataComponentType.<com.gitgaming.datacenter.crafting.Pattern>builder()
+                    .persistent(com.gitgaming.datacenter.crafting.Pattern.CODEC)
+                    .networkSynchronized(com.gitgaming.datacenter.crafting.Pattern.STREAM_CODEC)
+                    .build());
+
     private ModComponents() {}
 }

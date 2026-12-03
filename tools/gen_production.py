@@ -2380,6 +2380,267 @@ def fluids():
     g.PT["jei.datacenter.info.access_port"] += " Os tubos de fluidos também enchem e esvaziam os fluidos da rede."
 
 
+
+def t_containment():
+    """Containment Panel: a dark frame around tinted, see-through glass."""
+    img = Image.new("RGBA", (16, 16), rgba((150, 205, 230), 70))
+    d = ImageDraw.Draw(img)
+    d.rectangle([0, 0, 15, 15], outline=rgba((52, 56, 62)))
+    d.rectangle([1, 1, 14, 14], outline=rgba((92, 98, 108), 230))
+    d.line([(3, 12), (12, 3)], fill=rgba((235, 250, 255), 110))
+    d.line([(6, 13), (13, 6)], fill=rgba((235, 250, 255), 70))
+    return img
+
+
+def t_billing_front():
+    """Billing Console: a screen with an uptime graph, a coin slot and a receipt."""
+    img = Image.new("RGBA", (32, 32))
+    grain(img, (0, 0, 31, 31), (34, 36, 40), 2, 1107)
+    d = ImageDraw.Draw(img)
+    d.rectangle([0, 0, 31, 31], outline=rgba((70, 73, 80)))
+    d.rectangle([3, 3, 28, 17], fill=rgba((10, 14, 18)), outline=rgba((120, 124, 130)))
+    pts = [(5, 13), (9, 12), (12, 13), (15, 8), (18, 9), (21, 6), (26, 6)]
+    d.line(pts, fill=rgba((63, 212, 106)))
+    d.line([(5, 7), (26, 7)], fill=rgba((255, 138, 47)))
+    d.rectangle([4, 21, 15, 23], fill=rgba((20, 22, 26)), outline=rgba((150, 156, 166)))
+    d.ellipse([20, 20, 27, 27], fill=rgba((63, 212, 106)), outline=rgba((20, 110, 50)))
+    d.line([(23, 21), (23, 26)], fill=rgba((20, 110, 50)))
+    d.rectangle([5, 25, 14, 30], fill=rgba((230, 230, 222)))
+    for y in (27, 29):
+        d.line([(6, y), (12, y)], fill=rgba((120, 124, 130)))
+    return img
+
+
+def t_provider(front):
+    """Pattern Provider: a grid of pattern cards; the front is the port that faces the machine."""
+    img = Image.new("RGBA", (32, 32))
+    grain(img, (0, 0, 31, 31), (34, 36, 40), 2, 1109 if front else 1111)
+    d = ImageDraw.Draw(img)
+    d.rectangle([0, 0, 31, 31], outline=rgba((70, 73, 80)))
+    if front:
+        d.rectangle([6, 6, 25, 25], fill=rgba((16, 18, 22)), outline=rgba((150, 156, 166)))
+        d.rectangle([10, 10, 21, 21], fill=rgba((40, 110, 210)), outline=rgba((47, 212, 255)))
+        d.rectangle([14, 14, 17, 17], fill=rgba((180, 230, 255)))
+        for x, y in ((3, 3), (27, 3), (3, 27), (27, 27)):
+            d.rectangle([x, y, x + 1, y + 1], fill=rgba((150, 156, 166)))
+    else:
+        for i in range(3):
+            for j in range(3):
+                x, y = 4 + i * 9, 4 + j * 9
+                d.rectangle([x, y, x + 6, y + 6], fill=rgba((40, 70, 120)), outline=rgba((120, 160, 220)))
+                d.line([(x + 2, y + 3), (x + 4, y + 3)], fill=rgba((47, 212, 255)))
+    return img
+
+
+def t_pattern():
+    """Processing Pattern: a blue card with an input -> output trace."""
+    img = Image.new("RGBA", (16, 16))
+    d = ImageDraw.Draw(img)
+    d.rectangle([2, 2, 13, 13], fill=rgba((34, 62, 110)), outline=rgba((14, 24, 44)))
+    d.rectangle([3, 3, 12, 12], outline=rgba((90, 140, 210)))
+    d.rectangle([4, 5, 6, 7], fill=rgba((224, 194, 63)))
+    d.rectangle([4, 9, 6, 10], fill=rgba((47, 140, 255)))
+    d.line([(7, 7), (9, 7)], fill=rgba((220, 230, 240)))
+    d.point((9, 6), fill=rgba((220, 230, 240)))
+    d.point((9, 8), fill=rgba((220, 230, 240)))
+    d.rectangle([10, 6, 11, 8], fill=rgba((63, 212, 106)))
+    return img
+
+
+def t_contract(seal):
+    """Customer contract: a paper sheet with lines and a coloured seal."""
+    img = Image.new("RGBA", (16, 16))
+    d = ImageDraw.Draw(img)
+    d.rectangle([3, 1, 12, 14], fill=rgba((236, 232, 218)), outline=rgba((150, 140, 120)))
+    for y in (3, 5, 7, 9):
+        d.line([(5, y), (10 if y != 9 else 8, y)], fill=rgba((110, 110, 120)))
+    d.ellipse([8, 10, 13, 15], fill=rgba(seal), outline=rgba(tuple(v // 2 for v in seal)))
+    d.point((10, 12), fill=rgba(tuple(min(255, v + 70) for v in seal)))
+    return img
+
+
+def ops():
+    """0.7: aisle containment, customer contracts and billing, Processing Patterns and the Pattern Provider."""
+    import json
+    # -- blocks
+    g.save(t_containment(), "block", "containment_panel")
+    g.block_model("containment_panel", {"parent": "minecraft:block/cube_all", "render_type": "minecraft:translucent",
+                                        "textures": {"all": f"{MODID}:block/containment_panel"}})
+    g.blockstate("containment_panel", {"variants": {"": {"model": f"{MODID}:block/containment_panel"}}})
+    g.save(t_billing_front(), "block", "billing_console_front")
+    side = {"side": f"{MODID}:block/storage_array_side", "top": f"{MODID}:block/rack_top"}
+    g.block_model("billing_console", {"parent": "minecraft:block/orientable",
+                                      "textures": dict(side, front=f"{MODID}:block/billing_console_front")})
+    g.blockstate("billing_console", {"variants": {
+        f"facing={f}": ({"model": f"{MODID}:block/billing_console", "y": y} if y else {"model": f"{MODID}:block/billing_console"})
+        for f, y in [("north", 0), ("east", 90), ("south", 180), ("west", 270)]}})
+    g.save(t_provider(True), "block", "pattern_provider_front")
+    g.save(t_provider(False), "block", "pattern_provider_side")
+    g.block_model("pattern_provider", {"parent": "minecraft:block/orientable_with_bottom", "textures": {
+        "front": f"{MODID}:block/pattern_provider_front", "side": f"{MODID}:block/pattern_provider_side",
+        "top": f"{MODID}:block/pattern_provider_side", "bottom": f"{MODID}:block/pattern_provider_side"}})
+    rots = {"north": {}, "east": {"y": 90}, "south": {"y": 180}, "west": {"y": 270}, "up": {"x": 270}, "down": {"x": 90}}
+    g.blockstate("pattern_provider", {"variants": {f"facing={f}": dict({"model": f"{MODID}:block/pattern_provider"}, **r)
+                                                   for f, r in rots.items()}})
+    p = os.path.join(g.DATA, "minecraft", "tags", "block", "mineable", "pickaxe.json")
+    cur = json.load(open(p, encoding="utf-8"))["values"]
+    for name in ("containment_panel", "billing_console", "pattern_provider"):
+        g.item_model(name, {"parent": f"{MODID}:block/{name}"})
+        g.write_json(os.path.join(g.DATA, MODID, "loot_table", "blocks", f"{name}.json"), {
+            "type": "minecraft:block", "pools": [{"rolls": 1, "bonus_rolls": 0,
+                                                  "entries": [{"type": "minecraft:item", "name": dc(name)}],
+                                                  "conditions": [{"condition": "minecraft:survives_explosion"}]}]})
+        if dc(name) not in cur:
+            cur = cur + [dc(name)]
+    g.write_json(p, {"values": cur})
+    # -- items
+    g.save(t_pattern(), "item", "processing_pattern")
+    g.item_model("processing_pattern", {"parent": "minecraft:item/generated",
+                                        "textures": {"layer0": f"{MODID}:item/processing_pattern"}})
+    for tier, seal in (("basic", (205, 127, 50)), ("business", (200, 204, 210)), ("enterprise", (240, 200, 60))):
+        g.save(t_contract(seal), "item", f"contract_{tier}")
+        g.item_model(f"contract_{tier}", {"parent": "minecraft:item/generated",
+                                          "textures": {"layer0": f"{MODID}:item/contract_{tier}"}})
+    # -- recipes
+    shaped("containment_panel", ["GGG", "I I", "GGG"], {"G": "minecraft:glass", "I": "minecraft:iron_ingot"}, count=8)
+    shaped("billing_console", ["IPI", "CXC", "IFI"], {"I": "minecraft:iron_ingot", "P": "minecraft:paper",
+                                                      "C": dc("circuit_board"), "X": "minecraft:emerald",
+                                                      "F": dc("fiber_cable")})
+    shaped("pattern_provider", ["IHI", "CXC", "IFI"], {"I": "minecraft:iron_ingot", "H": "minecraft:hopper",
+                                                       "C": dc("circuit_board"), "X": dc("machine_interface"),
+                                                       "F": dc("fiber_cable")})
+
+    def shapeless(name, items, count=1):
+        write_recipe(name, {"type": "minecraft:crafting_shapeless", "category": "misc",
+                            "ingredients": [ing(i) for i in items], "result": {"id": dc(name), "count": count}})
+
+    shapeless("processing_pattern", ["minecraft:paper", "minecraft:paper", "minecraft:redstone", "minecraft:lapis_lazuli"])
+    quill = ["minecraft:paper", "minecraft:paper", "minecraft:ink_sac", "minecraft:feather"]
+    shapeless("contract_basic", quill + ["minecraft:emerald"])
+    shapeless("contract_business", quill + ["minecraft:gold_ingot", "minecraft:emerald", "minecraft:emerald"])
+    shapeless("contract_enterprise", quill + ["minecraft:diamond", "minecraft:emerald_block"])
+    # -- strings
+    g.EN.update({
+        "block.datacenter.containment_panel": "Containment Panel",
+        "block.datacenter.billing_console": "Billing Console",
+        "block.datacenter.pattern_provider": "Pattern Provider",
+        "item.datacenter.processing_pattern": "Processing Pattern",
+        "item.datacenter.processing_pattern.encoded": "Pattern: %s",
+        "item.datacenter.contract_basic": "Basic Hosting Contract",
+        "item.datacenter.contract_business": "Business Hosting Contract",
+        "item.datacenter.contract_enterprise": "Enterprise Hosting Contract",
+        "gui.datacenter.rack.contained.1": "Cold aisle contained",
+        "gui.datacenter.rack.contained.2": "Hot aisle contained",
+        "gui.datacenter.rack.contained.3": "Hot and cold aisles contained",
+        "tooltip.datacenter.contract.terms": "Rents %s CPU cores · SLA %s%%",
+        "tooltip.datacenter.contract.pay": "Pays %s × %s every %s min",
+        "tooltip.datacenter.contract.idle": "Put it in a Billing Console on the network",
+        "tooltip.datacenter.contract.cycle": "Cycle %s%% · uptime %s%%",
+        "tooltip.datacenter.contract.last_met": "Last cycle: %s%% ✔ paid",
+        "tooltip.datacenter.contract.last_missed": "Last cycle: %s%% ✘ SLA missed",
+        "tooltip.datacenter.contract.billed": "Paid: %s · owed: %s",
+        "tooltip.datacenter.contract.breaches": "SLA breaches: %s of %s",
+        "tooltip.datacenter.contract.cancelled": "Cancelled by the customer",
+        "tooltip.datacenter.pattern.blank": "Blank: use it to set inputs and outputs",
+        "tooltip.datacenter.pattern.inputs": "Takes:",
+        "tooltip.datacenter.pattern.outputs": "Gives:",
+        "tooltip.datacenter.pattern.incomplete": "Needs an input and an output",
+        "gui.datacenter.pattern.input_hint": "Input: click with an item (right-click: one)",
+        "gui.datacenter.pattern.fluid_hint": "Fluid input: click with a bucket or tank",
+        "gui.datacenter.pattern.output_hint": "Output: click with an item. The first one is what autocrafting plans",
+        "gui.datacenter.pattern.amount_hint": "Scroll: ±1 · Shift: ±16 · empty hand clears",
+        "gui.datacenter.pattern.fluid_amount_hint": "Scroll: ±100 mB · Shift: ±1000 mB · empty hand clears",
+        "jei.datacenter.info.containment_panel": "Roof a cold or hot aisle with these panels, right above the racks and storage arrays (up to 3 blocks over them): each contained aisle makes their cooling units and chillers 25% more effective.",
+        "jei.datacenter.info.billing_console": "Holds up to 9 customer contracts. Every second it checks the service: network online, enough CPU cores for all contracts and no critical rack or array. At the end of each cycle the customer pays into the network, or half when the uptime fell below the SLA; after 3 missed cycles they cancel.",
+        "jei.datacenter.info.pattern_provider": "Place it against a machine and put Processing Patterns in it: autocrafting then makes their outputs by sending the items and fluids into the machine and taking the results back. Works with any machine that has item or fluid capabilities.",
+        "jei.datacenter.info.processing_pattern": "Use it to set what one machine run takes (up to 9 items and 3 fluids) and gives (up to 3 items). Sneak + use clears it. Put it in a Pattern Provider facing the machine.",
+        "jei.datacenter.info.contract_basic": "A customer renting 8 CPU cores with a 95% SLA. Paid in emeralds every cycle in a Billing Console.",
+        "jei.datacenter.info.contract_business": "A customer renting 32 CPU cores with a 99% SLA. Paid in emeralds every cycle in a Billing Console.",
+        "jei.datacenter.info.contract_enterprise": "A customer renting 128 CPU cores with a 99.9% SLA. Paid in emeralds every cycle in a Billing Console.",
+        "datacenter.configuration.containmentBonus": "Containment bonus",
+        "datacenter.configuration.contracts": "Contracts",
+        "datacenter.configuration.contractCycle": "Billing cycle (s)",
+        "datacenter.configuration.contractBreaches": "Breaches before cancelling",
+        "datacenter.configuration.contractPenalty": "Penalty below SLA",
+        "datacenter.configuration.contractCurrency": "Currency item",
+        "datacenter.configuration.contractBasicCores": "Basic: cores",
+        "datacenter.configuration.contractBasicSla": "Basic: SLA (%)",
+        "datacenter.configuration.contractBasicPay": "Basic: pay",
+        "datacenter.configuration.contractBusinessCores": "Business: cores",
+        "datacenter.configuration.contractBusinessSla": "Business: SLA (%)",
+        "datacenter.configuration.contractBusinessPay": "Business: pay",
+        "datacenter.configuration.contractEnterpriseCores": "Enterprise: cores",
+        "datacenter.configuration.contractEnterpriseSla": "Enterprise: SLA (%)",
+        "datacenter.configuration.contractEnterprisePay": "Enterprise: pay",
+    })
+    g.PT.update({
+        "block.datacenter.containment_panel": "Painel de Contenção",
+        "block.datacenter.billing_console": "Consola de Faturação",
+        "block.datacenter.pattern_provider": "Fornecedor de Padrões",
+        "item.datacenter.processing_pattern": "Padrão de Processamento",
+        "item.datacenter.processing_pattern.encoded": "Padrão: %s",
+        "item.datacenter.contract_basic": "Contrato de Alojamento Básico",
+        "item.datacenter.contract_business": "Contrato de Alojamento Empresarial",
+        "item.datacenter.contract_enterprise": "Contrato de Alojamento Corporativo",
+        "gui.datacenter.rack.contained.1": "Corredor frio contido",
+        "gui.datacenter.rack.contained.2": "Corredor quente contido",
+        "gui.datacenter.rack.contained.3": "Corredores frio e quente contidos",
+        "tooltip.datacenter.contract.terms": "Aluga %s núcleos de CPU · SLA %s%%",
+        "tooltip.datacenter.contract.pay": "Paga %s × %s a cada %s min",
+        "tooltip.datacenter.contract.idle": "Põe-no numa Consola de Faturação da rede",
+        "tooltip.datacenter.contract.cycle": "Ciclo %s%% · uptime %s%%",
+        "tooltip.datacenter.contract.last_met": "Último ciclo: %s%% ✔ pago",
+        "tooltip.datacenter.contract.last_missed": "Último ciclo: %s%% ✘ SLA falhado",
+        "tooltip.datacenter.contract.billed": "Pago: %s · em dívida: %s",
+        "tooltip.datacenter.contract.breaches": "Falhas de SLA: %s de %s",
+        "tooltip.datacenter.contract.cancelled": "Rescindido pelo cliente",
+        "tooltip.datacenter.pattern.blank": "Em branco: usa-o para definir entradas e saídas",
+        "tooltip.datacenter.pattern.inputs": "Recebe:",
+        "tooltip.datacenter.pattern.outputs": "Dá:",
+        "tooltip.datacenter.pattern.incomplete": "Precisa de uma entrada e de uma saída",
+        "gui.datacenter.pattern.input_hint": "Entrada: clica com um item (direito: um)",
+        "gui.datacenter.pattern.fluid_hint": "Fluido de entrada: clica com um balde ou tanque",
+        "gui.datacenter.pattern.output_hint": "Saída: clica com um item. A primeira é a que o autocrafting planeia",
+        "gui.datacenter.pattern.amount_hint": "Roda: ±1 · Shift: ±16 · mão vazia limpa",
+        "gui.datacenter.pattern.fluid_amount_hint": "Roda: ±100 mB · Shift: ±1000 mB · mão vazia limpa",
+        "jei.datacenter.info.containment_panel": "Cobre um corredor frio ou quente com estes painéis, logo acima dos racks e storage arrays (até 3 blocos acima): cada corredor contido torna as unidades de refrigeração e os chillers 25% mais eficazes.",
+        "jei.datacenter.info.billing_console": "Leva até 9 contratos de clientes. A cada segundo verifica o serviço: rede online, núcleos de CPU para todos os contratos e nenhum rack ou array crítico. No fim de cada ciclo o cliente paga para a rede, ou metade se o uptime ficou abaixo do SLA; ao fim de 3 ciclos falhados rescinde.",
+        "jei.datacenter.info.pattern_provider": "Encosta-o a uma máquina e põe-lhe Padrões de Processamento: o autocrafting passa a fabricar as saídas, enviando os itens e fluidos para a máquina e recolhendo os resultados. Funciona com qualquer máquina com capabilities de itens ou fluidos.",
+        "jei.datacenter.info.processing_pattern": "Usa-o para definir o que uma execução da máquina recebe (até 9 itens e 3 fluidos) e dá (até 3 itens). Agachar + usar limpa-o. Põe-no num Fornecedor de Padrões virado para a máquina.",
+        "jei.datacenter.info.contract_basic": "Um cliente que aluga 8 núcleos de CPU com SLA de 95%. Paga em esmeraldas a cada ciclo numa Consola de Faturação.",
+        "jei.datacenter.info.contract_business": "Um cliente que aluga 32 núcleos de CPU com SLA de 99%. Paga em esmeraldas a cada ciclo numa Consola de Faturação.",
+        "jei.datacenter.info.contract_enterprise": "Um cliente que aluga 128 núcleos de CPU com SLA de 99,9%. Paga em esmeraldas a cada ciclo numa Consola de Faturação.",
+        "datacenter.configuration.containmentBonus": "Bónus de contenção",
+        "datacenter.configuration.contracts": "Contratos",
+        "datacenter.configuration.contractCycle": "Ciclo de faturação (s)",
+        "datacenter.configuration.contractBreaches": "Falhas até rescindir",
+        "datacenter.configuration.contractPenalty": "Penalização abaixo do SLA",
+        "datacenter.configuration.contractCurrency": "Item da moeda",
+        "datacenter.configuration.contractBasicCores": "Básico: núcleos",
+        "datacenter.configuration.contractBasicSla": "Básico: SLA (%)",
+        "datacenter.configuration.contractBasicPay": "Básico: pagamento",
+        "datacenter.configuration.contractBusinessCores": "Empresarial: núcleos",
+        "datacenter.configuration.contractBusinessSla": "Empresarial: SLA (%)",
+        "datacenter.configuration.contractBusinessPay": "Empresarial: pagamento",
+        "datacenter.configuration.contractEnterpriseCores": "Corporativo: núcleos",
+        "datacenter.configuration.contractEnterpriseSla": "Corporativo: SLA (%)",
+        "datacenter.configuration.contractEnterprisePay": "Corporativo: pagamento",
+    })
+    for i, (en, pt) in enumerate(OPS_PAGES, len(MANUAL) + 1):
+        g.EN[f"guide.datacenter.page.{i}"] = en
+        g.PT[f"guide.datacenter.page.{i}"] = pt
+
+
+OPS_PAGES = [
+    ("§l14. Containment§r\n\nRoof the cold aisle (in front of the racks) or the hot aisle (behind) with Containment Panels.\n\nEach contained aisle: +25% air cooling.",
+     "§l14. Contenção§r\n\nCobre o corredor frio (à frente dos racks) ou o quente (atrás) com Painéis de Contenção.\n\nCada corredor contido: +25% de arrefecimento a ar."),
+    ("§l15. Customers§r\n\nPut hosting contracts in a Billing Console. They rent CPU cores and pay emeralds every cycle the uptime meets the SLA.\n\nOutages cost money!",
+     "§l15. Clientes§r\n\nPõe contratos de alojamento numa Consola de Faturação. Alugam núcleos de CPU e pagam esmeraldas em cada ciclo que cumpra o SLA.\n\nFalhas custam dinheiro!"),
+    ("§l16. Patterns§r\n\nSet a Processing Pattern (items and fluids in, items out) and put it in a Pattern Provider placed against any machine.\n\nAutocrafting runs it.",
+     "§l16. Padrões§r\n\nDefine um Padrão de Processamento (itens e fluidos para dentro, itens para fora) e põe-no num Fornecedor de Padrões encostado a uma máquina.\n\nO autocrafting usa-o."),
+]
+
+
 def run(module):
     global g
     g = module
@@ -2404,3 +2665,4 @@ def run(module):
     sounds()
     manual()
     fluids()
+    ops()

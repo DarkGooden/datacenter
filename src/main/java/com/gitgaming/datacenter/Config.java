@@ -83,6 +83,9 @@ public final class Config {
     public static final ModConfigSpec.DoubleValue RECIRCULATION_HEAT = BUILDER
             .comment("Heat multiplier of a rack/array whose intake takes in another rack's exhaust (a rack facing the same way within 2 blocks in front).")
             .defineInRange("recirculationHeat", 1.25, 1.0, 10.0);
+    public static final ModConfigSpec.DoubleValue CONTAINMENT_BONUS = BUILDER
+            .comment("Aisle containment: extra air cooling (cooling units and chillers) of a rack/array for each of its aisles (cold in front, hot behind) roofed with Containment Panels.")
+            .defineInRange("containmentBonus", 0.25, 0.0, 10.0);
     public static final ModConfigSpec.DoubleValue THROTTLE_TEMP = BUILDER
             .comment("Above this temperature the rack is throttled: no new items are written to it.")
             .defineInRange("throttleTemperature", 70.0, 21.0, 1000.0);
@@ -302,7 +305,53 @@ public final class Config {
             .comment("Lithography quality (0-100) of a cleanroom with an EUV lens.")
             .defineInRange("euvQuality", 85, 0, 100);
 
+    static { BUILDER.pop(); BUILDER.push("contracts"); }
+
+    public static final ModConfigSpec.IntValue CONTRACT_CYCLE = BUILDER
+            .comment("Length of a customer contract's billing cycle, in seconds (1200 = one Minecraft day).")
+            .defineInRange("contractCycle", 1200, 10, 1_000_000);
+    public static final ModConfigSpec.IntValue CONTRACT_BREACHES = BUILDER
+            .comment("Cycles below the SLA after which the customer cancels the contract.")
+            .defineInRange("contractBreaches", 3, 1, 1000);
+    public static final ModConfigSpec.DoubleValue CONTRACT_PENALTY = BUILDER
+            .comment("Share of the pay withheld (service credit) for a cycle that missed the SLA.")
+            .defineInRange("contractPenalty", 0.5, 0.0, 1.0);
+    public static final ModConfigSpec.ConfigValue<String> CONTRACT_CURRENCY = BUILDER
+            .comment("Item customers pay with.")
+            .define("contractCurrency", "minecraft:emerald");
+    public static final ModConfigSpec.IntValue CONTRACT_BASIC_CORES = BUILDER
+            .comment("Basic contract: CPU cores reserved.").defineInRange("contractBasicCores", 8, 0, 100_000);
+    public static final ModConfigSpec.DoubleValue CONTRACT_BASIC_SLA = BUILDER
+            .comment("Basic contract: promised uptime, in percent.").defineInRange("contractBasicSla", 95.0, 0.0, 100.0);
+    public static final ModConfigSpec.IntValue CONTRACT_BASIC_PAY = BUILDER
+            .comment("Basic contract: currency items per cycle.").defineInRange("contractBasicPay", 2, 0, 10_000);
+    public static final ModConfigSpec.IntValue CONTRACT_BUSINESS_CORES = BUILDER
+            .comment("Business contract: CPU cores reserved.").defineInRange("contractBusinessCores", 32, 0, 100_000);
+    public static final ModConfigSpec.DoubleValue CONTRACT_BUSINESS_SLA = BUILDER
+            .comment("Business contract: promised uptime, in percent.").defineInRange("contractBusinessSla", 99.0, 0.0, 100.0);
+    public static final ModConfigSpec.IntValue CONTRACT_BUSINESS_PAY = BUILDER
+            .comment("Business contract: currency items per cycle.").defineInRange("contractBusinessPay", 8, 0, 10_000);
+    public static final ModConfigSpec.IntValue CONTRACT_ENTERPRISE_CORES = BUILDER
+            .comment("Enterprise contract: CPU cores reserved.").defineInRange("contractEnterpriseCores", 128, 0, 100_000);
+    public static final ModConfigSpec.DoubleValue CONTRACT_ENTERPRISE_SLA = BUILDER
+            .comment("Enterprise contract: promised uptime, in percent.").defineInRange("contractEnterpriseSla", 99.9, 0.0, 100.0);
+    public static final ModConfigSpec.IntValue CONTRACT_ENTERPRISE_PAY = BUILDER
+            .comment("Enterprise contract: currency items per cycle.").defineInRange("contractEnterprisePay", 32, 0, 10_000);
+
     static { BUILDER.pop(); }
+
+    /** contractCurrency as an item (emeralds when the id is unknown). */
+    public static net.minecraft.world.item.Item contractCurrency() {
+        String id;
+        try {
+            id = CONTRACT_CURRENCY.get();
+        } catch (IllegalStateException e) {
+            id = "minecraft:emerald";
+        }
+        var rl = net.minecraft.resources.ResourceLocation.tryParse(id);
+        var item = rl == null ? null : net.minecraft.core.registries.BuiltInRegistries.ITEM.getOptional(rl).orElse(null);
+        return item == null || item == net.minecraft.world.item.Items.AIR ? net.minecraft.world.item.Items.EMERALD : item;
+    }
 
     /** craftMachines parsed: block id -> recipe type id (bad entries skipped). */
     public static java.util.Map<net.minecraft.resources.ResourceLocation, net.minecraft.resources.ResourceLocation> craftMachines() {

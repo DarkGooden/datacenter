@@ -95,6 +95,8 @@ public class StorageArrayBlockEntity extends BlockEntity implements MenuProvider
     private boolean critical;
     private double fanCount;
     private boolean recirculating;
+    /** {@link com.gitgaming.datacenter.storage.Airflow#containment} bits. */
+    private int containment;
     @Nullable
     private BlockPos controllerPos;
     private long lastLinkTick = Long.MIN_VALUE / 2;
@@ -126,7 +128,7 @@ public class StorageArrayBlockEntity extends BlockEntity implements MenuProvider
                 case D_REBUILD -> rebuildPercent();
                 case D_MEMBERS -> members;
                 case D_MISSING -> Integer.bitCount(missingMask());
-                case D_FANS -> (int) Math.round(fanCount * 10) + (recirculating ? 1000 : 0);
+                case D_FANS -> (int) Math.round(fanCount * 10) + (recirculating ? 1000 : 0) + containment * 2000;
                 default -> index >= D_BAYS && index < DATA_COUNT ? bayState[index - D_BAYS] : 0;
             };
         }
@@ -313,7 +315,9 @@ public class StorageArrayBlockEntity extends BlockEntity implements MenuProvider
         else if (now % 20 == 0) refresh(false);
         if (now % 20 == 0) {
             net.minecraft.core.Direction front = getBlockState().getValue(com.gitgaming.datacenter.block.StorageArrayBlock.FACING);
-            fanCount = com.gitgaming.datacenter.storage.Airflow.fans(level, worldPosition, front, false);
+            containment = com.gitgaming.datacenter.storage.Airflow.containment(level, worldPosition, front, 1);
+            fanCount = com.gitgaming.datacenter.storage.Airflow.fans(level, worldPosition, front, false)
+                    * com.gitgaming.datacenter.storage.Airflow.containmentFactor(containment);
             recirculating = com.gitgaming.datacenter.storage.Airflow.recirculating(level, worldPosition, front);
         }
         boolean powered = isPowered(now);
@@ -435,6 +439,7 @@ public class StorageArrayBlockEntity extends BlockEntity implements MenuProvider
 
     /** Heat pulled out by a chiller this tick (never below ambient). */
     public void chill(double degrees) {
+        degrees *= com.gitgaming.datacenter.storage.Airflow.containmentFactor(containment);
         temperature = Math.max(ServerRackBlockEntity.AMBIENT, temperature - degrees);
         lastChilled = level == null ? 0 : level.getGameTime();
     }
@@ -633,6 +638,7 @@ public class StorageArrayBlockEntity extends BlockEntity implements MenuProvider
         DriveContents.CODEC.encodeStart(registries.createSerializationContext(NbtOps.INSTANCE), new DriveContents(list))
                 .result().ifPresent(t -> tag.put("volume", t));
         tag.putDouble("temperature", temperature);
+        tag.putInt("containment", containment);
         tag.putBoolean("critical", critical);
     }
 

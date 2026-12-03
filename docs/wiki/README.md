@@ -11,7 +11,8 @@ Bem-vindo à wiki do **Advanced Datacenter** (por ZetrixPT), um mod de armazenam
 |---|---|
 | [Primeiros passos](Primeiros-Passos.md) | Montar a primeira rede, passo a passo |
 | [Blocos e itens](Blocos-e-Itens.md) | Tudo o que o mod adiciona |
-| [Calor e refrigeração](Calor-e-Refrigeracao.md) | Temperatura, corredor quente/frio, chillers, imersão, PUE |
+| [Calor e refrigeração](Calor-e-Refrigeracao.md) | Temperatura, corredor quente/frio, contenção, chillers, imersão, PUE |
+| [Clientes e faturação](Contratos-e-Faturacao.md) | Contratos com SLA, uptime e pagamentos |
 | [Energia](Energia.md) | Consumo de FE e como alimentar a rede |
 | [Servidores e computação](Servidores-e-Computacao.md) | Chassis, placas-mãe, instalação do SO, CPU, RAM, GPU |
 | [Storage Array](Storage-Array.md) | Prateleiras de 12 discos com RAID 0/1/5/6/10 |

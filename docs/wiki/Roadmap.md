@@ -76,8 +76,10 @@
 - [x] **Jade**: estado da rede ao olhar para os blocos
 - [x] **Fluidos na rede**: guardados nos discos, arrays e fitas (1 balde = 1 item), baldes no terminal, módulos e Porta de Acesso
 - [x] **Sons próprios** (rede liga/desliga, tarefa terminada, reconstrução terminada, alarme), **avanços** (12) e **Manual do Datacenter** no jogo
+- [x] **Contenção de corredores**: Painéis de Contenção sobre o corredor frio e o quente, +25 % de arrefecimento a ar cada
+- [x] **Clientes**: contratos de alojamento com SLA, Consola de Faturação e pagamento em esmeraldas
+- [x] **Padrões de processamento**: receitas de máquinas definidas pelo jogador, com fluidos, num Fornecedor de Padrões
 
 ## 🔭 Ideias
-- [ ] Contenção de corredores (painéis que dão bónus)
-- [ ] Contratos de clientes (SLA de uptime) e faturação
-- [ ] Padrões de processamento para máquinas com fluidos
+- [ ] Saídas de fluidos nos padrões de processamento
+- [ ] Mais tipos de cliente (armazenamento alugado, picos de carga)

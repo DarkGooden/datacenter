@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IHI",
+    "CXC",
+    "IFI"
+  ],
+  "key": {
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "H": {
+      "item": "minecraft:hopper"
+    },
+    "C": {
+      "item": "datacenter:circuit_board"
+    },
+    "X": {
+      "item": "datacenter:machine_interface"
+    },
+    "F": {
+      "item": "datacenter:fiber_cable"
+    }
+  },
+  "result": {
+    "id": "datacenter:pattern_provider",
+    "count": 1
+  }
+}

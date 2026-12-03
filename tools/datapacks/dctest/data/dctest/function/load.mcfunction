@@ -9,7 +9,7 @@ setblock 5 100 0 datacenter:noc_display[facing=north]
 setblock 2 100 0 datacenter:fiber_cable
 setblock 1 100 1 datacenter:fiber_cable
 setblock 1 100 2 datacenter:fiber_cable
-setblock 3 100 2 minecraft:chest{Items:[{Slot:0b,id:"minecraft:cobblestone",count:20},{Slot:1b,id:"minecraft:raw_iron",count:8},{Slot:2b,id:"minecraft:coal",count:8},{Slot:3b,id:"minecraft:copper_ingot",count:4}]}
+setblock 3 100 2 minecraft:chest{Items:[{Slot:0b,id:"minecraft:cobblestone",count:20},{Slot:1b,id:"minecraft:raw_iron",count:8},{Slot:2b,id:"minecraft:coal",count:8},{Slot:3b,id:"minecraft:copper_ingot",count:4},{Slot:4b,id:"minecraft:sand",count:8}]}
 setblock 2 100 2 datacenter:import_bus[facing=east]{lunMask:255}
 setblock -1 100 2 minecraft:chest
 setblock 3 100 1 minecraft:chest{Items:[{Slot:0b,id:"datacenter:server_2u",count:1,components:{"datacenter:server_parts":{parts:[{},{},{},{},{},{},{},{},{},{},{id:"datacenter:hdd_drive",count:1,components:{"datacenter:drive_contents":[{item:{id:"minecraft:dirt"},count:5L}]}}]}}},{Slot:1b,id:"minecraft:sugar_cane",count:4,components:{"minecraft:custom_name":'"Reserva"'}}]}
@@ -90,7 +90,17 @@ setblock 9 102 0 datacenter:import_bus[facing=up]{lunMask:255}
 setblock 9 103 0 minecraft:water_cauldron[level=3]
 setblock 8 102 0 datacenter:export_bus[facing=up]{lunMask:255,filter:{Items:[{Slot:0b,id:"minecraft:water_bucket",count:1}]}}
 setblock 8 103 0 minecraft:cauldron
+setblock 44 100 10 datacenter:server_rack[facing=north,half=lower,open=false]{servers:{Size:8,Items:[{Slot:0,id:"datacenter:server_2u",count:1}]},parts:[{Size:23,Items:[{Slot:0,id:"datacenter:cpu_basic",count:1},{Slot:2,id:"datacenter:ram_16gb",count:1},{Slot:10,id:"datacenter:nvme_drive",count:1},{Slot:20,id:"datacenter:motherboard_single",count:1},{Slot:21,id:"datacenter:ssd_drive",count:1,components:{"datacenter:installed_os":"hypervisor"}}],overclock:0b,raid:0b,install:-1,lun:0},{Size:23,Items:[]},{Size:23,Items:[]},{Size:23,Items:[]},{Size:23,Items:[]},{Size:23,Items:[]},{Size:23,Items:[]},{Size:23,Items:[]}]}
+setblock 44 101 10 datacenter:server_rack[facing=north,half=upper,open=false]
+setblock 44 102 9 datacenter:containment_panel
+setblock 44 102 11 datacenter:containment_panel
+setblock 2 100 -1 datacenter:billing_console{Items:[{Slot:0b,id:"datacenter:contract_basic",count:1,components:{"datacenter:contract":{seconds:1190,up:1190}}},{Slot:1b,id:"datacenter:contract_basic",count:1,components:{"datacenter:contract":{seconds:1195,up:0,breaches:2}}}]}
+setblock 2 100 -2 datacenter:pattern_provider[facing=north]{Items:[{Slot:0b,id:"datacenter:processing_pattern",count:1,components:{"datacenter:pattern":{inputs:[{id:"minecraft:sand",count:2}],outputs:[{id:"minecraft:gravel",count:1}]}}}]}
+setblock 2 100 -3 minecraft:chest
+setblock 3 100 -2 datacenter:pattern_provider[facing=north]{Items:[{Slot:0b,id:"datacenter:processing_pattern",count:1,components:{"datacenter:pattern":{fluids:[{id:"minecraft:water",amount:1000}],outputs:[{id:"minecraft:ice",count:1}]}}}]}
+setblock 3 100 -3 minecraft:cauldron
 say DCTEST_PLACED
 schedule function dctest:craft 60t
+schedule function dctest:machine 420t
 schedule function dctest:smelt 160t
 schedule function dctest:check 760t

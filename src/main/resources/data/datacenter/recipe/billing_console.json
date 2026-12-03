@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IPI",
+    "CXC",
+    "IFI"
+  ],
+  "key": {
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "P": {
+      "item": "minecraft:paper"
+    },
+    "C": {
+      "item": "datacenter:circuit_board"
+    },
+    "X": {
+      "item": "minecraft:emerald"
+    },
+    "F": {
+      "item": "datacenter:fiber_cable"
+    }
+  },
+  "result": {
+    "id": "datacenter:billing_console",
+    "count": 1
+  }
+}

@@ -57,29 +57,36 @@ public final class CraftingEngine {
         if (!c.hasCompute()) return Component.translatable("message.datacenter.craft.no_cpu").withStyle(ChatFormatting.RED);
         if (jobs.size() >= MAX_JOBS) return Component.translatable("message.datacenter.craft.queue_full").withStyle(ChatFormatting.RED);
         RecipeIndex index = RecipeIndex.of(level.getRecipeManager(), level.registryAccess());
-        if (!index.isCraftable(target.getItem())) {
+        Map<Item, List<Pattern>> patterns = c.patternIndex();
+        if (!index.isCraftable(target.getItem()) && !patterns.containsKey(target.getItem())) {
             return Component.translatable("message.datacenter.craft.no_recipe", target.getHoverName()).withStyle(ChatFormatting.RED);
         }
         Map<Item, Long> available = new HashMap<>();
-        c.craftStock().forEach((k, c) -> available.merge(k.stack().getItem(), c, Long::sum));
+        Map<ItemKey, Long> fluids = new HashMap<>();
+        c.craftStock().forEach((k, n) -> {
+            if (com.gitgaming.datacenter.storage.FluidUnits.isFluid(k.stack())) fluids.merge(k, n, Long::sum);
+            else available.merge(k.stack().getItem(), n, Long::sum);
+        });
         java.util.Set<Object> machines = new java.util.HashSet<>();
         for (AbstractFurnaceBlockEntity f : furnaceEntities(level)) machines.add(machineType(f));
         for (MachineSite m : c.machineSites()) {
             Object kind = siteKind(level, m);
             if (kind != null) machines.add(kind);
         }
-        CraftingPlanner.Plan plan = CraftingPlanner.plan(index, level.registryAccess(), available, target.getItem(), amount,
-                machines);
-        if (!plan.missing().isEmpty()) {
+        CraftingPlanner.Plan plan = CraftingPlanner.plan(index, level.registryAccess(), available, fluids, patterns,
+                target.getItem(), amount, machines);
+        if (!plan.missing().isEmpty() || !plan.missingFluids().isEmpty()) {
+            List<Component> parts = new ArrayList<>();
+            plan.missing().forEach((item, count) -> parts.add(Component.literal(count + "× ").append(new ItemStack(item).getHoverName())));
+            plan.missingFluids().forEach((key, mb) -> parts.add(Component.literal(mb + " mB ").append(key.stack().getHoverName())));
             MutableComponent list = Component.empty();
-            int n = 0;
-            for (Map.Entry<Item, Long> e : plan.missing().entrySet()) {
-                if (n++ > 0) list.append(", ");
-                if (n > 4) {
+            for (int n = 0; n < parts.size(); n++) {
+                if (n > 0) list.append(", ");
+                if (n >= 4) {
                     list.append("…");
                     break;
                 }
-                list.append(e.getValue() + "× ").append(new ItemStack(e.getKey()).getHoverName());
+                list.append(parts.get(n));
             }
             return Component.translatable("message.datacenter.craft.missing", list).withStyle(ChatFormatting.RED);
         }
@@ -126,7 +133,8 @@ public final class CraftingEngine {
      */
     private void tickCrafting(Level level) {
         if (jobs.isEmpty() || !c.hasCompute()) return;
-        int crafts = Math.max(1, (int) (c.cores() / Config.CORES_PER_CRAFT.get())) + (int) c.gpuCrafts();
+        // cores the customer contracts reserve are not used for crafting
+        int crafts = Math.max(1, (int) (Math.max(0, c.cores() - c.contractCores()) / Config.CORES_PER_CRAFT.get())) + (int) c.gpuCrafts();
         int timeout = Config.CRAFT_STALL_TIMEOUT.get() * 20;
         tickStock = null;
         int j = 0;
@@ -163,6 +171,10 @@ public final class CraftingEngine {
         for (int i = 0; i < crafts; i++) {
             ResourceLocation id = job.current();
             if (id == null) break;
+            if (Pattern.isPatternId(id)) {
+                if (level.getGameTime() % 10 == 0) progress |= patternTick(level, job, id);
+                break;
+            }
             Optional<RecipeHolder<?>> holder = level.getRecipeManager().byKey(id);
             if (holder.isPresent() && RecipeIndex.isCooking(holder.get())
                     && holder.get().value() instanceof AbstractCookingRecipe cooking) {
@@ -349,6 +361,93 @@ public final class CraftingEngine {
         }
         if (collected > 0) job.collectedItems(collected, per);
         if (found == 0) stallReason = "no machine for " + kind;
+        job.setWaiting(!progress && job.dispatched() == 0);
+        return progress;
+    }
+
+    /**
+     * Runs one Processing Pattern step in the machines faced by the Pattern Providers holding that pattern: collects
+     * the outputs (by-products too) from the machine, then sends one run of items and fluids to every machine that
+     * takes all of it, until every remaining run is in a machine.
+     */
+    private boolean patternTick(Level level, CraftJob job, ResourceLocation id) {
+        boolean progress = false;
+        int found = 0, collected = 0, per = 1;
+        Map<ItemKey, Long> stock = null;
+        for (com.gitgaming.datacenter.block.entity.PatternProviderBlockEntity pp : c.patternProviders()) {
+            Pattern pt = pp.find(id);
+            if (pt == null) continue;
+            net.neoforged.neoforge.items.IItemHandler h = pp.machineItems();
+            net.neoforged.neoforge.fluids.capability.IFluidHandler fh = pp.machineFluids();
+            if (h == null && fh == null) continue;
+            found++;
+            per = Math.max(1, pt.primary().getCount());
+            // collect
+            if (h != null) {
+                for (int slot = 0; slot < h.getSlots(); slot++) {
+                    ItemStack st = h.getStackInSlot(slot);
+                    if (st.isEmpty() || pt.outputs().stream().noneMatch(o -> ItemStack.isSameItemSameComponents(o, st))) continue;
+                    if (pt.inputs().stream().anyMatch(i -> ItemStack.isSameItemSameComponents(i, st))) continue; // still an input
+                    ItemStack peek = h.extractItem(slot, st.getCount(), true);
+                    if (peek.isEmpty()) continue;
+                    long fits = c.craftInsert(peek, peek.getCount(), true);
+                    if (fits <= 0) continue;
+                    ItemStack got = h.extractItem(slot, (int) fits, false);
+                    if (got.isEmpty()) continue;
+                    storeOrDrop(level, got);
+                    if (ItemStack.isSameItemSameComponents(got, pt.primary())) collected += got.getCount();
+                    progress = true;
+                }
+            }
+            // dispatch one run if the machine takes all of it
+            if (job.remainingRuns() - job.dispatched() <= 0) continue;
+            if ((!pt.inputs().isEmpty() && h == null) || (!pt.fluids().isEmpty() && fh == null)) continue;
+            if (stock == null) stock = c.craftStock();
+            Map<ItemKey, Long> reserved = new HashMap<>();
+            boolean ok = true;
+            for (ItemStack in : pt.inputs()) {
+                ItemKey key = new ItemKey(in.copyWithCount(1));
+                long free = stock.getOrDefault(key, 0L) - reserved.getOrDefault(key, 0L);
+                if (free < in.getCount()
+                        || !net.neoforged.neoforge.items.ItemHandlerHelper.insertItemStacked(h, in.copy(), true).isEmpty()) {
+                    ok = false;
+                    break;
+                }
+                reserved.merge(key, (long) in.getCount(), Long::sum);
+            }
+            for (int i = 0; ok && i < pt.fluids().size(); i++) {
+                net.neoforged.neoforge.fluids.FluidStack f = pt.fluids().get(i);
+                ItemKey key = new ItemKey(com.gitgaming.datacenter.storage.FluidUnits.template(f));
+                long free = stock.getOrDefault(key, 0L) - reserved.getOrDefault(key, 0L);
+                if (free < f.getAmount()
+                        || fh.fill(f.copy(), net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.SIMULATE) < f.getAmount()) {
+                    ok = false;
+                    break;
+                }
+                reserved.merge(key, (long) f.getAmount(), Long::sum);
+            }
+            if (!ok) {
+                stallReason = "pattern " + id + ": no stock or the machine is full";
+                continue;
+            }
+            for (ItemStack in : pt.inputs()) {
+                long got = c.craftExtract(in.copyWithCount(1), in.getCount(), false);
+                if (got <= 0) continue;
+                storeOrDrop(level, net.neoforged.neoforge.items.ItemHandlerHelper.insertItemStacked(h, in.copyWithCount((int) got), false));
+            }
+            for (net.neoforged.neoforge.fluids.FluidStack f : pt.fluids()) {
+                ItemStack template = com.gitgaming.datacenter.storage.FluidUnits.template(f);
+                long got = c.craftExtract(template, f.getAmount(), false);
+                if (got <= 0) continue;
+                int filled = fh.fill(f.copyWithAmount((int) got), net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE);
+                if (filled < got) c.craftInsert(template, got - filled, false);
+            }
+            for (Map.Entry<ItemKey, Long> e : reserved.entrySet()) stock.merge(e.getKey(), -e.getValue(), Long::sum);
+            job.addDispatched(1);
+            progress = true;
+        }
+        if (collected > 0) job.collectedItems(collected, per);
+        if (found == 0) stallReason = "no Pattern Provider with " + id;
         job.setWaiting(!progress && job.dispatched() == 0);
         return progress;
     }
