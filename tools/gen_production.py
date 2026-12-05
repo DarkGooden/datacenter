@@ -2793,6 +2793,12 @@ def crypto():
         "gui.datacenter.crypto.buy_hint": "Buy %s DC for %s × %s (taken from the network)",
         "gui.datacenter.crypto.to_wallet_hint": "Pay 10 DC from the balance into the wallet",
         "gui.datacenter.crypto.from_wallet_hint": "Move the whole wallet into the balance (its owner only)",
+        "gui.datacenter.crypto.cloud": "Cloud",
+        "gui.datacenter.crypto.cloud_hint": "Rent cloud compute: %s DC for %s more CPU cores during %s minutes (for autocrafting and customer contracts)",
+        "gui.datacenter.crypto.cloud_hint_on": "Rent cloud compute: %s DC for %s more CPU cores during %s more minutes. Running: %s:%s left",
+        "datacenter.configuration.cryptoCloudPrice": "Cloud rental: price (DC)",
+        "datacenter.configuration.cryptoCloudCores": "Cloud rental: cores",
+        "datacenter.configuration.cryptoCloudMinutes": "Cloud rental: minutes",
         "gui.datacenter.crypto.wallet_hint": "Wallet",
         "gui.datacenter.crypto.offer_price": "Price: %s DC",
         "gui.datacenter.crypto.offer_buy": "Click to buy one into the network",
@@ -2840,6 +2846,12 @@ def crypto():
         "gui.datacenter.crypto.buy_hint": "Compra %s DC por %s × %s (tirados da rede)",
         "gui.datacenter.crypto.to_wallet_hint": "Paga 10 DC do saldo para a carteira",
         "gui.datacenter.crypto.from_wallet_hint": "Passa a carteira toda para o saldo (só o dono)",
+        "gui.datacenter.crypto.cloud": "Cloud",
+        "gui.datacenter.crypto.cloud_hint": "Aluga computação na cloud: %s DC por mais %s núcleos de CPU durante %s minutos (para o autocrafting e os contratos de clientes)",
+        "gui.datacenter.crypto.cloud_hint_on": "Aluga computação na cloud: %s DC por mais %s núcleos de CPU durante mais %s minutos. A correr: faltam %s:%s",
+        "datacenter.configuration.cryptoCloudPrice": "Aluguer de cloud: preço (DC)",
+        "datacenter.configuration.cryptoCloudCores": "Aluguer de cloud: núcleos",
+        "datacenter.configuration.cryptoCloudMinutes": "Aluguer de cloud: minutos",
         "gui.datacenter.crypto.wallet_hint": "Carteira",
         "gui.datacenter.crypto.offer_price": "Preço: %s DC",
         "gui.datacenter.crypto.offer_buy": "Clica para comprar um para a rede",
@@ -2873,9 +2885,9 @@ def crypto():
                  "jade.datacenter.mining": "Mineração: %s%% das GPUs · %s H/s"})
     i = len(MANUAL) + len(OPS_PAGES) + 1
     g.EN[f"guide.datacenter.page.{i}"] = ("§l17. DataCoin§r\n\nA Crypto Console sets how much of the GPUs mine DataCoin. Mining GPUs leave autocrafting and run hotter.\n\n"
-                                          "Spend coins in the shop, sell them for emeralds or keep them in a Wallet.")
+                                          "Spend coins in the shop or on cloud cores, sell them for emeralds or keep them in a Wallet.")
     g.PT[f"guide.datacenter.page.{i}"] = ("§l17. DataCoin§r\n\nA Consola Cripto escolhe quanto das GPUs minera DataCoin. As GPUs a minerar saem do autocrafting e aquecem mais.\n\n"
-                                          "Gasta as moedas na loja, vende-as por esmeraldas ou guarda-as numa Carteira.")
+                                          "Gasta as moedas na loja ou em núcleos na cloud, vende-as por esmeraldas ou guarda-as numa Carteira.")
 
 
 OPS_PAGES = [

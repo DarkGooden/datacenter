@@ -38,7 +38,7 @@ Os itens fabricados vão para a rede. Sobras (baldes vazios, etc.) também. Se a
 
 | Recurso | Para quê |
 |---|---|
-| **CPU** | Sem núcleos não há tarefas. Faz `núcleos / 8` crafts por tick (mínimo 1). Os núcleos alugados a [clientes](Contratos-e-Faturacao.md) não contam, nem as GPUs a minerar [DataCoin](DataCoin.md). |
+| **CPU** | Sem núcleos não há tarefas. Faz `núcleos / 8` crafts por tick (mínimo 1). Os núcleos alugados a [clientes](Contratos-e-Faturacao.md) não contam, nem as GPUs a minerar [DataCoin](DataCoin.md). Os núcleos alugados na cloud com DataCoin contam. |
 | **GPU** | Cada GPU soma +4 (GPU) ou +16 (GPU Pro) crafts por tick. |
 | **Máquinas** | Para receitas de fundição e de processamento: fornalhas ou máquinas encostadas a uma Interface de Máquinas (ver abaixo). |
 | **RAM** | Uma tarefa pode envolver até `256 itens × GB`. Uma tarefa de 64 baús (~1 200 itens) precisa de ~5 GB. |
@@ -89,7 +89,7 @@ Para máquinas que o planeador não conhece, ou receitas com **fluidos**, define
 
 Os padrões têm **prioridade** sobre as receitas normais do mesmo item.
 
-![Editor de um padrão: 4 gravilha + 1000 mB de água dão 4 bolas de barro e uma pederneira](images/screenshots/gui_pattern.png)
+![Editor de um padrão de um cadinho: 4 pedregulho e 1 carvão dão 1000 mB de lava](images/screenshots/gui_pattern.png)
 
 **Como corre:**
 - **Envio:** a cada 0,5 s a rede põe na máquina **uma execução**: os itens pela *capability* de itens e os fluidos pela de fluidos. Só envia se a máquina aceitar tudo.

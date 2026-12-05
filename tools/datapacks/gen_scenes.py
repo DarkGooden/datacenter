@@ -321,7 +321,8 @@ write("dctest/data/dctest/function/smelt.mcfunction", [
 ])
 # DataCoin: every console operation, checked against the balance it returns (thousandths of a coin)
 crypto_steps = [("grant 20", 20000), ("withdraw 5", 15000), ("deposit 3", 18000), ("sell 2", 16000), ("buy 1", 17000),
-                ("shop 0", 9000), ("towallet 3", 6000), ("fromwallet", 9000)]
+                ("shop 0", 9000), ("towallet 3", 6000), ("fromwallet", 9000),
+                ("grant 5", 14000), ("cloud", 9000)]
 crypto_fn = ["scoreboard players set #ok dc 0"]
 for i, (op, want) in enumerate(crypto_steps):
     crypto_fn.append(f"execute store result score #c dc run datacenter crypto 3 100 -1 {op}")
@@ -329,6 +330,7 @@ for i, (op, want) in enumerate(crypto_steps):
     if op.startswith("towallet"):
         crypto_fn.append('execute if data block 3 100 -1 Items[{Slot:0b,components:{"datacenter:wallet":{balance:3000L}}}] run say DCTEST_CRYPTO_WALLET')
 crypto_fn.append(f"execute if score #ok dc matches {len(crypto_steps)} run say DCTEST_CRYPTO_OPS")
+crypto_fn.append("execute unless data block 1 100 0 {cloudUntil:0L} run say DCTEST_CLOUD_RENTED")
 write("dctest/data/dctest/function/crypto.mcfunction", crypto_fn)
 # the pattern "machine": the chest got the sand of both runs; turn it into the output, then ask for ice (fluid pattern)
 write("dctest/data/dctest/function/machine.mcfunction", [

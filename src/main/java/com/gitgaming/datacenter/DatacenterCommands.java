@@ -60,7 +60,7 @@ public final class DatacenterCommands {
                         .then(Commands.argument("console", BlockPosArgument.blockPos())
                                 .then(Commands.argument("op", com.mojang.brigadier.arguments.StringArgumentType.word())
                                         .suggests((ctx, b) -> net.minecraft.commands.SharedSuggestionProvider.suggest(java.util.List.of(
-                                                "balance", "grant", "share", "withdraw", "deposit", "sell", "buy", "towallet", "fromwallet", "shop"), b))
+                                                "balance", "grant", "share", "withdraw", "deposit", "sell", "buy", "towallet", "fromwallet", "shop", "cloud"), b))
                                         .executes(ctx -> crypto(ctx, 1))
                                         .then(Commands.argument("n", IntegerArgumentType.integer(0, 100_000))
                                                 .executes(ctx -> crypto(ctx, IntegerArgumentType.getInteger(ctx, "n"))))))));
@@ -96,6 +96,7 @@ public final class DatacenterCommands {
             case "fromwallet" -> com.gitgaming.datacenter.crypto.CryptoOps.fromWallet(c, wallet,
                     ctx.getSource().getEntity() instanceof net.minecraft.world.entity.player.Player p ? p : null);
             case "shop" -> com.gitgaming.datacenter.crypto.CryptoOps.shop(c, n);
+            case "cloud" -> com.gitgaming.datacenter.crypto.CryptoOps.rentCloud(c);
             default -> false;
         };
         if (ok) con.wallet().setChanged();

@@ -86,7 +86,7 @@
 - [x] Padrões com **fluidos de saída**; o planeador faz os fluidos em falta
 - [x] Clientes novos: **aluguer de armazenamento** e **alojamento com picos** de carga
 - [x] Conquistas novas, Jade para as consolas, GPUs a minerar podem queimar em HARDCORE
-- [ ] Mais usos para o DataCoin
+- [x] Mais usos para o DataCoin: **aluguer de cloud** (núcleos temporários)
 
 ## 🔭 Ideias
 - [ ] Saídas de fluidos nos padrões de processamento

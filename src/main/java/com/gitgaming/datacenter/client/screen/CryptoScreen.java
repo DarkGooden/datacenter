@@ -33,7 +33,8 @@ public class CryptoScreen extends AbstractContainerScreen<CryptoMenu> {
             new Btn(CryptoMenu.B_BUY_1, 90, 80, 38, "gui.datacenter.crypto.buy_1"),
             new Btn(CryptoMenu.B_BUY_10, 130, 80, 38, "gui.datacenter.crypto.buy_10"),
             new Btn(CryptoMenu.B_TO_WALLET, 28, 100, 46, "gui.datacenter.crypto.to_wallet"),
-            new Btn(CryptoMenu.B_FROM_WALLET, 76, 100, 46, "gui.datacenter.crypto.from_wallet"));
+            new Btn(CryptoMenu.B_FROM_WALLET, 76, 100, 46, "gui.datacenter.crypto.from_wallet"),
+            new Btn(CryptoMenu.B_CLOUD, 128, 40, 40, "gui.datacenter.crypto.cloud"));
 
     public CryptoScreen(CryptoMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
@@ -80,6 +81,11 @@ public class CryptoScreen extends AbstractContainerScreen<CryptoMenu> {
                 case CryptoMenu.B_BUY_1 -> Component.translatable("gui.datacenter.crypto.buy_hint", 1, CryptoOps.buyCost(p, 1), currency());
                 case CryptoMenu.B_BUY_10 -> Component.translatable("gui.datacenter.crypto.buy_hint", 10, CryptoOps.buyCost(p, 10), currency());
                 case CryptoMenu.B_TO_WALLET -> Component.translatable("gui.datacenter.crypto.to_wallet_hint");
+                case CryptoMenu.B_CLOUD -> menu.cloudSeconds() > 0
+                        ? Component.translatable("gui.datacenter.crypto.cloud_hint_on", Config.CRYPTO_CLOUD_PRICE.get(), Config.CRYPTO_CLOUD_CORES.get(),
+                        Config.CRYPTO_CLOUD_MINUTES.get(), menu.cloudSeconds() / 60, String.format(Locale.ROOT, "%02d", menu.cloudSeconds() % 60))
+                        : Component.translatable("gui.datacenter.crypto.cloud_hint", Config.CRYPTO_CLOUD_PRICE.get(), Config.CRYPTO_CLOUD_CORES.get(),
+                        Config.CRYPTO_CLOUD_MINUTES.get());
                 default -> Component.translatable("gui.datacenter.crypto.from_wallet_hint");
             };
             g.renderTooltip(font, font.split(tip, 180), mouseX, mouseY);
@@ -114,11 +120,15 @@ public class CryptoScreen extends AbstractContainerScreen<CryptoMenu> {
             int x = leftPos + b.x, y = topPos + b.y;
             GuiDraw.button(g, x, y, b.w, H, hover == b);
             String text = b.key.length() == 1 ? b.key : Component.translatable(b.key).getString();
+            if (b.id == CryptoMenu.B_CLOUD && menu.cloudSeconds() > 0) {
+                text = String.format(Locale.ROOT, "%d:%02d", menu.cloudSeconds() / 60, menu.cloudSeconds() % 60);
+            }
             float scale = Math.min(1.0f, (b.w - 4) / (float) Math.max(1, font.width(text)));
             g.pose().pushPose();
             g.pose().translate(x + b.w / 2.0f, y + H / 2.0f - 4 * scale + 0.5f, 0);
             g.pose().scale(scale, scale, 1);
-            g.drawString(font, text, -font.width(text) / 2, 0, menu.online() ? GuiDraw.TEXT : GuiDraw.TEXT_DIM, false);
+            int color = !menu.online() ? GuiDraw.TEXT_DIM : b.id == CryptoMenu.B_CLOUD && menu.cloudSeconds() > 0 ? GuiDraw.GREEN : GuiDraw.TEXT;
+            g.drawString(font, text, -font.width(text) / 2, 0, color, false);
             g.pose().popPose();
         }
     }

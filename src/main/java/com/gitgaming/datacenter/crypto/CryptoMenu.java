@@ -28,10 +28,10 @@ public class CryptoMenu extends AbstractContainerMenu {
     public static final int WALLET_X = 8, WALLET_Y = 98, OFFER_Y = 132, INV_Y = 168, HOTBAR_Y = 226;
     // data slots
     public static final int D_SHARE = 0, D_ONLINE = 1, D_BALANCE = 2, D_HASH = 6, D_REWARD = 10, D_PRICE = 14, D_PREV = 18,
-            D_HALVINGS = 22, D_OFFERS = 23, D_SIZE = D_OFFERS + CryptoOps.MAX_OFFERS;
+            D_HALVINGS = 22, D_OFFERS = 23, D_CLOUD = D_OFFERS + CryptoOps.MAX_OFFERS, D_SIZE = D_CLOUD + 1;
     // buttons
     public static final int B_SHARE_DOWN = 0, B_SHARE_UP = 1, B_TAKE_1 = 2, B_TAKE_10 = 3, B_DEPOSIT = 4, B_SELL_1 = 5,
-            B_SELL_10 = 6, B_BUY_1 = 7, B_BUY_10 = 8, B_TO_WALLET = 9, B_FROM_WALLET = 10;
+            B_SELL_10 = 6, B_BUY_1 = 7, B_BUY_10 = 8, B_TO_WALLET = 9, B_FROM_WALLET = 10, B_CLOUD = 11;
 
     @Nullable
     private final CryptoConsoleBlockEntity console;
@@ -112,7 +112,7 @@ public class CryptoMenu extends AbstractContainerMenu {
         }
 
         private static int compute(int i, @Nullable ControllerBlockEntity c, @Nullable CryptoMarket m, List<CryptoOps.Offer> list) {
-            if (i >= D_OFFERS) {
+            if (i >= D_OFFERS && i < D_CLOUD) {
                 int k = i - D_OFFERS;
                 return k < list.size() ? Math.min(0xFFFF, list.get(k).price()) : 0;
             }
@@ -131,6 +131,7 @@ public class CryptoMenu extends AbstractContainerMenu {
                 case D_SHARE -> c == null ? 0 : c.miningShare();
                 case D_ONLINE -> c == null ? 0 : 1;
                 case D_HALVINGS -> m == null ? 0 : m.halvings();
+                case D_CLOUD -> c == null ? 0 : Math.min(0xFFFF, c.cloudSeconds());
                 default -> 0;
             };
         }
@@ -183,6 +184,11 @@ public class CryptoMenu extends AbstractContainerMenu {
         return data.get(D_HALVINGS);
     }
 
+    /** Seconds the network's cloud rental still runs. */
+    public int cloudSeconds() {
+        return data.get(D_CLOUD) & 0xFFFF;
+    }
+
     public int offerPrice(int i) {
         return data.get(D_OFFERS + i) & 0xFFFF;
     }
@@ -222,6 +228,7 @@ public class CryptoMenu extends AbstractContainerMenu {
             case B_BUY_10 -> CryptoOps.buy(c, m, 10);
             case B_TO_WALLET -> CryptoOps.toWallet(c, w, 10);
             case B_FROM_WALLET -> CryptoOps.fromWallet(c, w, player);
+            case B_CLOUD -> CryptoOps.rentCloud(c);
             default -> false;
         };
         if (ok) {

@@ -6,6 +6,7 @@ Economia.
 - **DataCoin** (item novo) e **Consola Cripto** (bloco novo): a consola põe 0–100 % das GPUs de computação a minerar DataCoin para o saldo da rede (1 hash por GPU, 4 por GPU Pro; a recompensa cai para metade a cada 1000 DC minerados no mundo). As GPUs a minerar saem do autocrafting e aquecem e gastam até 1,5× mais. A consola tira o saldo como itens DataCoin e volta a depositá-los, vende e compra DataCoin por esmeraldas a um preço que varia (mercado partilhado pelo mundo, comissão de 5 %) e tem uma loja de componentes configurável
 - **Carteira** (item novo): guarda DataCoin como saldo; fica de quem a usa primeiro; qualquer um lhe paga numa Consola Cripto, só o dono a esvazia
 - Comando `/datacenter crypto <consola> <operação> [n]` para admins; config nova `[crypto]`
+- **Aluguer de cloud:** o botão Cloud da Consola Cripto paga 5 DC por mais 64 núcleos de CPU durante 10 minutos (somam-se até 1 hora), para o autocrafting e os contratos; configs `cryptoCloud*`, operação `cloud` no comando
 - Manual do Datacenter com uma página nova (DataCoin)
 - **HARDCORE:** num rack crítico, as GPUs a minerar também podem queimar (`cpuBurnChance` × a parte a minerar)
 - **Padrões de Processamento com fluidos de saída** (até 3): a rede tira-os do tanque da máquina; quando falta um fluido, o planeador corre primeiro o padrão que o dá

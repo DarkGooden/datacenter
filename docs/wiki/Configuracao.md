@@ -180,6 +180,9 @@ Ver [DataCoin](DataCoin.md).
 | `cryptoBasePrice` | 2.0 | Preço base de 1 DC na moeda do mercado (`contractCurrency`); o preço tende a voltar a este valor |
 | `cryptoVolatility` | 0.08 | Tamanho do passo aleatório do preço (0 = preço fixo) |
 | `cryptoPriceInterval` | 300 | Segundos entre passos do preço |
+| `cryptoCloudPrice` | 5 | DataCoin por aluguer de cloud (0 = sem aluguer) |
+| `cryptoCloudCores` | 64 | Núcleos de CPU que um aluguer de cloud dá à rede |
+| `cryptoCloudMinutes` | 10 | Minutos que dura um aluguer; somam-se até 6 alugueres à frente |
 | `cryptoSpread` | 0.05 | Comissão do mercado: vender paga isto abaixo do preço, comprar custa isto acima |
 | `cryptoShop` | GPU 8, GPU Pro 40, CPU de 64 núcleos 30, RAM ECC 64 GB 16, NVMe 10, ótica EUV 120, diamante 3, netherite 25 | Ofertas da loja da Consola Cripto: `item=preço`, até 9 |
 

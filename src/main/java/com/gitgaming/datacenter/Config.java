@@ -380,6 +380,13 @@ public final class Config {
     public static final ModConfigSpec.DoubleValue CRYPTO_SPREAD = BUILDER
             .comment("Market fee: selling pays this much less than the price, buying costs this much more.")
             .defineInRange("cryptoSpread", 0.05, 0.0, 0.9);
+    public static final ModConfigSpec.IntValue CRYPTO_CLOUD_PRICE = BUILDER
+            .comment("Cloud rental: DataCoin one rental costs (0 = no cloud rental).").defineInRange("cryptoCloudPrice", 5, 0, 1_000_000);
+    public static final ModConfigSpec.IntValue CRYPTO_CLOUD_CORES = BUILDER
+            .comment("Cloud rental: CPU cores a rental adds to the network.").defineInRange("cryptoCloudCores", 64, 1, 100_000);
+    public static final ModConfigSpec.IntValue CRYPTO_CLOUD_MINUTES = BUILDER
+            .comment("Cloud rental: minutes one rental lasts. Rentals add up, to at most 6 rentals ahead.")
+            .defineInRange("cryptoCloudMinutes", 10, 1, 600);
     public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> CRYPTO_SHOP = BUILDER
             .comment("The Crypto Console's shop: \"<item id>=<price in DataCoin>\", up to 9 offers.")
             .defineListAllowEmpty("cryptoShop", java.util.List.of("datacenter:gpu_basic=8", "datacenter:gpu_pro=40",

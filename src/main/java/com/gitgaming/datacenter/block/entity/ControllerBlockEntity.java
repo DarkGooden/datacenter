@@ -123,6 +123,8 @@ public class ControllerBlockEntity extends BlockEntity {
     private long cryptoBalance;
     private int miningShare;
     private double miningCarry;
+    /** Game time until which cloud cores rented with DataCoin are added. */
+    private long cloudUntil;
 
     public ControllerBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.CONTROLLER.get(), pos, state);
@@ -508,7 +510,7 @@ public class ControllerBlockEntity extends BlockEntity {
     }
 
     public boolean hasCompute() {
-        return cores > 0;
+        return cores() > 0;
     }
 
     /** The mask actually applied: everything when SAN mapping is disabled in the config. */
@@ -640,7 +642,7 @@ public class ControllerBlockEntity extends BlockEntity {
         CraftJob job = jobs.isEmpty() ? null : jobs.get(0);
         return new NetworkStats(online, used, capacity, types, maxTypes,
                 energy.getEnergyStored(), energy.getMaxEnergyStored(), lastUsage, rs.size(),
-                servers, (int) Math.round(cores), ramGb, (int) Math.round(cacheHitRate * 100),
+                servers, (int) Math.round(cores()), ramGb, (int) Math.round(cacheHitRate * 100),
                 (int) Math.round(cpuLoad * 100), jobs.size(), job == null ? 0 : job.progressPercent(),
                 (int) Math.round(maxTemp), facilityUsage, pue100());
     }
@@ -866,7 +868,7 @@ public class ControllerBlockEntity extends BlockEntity {
      * rack or storage array is critical.
      */
     public boolean serviceUp() {
-        if (!online || cores < contractCores()) return false;
+        if (!online || cores() < contractCores()) return false;
         long room = contractStorage();
         if (room > 0) {
             NetworkStats s = stats();
@@ -877,8 +879,29 @@ public class ControllerBlockEntity extends BlockEntity {
         return true;
     }
 
+    /** The servers' compute cores, plus cloud cores while a rental runs. */
     public double cores() {
-        return cores;
+        return cores + cloudCores();
+    }
+
+    /** Cloud cores rented with DataCoin, 0 when no rental runs. */
+    public int cloudCores() {
+        return cloudSeconds() > 0 ? Config.CRYPTO_CLOUD_CORES.get() : 0;
+    }
+
+    /** Seconds the cloud rental still runs. */
+    public int cloudSeconds() {
+        return level == null ? 0 : (int) Math.max(0, (cloudUntil - level.getGameTime() + 19) / 20);
+    }
+
+    /** Extends the cloud rental by {@code ticks}, up to {@code maxTicks} ahead; false if it is already that far. */
+    public boolean extendCloud(long ticks, long maxTicks) {
+        if (level == null) return false;
+        long now = level.getGameTime(), from = Math.max(now, cloudUntil);
+        if (from + ticks - now > maxTicks) return false;
+        cloudUntil = from + ticks;
+        setChanged();
+        return true;
     }
 
     public double gpuCrafts() {
@@ -962,6 +985,7 @@ public class ControllerBlockEntity extends BlockEntity {
         tag.putLong("cryptoBalance", cryptoBalance);
         tag.putInt("miningShare", miningShare);
         tag.putDouble("miningCarry", miningCarry);
+        tag.putLong("cloudUntil", cloudUntil);
         tag.putLong("facility", facilityUsage);
         if (!cloudChunks.isEmpty()) tag.putLongArray("cloudChunks", cloudChunks.stream().mapToLong(Long::longValue).toArray());
         ListTag names = new ListTag();
@@ -991,6 +1015,7 @@ public class ControllerBlockEntity extends BlockEntity {
         cryptoBalance = tag.getLong("cryptoBalance");
         miningShare = Math.max(0, Math.min(4, tag.getInt("miningShare")));
         miningCarry = tag.getDouble("miningCarry");
+        cloudUntil = tag.getLong("cloudUntil");
         cloudChunks.clear();
         for (long c : tag.getLongArray("cloudChunks")) cloudChunks.add(c);
         ListTag names = tag.getList("lunNames", Tag.TAG_STRING);

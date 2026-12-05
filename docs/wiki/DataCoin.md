@@ -1,6 +1,6 @@
 # DataCoin
 
-O **DataCoin** (DC) é a moeda do datacenter. Minera-se com as **GPUs** da rede e gasta-se na **loja** da Consola Cripto, troca-se com outros jogadores ou vende-se por esmeraldas.
+O **DataCoin** (DC) é a moeda do datacenter. Minera-se com as **GPUs** da rede e gasta-se na **loja** da Consola Cripto ou a **alugar núcleos na cloud**, troca-se com outros jogadores ou vende-se por esmeraldas.
 
 A moeda existe em dois sítios:
 
@@ -20,6 +20,7 @@ Liga-a à rede, como um terminal, e abre-a (clique direito). Todas as consolas d
 | **Mineração** (− / +) | Parte das GPUs de computação que minera: 0, 25, 50, 75 ou 100 % |
 | Linha azul | Poder de mineração (H/s) e quanto rende por minuto |
 | **Saldo** | DataCoin da rede |
+| **Cloud** | Aluga núcleos de CPU na cloud com DataCoin (ver abaixo); com um aluguer a correr, o botão mostra o tempo que falta, a verde |
 | **1 DC = …** | Preço no mercado, em esmeraldas, e a variação desde o último passo (▲ / ▼) |
 | **Tirar 1 / Tirar 10** | Passa moedas do saldo para a rede, como itens DataCoin |
 | **Depositar** | Passa os itens DataCoin da rede para o saldo |
@@ -73,6 +74,15 @@ Por omissão, a loja da consola vende:
 
 A lista muda-se em `cryptoShop` (até 9 ofertas, `item=preço`).
 
+## Aluguer de cloud
+
+O botão **Cloud** paga **5 DC** (`cryptoCloudPrice`) e dá à rede mais **64 núcleos de CPU** (`cryptoCloudCores`) durante **10 minutos** (`cryptoCloudMinutes`).
+
+- Os núcleos da cloud contam como os dos nós de computação: aceleram o autocrafting e seguram os [contratos de clientes](Contratos-e-Faturacao.md), por exemplo durante os picos de carga.
+- Carregar de novo soma mais 10 minutos, até 6 alugueres à frente (1 hora).
+- Com um aluguer a correr, o botão mostra a verde o tempo que falta. Com a rede offline, não se aluga.
+- Com `cryptoCloudPrice` = 0, o botão não faz nada.
+
 ## Carteira
 
 A **Carteira** faz-se com 2 de couro, um lingote de ouro e uma redstone (sem forma).
@@ -98,6 +108,7 @@ A **Carteira** faz-se com 2 de couro, um lingote de ouro e uma redstone (sem for
 | `withdraw`, `deposit`, `sell`, `buy` | Os botões Tirar, Depositar, Vender e Comprar, com n moedas |
 | `towallet`, `fromwallet` | Os botões da carteira |
 | `shop` | Compra a oferta número n (a primeira é 0) |
+| `cloud` | O botão Cloud |
 
 Devolve o saldo da rede em milésimas de DC.
 

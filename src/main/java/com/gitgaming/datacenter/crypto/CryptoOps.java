@@ -95,6 +95,16 @@ public final class CryptoOps {
         return true;
     }
 
+    /** Rents cloud cores for the network: cryptoCloudPrice DC for cryptoCloudMinutes more (up to 6 rentals ahead). */
+    public static boolean rentCloud(ControllerBlockEntity c) {
+        int price = Config.CRYPTO_CLOUD_PRICE.get();
+        if (price <= 0 || !c.isOnline()) return false;
+        long millis = price * Wallet.COIN, ticks = Config.CRYPTO_CLOUD_MINUTES.get() * 1200L;
+        if (c.cryptoBalance() < millis || !c.extendCloud(ticks, ticks * 6)) return false;
+        c.addCrypto(-millis);
+        return true;
+    }
+
     /** Buys one of offer {@code index} of the shop into the network. */
     public static boolean shop(ControllerBlockEntity c, int index) {
         List<Offer> offers = offers();
