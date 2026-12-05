@@ -9,7 +9,15 @@ TMP=$(mktemp -d)
 git clone -q "$REMOTE" "$TMP"
 find "$TMP" -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
 cp -r docs/wiki/* "$TMP/"
-rm -f "$TMP/README.md"
+rm -rf "$TMP/README.md" "$TMP/en"
+# The GitHub wiki is one flat namespace: the English pages (docs/wiki/en) become EN-<Page>, with links fixed to match.
+for f in docs/wiki/en/*.md; do
+  name=$(basename "$f")
+  [ "$name" = "_Sidebar.md" ] && continue
+  sed -E -e 's#\(\.\./images/#(images/#g' -e 's#\]\(([A-Z][A-Za-z-]*)\.md#](EN-\1.md#g' \
+         -e 's#\]\(\.\./([A-Z][A-Za-z-]*)\.md#](\1.md#g' "$f" > "$TMP/EN-$name"
+done
+sed -i -E 's#\]\(en/([A-Z][A-Za-z-]*)\.md#](EN-\1.md#g' "$TMP"/*.md
 # Links in docs/wiki use Page.md (works when browsing the repo); the GitHub wiki wants bare Page.
 sed -i -E 's/\]\(([A-Z][A-Za-z-]*)\.md(#[^)]*)?\)/](\1\2)/g' "$TMP"/*.md
 cd "$TMP"

@@ -42,6 +42,10 @@ O datapack `tools/datapacks/dctest` monta uma rede e verifica dezenas de comport
 ### Teste multijogador
 `JAVA_HOME=<jdk21> tools/mptest.sh` arranca o servidor de desenvolvimento (porta 25600, sem operadores) com o datapack `dcmp` e liga-lhe um cliente como **Rui** (`./gradlew runClient -PquickPlayServer=localhost:25600 -Pusername=Rui -Pshowcase`, pasta `run/client-Rui`). A rede é do jogador "Dev"; o Rui clica no terminal três vezes: sem ser membro (recusado), depois de `/datacenter members ... add Rui` (abre) e depois de o retirar (recusado). O script verifica no log do cliente que ecrã abriu em cada clique e escreve `MPTEST PASS` ou `MPTEST FAIL`.
 
+### Desempenho
+
+`JAVA_HOME=<jdk21> tools/perftest.sh` usa o datapack `dcperf`. Mede o tempo por tick (`/tick sprint 1200`) primeiro com o mundo vazio e depois com uma rede de 128 racks: 1024 servidores e 2048 discos cheios, itens a circular e uma encomenda de 4096 paus no autocrafting. Na v0.8: 0,18 ms/tick sem a rede e 0,68 ms/tick com ela.
+
 ### Screenshots da wiki (automático)
 ```bash
 tools/showcase.sh

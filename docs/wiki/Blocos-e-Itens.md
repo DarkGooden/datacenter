@@ -36,7 +36,7 @@ Parece um **switch/controlador modular** real: gaveta de ventoinhas, 5 placas de
 ### Storage Terminal
 <img src="images/items/terminal.png" width="96" align="right">
 
-Uma **consola KVM**: monitor num pé (o ecrã brilha e mostra a interface) e teclado à frente. Não é um bloco cheio. Interface para ver, guardar e tirar itens da rede. Ver [Primeiros passos](Primeiros-Passos.md#4-usar-o-terminal) para os controlos.
+Uma **consola KVM**: monitor num pé (o ecrã brilha e mostra a interface) e teclado à frente. Não é um bloco cheio. Interface para ver, guardar e tirar itens da rede. Ver [Primeiros passos](Primeiros-Passos.md#5-usar-o-terminal) para os controlos.
 
 ![Terminal](images/screenshots/gui_terminal.png)
 

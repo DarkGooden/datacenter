@@ -8,6 +8,8 @@ Economia.
 - Comando `/datacenter crypto <consola> <operação> [n]` para admins; config nova `[crypto]`
 - **Aluguer de cloud:** o botão Cloud da Consola Cripto paga 5 DC por mais 64 núcleos de CPU durante 10 minutos (somam-se até 1 hora), para o autocrafting e os contratos; configs `cryptoCloud*`, operação `cloud` no comando
 - Manual do Datacenter com uma página nova (DataCoin)
+- **Wiki em inglês** (`docs/wiki/en`, publicada no wiki do GitHub como `EN-<Página>`)
+- Teste de desempenho `tools/perftest.sh`: 1024 servidores custam cerca de 0,5 ms por tick
 - **HARDCORE:** num rack crítico, as GPUs a minerar também podem queimar (`cpuBurnChance` × a parte a minerar)
 - **Padrões de Processamento com fluidos de saída** (até 3): a rede tira-os do tanque da máquina; quando falta um fluido, o planeador corre primeiro o padrão que o dá
 - **Clientes novos:** Contrato de Alojamento com Picos (16 núcleos, 64 durante um pico de carga de 1 minuto a cada ~5 minutos) e Contrato de Aluguer de Armazenamento (a rede mantém 262 144 itens de espaço livre); configs novas `contractBurst*` e `contractStorage*`

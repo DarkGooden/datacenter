@@ -635,3 +635,51 @@ lines += [
 ]
 write("dcshow/data/dcshow/function/load.mcfunction", lines)
 print("scenes written")
+
+
+# ------------------------------------------------------------------ dcperf (big network: ms per tick)
+# 128 racks (1024 servers, 2048 drives full of items) on one cable line, an import/export loop and a big crafting
+# job. /tick sprint logs "ms per tick": first on the bare world, then with the network running.
+PERF_X = 64
+perf_srv = [server(cpus=["cpu_pro", "cpu_pro"], rams=["ram_64gb_ecc"] * 4, drives=["Nb", "Na"], gpu="gpu_basic")] * 8
+perf_build = [
+    "gamerule doDaylightCycle false",
+    "setblock 0 100 0 datacenter:creative_power",
+    "setblock 1 100 0 datacenter:controller{craftMask:255,miningShare:1}",
+    f"fill 2 100 0 {PERF_X + 1} 100 0 datacenter:fiber_cable",
+]
+for i in range(PERF_X):
+    perf_build += rack(2 + i, 100, -1, perf_srv, facing="north")
+    perf_build += rack(2 + i, 100, 1, perf_srv, facing="south")
+perf_build += [
+    # items flow in and out all the time: an import module empties a chest that an export module fills back
+    "setblock 1 100 1 datacenter:fiber_cable",
+    "setblock 1 100 2 datacenter:import_bus[facing=south]{lunMask:255}",
+    "setblock 1 100 3 minecraft:chest",
+    "setblock 0 100 1 datacenter:export_bus[facing=south]{lunMask:255,filter:{Items:[{Slot:0b,id:\"minecraft:cobblestone\",count:1}]}}",
+    "setblock 0 100 2 minecraft:hopper[facing=east]",
+    "setblock 4 101 0 datacenter:noc_display[facing=north]",
+    "datacenter craft 1 100 0 minecraft:stick 4096",
+    "say DCPERF_BUILT",
+    "schedule function dcperf:loaded 400t",
+]
+write("dcperf/pack.mcmeta", ['{"pack": {"pack_format": 48, "description": "Datacenter performance test"}}'])
+write("dcperf/data/minecraft/tags/function/load.json", ['{"values": ["dcperf:load"]}'])
+write("dcperf/data/dcperf/function/load.mcfunction", [
+    "forceload add -16 -16 80 16",
+    "schedule function dcperf:bare 200t",
+])
+write("dcperf/data/dcperf/function/bare.mcfunction", [
+    "say DCPERF_BARE",
+    "tick sprint 1200",
+    "schedule function dcperf:build 1300t",
+])
+write("dcperf/data/dcperf/function/build.mcfunction", perf_build)
+write("dcperf/data/dcperf/function/loaded.mcfunction", [
+    "execute if block 1 100 0 datacenter:controller[active=true] run say DCPERF_ONLINE",
+    "execute if block 3 100 -1 datacenter:server_rack run say DCPERF_RACKS_PLACED",
+    "say DCPERF_LOADED",
+    "tick sprint 1200",
+    "schedule function dcperf:done 1300t",
+])
+write("dcperf/data/dcperf/function/done.mcfunction", ["say DCPERF_DONE"])

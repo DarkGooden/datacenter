@@ -1,5 +1,7 @@
 # Advanced Datacenter — Wiki
 
+[English](en/Home.md)
+
 Bem-vindo à wiki do **Advanced Datacenter** (por ZetrixPT), um mod de armazenamento digital para Minecraft **1.21.1 / NeoForge** onde constróis e geres um datacenter: racks, discos, fibra ótica, energia e refrigeração.
 
 ![Datacenter](images/screenshots/shot_front_day.png)

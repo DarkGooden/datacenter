@@ -1,0 +1,90 @@
+# Development
+
+## Requirements
+
+- **JDK 21** (e.g. `C:/Program Files/Android/openjdk/jdk-21.0.8`)
+- Python 3 + Pillow + numpy (only to generate assets/images)
+- Stack: NeoForge **21.1.268**, ModDevGradle **2.0.149**, Gradle 8.14.3
+
+## Commands
+
+```bash
+export JAVA_HOME="C:/Program Files/Android/openjdk/jdk-21.0.8"
+./gradlew build                                # jar in build/libs/
+./gradlew runClient                            # dev client
+./gradlew runClient -PquickPlay=MeuMundo       # opens a world from run/saves/ right away
+./gradlew runServer                            # dev server (run/)
+```
+
+## Assets
+
+Textures, models, blockstates, recipes, loot tables, tags and translations are **generated**:
+
+```bash
+python tools/generate_assets.py   # writes to src/main/resources
+python tools/render_icons.py      # wiki images: docs/wiki/images/items + gallery.png
+```
+
+To change a recipe, translation or texture, edit the script and run it again. You can also replace PNGs with hand-made art (Blockbench, Aseprite) — in that case remove the matching function from the script.
+
+## Tests
+
+### Unit tests
+`./gradlew build` runs the JUnit tests in `src/test/java` (pure logic, no Minecraft: RAID levels, LUN masks). The `.github/workflows/build.yml` workflow does the same on every push and keeps the jar.
+
+### Server smoke test
+**JEI:** the mod compiles against the JEI API (`compileOnly`); the plugin is in `compat/jei`. To test with JEI in the dev client: `./gradlew runClient -Pjei`.
+
+**Jade:** the plugin is in `compat/jade` and compiles against the Jade jar (Modrinth Maven, `compileOnly`). Test with `./gradlew runClient -Pjade`; the showcase already turns it on.
+
+The `tools/datapacks/dctest` datapack builds a network and checks dozens of behaviors (network, RAID, tapes, arrays, autocrafting, machines, multiblocks, lithography, OS install, LUN isolation). Run everything with `JAVA_HOME=<jdk21> tools/dctest.sh`: it creates a new world, waits for `DCTEST_DONE` and lists the `DCTEST_*` lines. See [tools/datapacks/README.md](../../../tools/datapacks/README.md).
+
+### Multiplayer test
+`JAVA_HOME=<jdk21> tools/mptest.sh` starts the dev server (port 25600, no operators) with the `dcmp` datapack and connects a client to it as **Rui** (`./gradlew runClient -PquickPlayServer=localhost:25600 -Pusername=Rui -Pshowcase`, folder `run/client-Rui`). The network belongs to the player "Dev". Rui clicks the terminal three times: while not a member (refused), after `/datacenter members ... add Rui` (opens) and after being removed (refused). The script checks in the client log which screen opened on each click and writes `MPTEST PASS` or `MPTEST FAIL`.
+
+### Performance
+
+`JAVA_HOME=<jdk21> tools/perftest.sh` uses the `dcperf` datapack. It measures the time per tick (`/tick sprint 1200`), first with the world empty, then with a network of 128 racks: 1024 servers and 2048 full drives, items moving and an order of 4096 sticks in autocrafting. In v0.8: 0.18 ms/tick without the network and 0.68 ms/tick with it.
+
+### Wiki screenshots (automatic)
+```bash
+tools/showcase.sh
+```
+1. Creates the world `run/saves/Datacenter` with the `dcshow` datapack (demo scene).
+2. Opens the client with `-PquickPlay=Datacenter -Pshowcase`.
+3. `ShowcaseCapture` (only active with `-Ddatacenter.showcase=true`) listens for the `SHOT_*`/`GUI_*`/`HUD_*` markers in chat (`HUD_*`: with the HUD and the Jade overlay visible), hides the HUD, opens GUIs and takes screenshots of the framebuffer.
+4. Copies everything to `docs/wiki/images/screenshots/`.
+
+It works without access to the desktop (it does not simulate keyboard/mouse).
+
+## Wiki
+
+The wiki lives in `docs/wiki/` (source of truth, versioned with the code). To publish to the GitHub wiki:
+
+```bash
+git clone https://github.com/<user>/<repo>.wiki.git ../datacenter-wiki
+cp -r docs/wiki/* ../datacenter-wiki/
+cd ../datacenter-wiki && git add -A && git commit -m "Atualizar wiki" && git push
+```
+
+Rule: **every new feature updates the matching wiki page in the same commit.**
+
+## Conventions
+
+- Server logic lives in the BlockEntities; the client only receives packed state.
+- Everything tunable goes in `Config`.
+- Visible strings always go through a translation key (`en_us` + `pt_br`/`pt_pt`).
+
+## PDF catalog
+
+`python tools/make_catalog.py [version] [--lang en|pt|all]` generates `docs/Advanced-Datacenter-Catalog.pdf` (English) and `docs/Advanced-Datacenter-Catalogo.pdf` (Portuguese); by default it makes both (needs the Windows Segoe UI fonts). The printed version comes from `mod_version` (or from the argument, for example `0.7` before bumping the version). The PDFs are not in git: attach both to the GitHub release. The catalog has:
+- a table of contents with each page number (clickable) and PDF bookmarks;
+- a "Getting started" chapter with the steps for the first network;
+- 13 chapters, one per part of the mod (network, servers, storage, SAN, logistics, cloud, energy, cooling, machines, multiblocks, chips, components, ores). Each opens with how it works, a key facts box and a screenshot, and is split into subsections;
+- for each block and item: icon, name, id, description, where it is used ("Used in", from recipes and tags) and every recipe drawn out (crafting table, furnace and machines, with time, FE and binning chances);
+- the multiblock blueprints in the multiblocks chapter;
+- a quick reference appendix (drives, RAID, servers, heat, machines, options).
+
+The English chapters and descriptions are in `CHAPTERS` and `D`, in the script itself; the Portuguese texts are in `tools/catalog_pt.py` (chapters line up by order, and item lists come from the English one). Names come from the mod's language files and, for vanilla in Portuguese, from the asset index downloaded by Gradle. A new item that is not in any chapter, or has no Portuguese description, gives a warning.
+
+It uses the mod's textures and the vanilla Minecraft ones, which come from the jar `build/moddev/artifacts/*client-extra*.jar` (run `./gradlew build` first). It needs `reportlab` (`pip install reportlab`). Run the script after `generate_assets.py` and `render_icons.py`.

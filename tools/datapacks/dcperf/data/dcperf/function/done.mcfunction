@@ -1,0 +1,1 @@
+say DCPERF_DONE

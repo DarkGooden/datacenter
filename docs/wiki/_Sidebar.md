@@ -1,4 +1,4 @@
-**[Início](Home.md)**
+**[Início](Home.md)** · [English](en/Home.md)
 
 **Jogar**
 - [Primeiros passos](Primeiros-Passos.md)
