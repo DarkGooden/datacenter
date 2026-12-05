@@ -1,0 +1,32 @@
+{
+  "parent": "datacenter:bare_metal",
+  "display": {
+    "icon": {
+      "id": "datacenter:datacoin"
+    },
+    "title": {
+      "translate": "advancements.datacenter.proof_of_work.title"
+    },
+    "description": {
+      "translate": "advancements.datacenter.proof_of_work.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "datacenter:datacoin"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

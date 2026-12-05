@@ -74,6 +74,10 @@ public final class ModItems {
             () -> new com.gitgaming.datacenter.billing.ContractItem(com.gitgaming.datacenter.billing.ContractTier.BUSINESS, new Item.Properties().rarity(Rarity.UNCOMMON)));
     public static final DeferredItem<com.gitgaming.datacenter.billing.ContractItem> CONTRACT_ENTERPRISE = ITEMS.register("contract_enterprise",
             () -> new com.gitgaming.datacenter.billing.ContractItem(com.gitgaming.datacenter.billing.ContractTier.ENTERPRISE, new Item.Properties().rarity(Rarity.RARE)));
+    public static final DeferredItem<com.gitgaming.datacenter.billing.ContractItem> CONTRACT_STORAGE = ITEMS.register("contract_storage",
+            () -> new com.gitgaming.datacenter.billing.ContractItem(com.gitgaming.datacenter.billing.ContractTier.STORAGE, new Item.Properties().rarity(Rarity.UNCOMMON)));
+    public static final DeferredItem<com.gitgaming.datacenter.billing.ContractItem> CONTRACT_BURST = ITEMS.register("contract_burst",
+            () -> new com.gitgaming.datacenter.billing.ContractItem(com.gitgaming.datacenter.billing.ContractTier.BURST, new Item.Properties().rarity(Rarity.UNCOMMON)));
     public static final DeferredItem<BlockItem> TAPE_LIBRARY = block(ModBlocks.TAPE_LIBRARY);
     public static final DeferredItem<DriveItem> LTO_TAPE = ITEMS.register("lto_tape",
             () -> new DriveItem(DriveTier.TAPE, new Item.Properties()));

@@ -32,16 +32,27 @@ public final class CraftingPlanner {
     }
 
     /** One way to make an item: a recipe or a pattern, reduced to what planning needs. */
-    private record Option(ResourceLocation id, int per, List<RecipeIndex.In> inputs, List<FluidStack> fluids) {
+    private record Option(ResourceLocation id, int per, long units, List<RecipeIndex.In> inputs, List<FluidStack> fluids) {
         static Option of(RecipeHolder<?> h, HolderLookup.Provider registries) {
-            return new Option(h.id(), Math.max(1, h.value().getResultItem(registries).getCount()),
-                    RecipeIndex.inputs(h.value()), List.of());
+            int per = Math.max(1, h.value().getResultItem(registries).getCount());
+            return new Option(h.id(), per, per, RecipeIndex.inputs(h.value()), List.of());
         }
 
         static Option of(Pattern p) {
+            int per = Math.max(1, p.primary().getCount());
+            return new Option(p.id(), per, per, ins(p), p.fluids());
+        }
+
+        /** A pattern used for the fluid it gives: {@code per} is in mB. */
+        static Option ofFluid(Pattern p, FluidStack fluid) {
+            int per = Math.max(1, p.fluidOut(fluid));
+            return new Option(p.id(), per, FluidUnits.ceil(per), ins(p), p.fluids());
+        }
+
+        private static List<RecipeIndex.In> ins(Pattern p) {
             List<RecipeIndex.In> ins = new ArrayList<>();
             for (ItemStack s : p.inputs()) ins.add(new RecipeIndex.In(Ingredient.of(s.getItem()), s.getCount()));
-            return new Option(p.id(), Math.max(1, p.primary().getCount()), ins, p.fluids());
+            return ins;
         }
     }
 
@@ -50,6 +61,8 @@ public final class CraftingPlanner {
     private final Map<Item, Long> avail;
     private final Map<ItemKey, Long> fluidAvail;
     private final Map<Item, List<Pattern>> patterns;
+    private final Map<ItemKey, List<Pattern>> fluidPatterns;
+    private final Set<ItemKey> fluidsInProgress = new HashSet<>();
     private final Map<Item, Long> missing = new LinkedHashMap<>();
     private final Map<ItemKey, Long> missingFluids = new LinkedHashMap<>();
     private final List<CraftJob.Step> steps = new ArrayList<>();
@@ -58,13 +71,15 @@ public final class CraftingPlanner {
     private long items;
 
     private CraftingPlanner(RecipeIndex index, HolderLookup.Provider registries, Map<Item, Long> available,
-                            Map<ItemKey, Long> fluids, Map<Item, List<Pattern>> patterns, Set<Object> machines) {
+                            Map<ItemKey, Long> fluids, Map<Item, List<Pattern>> patterns,
+                            Map<ItemKey, List<Pattern>> fluidPatterns, Set<Object> machines) {
         this.index = index;
         this.machines = machines;
         this.registries = registries;
         this.avail = new LinkedHashMap<>(available);
         this.fluidAvail = new LinkedHashMap<>(fluids);
         this.patterns = patterns;
+        this.fluidPatterns = fluidPatterns;
     }
 
     /**
@@ -72,13 +87,14 @@ public final class CraftingPlanner {
      *
      * @param fluids   stored fluids: fluid drop template -> mB
      * @param patterns the network's Processing Patterns by the item they make
+     * @param fluidPatterns the patterns that give a fluid, by that fluid's template: used when a fluid runs short
      * @param machines what the machines on the Machine Interfaces can run: {@link RecipeIndex#kind} values (furnace
      *                 recipe types, this mod's machine types, other mods' recipe types)
      */
     public static Plan plan(RecipeIndex index, HolderLookup.Provider registries, Map<Item, Long> available,
                             Map<ItemKey, Long> fluids, Map<Item, List<Pattern>> patterns,
-                            Item target, long amount, Set<Object> machines) {
-        CraftingPlanner p = new CraftingPlanner(index, registries, available, fluids, patterns, machines);
+                            Map<ItemKey, List<Pattern>> fluidPatterns, Item target, long amount, Set<Object> machines) {
+        CraftingPlanner p = new CraftingPlanner(index, registries, available, fluids, patterns, fluidPatterns, machines);
         p.craft(target, amount, 0);
         return new Plan(p.steps, p.missing, p.missingFluids, p.items);
     }
@@ -102,6 +118,13 @@ public final class CraftingPlanner {
             return;
         }
         inProgress.add(item);
+        long runs = run(option, count, depth);
+        inProgress.remove(item);
+        avail.merge(item, runs * option.per() - count, Long::sum);
+    }
+
+    /** Plans enough runs of {@code option} for {@code count} of its output; returns the runs. */
+    private long run(Option option, long count, int depth) {
         long runs = (count + option.per() - 1) / option.per();
         Map<Item, Long> needs = new LinkedHashMap<>();
         long ingredientCount = 0;
@@ -114,13 +137,34 @@ public final class CraftingPlanner {
             ItemKey key = new ItemKey(FluidUnits.template(f));
             long want = runs * f.getAmount(), have = fluidAvail.getOrDefault(key, 0L), use = Math.min(have, want);
             if (use > 0) fluidAvail.put(key, have - use);
-            if (want > use) missingFluids.merge(key, want - use, Long::sum);
+            if (want > use) craftFluid(key, f, want - use, depth + 1);
             ingredientCount += FluidUnits.ceil(f.getAmount());
         }
-        inProgress.remove(item);
         steps.add(new CraftJob.Step(option.id(), (int) Math.min(Integer.MAX_VALUE, runs)));
-        avail.merge(item, runs * option.per() - count, Long::sum);
-        items += runs * (ingredientCount + option.per());
+        items += runs * (ingredientCount + option.units());
+        return runs;
+    }
+
+    /** A fluid ran short: makes {@code mb} of it with a pattern that gives it, else it is missing. */
+    private void craftFluid(ItemKey key, FluidStack fluid, long mb, int depth) {
+        List<Pattern> list = fluidPatterns.getOrDefault(key, List.of());
+        if (list.isEmpty() || depth > MAX_DEPTH || fluidsInProgress.contains(key)) {
+            missingFluids.merge(key, mb, Long::sum);
+            return;
+        }
+        Option option = null;
+        for (Pattern p : list) {
+            Option o = Option.ofFluid(p, fluid);
+            if (usable(o, false)) {
+                option = o;
+                break;
+            }
+        }
+        if (option == null) option = Option.ofFluid(list.get(0), fluid);
+        fluidsInProgress.add(key);
+        long runs = run(option, mb, depth);
+        fluidsInProgress.remove(key);
+        fluidAvail.merge(key, runs * option.per() - mb, Long::sum);
     }
 
     /**
@@ -154,7 +198,10 @@ public final class CraftingPlanner {
             if (!found) return false;
         }
         for (FluidStack f : o.fluids()) {
-            if (fluidAvail.getOrDefault(new ItemKey(FluidUnits.template(f)), 0L) <= 0) return false;
+            ItemKey key = new ItemKey(FluidUnits.template(f));
+            if (fluidAvail.getOrDefault(key, 0L) <= 0 && !(allowCrafting && fluidPatterns.containsKey(key) && !fluidsInProgress.contains(key))) {
+                return false;
+            }
         }
         return true;
     }

@@ -75,7 +75,17 @@ public class DatacenterJadePlugin implements IWailaPlugin {
                 if (term instanceof com.gitgaming.datacenter.menu.FilterDevice d && !d.filterSettings().redstoneAllows(accessor.getLevel(), accessor.getPosition())) {
                     t.putBoolean("paused", true);
                 }
-                if (term instanceof com.gitgaming.datacenter.block.entity.StockKeeperBlockEntity) t.remove("luns");
+                if (term instanceof com.gitgaming.datacenter.block.entity.StockKeeperBlockEntity
+                        || term instanceof com.gitgaming.datacenter.billing.BillingConsoleBlockEntity
+                        || term instanceof com.gitgaming.datacenter.block.entity.PatternProviderBlockEntity
+                        || term instanceof com.gitgaming.datacenter.crypto.CryptoConsoleBlockEntity) t.remove("luns");
+                if (term instanceof com.gitgaming.datacenter.billing.BillingConsoleBlockEntity b) t.putInt("contracts", b.activeContracts());
+                ControllerBlockEntity net = term.getOnlineController();
+                if (term instanceof com.gitgaming.datacenter.crypto.CryptoConsoleBlockEntity && net != null) {
+                    t.putLong("dc", net.cryptoBalance());
+                    t.putInt("share", net.miningShare());
+                    t.putDouble("hash", net.hashrate());
+                }
             } else if (be instanceof IoBusBlockEntity bus) {
                 t.putBoolean("online", bus.isOnline());
                 t.putInt("luns", Integer.bitCount(bus.lunMask()));
@@ -112,6 +122,15 @@ public class DatacenterJadePlugin implements IWailaPlugin {
                 if (t.getInt("jobs") > 0) tooltip.add(Component.translatable("jade.datacenter.jobs", t.getInt("jobs")));
             }
             if (t.contains("luns")) tooltip.add(Component.translatable("jade.datacenter.luns", t.getInt("luns")));
+            if (t.contains("contracts")) tooltip.add(Component.translatable("jade.datacenter.contracts", t.getInt("contracts")));
+            if (t.contains("dc")) {
+                tooltip.add(Component.translatable("jade.datacenter.balance", com.gitgaming.datacenter.crypto.Wallet.fmt(t.getLong("dc")))
+                        .withStyle(ChatFormatting.GOLD));
+                if (t.getInt("share") > 0) {
+                    tooltip.add(Component.translatable("jade.datacenter.mining", t.getInt("share") * 25,
+                            String.format(Locale.ROOT, "%.2f", t.getDouble("hash"))).withStyle(ChatFormatting.AQUA));
+                }
+            }
             if (t.contains("count")) tooltip.add(Component.translatable("gui.datacenter.emitter.now", DriveItem.fmt(t.getLong("count"))));
             if (t.getBoolean("paused")) tooltip.add(Component.translatable("jade.datacenter.paused").withStyle(ChatFormatting.GOLD));
             if (t.contains("rack")) {

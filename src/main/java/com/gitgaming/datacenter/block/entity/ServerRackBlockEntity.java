@@ -726,15 +726,27 @@ public class ServerRackBlockEntity extends BlockEntity implements MenuProvider, 
         }
     }
 
+    /** HARDCORE, critical rack: overclocked CPUs and DataCoin-mining GPUs may burn out. */
     private void burnOverclockedCpus(Level level) {
         double chance = Config.CPU_BURN_CHANCE.get();
         boolean any = false;
         for (int s = 0; s < SLOTS; s++) {
-            if (!overclock[s] || !hasServer(s)) continue;
-            for (int i = ServerParts.CPU0; i < ServerParts.CPU0 + ServerParts.CPUS; i++) {
-                if (parts[s].getStackInSlot(i).getItem() instanceof CpuItem && level.random.nextDouble() < chance) {
-                    parts[s].setStackInSlot(i, ItemStack.EMPTY);
-                    any = true;
+            if (!hasServer(s)) continue;
+            if (overclock[s]) {
+                for (int i = ServerParts.CPU0; i < ServerParts.CPU0 + ServerParts.CPUS; i++) {
+                    if (parts[s].getStackInSlot(i).getItem() instanceof CpuItem && level.random.nextDouble() < chance) {
+                        parts[s].setStackInSlot(i, ItemStack.EMPTY);
+                        any = true;
+                    }
+                }
+            }
+            // GPUs mining DataCoin run flat out: in a critical rack they burn like overclocked CPUs, by the mining share
+            if (gpuLoad(s) > 1.0) {
+                for (int i = ServerParts.GPU0; i < ServerParts.GPU0 + ServerParts.GPUS; i++) {
+                    if (parts[s].getStackInSlot(i).getItem() instanceof GpuItem && level.random.nextDouble() < chance * miningLoad) {
+                        parts[s].setStackInSlot(i, ItemStack.EMPTY);
+                        any = true;
+                    }
                 }
             }
         }

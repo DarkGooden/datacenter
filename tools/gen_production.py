@@ -2240,9 +2240,9 @@ ADVANCEMENTS = [
 ]
 
 
-def advancements():
+def advancements(entries=None):
     """Advancements (0.7): one per milestone, unlocked by having the item."""
-    for name, parent, icon, items, frame, en_t, en_d, pt_t, pt_d in ADVANCEMENTS:
+    for name, parent, icon, items, frame, en_t, en_d, pt_t, pt_d in (entries or ADVANCEMENTS):
         display = {"icon": {"id": dc(icon)},
                    "title": {"translate": f"advancements.datacenter.{name}.title"},
                    "description": {"translate": f"advancements.datacenter.{name}.description"},
@@ -2553,7 +2553,7 @@ def ops():
         "jei.datacenter.info.containment_panel": "Roof a cold or hot aisle with these panels, right above the racks and storage arrays (up to 3 blocks over them): each contained aisle makes their cooling units and chillers 25% more effective.",
         "jei.datacenter.info.billing_console": "Holds up to 9 customer contracts. Every second it checks the service: network online, enough CPU cores for all contracts and no critical rack or array. At the end of each cycle the customer pays into the network, or half when the uptime fell below the SLA; after 3 missed cycles they cancel.",
         "jei.datacenter.info.pattern_provider": "Place it against a machine and put Processing Patterns in it: autocrafting then makes their outputs by sending the items and fluids into the machine and taking the results back. Works with any machine that has item or fluid capabilities.",
-        "jei.datacenter.info.processing_pattern": "Use it to set what one machine run takes (up to 9 items and 3 fluids) and gives (up to 3 items). Sneak + use clears it. Put it in a Pattern Provider facing the machine.",
+        "jei.datacenter.info.processing_pattern": "Use it to set what one machine run takes (up to 9 items and 3 fluids) and gives (up to 3 items and 3 fluids). Sneak + use clears it. Put it in a Pattern Provider facing the machine.",
         "jei.datacenter.info.contract_basic": "A customer renting 8 CPU cores with a 95% SLA. Paid in emeralds every cycle in a Billing Console.",
         "jei.datacenter.info.contract_business": "A customer renting 32 CPU cores with a 99% SLA. Paid in emeralds every cycle in a Billing Console.",
         "jei.datacenter.info.contract_enterprise": "A customer renting 128 CPU cores with a 99.9% SLA. Paid in emeralds every cycle in a Billing Console.",
@@ -2606,7 +2606,7 @@ def ops():
         "jei.datacenter.info.containment_panel": "Cobre um corredor frio ou quente com estes painéis, logo acima dos racks e storage arrays (até 3 blocos acima): cada corredor contido torna as unidades de refrigeração e os chillers 25% mais eficazes.",
         "jei.datacenter.info.billing_console": "Leva até 9 contratos de clientes. A cada segundo verifica o serviço: rede online, núcleos de CPU para todos os contratos e nenhum rack ou array crítico. No fim de cada ciclo o cliente paga para a rede, ou metade se o uptime ficou abaixo do SLA; ao fim de 3 ciclos falhados rescinde.",
         "jei.datacenter.info.pattern_provider": "Encosta-o a uma máquina e põe-lhe Padrões de Processamento: o autocrafting passa a fabricar as saídas, enviando os itens e fluidos para a máquina e recolhendo os resultados. Funciona com qualquer máquina com capabilities de itens ou fluidos.",
-        "jei.datacenter.info.processing_pattern": "Usa-o para definir o que uma execução da máquina recebe (até 9 itens e 3 fluidos) e dá (até 3 itens). Agachar + usar limpa-o. Põe-no num Fornecedor de Padrões virado para a máquina.",
+        "jei.datacenter.info.processing_pattern": "Usa-o para definir o que uma execução da máquina recebe (até 9 itens e 3 fluidos) e dá (até 3 itens e 3 fluidos). Agachar + usar limpa-o. Põe-no num Fornecedor de Padrões virado para a máquina.",
         "jei.datacenter.info.contract_basic": "Um cliente que aluga 8 núcleos de CPU com SLA de 95%. Paga em esmeraldas a cada ciclo numa Consola de Faturação.",
         "jei.datacenter.info.contract_business": "Um cliente que aluga 32 núcleos de CPU com SLA de 99%. Paga em esmeraldas a cada ciclo numa Consola de Faturação.",
         "jei.datacenter.info.contract_enterprise": "Um cliente que aluga 128 núcleos de CPU com SLA de 99,9%. Paga em esmeraldas a cada ciclo numa Consola de Faturação.",
@@ -2684,6 +2684,55 @@ def t_wallet():
     d.rectangle([3, 2, 8, 4], fill=rgba((63, 160, 90)), outline=rgba((30, 90, 50)))
     return img
 
+
+
+def clients():
+    """0.8: more customers: storage rental (free storage instead of cores) and burst (load spikes)."""
+    for tier, seal in (("storage", (90, 160, 220)), ("burst", (190, 90, 210))):
+        g.save(t_contract(seal), "item", f"contract_{tier}")
+        g.item_model(f"contract_{tier}", {"parent": "minecraft:item/generated",
+                                          "textures": {"layer0": f"{MODID}:item/contract_{tier}"}})
+    quill = ["minecraft:paper", "minecraft:paper", "minecraft:ink_sac", "minecraft:feather"]
+    for name, extra in (("contract_storage", ["minecraft:chest", "minecraft:emerald"]),
+                        ("contract_burst", ["minecraft:redstone", "minecraft:emerald", "minecraft:emerald"])):
+        write_recipe(name, {"type": "minecraft:crafting_shapeless", "category": "misc",
+                            "ingredients": [ing(i) for i in quill + extra], "result": {"id": dc(name), "count": 1}})
+    g.EN.update({
+        "item.datacenter.contract_storage": "Storage Rental Contract",
+        "item.datacenter.contract_burst": "Burst Hosting Contract",
+        "tooltip.datacenter.contract.terms_storage": "Rents %s items of free storage · SLA %s%%",
+        "tooltip.datacenter.contract.terms_burst": "Rents %s CPU cores, %s during load spikes · SLA %s%%",
+        "tooltip.datacenter.contract.spike": "Load spike: %s s left",
+        "jei.datacenter.info.contract_storage": "A customer renting free storage: the network must keep 262,144 items (two NVMe drives) (1000 mB of a fluid = 1) of room free. Uses no CPU cores. 99% SLA, paid in emeralds every cycle in a Billing Console.",
+        "jei.datacenter.info.contract_burst": "A customer renting 16 CPU cores who now and then has a load spike (about every 5 minutes, for a minute) and needs 64 cores while it lasts. 97% SLA, paid in emeralds every cycle in a Billing Console.",
+        "datacenter.configuration.contractStorageItems": "Storage: free room",
+        "datacenter.configuration.contractStorageSla": "Storage: SLA (%)",
+        "datacenter.configuration.contractStoragePay": "Storage: pay",
+        "datacenter.configuration.contractBurstCores": "Burst: cores",
+        "datacenter.configuration.contractBurstSpikeCores": "Burst: extra cores in a spike",
+        "datacenter.configuration.contractBurstEvery": "Burst: seconds between spikes",
+        "datacenter.configuration.contractBurstLength": "Burst: spike length (s)",
+        "datacenter.configuration.contractBurstSla": "Burst: SLA (%)",
+        "datacenter.configuration.contractBurstPay": "Burst: pay",
+    })
+    g.PT.update({
+        "item.datacenter.contract_storage": "Contrato de Aluguer de Armazenamento",
+        "item.datacenter.contract_burst": "Contrato de Alojamento com Picos",
+        "tooltip.datacenter.contract.terms_storage": "Aluga %s itens de armazenamento livre · SLA %s%%",
+        "tooltip.datacenter.contract.terms_burst": "Aluga %s núcleos de CPU, %s nos picos de carga · SLA %s%%",
+        "tooltip.datacenter.contract.spike": "Pico de carga: faltam %s s",
+        "jei.datacenter.info.contract_storage": "Um cliente que aluga armazenamento: a rede tem de manter 262 144 itens (dois discos NVMe) (1000 mB de fluido = 1) de espaço livre. Não usa núcleos de CPU. SLA de 99%, paga em esmeraldas a cada ciclo numa Consola de Faturação.",
+        "jei.datacenter.info.contract_burst": "Um cliente que aluga 16 núcleos de CPU e de vez em quando tem um pico de carga (cerca de 5 em 5 minutos, durante um minuto) em que precisa de 64 núcleos. SLA de 97%, paga em esmeraldas a cada ciclo numa Consola de Faturação.",
+        "datacenter.configuration.contractStorageItems": "Armazenamento: espaço livre",
+        "datacenter.configuration.contractStorageSla": "Armazenamento: SLA (%)",
+        "datacenter.configuration.contractStoragePay": "Armazenamento: pagamento",
+        "datacenter.configuration.contractBurstCores": "Picos: núcleos",
+        "datacenter.configuration.contractBurstSpikeCores": "Picos: núcleos extra num pico",
+        "datacenter.configuration.contractBurstEvery": "Picos: segundos entre picos",
+        "datacenter.configuration.contractBurstLength": "Picos: duração do pico (s)",
+        "datacenter.configuration.contractBurstSla": "Picos: SLA (%)",
+        "datacenter.configuration.contractBurstPay": "Picos: pagamento",
+    })
 
 def crypto():
     """0.8: DataCoin mining, the network balance, wallets, the market and the shop (Crypto Console)."""
@@ -2808,6 +2857,20 @@ def crypto():
         "datacenter.configuration.cryptoSpread": "Comissão do mercado",
         "datacenter.configuration.cryptoShop": "Ofertas da loja",
     })
+    advancements([
+        ("uptime", "single_pane", "contract_business", ["contract_basic", "contract_business", "contract_enterprise", "contract_storage", "contract_burst"], "task",
+         "Five Nines", "Get a hosting contract for a customer", "Cinco Noves", "Arranja um contrato de alojamento para um cliente"),
+        ("recipe_book", "just_in_time", "processing_pattern", ["processing_pattern"], "task",
+         "Teach the Machines", "Make a Processing Pattern", "Ensinar as Máquinas", "Faz um Padrão de Processamento"),
+        ("proof_of_work", "bare_metal", "datacoin", ["datacoin"], "goal",
+         "Proof of Work", "Mine DataCoin and take one out as a coin", "Prova de Trabalho", "Minera DataCoin e tira uma moeda"),
+    ])
+    g.EN["gui.datacenter.pattern.fluid_output_hint"] = "Fluid output: click with a bucket or tank. Collected from the machine; a pattern that gives a fluid also makes it when another recipe needs it"
+    g.PT["gui.datacenter.pattern.fluid_output_hint"] = "Fluido de saída: clica com um balde ou tanque. É recolhido da máquina; um padrão que dá um fluido também o faz quando outra receita precisa dele"
+    g.EN.update({"jade.datacenter.contracts": "Contracts running: %s", "jade.datacenter.balance": "Balance: %s DC",
+                 "jade.datacenter.mining": "Mining: %s%% of the GPUs · %s H/s"})
+    g.PT.update({"jade.datacenter.contracts": "Contratos ativos: %s", "jade.datacenter.balance": "Saldo: %s DC",
+                 "jade.datacenter.mining": "Mineração: %s%% das GPUs · %s H/s"})
     i = len(MANUAL) + len(OPS_PAGES) + 1
     g.EN[f"guide.datacenter.page.{i}"] = ("§l17. DataCoin§r\n\nA Crypto Console sets how much of the GPUs mine DataCoin. Mining GPUs leave autocrafting and run hotter.\n\n"
                                           "Spend coins in the shop, sell them for emeralds or keep them in a Wallet.")
@@ -2818,10 +2881,10 @@ def crypto():
 OPS_PAGES = [
     ("§l14. Containment§r\n\nRoof the cold aisle (in front of the racks) or the hot aisle (behind) with Containment Panels.\n\nEach contained aisle: +25% air cooling.",
      "§l14. Contenção§r\n\nCobre o corredor frio (à frente dos racks) ou o quente (atrás) com Painéis de Contenção.\n\nCada corredor contido: +25% de arrefecimento a ar."),
-    ("§l15. Customers§r\n\nPut hosting contracts in a Billing Console. They rent CPU cores and pay emeralds every cycle the uptime meets the SLA.\n\nOutages cost money!",
-     "§l15. Clientes§r\n\nPõe contratos de alojamento numa Consola de Faturação. Alugam núcleos de CPU e pagam esmeraldas em cada ciclo que cumpra o SLA.\n\nFalhas custam dinheiro!"),
-    ("§l16. Patterns§r\n\nSet a Processing Pattern (items and fluids in, items out) and put it in a Pattern Provider placed against any machine.\n\nAutocrafting runs it.",
-     "§l16. Padrões§r\n\nDefine um Padrão de Processamento (itens e fluidos para dentro, itens para fora) e põe-no num Fornecedor de Padrões encostado a uma máquina.\n\nO autocrafting usa-o."),
+    ("§l15. Customers§r\n\nPut hosting contracts in a Billing Console. They rent CPU cores or storage and pay emeralds every cycle the uptime meets the SLA.\n\nOutages cost money!",
+     "§l15. Clientes§r\n\nPõe contratos de alojamento numa Consola de Faturação. Alugam núcleos de CPU ou armazenamento e pagam esmeraldas em cada ciclo que cumpra o SLA.\n\nFalhas custam dinheiro!"),
+    ("§l16. Patterns§r\n\nSet a Processing Pattern (items and fluids in and out) and put it in a Pattern Provider placed against any machine.\n\nAutocrafting runs it.",
+     "§l16. Padrões§r\n\nDefine um Padrão de Processamento (itens e fluidos para dentro e para fora) e põe-no num Fornecedor de Padrões encostado a uma máquina.\n\nO autocrafting usa-o."),
 ]
 
 
@@ -2851,3 +2914,4 @@ def run(module):
     fluids()
     ops()
     crypto()
+    clients()

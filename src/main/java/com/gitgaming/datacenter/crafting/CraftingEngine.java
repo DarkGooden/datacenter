@@ -74,7 +74,7 @@ public final class CraftingEngine {
             if (kind != null) machines.add(kind);
         }
         CraftingPlanner.Plan plan = CraftingPlanner.plan(index, level.registryAccess(), available, fluids, patterns,
-                target.getItem(), amount, machines);
+                c.fluidPatternIndex(), target.getItem(), amount, machines);
         if (!plan.missing().isEmpty() || !plan.missingFluids().isEmpty()) {
             List<Component> parts = new ArrayList<>();
             plan.missing().forEach((item, count) -> parts.add(Component.literal(count + "× ").append(new ItemStack(item).getHoverName())));
@@ -381,7 +381,7 @@ public final class CraftingEngine {
             net.neoforged.neoforge.fluids.capability.IFluidHandler fh = pp.machineFluids();
             if (h == null && fh == null) continue;
             found++;
-            per = Math.max(1, pt.primary().getCount());
+            per = Math.max(1, pt.makesItem() ? pt.primary().getCount() : pt.fluidOutputs().get(0).getAmount());
             // collect
             if (h != null) {
                 for (int slot = 0; slot < h.getSlots(); slot++) {
@@ -396,6 +396,24 @@ public final class CraftingEngine {
                     if (got.isEmpty()) continue;
                     storeOrDrop(level, got);
                     if (ItemStack.isSameItemSameComponents(got, pt.primary())) collected += got.getCount();
+                    progress = true;
+                }
+            }
+            if (fh != null) {
+                for (int i = 0; i < pt.fluidOutputs().size(); i++) {
+                    net.neoforged.neoforge.fluids.FluidStack out = pt.fluidOutputs().get(i);
+                    if (pt.fluids().stream().anyMatch(f -> net.neoforged.neoforge.fluids.FluidStack.isSameFluidSameComponents(f, out))) continue;
+                    net.neoforged.neoforge.fluids.FluidStack peek = fh.drain(out.copyWithAmount(Integer.MAX_VALUE),
+                            net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.SIMULATE);
+                    if (peek.isEmpty()) continue;
+                    ItemStack template = com.gitgaming.datacenter.storage.FluidUnits.template(peek);
+                    long fits = c.craftInsert(template, peek.getAmount(), true);
+                    if (fits <= 0) continue;
+                    net.neoforged.neoforge.fluids.FluidStack got = fh.drain(out.copyWithAmount((int) fits),
+                            net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE);
+                    if (got.isEmpty()) continue;
+                    c.craftInsert(template, got.getAmount(), false);
+                    if (!pt.makesItem() && i == 0) collected += got.getAmount();
                     progress = true;
                 }
             }

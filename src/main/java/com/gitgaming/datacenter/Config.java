@@ -142,7 +142,7 @@ public final class Config {
             .comment("CPU heat multiplier of an overclocked server.")
             .defineInRange("overclockHeat", 2.0, 1.0, 100.0);
     public static final ModConfigSpec.DoubleValue CPU_BURN_CHANCE = BUILDER
-            .comment("HARDCORE only: chance per second, per CPU of an overclocked server, of burning out while the rack is critical.")
+            .comment("HARDCORE only: chance per second, per CPU of an overclocked server, of burning out while the rack is critical. GPUs mining DataCoin burn at this chance times the mining share.")
             .defineInRange("cpuBurnChance", 0.02, 0.0, 1.0);
 
     public static final ModConfigSpec.IntValue OS_INSTALL_SECONDS = BUILDER
@@ -337,6 +337,25 @@ public final class Config {
             .comment("Enterprise contract: promised uptime, in percent.").defineInRange("contractEnterpriseSla", 99.9, 0.0, 100.0);
     public static final ModConfigSpec.IntValue CONTRACT_ENTERPRISE_PAY = BUILDER
             .comment("Enterprise contract: currency items per cycle.").defineInRange("contractEnterprisePay", 32, 0, 10_000);
+    public static final ModConfigSpec.IntValue CONTRACT_STORAGE_ITEMS = BUILDER
+            .comment("Storage contract: free storage (items; 1000 mB of a fluid = 1) the network must keep for the customer.")
+            .defineInRange("contractStorageItems", 262_144, 0, 1_000_000_000);
+    public static final ModConfigSpec.DoubleValue CONTRACT_STORAGE_SLA = BUILDER
+            .comment("Storage contract: promised uptime, in percent.").defineInRange("contractStorageSla", 99.0, 0.0, 100.0);
+    public static final ModConfigSpec.IntValue CONTRACT_STORAGE_PAY = BUILDER
+            .comment("Storage contract: currency items per cycle.").defineInRange("contractStoragePay", 8, 0, 10_000);
+    public static final ModConfigSpec.IntValue CONTRACT_BURST_CORES = BUILDER
+            .comment("Burst contract: CPU cores reserved all the time.").defineInRange("contractBurstCores", 16, 0, 100_000);
+    public static final ModConfigSpec.IntValue CONTRACT_BURST_SPIKE_CORES = BUILDER
+            .comment("Burst contract: extra CPU cores it needs during a load spike.").defineInRange("contractBurstSpikeCores", 48, 0, 100_000);
+    public static final ModConfigSpec.IntValue CONTRACT_BURST_EVERY = BUILDER
+            .comment("Burst contract: a load spike starts on average once every this many seconds.").defineInRange("contractBurstEvery", 300, 1, 1_000_000);
+    public static final ModConfigSpec.IntValue CONTRACT_BURST_LENGTH = BUILDER
+            .comment("Burst contract: seconds a load spike lasts.").defineInRange("contractBurstLength", 60, 1, 1_000_000);
+    public static final ModConfigSpec.DoubleValue CONTRACT_BURST_SLA = BUILDER
+            .comment("Burst contract: promised uptime, in percent.").defineInRange("contractBurstSla", 97.0, 0.0, 100.0);
+    public static final ModConfigSpec.IntValue CONTRACT_BURST_PAY = BUILDER
+            .comment("Burst contract: currency items per cycle.").defineInRange("contractBurstPay", 12, 0, 10_000);
 
     static { BUILDER.pop(); BUILDER.push("crypto"); }
 

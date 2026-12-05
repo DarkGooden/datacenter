@@ -296,6 +296,13 @@ write("dctest/data/dctest/function/load.mcfunction", [
     'setblock 3 100 -2 datacenter:pattern_provider[facing=north]{Items:[{Slot:0b,id:"datacenter:processing_pattern",count:1,'
     'components:{"datacenter:pattern":{fluids:[{id:"minecraft:water",amount:1000}],outputs:[{id:"minecraft:ice",count:1}]}}}]}',
     "setblock 3 100 -3 minecraft:cauldron",
+    # fluid outputs: 1000 mB water -> 1000 mB lava (cauldron "machine"), and obsidian from 1000 mB lava (another cauldron)
+    'setblock 4 100 -2 datacenter:pattern_provider[facing=north]{Items:[{Slot:0b,id:"datacenter:processing_pattern",count:1,'
+    'components:{"datacenter:pattern":{fluids:[{id:"minecraft:water",amount:1000}],fluid_outputs:[{id:"minecraft:lava",amount:1000}]}}}]}',
+    "setblock 4 100 -3 minecraft:cauldron",
+    'setblock 5 100 -2 datacenter:pattern_provider[facing=north]{Items:[{Slot:0b,id:"datacenter:processing_pattern",count:1,'
+    'components:{"datacenter:pattern":{fluids:[{id:"minecraft:lava",amount:1000}],outputs:[{id:"minecraft:obsidian",count:1}]}}}]}',
+    "setblock 5 100 -3 minecraft:cauldron",
     # DataCoin: a Crypto Console with an empty wallet
     'setblock 3 100 -1 datacenter:crypto_console[facing=north]{Items:[{Slot:0b,id:"datacenter:wallet",count:1}]}',
     "say DCTEST_PLACED",
@@ -328,7 +335,7 @@ write("dctest/data/dctest/function/machine.mcfunction", [
     'execute if data block 2 100 -3 Items[{id:"minecraft:sand",count:4}] run say DCTEST_PATTERN_DISPATCHED',
     'execute if data block 2 100 -3 Items[{id:"minecraft:sand"}] run data merge block 2 100 -3 {Items:[{Slot:0b,id:"minecraft:gravel",count:2}]}',
     "datacenter craft 1 100 0 minecraft:ice 1",
-    "datacenter crypto 3 100 -1 share 4",
+    "datacenter crypto 3 100 -1 share 2",
 ])
 write("dctest/data/dctest/function/craft.mcfunction", [
     "datacenter craft 1 100 0 minecraft:chest 1",
@@ -425,11 +432,45 @@ write("dctest/data/dctest/function/check.mcfunction", [
     'execute if score #g dc matches 1 unless data block 2 100 -3 Items[0] run say DCTEST_PATTERN_COLLECTED',
     "execute store result score #c dc run datacenter crypto 3 100 -1 balance",
     "execute if score #c dc matches 9001.. run say DCTEST_CRYPTO_MINED",
+    "datacenter crypto 3 100 -1 share 0",
     "schedule function dctest:late 200t",
 ])
 # the fluid pattern waits behind the machine jobs: checked later
 write("dctest/data/dctest/function/late.mcfunction", [
     "execute if block 3 100 -3 minecraft:water_cauldron[level=3] run say DCTEST_PATTERN_FLUID",
+    # fluid chain: clear the queue (the ice never comes back), give the network water, ask for obsidian
+    "datacenter cancel 1 100 0",
+    "data merge block 3 100 0 {temperature:25.0d,critical:0b}",  # the test rack runs hot by now: cool it for compute
+    "setblock 9 103 0 minecraft:water_cauldron[level=3]",
+    "schedule function dctest:chain1 60t",
+])
+write("dctest/data/dctest/function/chain1.mcfunction", [
+    "datacenter craft 1 100 0 minecraft:obsidian 1",
+    "schedule function dctest:chain2 100t",
+])
+# no lava in the network: the planner makes it with the water -> lava pattern first; the "machine" turns it to lava
+write("dctest/data/dctest/function/chain2.mcfunction", [
+    "execute if block 4 100 -3 minecraft:water_cauldron[level=3] run say DCTEST_FLUID_PATTERN_DISPATCHED",
+    "execute if block 4 100 -3 minecraft:water_cauldron run setblock 4 100 -3 minecraft:lava_cauldron",
+    "schedule function dctest:chain3 120t",
+])
+# the lava was collected into the network, then sent into the obsidian pattern's cauldron
+write("dctest/data/dctest/function/chain3.mcfunction", [
+    "execute if block 4 100 -3 minecraft:cauldron if block 5 100 -3 minecraft:lava_cauldron run say DCTEST_FLUID_PATTERN_CHAIN",
+    # new customers: a storage rental (the test network has far less than 50 000 free) and a burst at the end of a spike
+    'setblock 6 100 -2 datacenter:billing_console{Items:['
+    '{Slot:0b,id:"datacenter:contract_storage",count:1,components:{"datacenter:contract":{seconds:1,up:1}}},'
+    '{Slot:1b,id:"datacenter:contract_burst",count:1,components:{"datacenter:contract":{seconds:1,up:1,spike:3}}}]}',
+    "schedule function dctest:clients 120t",
+])
+write("dctest/data/dctest/function/clients.mcfunction", [
+    # one storage contract fits in the test network; the burst spike is over
+    'execute store result score #u1 dc run data get block 6 100 -2 Items[{Slot:0b}].components."datacenter:contract".up',
+    "execute if score #u1 dc matches 4.. run say DCTEST_STORAGE_CONTRACT_UP",
+    'execute unless data block 6 100 -2 Items[{Slot:1b,components:{"datacenter:contract":{seconds:1}}}] '
+    'unless data block 6 100 -2 Items[{Slot:1b,components:{"datacenter:contract":{spike:3}}}] '
+    'unless data block 6 100 -2 Items[{Slot:1b,components:{"datacenter:contract":{spike:2}}}] '
+    'unless data block 6 100 -2 Items[{Slot:1b,components:{"datacenter:contract":{spike:1}}}] run say DCTEST_BURST_SPIKE_ENDED',
     "say DCTEST_DONE",
 ])
 

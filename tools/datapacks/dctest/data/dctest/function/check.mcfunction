@@ -108,4 +108,5 @@ execute if data block 10 100 0 volume[{item:{id:"minecraft:gravel"}}] run scoreb
 execute if score #g dc matches 1 unless data block 2 100 -3 Items[0] run say DCTEST_PATTERN_COLLECTED
 execute store result score #c dc run datacenter crypto 3 100 -1 balance
 execute if score #c dc matches 9001.. run say DCTEST_CRYPTO_MINED
+datacenter crypto 3 100 -1 share 0
 schedule function dctest:late 200t

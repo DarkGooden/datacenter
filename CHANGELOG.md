@@ -7,6 +7,11 @@ Economia.
 - **Carteira** (item novo): guarda DataCoin como saldo; fica de quem a usa primeiro; qualquer um lhe paga numa Consola Cripto, só o dono a esvazia
 - Comando `/datacenter crypto <consola> <operação> [n]` para admins; config nova `[crypto]`
 - Manual do Datacenter com uma página nova (DataCoin)
+- **HARDCORE:** num rack crítico, as GPUs a minerar também podem queimar (`cpuBurnChance` × a parte a minerar)
+- **Padrões de Processamento com fluidos de saída** (até 3): a rede tira-os do tanque da máquina; quando falta um fluido, o planeador corre primeiro o padrão que o dá
+- **Clientes novos:** Contrato de Alojamento com Picos (16 núcleos, 64 durante um pico de carga de 1 minuto a cada ~5 minutos) e Contrato de Aluguer de Armazenamento (a rede mantém 262 144 itens de espaço livre); configs novas `contractBurst*` e `contractStorage*`
+- **Conquistas novas:** Cinco Noves (arranjar um contrato), Ensinar as Máquinas (fazer um padrão) e Prova de Trabalho (minerar DataCoin e tirar uma moeda)
+- **Jade:** a Consola de Faturação mostra os contratos ativos e a Consola Cripto o saldo e a mineração
 
 ## 0.7.0 — Automação (2026-12-03)
 Inclui também as correções da 0.6.1, que não teve lançamento próprio.

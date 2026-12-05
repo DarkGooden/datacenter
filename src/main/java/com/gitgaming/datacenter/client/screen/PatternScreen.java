@@ -13,7 +13,7 @@ import net.minecraft.world.item.ItemStack;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Processing Pattern editor: 3×3 item inputs, 3 fluid inputs, an arrow and 3 outputs. */
+/** Processing Pattern editor: 3×3 item inputs, 3 fluid inputs, an arrow, 3 item outputs and 3 fluid outputs. */
 public class PatternScreen extends AbstractContainerScreen<PatternMenu> {
     public PatternScreen(PatternMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
@@ -31,7 +31,8 @@ public class PatternScreen extends AbstractContainerScreen<PatternMenu> {
         super.render(g, mouseX, mouseY, partialTick);
         int ghost = hoveredGhost();
         if (ghost >= 0 && !hoveredSlot.hasItem()) {
-            String key = PatternMenu.isFluidSlot(ghost) ? "gui.datacenter.pattern.fluid_hint"
+            String key = ghost >= PatternMenu.FLUID_OUT ? "gui.datacenter.pattern.fluid_output_hint"
+                    : PatternMenu.isFluidSlot(ghost) ? "gui.datacenter.pattern.fluid_hint"
                     : ghost >= PatternMenu.OUT ? "gui.datacenter.pattern.output_hint" : "gui.datacenter.pattern.input_hint";
             g.renderComponentTooltip(font, List.of(Component.translatable(key)), mouseX, mouseY);
         } else {
@@ -45,7 +46,7 @@ public class PatternScreen extends AbstractContainerScreen<PatternMenu> {
         int ghost = hoveredGhost();
         if (ghost >= 0 && PatternMenu.isFluidSlot(ghost)) {
             lines.add(stack.getHoverName());
-            lines.add(Component.literal(menu.fluidAmount(ghost - PatternMenu.FLUID) + " mB").withStyle(ChatFormatting.AQUA));
+            lines.add(Component.literal(menu.fluidAmount(PatternMenu.amountIndex(ghost)) + " mB").withStyle(ChatFormatting.AQUA));
             lines.add(Component.translatable("gui.datacenter.pattern.fluid_amount_hint").withStyle(ChatFormatting.GRAY));
             return lines;
         }
@@ -72,7 +73,7 @@ public class PatternScreen extends AbstractContainerScreen<PatternMenu> {
         GuiDraw.panel(g, leftPos, topPos, imageWidth, imageHeight);
         for (Slot slot : menu.slots) GuiDraw.slot(g, leftPos + slot.x, topPos + slot.y);
         // arrow from the inputs to the outputs
-        int ax = leftPos + 120, ay = topPos + PatternMenu.TOP + 22;
+        int ax = leftPos + PatternMenu.ARROW_X, ay = topPos + PatternMenu.TOP + 22;
         g.fill(ax, ay + 3, ax + 12, ay + 6, GuiDraw.TEXT_DIM);
         for (int i = 0; i < 5; i++) g.fill(ax + 12 + i, ay + i - 0, ax + 13 + i, ay + 9 - i, GuiDraw.TEXT_DIM);
     }
@@ -82,8 +83,8 @@ public class PatternScreen extends AbstractContainerScreen<PatternMenu> {
         g.drawString(font, title, titleLabelX, titleLabelY, GuiDraw.TEXT, false);
         g.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, GuiDraw.TEXT_DIM, false);
         // fluid amounts in the corner of the fluid slots
-        for (int i = 0; i < 3; i++) {
-            Slot s = menu.slots.get(PatternMenu.FLUID + i);
+        for (int i = 0; i < 6; i++) {
+            Slot s = menu.slots.get(i < 3 ? PatternMenu.FLUID + i : PatternMenu.FLUID_OUT + i - 3);
             if (!s.hasItem()) continue;
             int mb = menu.fluidAmount(i);
             String text = mb % 1000 == 0 ? (mb / 1000) + "B" : DriveItem.fmt(mb);

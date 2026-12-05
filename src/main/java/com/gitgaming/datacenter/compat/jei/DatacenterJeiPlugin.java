@@ -77,6 +77,8 @@ public class DatacenterJeiPlugin implements IModPlugin {
         registration.addIngredientInfo(ModItems.CONTRACT_BASIC.get(), Component.translatable("jei.datacenter.info.contract_basic"));
         registration.addIngredientInfo(ModItems.CONTRACT_BUSINESS.get(), Component.translatable("jei.datacenter.info.contract_business"));
         registration.addIngredientInfo(ModItems.CONTRACT_ENTERPRISE.get(), Component.translatable("jei.datacenter.info.contract_enterprise"));
+        registration.addIngredientInfo(ModItems.CONTRACT_STORAGE.get(), Component.translatable("jei.datacenter.info.contract_storage"));
+        registration.addIngredientInfo(ModItems.CONTRACT_BURST.get(), Component.translatable("jei.datacenter.info.contract_burst"));
         registration.addIngredientInfo(ModItems.CRYPTO_CONSOLE.get(), Component.translatable("jei.datacenter.info.crypto_console"));
         registration.addIngredientInfo(ModItems.DATACOIN.get(), Component.translatable("jei.datacenter.info.datacoin"));
         registration.addIngredientInfo(ModItems.WALLET.get(), Component.translatable("jei.datacenter.info.wallet"));

@@ -36,8 +36,15 @@ public class ContractItem extends Item {
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         ContractState s = state(stack);
-        tooltip.add(Component.translatable("tooltip.datacenter.contract.terms", tier.cores(), pct(tier.sla()))
-                .withStyle(ChatFormatting.GRAY));
+        Component terms = tier.storage() > 0
+                ? Component.translatable("tooltip.datacenter.contract.terms_storage", com.gitgaming.datacenter.item.DriveItem.fmt(tier.storage()), pct(tier.sla()))
+                : tier.spikeCores() > 0
+                ? Component.translatable("tooltip.datacenter.contract.terms_burst", tier.cores(), tier.cores() + tier.spikeCores(), pct(tier.sla()))
+                : Component.translatable("tooltip.datacenter.contract.terms", tier.cores(), pct(tier.sla()));
+        tooltip.add(terms.copy().withStyle(ChatFormatting.GRAY));
+        if (s.spike() > 0 && !s.cancelled()) {
+            tooltip.add(Component.translatable("tooltip.datacenter.contract.spike", s.spike()).withStyle(ChatFormatting.LIGHT_PURPLE));
+        }
         tooltip.add(Component.translatable("tooltip.datacenter.contract.pay", tier.pay(), Config.contractCurrency().getDescription(),
                 Config.CONTRACT_CYCLE.get() / 60).withStyle(ChatFormatting.GRAY));
         if (s.cancelled()) {

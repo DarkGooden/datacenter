@@ -83,6 +83,9 @@
 ## 🚧 v0.8 — Economia
 - [x] **DataCoin**: mineração com as GPUs (halving, mais calor), saldo da rede e moeda em item
 - [x] **Carteira** com dono; mercado com preço variável contra esmeraldas; loja de componentes
+- [x] Padrões com **fluidos de saída**; o planeador faz os fluidos em falta
+- [x] Clientes novos: **aluguer de armazenamento** e **alojamento com picos** de carga
+- [x] Conquistas novas, Jade para as consolas, GPUs a minerar podem queimar em HARDCORE
 - [ ] Mais usos para o DataCoin
 
 ## 🔭 Ideias

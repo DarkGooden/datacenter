@@ -55,7 +55,7 @@ Ficheiro: `config/datacenter-common.toml`. Também editável no jogo em **Mods �
 | `craftMachines` | `["create:millstone=create:milling"]` | Máquinas de outros mods que o autocrafting usa numa Interface de Máquinas: `bloco=tipo de receita`. Aplica-se depois de `/reload` |
 | `overclockSpeed` | 1.5 | Multiplicador de débito em overclock |
 | `overclockHeat` | 2.0 | Multiplicador de calor/energia do CPU em overclock |
-| `cpuBurnChance` | 0.02 | Hardcore: probabilidade/segundo de um CPU em overclock queimar com o rack crítico |
+| `cpuBurnChance` | 0.02 | Hardcore: probabilidade/segundo de um CPU em overclock queimar com o rack crítico; as GPUs a minerar [DataCoin](DataCoin.md) queimam com esta probabilidade × a parte a minerar |
 
 Também em `[compute]`:
 
@@ -163,6 +163,10 @@ Ver [Clientes e faturação](Contratos-e-Faturacao.md).
 | `contractBasicCores` / `contractBasicSla` / `contractBasicPay` | 8 / 95.0 / 2 | Contrato Básico: núcleos, SLA (%) e pagamento por ciclo |
 | `contractBusinessCores` / `contractBusinessSla` / `contractBusinessPay` | 32 / 99.0 / 8 | Contrato Empresarial |
 | `contractEnterpriseCores` / `contractEnterpriseSla` / `contractEnterprisePay` | 128 / 99.9 / 32 | Contrato Corporativo |
+| `contractStorageItems` / `contractStorageSla` / `contractStoragePay` | 262144 / 99.0 / 8 | Contrato de Aluguer de Armazenamento: espaço livre a manter (itens; 1000 mB = 1), SLA e pagamento |
+| `contractBurstCores` / `contractBurstSla` / `contractBurstPay` | 16 / 97.0 / 12 | Contrato de Alojamento com Picos |
+| `contractBurstSpikeCores` | 48 | Núcleos extra durante um pico de carga |
+| `contractBurstEvery` / `contractBurstLength` | 300 / 60 | Segundos, em média, entre picos e duração de um pico |
 
 ## `[crypto]`
 

@@ -1,0 +1,32 @@
+{
+  "parent": "datacenter:just_in_time",
+  "display": {
+    "icon": {
+      "id": "datacenter:processing_pattern"
+    },
+    "title": {
+      "translate": "advancements.datacenter.recipe_book.title"
+    },
+    "description": {
+      "translate": "advancements.datacenter.recipe_book.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "datacenter:processing_pattern"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

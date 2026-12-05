@@ -77,7 +77,7 @@ Vidro com moldura para fechar os corredores: por cima do corredor frio ou quente
 ### Consola de Faturação e contratos
 <img src="images/items/billing_console.png" width="96" align="right"><img src="images/items/contract_enterprise.png" width="64" align="right">
 
-A **Consola de Faturação** leva até 9 **contratos de alojamento** (Básico, Empresarial, Corporativo). Cada contrato aluga núcleos de CPU e paga esmeraldas a cada ciclo em que o uptime cumpre o SLA. Ver [Clientes e faturação](Contratos-e-Faturacao.md).
+A **Consola de Faturação** leva até 9 **contratos de alojamento** (Básico, Empresarial, Corporativo, com Picos e de Armazenamento). Cada contrato aluga núcleos de CPU ou espaço livre e paga esmeraldas a cada ciclo em que o uptime cumpre o SLA. Ver [Clientes e faturação](Contratos-e-Faturacao.md).
 
 ### Consola Cripto, DataCoin e Carteira
 <img src="images/items/crypto_console.png" width="96" align="right"><img src="images/items/datacoin.png" width="64" align="right"><img src="images/items/wallet.png" width="64" align="right">

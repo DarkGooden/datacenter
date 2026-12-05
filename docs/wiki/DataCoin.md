@@ -44,6 +44,7 @@ Os itens e as esmeraldas entram e saem pelos LUNs do autocrafting (ver [SAN](SAN
 - As GPUs que mineram **saem do autocrafting**: a 50 %, só metade das GPUs soma crafts.
 - As GPUs a minerar **aquecem e gastam mais**: até 1,5× com a mineração a 100 % (`cryptoMiningHeat`). Um rack com muitas GPUs a minerar precisa de [refrigeração](Calor-e-Refrigeracao.md) a sério.
 - Com a rede offline ou um rack crítico, as GPUs desse rack param e não mineram.
+- **HARDCORE:** num rack crítico, cada GPU a minerar pode **queimar** (desaparece). A probabilidade por segundo é `cpuBurnChance` × a parte a minerar: 2 % com a mineração a 100 %.
 
 ## Mercado
 

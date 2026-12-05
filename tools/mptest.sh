@@ -3,7 +3,9 @@
 # an operator. The dcmp datapack builds a network owned by "Dev" and, once Rui joins:
 #  1. Rui clicks the terminal: refused (not a member)        -> MP_DENIED: screen none
 #  2. /datacenter members ... add Rui, Rui clicks again: opens -> MP_MEMBER: screen TerminalScreen
-#  3. /datacenter members ... remove Rui, Rui clicks: refused -> MP_REMOVED: screen none
+#  3. Rui opens the Crypto Console (MP_CRYPTO: screen CryptoScreen); he may not empty Dev's wallet
+#     (MPTEST_WALLET_REFUSED) but empties his own (MPTEST_WALLET_EMPTIED)
+#  4. /datacenter members ... remove Rui, Rui clicks: refused -> MP_REMOVED: screen none
 # Screenshots land in run/client-Rui/screenshots. Usage: JAVA_HOME=<jdk21> tools/mptest.sh
 set -uo pipefail
 cd "$(dirname "$0")/.."
@@ -43,9 +45,12 @@ sleep 3
 kill_dev_java
 
 grep -oE "Showcase gui_mp_[a-z]+: screen [A-Za-z]+" "$CLIENT/logs/latest.log"
-grep -E "MPTEST_[A-Z]+" run/mp-server.log | grep -oE "MPTEST_[A-Z]+" | sort -u
+grep -E "MPTEST_[A-Z]+" run/mp-server.log | grep -oE "MPTEST_[A-Z_]+" | sort -u
 ok=1
 grep -q "gui_mp_denied: screen none" "$CLIENT/logs/latest.log" || ok=0
 grep -q "gui_mp_member: screen TerminalScreen" "$CLIENT/logs/latest.log" || ok=0
 grep -q "gui_mp_removed: screen none" "$CLIENT/logs/latest.log" || ok=0
+grep -q "gui_mp_crypto: screen CryptoScreen" "$CLIENT/logs/latest.log" || ok=0
+grep -q "MPTEST_WALLET_REFUSED" run/mp-server.log || ok=0
+grep -q "MPTEST_WALLET_EMPTIED" run/mp-server.log || ok=0
 if (( ok )); then echo "MPTEST PASS"; else echo "MPTEST FAIL"; exit 1; fi

@@ -810,8 +810,24 @@ public class ControllerBlockEntity extends BlockEntity {
         Map<net.minecraft.world.item.Item, List<com.gitgaming.datacenter.crafting.Pattern>> map = new LinkedHashMap<>();
         for (PatternProviderBlockEntity pp : patternProviders()) {
             for (com.gitgaming.datacenter.crafting.Pattern pt : pp.patterns()) {
+                if (!pt.makesItem()) continue;
                 List<com.gitgaming.datacenter.crafting.Pattern> list = map.computeIfAbsent(pt.primary().getItem(), k -> new ArrayList<>());
                 if (!list.contains(pt)) list.add(pt);
+            }
+        }
+        return map;
+    }
+
+    /** Every distinct pattern that gives a fluid, by that fluid (its storage template). */
+    public Map<com.gitgaming.datacenter.storage.ItemKey, List<com.gitgaming.datacenter.crafting.Pattern>> fluidPatternIndex() {
+        Map<com.gitgaming.datacenter.storage.ItemKey, List<com.gitgaming.datacenter.crafting.Pattern>> map = new LinkedHashMap<>();
+        for (PatternProviderBlockEntity pp : patternProviders()) {
+            for (com.gitgaming.datacenter.crafting.Pattern pt : pp.patterns()) {
+                for (net.neoforged.neoforge.fluids.FluidStack f : pt.fluidOutputs()) {
+                    var key = new com.gitgaming.datacenter.storage.ItemKey(com.gitgaming.datacenter.storage.FluidUnits.template(f));
+                    List<com.gitgaming.datacenter.crafting.Pattern> list = map.computeIfAbsent(key, k -> new ArrayList<>());
+                    if (!list.contains(pt)) list.add(pt);
+                }
             }
         }
         return map;
@@ -834,12 +850,28 @@ public class ControllerBlockEntity extends BlockEntity {
         return n;
     }
 
+    /** Free storage the storage contracts of the network's Billing Consoles need. */
+    public long contractStorage() {
+        long n = 0;
+        if (level == null) return 0;
+        for (BlockPos p : terminals) {
+            if (level.getBlockEntity(p) instanceof com.gitgaming.datacenter.billing.BillingConsoleBlockEntity b) n += b.activeStorage();
+        }
+        return n;
+    }
+
     /**
      * Whether the customers' service is up: the network is online, the compute nodes and hypervisors have the cores
-     * the contracts reserve, and no rack or storage array is critical.
+     * the contracts reserve (load spikes included), the storage has the free room the storage contracts rent, and no
+     * rack or storage array is critical.
      */
     public boolean serviceUp() {
         if (!online || cores < contractCores()) return false;
+        long room = contractStorage();
+        if (room > 0) {
+            NetworkStats s = stats();
+            if (s.capacity() - s.used() < room) return false;
+        }
         for (ServerRackBlockEntity r : rackEntities()) if (r.getStatus() == ServerRackBlockEntity.Status.CRITICAL) return false;
         for (StorageArrayBlockEntity a : arrayEntities()) if (a.getStatus() == StorageArrayBlockEntity.Status.CRITICAL) return false;
         return true;

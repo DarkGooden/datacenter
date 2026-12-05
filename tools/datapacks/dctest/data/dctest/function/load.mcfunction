@@ -99,6 +99,10 @@ setblock 2 100 -2 datacenter:pattern_provider[facing=north]{Items:[{Slot:0b,id:"
 setblock 2 100 -3 minecraft:chest
 setblock 3 100 -2 datacenter:pattern_provider[facing=north]{Items:[{Slot:0b,id:"datacenter:processing_pattern",count:1,components:{"datacenter:pattern":{fluids:[{id:"minecraft:water",amount:1000}],outputs:[{id:"minecraft:ice",count:1}]}}}]}
 setblock 3 100 -3 minecraft:cauldron
+setblock 4 100 -2 datacenter:pattern_provider[facing=north]{Items:[{Slot:0b,id:"datacenter:processing_pattern",count:1,components:{"datacenter:pattern":{fluids:[{id:"minecraft:water",amount:1000}],fluid_outputs:[{id:"minecraft:lava",amount:1000}]}}}]}
+setblock 4 100 -3 minecraft:cauldron
+setblock 5 100 -2 datacenter:pattern_provider[facing=north]{Items:[{Slot:0b,id:"datacenter:processing_pattern",count:1,components:{"datacenter:pattern":{fluids:[{id:"minecraft:lava",amount:1000}],outputs:[{id:"minecraft:obsidian",count:1}]}}}]}
+setblock 5 100 -3 minecraft:cauldron
 setblock 3 100 -1 datacenter:crypto_console[facing=north]{Items:[{Slot:0b,id:"datacenter:wallet",count:1}]}
 say DCTEST_PLACED
 schedule function dctest:craft 60t

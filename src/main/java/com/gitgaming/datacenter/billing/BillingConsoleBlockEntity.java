@@ -57,12 +57,34 @@ public class BillingConsoleBlockEntity extends TerminalBlockEntity {
         return contracts;
     }
 
-    /** CPU cores the running (not cancelled) contracts reserve. */
+    /** CPU cores the running (not cancelled) contracts reserve, load spikes included. */
     public int activeCores() {
         int n = 0;
         for (int i = 0; i < SLOTS; i++) {
             ItemStack s = contracts.getItem(i);
-            if (s.getItem() instanceof ContractItem c && !ContractItem.state(s).cancelled()) n += c.tier().cores();
+            if (!(s.getItem() instanceof ContractItem c)) continue;
+            ContractState st = ContractItem.state(s);
+            if (!st.cancelled()) n += c.tier().cores() + (st.spike() > 0 ? c.tier().spikeCores() : 0);
+        }
+        return n;
+    }
+
+    /** Free storage the running contracts need. */
+    public long activeStorage() {
+        long n = 0;
+        for (int i = 0; i < SLOTS; i++) {
+            ItemStack s = contracts.getItem(i);
+            if (s.getItem() instanceof ContractItem c && !ContractItem.state(s).cancelled()) n += c.tier().storage();
+        }
+        return n;
+    }
+
+    /** Contracts that still run (not cancelled). */
+    public int activeContracts() {
+        int n = 0;
+        for (int i = 0; i < SLOTS; i++) {
+            ItemStack s = contracts.getItem(i);
+            if (s.getItem() instanceof ContractItem && !ContractItem.state(s).cancelled()) n++;
         }
         return n;
     }
@@ -83,6 +105,10 @@ public class BillingConsoleBlockEntity extends TerminalBlockEntity {
             if (s.cancelled()) continue;
             ContractTier tier = item.tier();
             int seconds = s.seconds() + 1, upS = s.up() + (up ? 1 : 0), breaches = s.breaches(), owed = s.owed(), last = s.last();
+            int spike = Math.max(0, s.spike() - 1);
+            if (spike == 0 && tier.spikeCores() > 0 && level.random.nextDouble() < 1.0 / Math.max(1, Config.CONTRACT_BURST_EVERY.get())) {
+                spike = Config.CONTRACT_BURST_LENGTH.get();
+            }
             long billed = s.billed();
             boolean cancelled = false;
             if (seconds >= cycle) {
@@ -103,7 +129,7 @@ public class BillingConsoleBlockEntity extends TerminalBlockEntity {
                     paid = true;
                 }
             }
-            stack.set(ModComponents.CONTRACT.get(), new ContractState(seconds, upS, breaches, billed, owed, last, cancelled));
+            stack.set(ModComponents.CONTRACT.get(), new ContractState(seconds, upS, breaches, billed, owed, last, cancelled, cancelled ? 0 : spike));
             changed = true;
         }
         if (paid) ModSounds.play(level, worldPosition, ModSounds.TASK_DONE, 0.4f);

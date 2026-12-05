@@ -81,6 +81,7 @@ Para máquinas que o planeador não conhece, ou receitas com **fluidos**, define
    - Até **9 itens** de entrada, à esquerda: clica num slot com o item. O clique esquerdo copia o stack inteiro e o direito só um.
    - Até **3 fluidos** de entrada, ao meio: clica com um balde ou tanque cheio.
    - Até **3 itens** de saída, à direita. A **primeira saída** é a que o autocrafting planeia; as outras são subprodutos e também são recolhidas.
+   - Até **3 fluidos** de saída, na coluna da direita: clica com um balde ou tanque cheio. Um padrão só com fluidos de saída serve para fazer esse fluido.
    - **Quantidades:** a roda do rato muda ±1 nos itens e ±100 mB nos fluidos. Com Shift, ±16 e ±1000 mB.
    - **Limpar:** mão vazia limpa um slot; agachar + usar limpa o padrão todo.
 3. Põe o padrão num **Fornecedor de Padrões** encostado à máquina. O fornecedor vira-se para o bloco em que o colocas e leva até 9 padrões. Tem de estar ligado à rede: toca num cabo ou noutro bloco da rede.
@@ -94,7 +95,9 @@ Os padrões têm **prioridade** sobre as receitas normais do mesmo item.
 - **Envio:** a cada 0,5 s a rede põe na máquina **uma execução**: os itens pela *capability* de itens e os fluidos pela de fluidos. Só envia se a máquina aceitar tudo.
 - **Recolha:** a rede tira da máquina as saídas do padrão e deixa lá o resto. A tarefa avança quando volta a primeira saída.
 - **Vários fornecedores:** o mesmo padrão em vários fornecedores (e máquinas) reparte o trabalho por todos.
-- **Fluidos:** saem da rede ([fluidos na rede](Primeiros-Passos.md#fluidos)). Se faltarem, o pedido diz quanto falta, por exemplo *Falta: 1000 mB Água*.
+- **Fluidos de entrada:** saem da rede ([fluidos na rede](Primeiros-Passos.md#fluidos)).
+- **Fluidos de saída:** a rede tira-os do tanque da máquina e guarda-os.
+- **Fluidos em falta:** se um padrão da rede dá esse fluido, o planeador corre-o primeiro, como faz com os itens intermédios. Por exemplo, para fazer obsidiana com 1000 mB de lava, corre antes o padrão que faz lava. Se nenhum padrão o dá, o pedido diz quanto falta, por exemplo *Falta: 1000 mB Água*.
 
 ![Fornecedor de Padrões com dois padrões](images/screenshots/gui_provider.png)
 

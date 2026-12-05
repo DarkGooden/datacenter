@@ -20,7 +20,8 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
  * /datacenter owner &lt;controller pos&gt; &lt;player&gt;|none   (none = nobody owns it: open to everyone)
  * /datacenter members &lt;controller pos&gt; [add &lt;player&gt; | remove &lt;name&gt;]   (returns the number of members)
  * /datacenter crypto &lt;crypto console pos&gt; balance|grant|share|withdraw|deposit|sell|buy|towallet|fromwallet|shop [n]
- *     (what the Crypto Console's buttons do; returns the network's balance in thousandths of a DataCoin)</pre>
+ *     (what the Crypto Console's buttons do, as the player running it, if any; returns the network's balance in
+ *     thousandths of a DataCoin, 0 when refused)</pre>
  */
 public final class DatacenterCommands {
     private DatacenterCommands() {}
@@ -92,7 +93,8 @@ public final class DatacenterCommands {
             case "sell" -> com.gitgaming.datacenter.crypto.CryptoOps.sell(c, m, n);
             case "buy" -> com.gitgaming.datacenter.crypto.CryptoOps.buy(c, m, n);
             case "towallet" -> com.gitgaming.datacenter.crypto.CryptoOps.toWallet(c, wallet, n);
-            case "fromwallet" -> com.gitgaming.datacenter.crypto.CryptoOps.fromWallet(c, wallet, null);
+            case "fromwallet" -> com.gitgaming.datacenter.crypto.CryptoOps.fromWallet(c, wallet,
+                    ctx.getSource().getEntity() instanceof net.minecraft.world.entity.player.Player p ? p : null);
             case "shop" -> com.gitgaming.datacenter.crypto.CryptoOps.shop(c, n);
             default -> false;
         };

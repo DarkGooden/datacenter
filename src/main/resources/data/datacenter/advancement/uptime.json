@@ -1,0 +1,36 @@
+{
+  "parent": "datacenter:single_pane",
+  "display": {
+    "icon": {
+      "id": "datacenter:contract_business"
+    },
+    "title": {
+      "translate": "advancements.datacenter.uptime.title"
+    },
+    "description": {
+      "translate": "advancements.datacenter.uptime.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "datacenter:contract_basic",
+              "datacenter:contract_business",
+              "datacenter:contract_enterprise",
+              "datacenter:contract_storage",
+              "datacenter:contract_burst"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

@@ -16,9 +16,10 @@ import net.minecraft.network.codec.StreamCodec;
  * @param owed      currency items invoiced but not stored yet (the network was full or offline)
  * @param last      uptime of the last cycle in tenths of a percent, -1 before the first one
  * @param cancelled the customer left after too many breaches
+ * @param spike     seconds left of a load spike (BURST contracts)
  */
-public record ContractState(int seconds, int up, int breaches, long billed, int owed, int last, boolean cancelled) {
-    public static final ContractState NEW = new ContractState(0, 0, 0, 0, 0, -1, false);
+public record ContractState(int seconds, int up, int breaches, long billed, int owed, int last, boolean cancelled, int spike) {
+    public static final ContractState NEW = new ContractState(0, 0, 0, 0, 0, -1, false, 0);
 
     public static final Codec<ContractState> CODEC = RecordCodecBuilder.create(i -> i.group(
             Codec.INT.optionalFieldOf("seconds", 0).forGetter(ContractState::seconds),
@@ -27,7 +28,8 @@ public record ContractState(int seconds, int up, int breaches, long billed, int 
             Codec.LONG.optionalFieldOf("billed", 0L).forGetter(ContractState::billed),
             Codec.INT.optionalFieldOf("owed", 0).forGetter(ContractState::owed),
             Codec.INT.optionalFieldOf("last", -1).forGetter(ContractState::last),
-            Codec.BOOL.optionalFieldOf("cancelled", false).forGetter(ContractState::cancelled)
+            Codec.BOOL.optionalFieldOf("cancelled", false).forGetter(ContractState::cancelled),
+            Codec.INT.optionalFieldOf("spike", 0).forGetter(ContractState::spike)
     ).apply(i, ContractState::new));
 
     public static final StreamCodec<ByteBuf, ContractState> STREAM_CODEC = ByteBufCodecs.fromCodec(CODEC);
