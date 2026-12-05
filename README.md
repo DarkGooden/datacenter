@@ -14,6 +14,14 @@ Inspirado no Applied Energistics 2, mas com identidade própria: em vez de canai
 
 ![Blocos e itens](docs/wiki/images/gallery.png)
 
+## Novidades da v0.8
+
+- **DataCoin**: as GPUs mineram uma moeda com halving; saldo da rede, moeda em item e **Carteiras** com dono
+- **Consola Cripto**: mercado com preço variável contra esmeraldas, loja de componentes e **aluguer de cloud** (núcleos temporários)
+- **Clientes novos**: alojamento com picos de carga e aluguer de armazenamento
+- **Padrões com fluidos de saída**: o autocrafting faz os fluidos em falta
+- **Wiki em inglês**, 3 avanços novos, Jade nas consolas
+
 ## Novidades da v0.7
 
 - **Terminal sem Fios**, **Emissor de Nível**, **Gestor de Stock** e módulos controlados por redstone

@@ -80,7 +80,7 @@
 - [x] **Customers**: hosting contracts with SLA, Billing Console and payment in emeralds
 - [x] **Processing patterns**: player-defined machine recipes, with fluids, in a Pattern Provider
 
-## 🚧 v0.8 — Economy
+## ✅ v0.8 — Economy
 - [x] **DataCoin**: mining with GPUs (halving, more heat), network balance and coin as an item
 - [x] **Wallet** with an owner; market with a floating price against emeralds; component shop
 - [x] Patterns with **fluid outputs**; the planner makes missing fluids
