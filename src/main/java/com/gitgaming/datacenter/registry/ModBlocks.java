@@ -96,6 +96,8 @@ public final class ModBlocks {
             () -> new com.gitgaming.datacenter.billing.BillingConsoleBlock(machine()));
     public static final DeferredBlock<com.gitgaming.datacenter.block.PatternProviderBlock> PATTERN_PROVIDER = BLOCKS.register("pattern_provider",
             () -> new com.gitgaming.datacenter.block.PatternProviderBlock(machine()));
+    public static final DeferredBlock<com.gitgaming.datacenter.crypto.CryptoConsoleBlock> CRYPTO_CONSOLE = BLOCKS.register("crypto_console",
+            () -> new com.gitgaming.datacenter.crypto.CryptoConsoleBlock(machine()));
 
     public static final DeferredBlock<TapeLibraryBlock> TAPE_LIBRARY = BLOCKS.register("tape_library",
             () -> new TapeLibraryBlock(machine()));

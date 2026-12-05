@@ -119,6 +119,10 @@ public class ControllerBlockEntity extends BlockEntity {
     /** FE/t of the cooling devices around this controller (PUE metric). */
     private long facilityUsage;
     private final com.gitgaming.datacenter.security.NetworkAccess access = new com.gitgaming.datacenter.security.NetworkAccess();
+    // DataCoin: the network's balance (thousandths of a coin), the quarters of the GPUs that mine, and the fraction mined
+    private long cryptoBalance;
+    private int miningShare;
+    private double miningCarry;
 
     public ControllerBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.CONTROLLER.get(), pos, state);
@@ -217,7 +221,10 @@ public class ControllerBlockEntity extends BlockEntity {
         }
         online = powered;
 
-        for (ServerRackBlockEntity rack : rs) rack.link(worldPosition, now, powered);
+        for (ServerRackBlockEntity rack : rs) {
+            rack.link(worldPosition, now, powered);
+            rack.setMiningLoad(powered ? miningShare / 4.0 : 0, now);
+        }
         for (TapeLibraryBlockEntity lib : libs) lib.link(worldPosition, now, powered);
         for (StorageArrayBlockEntity a : arr) a.link(worldPosition, now, powered);
         for (BlockPos p : terminals) {
@@ -256,6 +263,7 @@ public class ControllerBlockEntity extends BlockEntity {
         sessions.values().removeIf(seen -> now - seen > SESSION_TIMEOUT);
 
         if (online) crafting.tick(level);
+        if (online && now % 20 == 0) mine(level);
 
         if (state.getValue(ControllerBlock.ACTIVE) != powered) {
             level.setBlock(worldPosition, state.setValue(ControllerBlock.ACTIVE, powered), Block.UPDATE_ALL);
@@ -676,7 +684,8 @@ public class ControllerBlockEntity extends BlockEntity {
         if (level != null) {
             for (BlockPos p : terminals) {
                 if (level.getBlockEntity(p) instanceof TerminalBlockEntity t && !(t instanceof StockKeeperBlockEntity)
-                        && !(t instanceof PatternProviderBlockEntity) && !(t instanceof com.gitgaming.datacenter.billing.BillingConsoleBlockEntity)) {
+                        && !(t instanceof PatternProviderBlockEntity) && !(t instanceof com.gitgaming.datacenter.billing.BillingConsoleBlockEntity)
+                        && !(t instanceof com.gitgaming.datacenter.crypto.CryptoConsoleBlockEntity)) {
                     int kind = t instanceof CloudGatewayBlockEntity ? com.gitgaming.datacenter.san.SanState.HOST_CLOUD
                             : t instanceof AccessPortBlockEntity ? com.gitgaming.datacenter.san.SanState.HOST_PORT
                             : t instanceof LevelEmitterBlockEntity ? com.gitgaming.datacenter.san.SanState.HOST_EMITTER
@@ -844,6 +853,55 @@ public class ControllerBlockEntity extends BlockEntity {
         return gpuCrafts;
     }
 
+    /** GPU crafts per tick left for autocrafting: the share that mines DataCoin is taken out. */
+    public double craftGpuCrafts() {
+        return gpuCrafts * (1.0 - miningShare / 4.0);
+    }
+
+    // ---------------------------------------------------------------- DataCoin
+
+    /** Mining power: one hash per 4 GPU crafts (a basic GPU = 1, a pro GPU = 4) of the share that mines. */
+    public double hashrate() {
+        return online ? gpuCrafts / 4.0 * miningShare / 4.0 : 0;
+    }
+
+    /** Quarters (0-4) of the compute GPUs that mine. */
+    public int miningShare() {
+        return miningShare;
+    }
+
+    public boolean setMiningShare(int quarters) {
+        int q = Math.max(0, Math.min(4, quarters));
+        if (q == miningShare) return false;
+        miningShare = q;
+        setChanged();
+        return true;
+    }
+
+    /** DataCoin balance in thousandths of a coin. */
+    public long cryptoBalance() {
+        return cryptoBalance;
+    }
+
+    public void addCrypto(long millis) {
+        cryptoBalance = Math.max(0, cryptoBalance + millis);
+        setChanged();
+    }
+
+    private void mine(Level level) {
+        double h = hashrate();
+        if (h <= 0 || !(level instanceof net.minecraft.server.level.ServerLevel sl)) return;
+        com.gitgaming.datacenter.crypto.CryptoMarket m = com.gitgaming.datacenter.crypto.CryptoMarket.get(sl);
+        m.update(level.getGameTime());
+        miningCarry += h * m.rewardPerHash() * com.gitgaming.datacenter.crypto.Wallet.COIN;
+        long whole = (long) miningCarry;
+        if (whole <= 0) return;
+        miningCarry -= whole;
+        cryptoBalance += whole;
+        m.mined(whole);
+        setChanged();
+    }
+
     public int ramGb() {
         return ramGb;
     }
@@ -869,6 +927,9 @@ public class ControllerBlockEntity extends BlockEntity {
         tag.put("energy", energy.serializeNBT(registries));
         tag.put("jobs", crafting.save(registries));
         tag.putInt("craftMask", craftMask);
+        tag.putLong("cryptoBalance", cryptoBalance);
+        tag.putInt("miningShare", miningShare);
+        tag.putDouble("miningCarry", miningCarry);
         tag.putLong("facility", facilityUsage);
         if (!cloudChunks.isEmpty()) tag.putLongArray("cloudChunks", cloudChunks.stream().mapToLong(Long::longValue).toArray());
         ListTag names = new ListTag();
@@ -895,6 +956,9 @@ public class ControllerBlockEntity extends BlockEntity {
         super.loadAdditional(tag, registries);
         if (tag.contains("energy")) energy.deserializeNBT(registries, tag.get("energy"));
         craftMask = tag.getInt("craftMask");
+        cryptoBalance = tag.getLong("cryptoBalance");
+        miningShare = Math.max(0, Math.min(4, tag.getInt("miningShare")));
+        miningCarry = tag.getDouble("miningCarry");
         cloudChunks.clear();
         for (long c : tag.getLongArray("cloudChunks")) cloudChunks.add(c);
         ListTag names = tag.getList("lunNames", Tag.TAG_STRING);

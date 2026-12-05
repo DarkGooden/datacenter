@@ -79,6 +79,11 @@ Vidro com moldura para fechar os corredores: por cima do corredor frio ou quente
 
 A **Consola de Faturação** leva até 9 **contratos de alojamento** (Básico, Empresarial, Corporativo). Cada contrato aluga núcleos de CPU e paga esmeraldas a cada ciclo em que o uptime cumpre o SLA. Ver [Clientes e faturação](Contratos-e-Faturacao.md).
 
+### Consola Cripto, DataCoin e Carteira
+<img src="images/items/crypto_console.png" width="96" align="right"><img src="images/items/datacoin.png" width="64" align="right"><img src="images/items/wallet.png" width="64" align="right">
+
+A **Consola Cripto** põe as GPUs da rede a minerar **DataCoin** e mostra o saldo da rede. Também tira e deposita moedas, troca-as por esmeraldas e compra componentes na loja. A **Carteira** guarda DataCoin como saldo pessoal. Ver [DataCoin](DataCoin.md).
+
 ### Fornecedor de Padrões e Padrão de Processamento
 <img src="images/items/pattern_provider.png" width="96" align="right"><img src="images/items/processing_pattern.png" width="64" align="right">
 
@@ -107,7 +112,7 @@ Um Storage Terminal na mão. Usa-o num Gateway Cloud para o ligar; depois abre-o
 ### Manual do Datacenter
 <img src="images/items/manual.png" width="96" align="right">
 
-Um livro com o essencial do mod em 17 páginas: energia, rede, servidores, SAN, terminal, calor, armazenamento, logística, automação, cloud, multijogador, chips, fluidos, contenção, clientes e padrões. Faz-se com um livro e um Cabo de Fibra Ótica; usa-o (clique direito) para ler.
+Um livro com o essencial do mod em 18 páginas: energia, rede, servidores, SAN, terminal, calor, armazenamento, logística, automação, cloud, multijogador, chips, fluidos, contenção, clientes, padrões e DataCoin. Faz-se com um livro e um Cabo de Fibra Ótica; usa-o (clique direito) para ler.
 
 ![Manual do Datacenter aberto](images/screenshots/gui_manual.png)
 

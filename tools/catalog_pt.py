@@ -58,7 +58,10 @@ D = {
     "cloud_terminal": "Terminal de Armazenamento que chega a um Gateway Cloud de qualquer dimensão: 0,3 s por ida e volta (1 s entre dimensões), 200 FE por ação.",
     "cloud_link_card": "Usa-se num Gateway Cloud e depois nos Terminais Cloud, para os emparelhar.",
     "wireless_terminal": "Um Terminal de Armazenamento na mão, ligado a um Gateway Cloud.",
-    "manual": "Um livro com o essencial do mod em 17 páginas: energia, rede, servidores, SAN, calor, armazenamento, automação, cloud, chips, fluidos, contenção, clientes e padrões.",
+    "manual": "Um livro com o essencial do mod em 18 páginas: energia, rede, servidores, SAN, calor, armazenamento, automação, cloud, chips, fluidos, contenção, clientes, padrões e DataCoin.",
+    "crypto_console": "Escolhe quanto das GPUs de computação minera DataCoin; mostra o saldo e o preço, e passa moedas para itens, carteiras, esmeraldas e a loja.",
+    "datacoin": "A moeda do datacenter, minerada pelas GPUs. A recompensa cai para metade a cada 1000 moedas mineradas no mundo. Não tem receita.",
+    "wallet": "Guarda DataCoin como saldo. Fica de quem a usa primeiro; qualquer um lhe paga, só o dono a esvazia.",
     "containment_panel": "Vidro com moldura para fechar um corredor: por cima do corredor frio ou do quente dá +25 % de arrefecimento a ar aos racks e arrays desse corredor.",
     "billing_console": "Corre até 9 contratos de clientes: verifica o serviço a cada segundo e paga as esmeraldas dos clientes para a rede a cada ciclo.",
     "contract_basic": "Um cliente que aluga 8 núcleos de CPU com SLA de 95 %; paga 2 esmeraldas por ciclo de 20 minutos numa Consola de Faturação.",
@@ -213,7 +216,8 @@ CHAPTERS = [
                "Os clientes alugam núcleos e pagam esmeraldas em cada ciclo que cumpra o SLA; os núcleos alugados não contam para o autocrafting."],
      "subs": [("Rack e chassis", "Um rack leva 8 servidores. Chassis maiores levam mais discos e aquecem menos."),
               ("Placas-mãe e sistemas operativos", ""), ("CPUs, memória e GPUs", ""),
-              ("Clientes e faturação", "Um ciclo abaixo do SLA paga metade e conta uma falha; ao fim de 3 falhas o cliente sai.")]},
+              ("Clientes e faturação", "Um ciclo abaixo do SLA paga metade e conta uma falha; ao fim de 3 falhas o cliente sai."),
+              ("DataCoin", "As GPUs a minerar saem do autocrafting e aquecem até 1,5× mais; as moedas vendem-se por esmeraldas ou compram peças na loja.")]},
     {"title": "Armazenamento", "caption": "Um Storage Array em RAID 5",
      "intro": ["Os itens e os fluidos ficam dentro dos próprios discos, por isso um disco guarda o que tem quando sai do rack. "
                "Há três sítios para pôr discos: as baías de dados de um servidor, um Storage Array que junta 12 discos num só "

@@ -338,6 +338,35 @@ public final class Config {
     public static final ModConfigSpec.IntValue CONTRACT_ENTERPRISE_PAY = BUILDER
             .comment("Enterprise contract: currency items per cycle.").defineInRange("contractEnterprisePay", 32, 0, 10_000);
 
+    static { BUILDER.pop(); BUILDER.push("crypto"); }
+
+    public static final ModConfigSpec.DoubleValue CRYPTO_REWARD = BUILDER
+            .comment("DataCoin mined per second for each hash of mining power (a basic GPU = 1 hash, a pro GPU = 4), before halvings.")
+            .defineInRange("cryptoReward", 0.001, 0.0, 1000.0);
+    public static final ModConfigSpec.IntValue CRYPTO_HALVING = BUILDER
+            .comment("DataCoin mined in the whole world between halvings of the mining reward (0 = never).")
+            .defineInRange("cryptoHalving", 1000, 0, 100_000_000);
+    public static final ModConfigSpec.DoubleValue CRYPTO_MINING_HEAT = BUILDER
+            .comment("Heat and power multiplier of a GPU while it mines at full share (1.0 = no extra).")
+            .defineInRange("cryptoMiningHeat", 1.5, 1.0, 10.0);
+    public static final ModConfigSpec.DoubleValue CRYPTO_BASE_PRICE = BUILDER
+            .comment("Price of one DataCoin in the market currency (contractCurrency) the market drifts back to.")
+            .defineInRange("cryptoBasePrice", 2.0, 0.01, 10_000.0);
+    public static final ModConfigSpec.DoubleValue CRYPTO_VOLATILITY = BUILDER
+            .comment("Size of the price's random step (0 = the price never moves).")
+            .defineInRange("cryptoVolatility", 0.08, 0.0, 1.0);
+    public static final ModConfigSpec.IntValue CRYPTO_PRICE_INTERVAL = BUILDER
+            .comment("Seconds between price steps.")
+            .defineInRange("cryptoPriceInterval", 300, 1, 1_000_000);
+    public static final ModConfigSpec.DoubleValue CRYPTO_SPREAD = BUILDER
+            .comment("Market fee: selling pays this much less than the price, buying costs this much more.")
+            .defineInRange("cryptoSpread", 0.05, 0.0, 0.9);
+    public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> CRYPTO_SHOP = BUILDER
+            .comment("The Crypto Console's shop: \"<item id>=<price in DataCoin>\", up to 9 offers.")
+            .defineListAllowEmpty("cryptoShop", java.util.List.of("datacenter:gpu_basic=8", "datacenter:gpu_pro=40",
+                    "datacenter:cpu_extreme=30", "datacenter:ram_64gb_ecc=16", "datacenter:nvme_drive=10", "datacenter:euv_lens=120",
+                    "minecraft:diamond=3", "minecraft:netherite_ingot=25"), () -> "", o -> o instanceof String s && s.contains("="));
+
     static { BUILDER.pop(); }
 
     /** contractCurrency as an item (emeralds when the id is unknown). */

@@ -283,6 +283,20 @@ Empresarial: [papel] + [papel] + [saco de tinta] + [pena] + [lingote de ouro] + 
 Corporativo: [papel] + [papel] + [saco de tinta] + [pena] + [diamante] + [bloco de esmeralda]
 ```
 
+### Consola Cripto
+```
+[ferro] [GPU]            [ferro]
+[C]     [lingote de ouro] [C]
+[ferro] [fibra]          [ferro]
+```
+
+### Carteira (sem forma)
+```
+[couro] + [couro] + [lingote de ouro] + [redstone]
+```
+
+O DataCoin não tem receita: minera-se (ver [DataCoin](DataCoin.md)).
+
 ### Painel de Contenção (×8)
 ```
 [vidro] [vidro] [vidro]

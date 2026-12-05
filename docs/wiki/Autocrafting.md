@@ -38,7 +38,7 @@ Os itens fabricados vão para a rede. Sobras (baldes vazios, etc.) também. Se a
 
 | Recurso | Para quê |
 |---|---|
-| **CPU** | Sem núcleos não há tarefas. Faz `núcleos / 8` crafts por tick (mínimo 1). Os núcleos alugados a [clientes](Contratos-e-Faturacao.md) não contam. |
+| **CPU** | Sem núcleos não há tarefas. Faz `núcleos / 8` crafts por tick (mínimo 1). Os núcleos alugados a [clientes](Contratos-e-Faturacao.md) não contam, nem as GPUs a minerar [DataCoin](DataCoin.md). |
 | **GPU** | Cada GPU soma +4 (GPU) ou +16 (GPU Pro) crafts por tick. |
 | **Máquinas** | Para receitas de fundição e de processamento: fornalhas ou máquinas encostadas a uma Interface de Máquinas (ver abaixo). |
 | **RAM** | Uma tarefa pode envolver até `256 itens × GB`. Uma tarefa de 64 baús (~1 200 itens) precisa de ~5 GB. |

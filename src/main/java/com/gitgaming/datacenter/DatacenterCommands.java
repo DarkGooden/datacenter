@@ -18,7 +18,9 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
  * /datacenter cancel &lt;controller pos&gt; [job]   (job 1 = first in the queue; none = all)
  * /datacenter cloud &lt;cloud terminal pos&gt;   (1 if the terminal reaches an online network)
  * /datacenter owner &lt;controller pos&gt; &lt;player&gt;|none   (none = nobody owns it: open to everyone)
- * /datacenter members &lt;controller pos&gt; [add &lt;player&gt; | remove &lt;name&gt;]   (returns the number of members)</pre>
+ * /datacenter members &lt;controller pos&gt; [add &lt;player&gt; | remove &lt;name&gt;]   (returns the number of members)
+ * /datacenter crypto &lt;crypto console pos&gt; balance|grant|share|withdraw|deposit|sell|buy|towallet|fromwallet|shop [n]
+ *     (what the Crypto Console's buttons do; returns the network's balance in thousandths of a DataCoin)</pre>
  */
 public final class DatacenterCommands {
     private DatacenterCommands() {}
@@ -52,7 +54,54 @@ public final class DatacenterCommands {
                                 .then(Commands.argument("job", IntegerArgumentType.integer(1, ControllerBlockEntity.MAX_JOBS))
                                         .executes(ctx -> cancel(ctx, IntegerArgumentType.getInteger(ctx, "job") - 1)))))
                 .then(Commands.literal("cloud")
-                        .then(Commands.argument("terminal", BlockPosArgument.blockPos()).executes(DatacenterCommands::cloud))));
+                        .then(Commands.argument("terminal", BlockPosArgument.blockPos()).executes(DatacenterCommands::cloud)))
+                .then(Commands.literal("crypto")
+                        .then(Commands.argument("console", BlockPosArgument.blockPos())
+                                .then(Commands.argument("op", com.mojang.brigadier.arguments.StringArgumentType.word())
+                                        .suggests((ctx, b) -> net.minecraft.commands.SharedSuggestionProvider.suggest(java.util.List.of(
+                                                "balance", "grant", "share", "withdraw", "deposit", "sell", "buy", "towallet", "fromwallet", "shop"), b))
+                                        .executes(ctx -> crypto(ctx, 1))
+                                        .then(Commands.argument("n", IntegerArgumentType.integer(0, 100_000))
+                                                .executes(ctx -> crypto(ctx, IntegerArgumentType.getInteger(ctx, "n"))))))));
+    }
+
+    private static int crypto(CommandContext<CommandSourceStack> ctx, int n) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        BlockPos pos = BlockPosArgument.getLoadedBlockPos(ctx, "console");
+        var level = ctx.getSource().getLevel();
+        if (!(level.getBlockEntity(pos) instanceof com.gitgaming.datacenter.crypto.CryptoConsoleBlockEntity con)) {
+            ctx.getSource().sendFailure(Component.literal("No crypto console at " + pos.toShortString()));
+            return 0;
+        }
+        ControllerBlockEntity c = con.getOnlineController();
+        if (c == null) {
+            ctx.getSource().sendFailure(Component.literal("The crypto console is not on an online network"));
+            return 0;
+        }
+        var m = com.gitgaming.datacenter.crypto.CryptoMarket.get(level);
+        ItemStack wallet = con.wallet().getItem(0);
+        String op = com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "op");
+        boolean ok = switch (op) {
+            case "balance" -> true;
+            case "grant" -> {
+                c.addCrypto(n * com.gitgaming.datacenter.crypto.Wallet.COIN);
+                yield true;
+            }
+            case "share" -> c.setMiningShare(n) || c.miningShare() == n;
+            case "withdraw" -> com.gitgaming.datacenter.crypto.CryptoOps.withdraw(c, n);
+            case "deposit" -> com.gitgaming.datacenter.crypto.CryptoOps.deposit(c, n);
+            case "sell" -> com.gitgaming.datacenter.crypto.CryptoOps.sell(c, m, n);
+            case "buy" -> com.gitgaming.datacenter.crypto.CryptoOps.buy(c, m, n);
+            case "towallet" -> com.gitgaming.datacenter.crypto.CryptoOps.toWallet(c, wallet, n);
+            case "fromwallet" -> com.gitgaming.datacenter.crypto.CryptoOps.fromWallet(c, wallet, null);
+            case "shop" -> com.gitgaming.datacenter.crypto.CryptoOps.shop(c, n);
+            default -> false;
+        };
+        if (ok) con.wallet().setChanged();
+        String msg = (ok ? "" : "Not done · ") + "balance " + com.gitgaming.datacenter.crypto.Wallet.fmt(c.cryptoBalance()) + " DC · "
+                + String.format(java.util.Locale.ROOT, "%.2f H/s · price %.3f", c.hashrate(), m.price());
+        Datacenter.LOGGER.info("[datacenter crypto] {} {}: {}", op, n, msg);
+        ctx.getSource().sendSuccess(() -> Component.literal(msg), false);
+        return ok ? (int) Math.min(Integer.MAX_VALUE, Math.max(1, c.cryptoBalance())) : 0;
     }
 
     private static int cloud(CommandContext<CommandSourceStack> ctx) throws com.mojang.brigadier.exceptions.CommandSyntaxException {

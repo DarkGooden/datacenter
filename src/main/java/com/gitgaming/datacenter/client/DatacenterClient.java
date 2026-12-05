@@ -43,6 +43,7 @@ public class DatacenterClient {
         event.register(ModMenus.POWER.get(), com.gitgaming.datacenter.client.screen.PowerScreen::new);
         event.register(ModMenus.SAN.get(), com.gitgaming.datacenter.client.screen.SanScreen::new);
         event.register(ModMenus.PATTERN.get(), com.gitgaming.datacenter.client.screen.PatternScreen::new);
+        event.register(ModMenus.CRYPTO.get(), com.gitgaming.datacenter.client.screen.CryptoScreen::new);
     }
 
     private static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {

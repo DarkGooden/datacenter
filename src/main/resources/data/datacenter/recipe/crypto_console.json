@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IGI",
+    "CXC",
+    "IFI"
+  ],
+  "key": {
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "G": {
+      "item": "datacenter:gpu_basic"
+    },
+    "C": {
+      "item": "datacenter:circuit_board"
+    },
+    "X": {
+      "item": "minecraft:gold_ingot"
+    },
+    "F": {
+      "item": "datacenter:fiber_cable"
+    }
+  },
+  "result": {
+    "id": "datacenter:crypto_console",
+    "count": 1
+  }
+}

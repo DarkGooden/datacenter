@@ -134,7 +134,7 @@ public final class CraftingEngine {
     private void tickCrafting(Level level) {
         if (jobs.isEmpty() || !c.hasCompute()) return;
         // cores the customer contracts reserve are not used for crafting
-        int crafts = Math.max(1, (int) (Math.max(0, c.cores() - c.contractCores()) / Config.CORES_PER_CRAFT.get())) + (int) c.gpuCrafts();
+        int crafts = Math.max(1, (int) (Math.max(0, c.cores() - c.contractCores()) / Config.CORES_PER_CRAFT.get())) + (int) c.craftGpuCrafts();
         int timeout = Config.CRAFT_STALL_TIMEOUT.get() * 20;
         tickStock = null;
         int j = 0;

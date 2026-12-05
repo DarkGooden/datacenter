@@ -2631,6 +2631,190 @@ def ops():
         g.PT[f"guide.datacenter.page.{i}"] = pt
 
 
+def t_crypto_front():
+    """Crypto Console: a trading screen with candlesticks over a DataCoin."""
+    img = Image.new("RGBA", (32, 32))
+    grain(img, (0, 0, 31, 31), (34, 36, 40), 2, 1113)
+    d = ImageDraw.Draw(img)
+    d.rectangle([0, 0, 31, 31], outline=rgba((70, 73, 80)))
+    d.rectangle([3, 3, 28, 19], fill=rgba((10, 14, 18)), outline=rgba((120, 124, 130)))
+    candles = [(6, 12, 15, True), (9, 10, 14, True), (12, 11, 16, False), (15, 8, 12, True), (18, 9, 13, False),
+               (21, 6, 10, True), (24, 5, 9, True)]
+    for x, top, bottom, up in candles:
+        col = rgba((63, 212, 106)) if up else rgba((255, 69, 69))
+        d.line([(x, top - 1), (x, bottom + 1)], fill=col)
+        d.rectangle([x - 1, top, x + 1, bottom], fill=col)
+    d.ellipse([10, 21, 21, 30], fill=rgba((232, 178, 48)), outline=rgba((140, 96, 20)))
+    d.line([(14, 23), (14, 28)], fill=rgba((120, 80, 15)))
+    d.line([(14, 23), (16, 23)], fill=rgba((120, 80, 15)))
+    d.line([(14, 28), (16, 28)], fill=rgba((120, 80, 15)))
+    d.line([(17, 24), (17, 27)], fill=rgba((120, 80, 15)))
+    d.point((12, 23), fill=rgba((255, 236, 160)))
+    for x in (4, 25):
+        d.rectangle([x, 24, x + 2, 26], fill=rgba((47, 212, 255)))
+    return img
+
+
+def t_datacoin():
+    """DataCoin: a gold coin with a "D" and circuit traces."""
+    img = Image.new("RGBA", (16, 16))
+    d = ImageDraw.Draw(img)
+    d.ellipse([1, 1, 14, 14], fill=rgba((140, 96, 20)))
+    d.ellipse([1, 1, 13, 13], fill=rgba((232, 178, 48)))
+    d.ellipse([3, 3, 11, 11], outline=rgba((190, 135, 30)))
+    d.line([(5, 4), (5, 10)], fill=rgba((110, 72, 12)))
+    d.line([(5, 4), (7, 4)], fill=rgba((110, 72, 12)))
+    d.line([(5, 10), (7, 10)], fill=rgba((110, 72, 12)))
+    d.line([(8, 5), (8, 9)], fill=rgba((110, 72, 12)))
+    d.point((3, 4), fill=rgba((255, 240, 170)))
+    d.point((4, 3), fill=rgba((255, 240, 170)))
+    d.point((10, 7), fill=rgba((47, 212, 255)))
+    return img
+
+
+def t_wallet():
+    """Wallet: a folded leather wallet with a gold clasp."""
+    img = Image.new("RGBA", (16, 16))
+    d = ImageDraw.Draw(img)
+    d.rectangle([1, 4, 14, 13], fill=rgba((110, 62, 32)), outline=rgba((58, 30, 14)))
+    d.rectangle([1, 4, 14, 7], fill=rgba((134, 78, 42)), outline=rgba((58, 30, 14)))
+    d.line([(2, 10), (13, 10)], fill=rgba((92, 50, 24)))
+    d.rectangle([10, 6, 13, 9], fill=rgba((232, 178, 48)), outline=rgba((140, 96, 20)))
+    d.point((11, 7), fill=rgba((255, 240, 170)))
+    d.rectangle([3, 2, 8, 4], fill=rgba((63, 160, 90)), outline=rgba((30, 90, 50)))
+    return img
+
+
+def crypto():
+    """0.8: DataCoin mining, the network balance, wallets, the market and the shop (Crypto Console)."""
+    import json
+    g.save(t_crypto_front(), "block", "crypto_console_front")
+    side = {"side": f"{MODID}:block/storage_array_side", "top": f"{MODID}:block/rack_top"}
+    g.block_model("crypto_console", {"parent": "minecraft:block/orientable",
+                                     "textures": dict(side, front=f"{MODID}:block/crypto_console_front")})
+    g.blockstate("crypto_console", {"variants": {
+        f"facing={f}": ({"model": f"{MODID}:block/crypto_console", "y": y} if y else {"model": f"{MODID}:block/crypto_console"})
+        for f, y in [("north", 0), ("east", 90), ("south", 180), ("west", 270)]}})
+    g.item_model("crypto_console", {"parent": f"{MODID}:block/crypto_console"})
+    g.write_json(os.path.join(g.DATA, MODID, "loot_table", "blocks", "crypto_console.json"), {
+        "type": "minecraft:block", "pools": [{"rolls": 1, "bonus_rolls": 0,
+                                              "entries": [{"type": "minecraft:item", "name": dc("crypto_console")}],
+                                              "conditions": [{"condition": "minecraft:survives_explosion"}]}]})
+    p = os.path.join(g.DATA, "minecraft", "tags", "block", "mineable", "pickaxe.json")
+    cur = json.load(open(p, encoding="utf-8"))["values"]
+    if dc("crypto_console") not in cur:
+        g.write_json(p, {"values": cur + [dc("crypto_console")]})
+    for name, tex in (("datacoin", t_datacoin()), ("wallet", t_wallet())):
+        g.save(tex, "item", name)
+        g.item_model(name, {"parent": "minecraft:item/generated", "textures": {"layer0": f"{MODID}:item/{name}"}})
+    shaped("crypto_console", ["IGI", "CXC", "IFI"], {"I": "minecraft:iron_ingot", "G": dc("gpu_basic"),
+                                                     "C": dc("circuit_board"), "X": "minecraft:gold_ingot",
+                                                     "F": dc("fiber_cable")})
+    write_recipe("wallet", {"type": "minecraft:crafting_shapeless", "category": "misc",
+                            "ingredients": [ing(i) for i in ["minecraft:leather", "minecraft:leather", "minecraft:gold_ingot",
+                                                             "minecraft:redstone"]],
+                            "result": {"id": dc("wallet"), "count": 1}})
+    g.EN.update({
+        "block.datacenter.crypto_console": "Crypto Console",
+        "item.datacenter.datacoin": "DataCoin",
+        "item.datacenter.wallet": "Wallet",
+        "message.datacenter.wallet.bound": "This wallet is yours now",
+        "message.datacenter.wallet.balance": "%s's wallet: %s DC",
+        "tooltip.datacenter.wallet.owner": "Owner: %s",
+        "tooltip.datacenter.wallet.unbound": "Use it to make it yours",
+        "tooltip.datacenter.wallet.balance": "%s DC",
+        "gui.datacenter.crypto.take_1": "Take 1",
+        "gui.datacenter.crypto.take_10": "Take 10",
+        "gui.datacenter.crypto.deposit": "Deposit",
+        "gui.datacenter.crypto.sell_1": "Sell 1",
+        "gui.datacenter.crypto.sell_10": "Sell 10",
+        "gui.datacenter.crypto.buy_1": "Buy 1",
+        "gui.datacenter.crypto.buy_10": "Buy 10",
+        "gui.datacenter.crypto.to_wallet": "→ Wallet",
+        "gui.datacenter.crypto.from_wallet": "← Wallet",
+        "gui.datacenter.crypto.share": "Mining: %s%% of the GPUs",
+        "gui.datacenter.crypto.offline": "Network offline",
+        "gui.datacenter.crypto.balance": "Balance: %s DC",
+        "gui.datacenter.crypto.price": "1 DC = %s %s",
+        "gui.datacenter.crypto.shop": "Shop (click to buy)",
+        "gui.datacenter.crypto.share_hint": "Share of the compute GPUs that mine DataCoin. Mining GPUs leave autocrafting and run up to %s× hotter and hungrier.",
+        "gui.datacenter.crypto.take_hint": "Take %s DataCoin out of the balance, as items in the network",
+        "gui.datacenter.crypto.deposit_hint": "Put the DataCoin items in the network into the balance",
+        "gui.datacenter.crypto.sell_hint": "Sell %s DC for %s × %s (into the network)",
+        "gui.datacenter.crypto.buy_hint": "Buy %s DC for %s × %s (taken from the network)",
+        "gui.datacenter.crypto.to_wallet_hint": "Pay 10 DC from the balance into the wallet",
+        "gui.datacenter.crypto.from_wallet_hint": "Move the whole wallet into the balance (its owner only)",
+        "gui.datacenter.crypto.wallet_hint": "Wallet",
+        "gui.datacenter.crypto.offer_price": "Price: %s DC",
+        "gui.datacenter.crypto.offer_buy": "Click to buy one into the network",
+        "gui.datacenter.crypto.offer_poor": "Not enough DataCoin",
+        "jei.datacenter.info.crypto_console": "Sets how much of the network's compute GPUs mine DataCoin, and shows the balance and the price. Takes coins out as items, deposits them back, sells or buys them for emeralds, pays a wallet and buys components in the shop. Mining GPUs leave autocrafting and run hotter.",
+        "jei.datacenter.info.datacoin": "The datacenter's coin. Mined by GPUs with a Crypto Console; the reward halves every 1000 coins mined in the world. Spend it in the console's shop, trade it with other players or sell it for emeralds.",
+        "jei.datacenter.info.wallet": "Holds DataCoin as a balance. The first player to use it owns it. Put it in a Crypto Console to pay into it or, for its owner, to empty it into the network.",
+        "datacenter.configuration.crypto": "DataCoin",
+        "datacenter.configuration.cryptoReward": "Reward per hash (DC/s)",
+        "datacenter.configuration.cryptoHalving": "Coins between halvings",
+        "datacenter.configuration.cryptoMiningHeat": "Mining heat multiplier",
+        "datacenter.configuration.cryptoBasePrice": "Base price",
+        "datacenter.configuration.cryptoVolatility": "Price volatility",
+        "datacenter.configuration.cryptoPriceInterval": "Seconds between price steps",
+        "datacenter.configuration.cryptoSpread": "Market fee",
+        "datacenter.configuration.cryptoShop": "Shop offers",
+    })
+    g.PT.update({
+        "block.datacenter.crypto_console": "Consola Cripto",
+        "item.datacenter.datacoin": "DataCoin",
+        "item.datacenter.wallet": "Carteira",
+        "message.datacenter.wallet.bound": "Esta carteira passou a ser tua",
+        "message.datacenter.wallet.balance": "Carteira de %s: %s DC",
+        "tooltip.datacenter.wallet.owner": "Dono: %s",
+        "tooltip.datacenter.wallet.unbound": "Usa-a para ficar tua",
+        "tooltip.datacenter.wallet.balance": "%s DC",
+        "gui.datacenter.crypto.take_1": "Tirar 1",
+        "gui.datacenter.crypto.take_10": "Tirar 10",
+        "gui.datacenter.crypto.deposit": "Depositar",
+        "gui.datacenter.crypto.sell_1": "Vender 1",
+        "gui.datacenter.crypto.sell_10": "Vender 10",
+        "gui.datacenter.crypto.buy_1": "Comprar 1",
+        "gui.datacenter.crypto.buy_10": "Comprar 10",
+        "gui.datacenter.crypto.to_wallet": "→ Carteira",
+        "gui.datacenter.crypto.from_wallet": "← Carteira",
+        "gui.datacenter.crypto.share": "Mineração: %s%% das GPUs",
+        "gui.datacenter.crypto.offline": "Rede offline",
+        "gui.datacenter.crypto.balance": "Saldo: %s DC",
+        "gui.datacenter.crypto.price": "1 DC = %s %s",
+        "gui.datacenter.crypto.shop": "Loja (clica para comprar)",
+        "gui.datacenter.crypto.share_hint": "Parte das GPUs de computação que minera DataCoin. As GPUs a minerar saem do autocrafting e aquecem e gastam até %s× mais.",
+        "gui.datacenter.crypto.take_hint": "Tira %s DataCoin do saldo, como itens na rede",
+        "gui.datacenter.crypto.deposit_hint": "Põe no saldo os DataCoin que estão na rede como itens",
+        "gui.datacenter.crypto.sell_hint": "Vende %s DC por %s × %s (para a rede)",
+        "gui.datacenter.crypto.buy_hint": "Compra %s DC por %s × %s (tirados da rede)",
+        "gui.datacenter.crypto.to_wallet_hint": "Paga 10 DC do saldo para a carteira",
+        "gui.datacenter.crypto.from_wallet_hint": "Passa a carteira toda para o saldo (só o dono)",
+        "gui.datacenter.crypto.wallet_hint": "Carteira",
+        "gui.datacenter.crypto.offer_price": "Preço: %s DC",
+        "gui.datacenter.crypto.offer_buy": "Clica para comprar um para a rede",
+        "gui.datacenter.crypto.offer_poor": "DataCoin insuficientes",
+        "jei.datacenter.info.crypto_console": "Escolhe quanto das GPUs de computação da rede minera DataCoin e mostra o saldo e o preço. Tira moedas como itens, volta a depositá-las, vende-as ou compra-as por esmeraldas, paga uma carteira e compra componentes na loja. As GPUs a minerar saem do autocrafting e aquecem mais.",
+        "jei.datacenter.info.datacoin": "A moeda do datacenter. Minerada pelas GPUs com uma Consola Cripto; a recompensa cai para metade a cada 1000 moedas mineradas no mundo. Gasta-a na loja da consola, troca-a com outros jogadores ou vende-a por esmeraldas.",
+        "jei.datacenter.info.wallet": "Guarda DataCoin como saldo. O primeiro jogador a usá-la fica dono. Põe-na numa Consola Cripto para lhe pagar ou, se fores o dono, para a esvaziar para a rede.",
+        "datacenter.configuration.crypto": "DataCoin",
+        "datacenter.configuration.cryptoReward": "Recompensa por hash (DC/s)",
+        "datacenter.configuration.cryptoHalving": "Moedas entre halvings",
+        "datacenter.configuration.cryptoMiningHeat": "Multiplicador de calor a minerar",
+        "datacenter.configuration.cryptoBasePrice": "Preço base",
+        "datacenter.configuration.cryptoVolatility": "Volatilidade do preço",
+        "datacenter.configuration.cryptoPriceInterval": "Segundos entre mudanças de preço",
+        "datacenter.configuration.cryptoSpread": "Comissão do mercado",
+        "datacenter.configuration.cryptoShop": "Ofertas da loja",
+    })
+    i = len(MANUAL) + len(OPS_PAGES) + 1
+    g.EN[f"guide.datacenter.page.{i}"] = ("§l17. DataCoin§r\n\nA Crypto Console sets how much of the GPUs mine DataCoin. Mining GPUs leave autocrafting and run hotter.\n\n"
+                                          "Spend coins in the shop, sell them for emeralds or keep them in a Wallet.")
+    g.PT[f"guide.datacenter.page.{i}"] = ("§l17. DataCoin§r\n\nA Consola Cripto escolhe quanto das GPUs minera DataCoin. As GPUs a minerar saem do autocrafting e aquecem mais.\n\n"
+                                          "Gasta as moedas na loja, vende-as por esmeraldas ou guarda-as numa Carteira.")
+
+
 OPS_PAGES = [
     ("§l14. Containment§r\n\nRoof the cold aisle (in front of the racks) or the hot aisle (behind) with Containment Panels.\n\nEach contained aisle: +25% air cooling.",
      "§l14. Contenção§r\n\nCobre o corredor frio (à frente dos racks) ou o quente (atrás) com Painéis de Contenção.\n\nCada corredor contido: +25% de arrefecimento a ar."),
@@ -2666,3 +2850,4 @@ def run(module):
     manual()
     fluids()
     ops()
+    crypto()

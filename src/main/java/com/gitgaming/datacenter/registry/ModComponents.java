@@ -66,5 +66,12 @@ public final class ModComponents {
                     .networkSynchronized(com.gitgaming.datacenter.crafting.Pattern.STREAM_CODEC)
                     .build());
 
+    /** A wallet's owner and DataCoin balance. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<com.gitgaming.datacenter.crypto.Wallet>> WALLET =
+            REGISTER.register("wallet", () -> DataComponentType.<com.gitgaming.datacenter.crypto.Wallet>builder()
+                    .persistent(com.gitgaming.datacenter.crypto.Wallet.CODEC)
+                    .networkSynchronized(com.gitgaming.datacenter.crypto.Wallet.STREAM_CODEC)
+                    .build());
+
     private ModComponents() {}
 }

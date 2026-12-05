@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.8.0 — por lançar
+Economia.
+
+- **DataCoin** (item novo) e **Consola Cripto** (bloco novo): a consola põe 0–100 % das GPUs de computação a minerar DataCoin para o saldo da rede (1 hash por GPU, 4 por GPU Pro; a recompensa cai para metade a cada 1000 DC minerados no mundo). As GPUs a minerar saem do autocrafting e aquecem e gastam até 1,5× mais. A consola tira o saldo como itens DataCoin e volta a depositá-los, vende e compra DataCoin por esmeraldas a um preço que varia (mercado partilhado pelo mundo, comissão de 5 %) e tem uma loja de componentes configurável
+- **Carteira** (item novo): guarda DataCoin como saldo; fica de quem a usa primeiro; qualquer um lhe paga numa Consola Cripto, só o dono a esvazia
+- Comando `/datacenter crypto <consola> <operação> [n]` para admins; config nova `[crypto]`
+- Manual do Datacenter com uma página nova (DataCoin)
+
 ## 0.7.0 — Automação (2026-12-03)
 Inclui também as correções da 0.6.1, que não teve lançamento próprio.
 

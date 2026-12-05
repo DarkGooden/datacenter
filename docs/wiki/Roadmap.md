@@ -80,6 +80,11 @@
 - [x] **Clientes**: contratos de alojamento com SLA, Consola de Faturação e pagamento em esmeraldas
 - [x] **Padrões de processamento**: receitas de máquinas definidas pelo jogador, com fluidos, num Fornecedor de Padrões
 
+## 🚧 v0.8 — Economia
+- [x] **DataCoin**: mineração com as GPUs (halving, mais calor), saldo da rede e moeda em item
+- [x] **Carteira** com dono; mercado com preço variável contra esmeraldas; loja de componentes
+- [ ] Mais usos para o DataCoin
+
 ## 🔭 Ideias
 - [ ] Saídas de fluidos nos padrões de processamento
 - [ ] Mais tipos de cliente (armazenamento alugado, picos de carga)

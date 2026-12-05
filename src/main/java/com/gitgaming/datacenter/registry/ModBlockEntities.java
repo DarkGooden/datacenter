@@ -61,6 +61,9 @@ public final class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.gitgaming.datacenter.block.entity.PatternProviderBlockEntity>> PATTERN_PROVIDER =
             BLOCK_ENTITIES.register("pattern_provider", () -> BlockEntityType.Builder
                     .of(com.gitgaming.datacenter.block.entity.PatternProviderBlockEntity::new, ModBlocks.PATTERN_PROVIDER.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.gitgaming.datacenter.crypto.CryptoConsoleBlockEntity>> CRYPTO_CONSOLE =
+            BLOCK_ENTITIES.register("crypto_console", () -> BlockEntityType.Builder
+                    .of(com.gitgaming.datacenter.crypto.CryptoConsoleBlockEntity::new, ModBlocks.CRYPTO_CONSOLE.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.gitgaming.datacenter.block.entity.StockKeeperBlockEntity>> STOCK_KEEPER =
             BLOCK_ENTITIES.register("stock_keeper", () -> BlockEntityType.Builder
                     .of(com.gitgaming.datacenter.block.entity.StockKeeperBlockEntity::new, ModBlocks.STOCK_KEEPER.get()).build(null));

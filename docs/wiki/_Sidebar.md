@@ -14,6 +14,7 @@
 - [Importação, exportação e máquinas](Importacao-e-Exportacao.md)
 - [Calor e refrigeração](Calor-e-Refrigeracao.md)
 - [Clientes e faturação](Contratos-e-Faturacao.md)
+- [DataCoin](DataCoin.md)
 - [Energia](Energia.md)
 - [Receitas](Receitas.md)
 - [Configuração](Configuracao.md)

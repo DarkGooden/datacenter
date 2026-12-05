@@ -43,6 +43,8 @@ public final class ModMenus {
 
     public static final DeferredHolder<MenuType<?>, MenuType<com.gitgaming.datacenter.menu.PatternMenu>> PATTERN =
             MENUS.register("processing_pattern", () -> IMenuTypeExtension.create(com.gitgaming.datacenter.menu.PatternMenu::new));
+    public static final DeferredHolder<MenuType<?>, MenuType<com.gitgaming.datacenter.crypto.CryptoMenu>> CRYPTO =
+            MENUS.register("crypto_console", () -> IMenuTypeExtension.create(com.gitgaming.datacenter.crypto.CryptoMenu::new));
 
     private ModMenus() {}
 }

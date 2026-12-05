@@ -68,6 +68,7 @@ fill 1 202 3 6 202 3 datacenter:containment_panel
 setblock 10 201 4 datacenter:billing_console[facing=north]{Items:[{Slot:0b,id:"datacenter:contract_business",count:1,components:{"datacenter:contract":{seconds:900,up:897,billed:56L,last:1000}}},{Slot:1b,id:"datacenter:contract_basic",count:1,components:{"datacenter:contract":{seconds:900,up:880,billed:6L,breaches:1,last:978}}},{Slot:4b,id:"datacenter:contract_enterprise",count:1}]}
 setblock 15 202 4 datacenter:pattern_provider[facing=east]{Items:[{Slot:0b,id:"datacenter:processing_pattern",count:1,components:{"datacenter:pattern":{inputs:[{id:"minecraft:gravel",count:4}],fluids:[{id:"minecraft:water",amount:1000}],outputs:[{id:"minecraft:clay_ball",count:4},{id:"minecraft:flint",count:1}]}}},{Slot:1b,id:"datacenter:processing_pattern",count:1,components:{"datacenter:pattern":{inputs:[{id:"minecraft:cobblestone",count:1}],fluids:[{id:"minecraft:lava",amount:250}],outputs:[{id:"minecraft:obsidian",count:1}]}}}]}
 setblock 16 202 4 minecraft:barrel[facing=north]
+setblock 17 201 4 datacenter:crypto_console[facing=north]{Items:[{Slot:0b,id:"datacenter:wallet",count:1,components:{"datacenter:wallet":{owner:[I;1,2,3,4],owner_name:"ZetrixPT",balance:42500L}}}]}
 kill @e[type=item]
 setblock -4 200 -6 datacenter:creative_power
 setblock -3 200 -6 datacenter:creative_power

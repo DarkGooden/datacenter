@@ -59,6 +59,7 @@
     "datacenter:stock_keeper",
     "datacenter:containment_panel",
     "datacenter:billing_console",
-    "datacenter:pattern_provider"
+    "datacenter:pattern_provider",
+    "datacenter:crypto_console"
   ]
 }

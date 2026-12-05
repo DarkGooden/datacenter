@@ -89,6 +89,9 @@ public class ServerRackBlockEntity extends BlockEntity implements MenuProvider, 
     private final int[] lun = new int[SLOTS];
     private double temperature = AMBIENT;
     private boolean critical;
+    /** Share (0-1) of the compute GPUs mining DataCoin, set by the controller every tick. */
+    private double miningLoad;
+    private long miningLoadTick = Long.MIN_VALUE / 2;
     @Nullable
     private BlockPos controllerPos;
     private long lastLinkTick = Long.MIN_VALUE / 2;
@@ -515,6 +518,17 @@ public class ServerRackBlockEntity extends BlockEntity implements MenuProvider, 
         return isBooted(s) && r != null && r.servesStorage();
     }
 
+    public void setMiningLoad(double load, long now) {
+        miningLoad = load;
+        miningLoadTick = now;
+    }
+
+    /** Heat and power multiplier of the GPUs of server {@code s}: mining runs them flat out. */
+    private double gpuLoad(int s) {
+        if (level == null || level.getGameTime() - miningLoadTick > 40 || computeShare(s) <= 0) return 1.0;
+        return 1.0 + miningLoad * (Config.CRYPTO_MINING_HEAT.get() - 1.0);
+    }
+
     private double computeShare(int s) {
         OsRole r = role(s);
         if (!isBooted(s) || r == null || !r.computes()) return 0;
@@ -647,7 +661,7 @@ public class ServerRackBlockEntity extends BlockEntity implements MenuProvider, 
                     if (p.getItem() instanceof DriveItem d) server += d.getTier().heatFactor() * Config.HEAT_PER_DRIVE.get();
                     else if (p.getItem() instanceof CpuItem c) server += c.getTier().heatFactor() * Config.CPU_HEAT.get() * oc;
                     else if (p.getItem() instanceof RamItem) server += Config.RAM_HEAT.get();
-                    else if (p.getItem() instanceof GpuItem g) server += g.getTier().heatFactor * Config.CPU_HEAT.get() * oc;
+                    else if (p.getItem() instanceof GpuItem g) server += g.getTier().heatFactor * Config.CPU_HEAT.get() * oc * gpuLoad(s);
                 }
                 gen += server * chassis(s).heatFactor;
             }
@@ -794,7 +808,7 @@ public class ServerRackBlockEntity extends BlockEntity implements MenuProvider, 
                 else if (p.getItem() instanceof CpuItem c) {
                     total += c.getTier().powerFactor() * Config.CPU_USAGE.get() * (overclock[s] ? Config.OVERCLOCK_HEAT.get() : 1.0);
                 } else if (p.getItem() instanceof RamItem) total += Config.RAM_USAGE.get();
-                else if (p.getItem() instanceof GpuItem g) total += g.getTier().powerFactor * Config.CPU_USAGE.get();
+                else if (p.getItem() instanceof GpuItem g) total += g.getTier().powerFactor * Config.CPU_USAGE.get() * gpuLoad(s);
             }
         }
         return Math.round(total);

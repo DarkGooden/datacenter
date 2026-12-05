@@ -296,8 +296,11 @@ write("dctest/data/dctest/function/load.mcfunction", [
     'setblock 3 100 -2 datacenter:pattern_provider[facing=north]{Items:[{Slot:0b,id:"datacenter:processing_pattern",count:1,'
     'components:{"datacenter:pattern":{fluids:[{id:"minecraft:water",amount:1000}],outputs:[{id:"minecraft:ice",count:1}]}}}]}',
     "setblock 3 100 -3 minecraft:cauldron",
+    # DataCoin: a Crypto Console with an empty wallet
+    'setblock 3 100 -1 datacenter:crypto_console[facing=north]{Items:[{Slot:0b,id:"datacenter:wallet",count:1}]}',
     "say DCTEST_PLACED",
     "schedule function dctest:craft 60t",
+    "schedule function dctest:crypto 80t",
     "schedule function dctest:machine 420t",
     "schedule function dctest:smelt 160t",
     "schedule function dctest:check 760t",
@@ -309,11 +312,23 @@ write("dctest/data/dctest/function/smelt.mcfunction", [
     "datacenter craft 1 100 0 minecraft:sugar 1",
     "say DCTEST_SMELT_REQUESTED",
 ])
+# DataCoin: every console operation, checked against the balance it returns (thousandths of a coin)
+crypto_steps = [("grant 20", 20000), ("withdraw 5", 15000), ("deposit 3", 18000), ("sell 2", 16000), ("buy 1", 17000),
+                ("shop 0", 9000), ("towallet 3", 6000), ("fromwallet", 9000)]
+crypto_fn = ["scoreboard players set #ok dc 0"]
+for i, (op, want) in enumerate(crypto_steps):
+    crypto_fn.append(f"execute store result score #c dc run datacenter crypto 3 100 -1 {op}")
+    crypto_fn.append(f"execute if score #c dc matches {want} run scoreboard players add #ok dc 1")
+    if op.startswith("towallet"):
+        crypto_fn.append('execute if data block 3 100 -1 Items[{Slot:0b,components:{"datacenter:wallet":{balance:3000L}}}] run say DCTEST_CRYPTO_WALLET')
+crypto_fn.append(f"execute if score #ok dc matches {len(crypto_steps)} run say DCTEST_CRYPTO_OPS")
+write("dctest/data/dctest/function/crypto.mcfunction", crypto_fn)
 # the pattern "machine": the chest got the sand of both runs; turn it into the output, then ask for ice (fluid pattern)
 write("dctest/data/dctest/function/machine.mcfunction", [
     'execute if data block 2 100 -3 Items[{id:"minecraft:sand",count:4}] run say DCTEST_PATTERN_DISPATCHED',
     'execute if data block 2 100 -3 Items[{id:"minecraft:sand"}] run data merge block 2 100 -3 {Items:[{Slot:0b,id:"minecraft:gravel",count:2}]}',
     "datacenter craft 1 100 0 minecraft:ice 1",
+    "datacenter crypto 3 100 -1 share 4",
 ])
 write("dctest/data/dctest/function/craft.mcfunction", [
     "datacenter craft 1 100 0 minecraft:chest 1",
@@ -408,6 +423,8 @@ write("dctest/data/dctest/function/check.mcfunction", [
     'execute if data block 3 100 0 parts[].Items[].components."datacenter:drive_contents"[{item:{id:"minecraft:gravel"}}] run scoreboard players set #g dc 1',
     *[f'execute if data block {x} 100 0 volume[{{item:{{id:"minecraft:gravel"}}}}] run scoreboard players set #g dc 1' for x in (7, 8, 9, 10)],
     'execute if score #g dc matches 1 unless data block 2 100 -3 Items[0] run say DCTEST_PATTERN_COLLECTED',
+    "execute store result score #c dc run datacenter crypto 3 100 -1 balance",
+    "execute if score #c dc matches 9001.. run say DCTEST_CRYPTO_MINED",
     "schedule function dctest:late 200t",
 ])
 # the fluid pattern waits behind the machine jobs: checked later
@@ -517,6 +534,9 @@ lines += [
     '{Slot:1b,id:"datacenter:processing_pattern",count:1,components:{"datacenter:pattern":{inputs:[{id:"minecraft:cobblestone",count:1}],'
     'fluids:[{id:"minecraft:lava",amount:250}],outputs:[{id:"minecraft:obsidian",count:1}]}}}]}',
     "setblock 16 202 4 minecraft:barrel[facing=north]",
+    # DataCoin: a Crypto Console at the end of the cable, with a player's wallet
+    'setblock 17 201 4 datacenter:crypto_console[facing=north]{Items:[{Slot:0b,id:"datacenter:wallet",count:1,'
+    'components:{"datacenter:wallet":{owner:[I;1,2,3,4],owner_name:"ZetrixPT",balance:42500L}}}]}',
     "kill @e[type=item]",
 ]
 # production hall behind the camera of the front shots: a row of machines (facing south) and two multiblocks

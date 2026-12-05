@@ -36,7 +36,7 @@ No fim de cada ciclo, o cliente paga:
 - **Falhou o SLA:** só metade (`contractPenalty`), e o contrato soma uma **falha**.
   - Ao fim de **3 falhas** (`contractBreaches`), o cliente **rescinde**: o contrato deixa de pagar e de reservar núcleos.
 
-As esmeraldas vão para os LUNs do autocrafting. Se a rede estiver cheia ou offline, ficam **em dívida** e entram quando houver espaço.
+As esmeraldas vão para os LUNs do autocrafting; podes trocá-las por [DataCoin](DataCoin.md) numa Consola Cripto. Se a rede estiver cheia ou offline, ficam **em dívida** e entram quando houver espaço.
 
 Passa o cursor por cima de um contrato para ver:
 
