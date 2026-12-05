@@ -46,6 +46,8 @@ O datapack `tools/datapacks/dctest` monta uma rede e verifica dezenas de comport
 
 `JAVA_HOME=<jdk21> tools/perftest.sh` usa o datapack `dcperf`. Mede o tempo por tick (`/tick sprint 1200`) primeiro com o mundo vazio e depois com uma rede de 128 racks: 1024 servidores e 2048 discos cheios, itens a circular e uma encomenda de 4096 paus no autocrafting. Na v0.8: 0,18 ms/tick sem a rede e 0,68 ms/tick com ela.
 
+Para arrancar o servidor de desenvolvimento noutra pasta, por exemplo com os mods de um modpack, usa `./gradlew runServer -PserverDir=<pasta>`.
+
 ### Screenshots da wiki (automático)
 ```bash
 tools/showcase.sh

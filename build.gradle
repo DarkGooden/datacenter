@@ -42,6 +42,10 @@ neoForge {
         server {
             server()
             programArgument '--nogui'
+            // Optional: -PserverDir=<folder> runs the server there, e.g. to boot a modpack's mods with this mod (see ../uptime)
+            if (project.hasProperty('serverDir')) {
+                gameDirectory = file(project.property('serverDir').toString())
+            }
         }
         configureEach {
             systemProperty 'forge.logging.markers', 'REGISTRIES'
