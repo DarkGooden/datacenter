@@ -1,5 +1,7 @@
 # Texts for the Modrinth and CurseForge pages
 
+**Modrinth:** published on 2026-12-08 as [advanced-datacenter](https://modrinth.com/mod/advanced-datacenter) (project id `K1IMLVYd`), version 0.8.0 as beta, environment "client and server"; submitted for review the same day. **CurseForge:** not published yet.
+
 Copy these into the project pages. The description is Markdown: Modrinth takes it as is; on CurseForge, pick the "Markdown" editor.
 
 ## Basic data

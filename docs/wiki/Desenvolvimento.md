@@ -61,15 +61,25 @@ Funciona sem acesso ao ambiente de trabalho (não simula teclado/rato).
 
 ## Wiki
 
-A wiki vive em `docs/wiki/` (fonte de verdade, versionada com o código). Para publicar na wiki do GitHub:
+A wiki vive em `docs/wiki/` (fonte de verdade, versionada com o código) e está publicada em [github.com/DarkGooden/datacenter/wiki](https://github.com/DarkGooden/datacenter/wiki). Para a atualizar:
 
 ```bash
-git clone https://github.com/<user>/<repo>.wiki.git ../datacenter-wiki
-cp -r docs/wiki/* ../datacenter-wiki/
-cd ../datacenter-wiki && git add -A && git commit -m "Atualizar wiki" && git push
+bash tools/publish_wiki.sh
 ```
 
+O script copia `docs/wiki/` para o repositório da wiki, põe as páginas inglesas como `EN-<Página>` e tira o `.md` dos links.
+
 Regra: **cada funcionalidade nova atualiza a página correspondente da wiki no mesmo commit.**
+
+## Lançar uma versão
+
+1. Subir `mod_version` em `gradle.properties`, escrever a secção no `CHANGELOG.md` e as novidades no `README.md`/`Home.md`.
+2. `./gradlew build` e `tools/dctest.sh`; gerar os catálogos (`python tools/make_catalog.py`).
+3. Commit, tag `vX.Y.Z` e release no GitHub com o jar e os dois PDFs.
+4. **Modrinth** ([advanced-datacenter](https://modrinth.com/mod/advanced-datacenter)): versão nova com o jar, Minecraft 1.21.1, NeoForge, ambiente "cliente e servidor", JEI e Jade como dependências opcionais, e o changelog em inglês. Os textos e as imagens da página estão em `docs/listing/`.
+5. `bash tools/publish_wiki.sh`.
+6. Modpacks ([uptime](https://github.com/DarkGooden/uptime)): o `build.py` vai buscar o jar novo ao Modrinth pelo hash.
+
 
 ## Convenções
 

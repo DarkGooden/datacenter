@@ -88,6 +88,11 @@
 - [x] Conquistas novas, Jade para as consolas, GPUs a minerar podem queimar em HARDCORE
 - [x] Mais usos para o DataCoin: **aluguer de cloud** (núcleos temporários)
 
+## ✅ Lançamento público (beta)
+- [x] Repositório público, wiki no GitHub (português e inglês)
+- [x] Modrinth: versão 0.8.0 como beta (em revisão desde 2026-12-08)
+- [x] Modpacks [Uptime e Uptime Advanced](https://github.com/DarkGooden/uptime) à volta do mod
+
 ## 🔭 Ideias
-- [ ] Saídas de fluidos nos padrões de processamento
-- [ ] Mais tipos de cliente (armazenamento alugado, picos de carga)
+- [ ] Opiniões dos jogadores da beta (Issues) e afinação do equilíbrio
+- [ ] CurseForge

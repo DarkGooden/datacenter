@@ -88,6 +88,11 @@
 - [x] New advancements, Jade for the consoles, mining GPUs can burn out in HARDCORE
 - [x] More uses for DataCoin: **cloud rental** (temporary cores)
 
+## ✅ Public release (beta)
+- [x] Public repository, GitHub wiki (Portuguese and English)
+- [x] Modrinth: version 0.8.0 as beta (in review since 2026-12-08)
+- [x] [Uptime and Uptime Advanced](https://github.com/DarkGooden/uptime) modpacks built around the mod
+
 ## 🔭 Ideas
-- [ ] Fluid outputs in processing patterns
-- [ ] More customer types (rented storage, load spikes)
+- [ ] Feedback from beta players (Issues) and balance tuning
+- [ ] CurseForge

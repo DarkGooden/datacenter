@@ -11,4 +11,4 @@ Mod NeoForge 1.21.1 (standalone, inspirado no AE2). Responder ao utilizador em p
 - Assets (texturas, modelos, receitas, lang, loot, tags) são gerados por `tools/generate_assets.py` — editar o script, não os JSON à mão.
 - Tudo o que é ajustável vai para `Config.java` e é documentado em `docs/wiki/Configuracao.md`.
 - Strings visíveis por chave de tradução (en_us + pt_br + pt_pt).
-- Wiki vive em `docs/wiki/` (links entre páginas como `Pagina.md`; `README.md` é cópia de `Home.md` — manter em sincronia). O separador Wiki do GitHub exige repo público ou GitHub Pro; se ficar disponível, `tools/publish_wiki.sh` publica e converte os links.
+- Wiki vive em `docs/wiki/` (links entre páginas como `Pagina.md`; `README.md` é cópia de `Home.md` — manter em sincronia). O repo é público e a wiki está publicada no GitHub: depois de mudar `docs/wiki/`, correr `tools/publish_wiki.sh` (publica e converte os links). Lançar uma versão (GitHub + Modrinth): ver `docs/wiki/Desenvolvimento.md`. Commits com o email noreply do GitHub, nunca o pessoal.

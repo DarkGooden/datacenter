@@ -14,6 +14,15 @@ Inspirado no Applied Energistics 2, mas com identidade própria: em vez de canai
 
 ![Blocos e itens](docs/wiki/images/gallery.png)
 
+## Descarregar
+
+- **[Modrinth](https://modrinth.com/mod/advanced-datacenter)**: versão beta, em revisão no Modrinth desde 2026-12-08 (até ser aprovada, a página só abre para o autor)
+- **[Lançamentos no GitHub](https://github.com/DarkGooden/datacenter/releases/latest)**: o jar e o catálogo em PDF
+- **[Wiki](https://github.com/DarkGooden/datacenter/wiki)** em português e inglês
+- **Modpacks** feitos à volta do mod: [Uptime e Uptime Advanced](https://github.com/DarkGooden/uptime)
+
+Problemas e sugestões: [Issues](https://github.com/DarkGooden/datacenter/issues).
+
 ## Novidades da v0.8
 
 - **DataCoin**: as GPUs mineram uma moeda com halving; saldo da rede, moeda em item e **Carteiras** com dono

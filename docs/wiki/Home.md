@@ -30,6 +30,8 @@ Bem-vindo à wiki do **Advanced Datacenter** (por ZetrixPT), um mod de armazenam
 
 📘 **Catálogo em PDF** (português e inglês), com um capítulo por parte do mod e todos os blocos, itens, receitas e plantas: anexado a cada [release](https://github.com/DarkGooden/datacenter/releases/latest)
 
+⬇️ **Descarregar:** [Modrinth](https://modrinth.com/mod/advanced-datacenter) (beta, em revisão) ou [lançamentos no GitHub](https://github.com/DarkGooden/datacenter/releases/latest). Modpacks: [Uptime e Uptime Advanced](https://github.com/DarkGooden/uptime).
+
 ## Para quem desenvolve
 
 | Página | Conteúdo |

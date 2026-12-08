@@ -61,15 +61,24 @@ It works without access to the desktop (it does not simulate keyboard/mouse).
 
 ## Wiki
 
-The wiki lives in `docs/wiki/` (source of truth, versioned with the code). To publish to the GitHub wiki:
+The wiki lives in `docs/wiki/` (source of truth, versioned with the code) and is published at [github.com/DarkGooden/datacenter/wiki](https://github.com/DarkGooden/datacenter/wiki). To update it:
 
 ```bash
-git clone https://github.com/<user>/<repo>.wiki.git ../datacenter-wiki
-cp -r docs/wiki/* ../datacenter-wiki/
-cd ../datacenter-wiki && git add -A && git commit -m "Atualizar wiki" && git push
+bash tools/publish_wiki.sh
 ```
 
+The script copies `docs/wiki/` to the wiki repository, turns the English pages into `EN-<Page>` and drops `.md` from the links.
+
 Rule: **every new feature updates the matching wiki page in the same commit.**
+
+## Releasing a version
+
+1. Bump `mod_version` in `gradle.properties`, write the `CHANGELOG.md` section and the news in `README.md`/`Home.md`.
+2. `./gradlew build` and `tools/dctest.sh`; generate the catalogs (`python tools/make_catalog.py`).
+3. Commit, tag `vX.Y.Z` and a GitHub release with the jar and both PDFs.
+4. **Modrinth** ([advanced-datacenter](https://modrinth.com/mod/advanced-datacenter)): a new version with the jar, Minecraft 1.21.1, NeoForge, environment "client and server", JEI and Jade as optional dependencies, and the changelog in English. The page texts and images are in `docs/listing/`.
+5. `bash tools/publish_wiki.sh`.
+6. Modpacks ([uptime](https://github.com/DarkGooden/uptime)): `build.py` fetches the new jar from Modrinth by its hash.
 
 ## Conventions
 
