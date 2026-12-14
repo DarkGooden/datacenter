@@ -62,6 +62,11 @@ public final class BotPlayer extends FakePlayer {
         if (isUsingItem()) completeUsingItem();
     }
 
+    /** Fills the attack cooldown, as waiting for it before a swing. */
+    void chargeAttack() {
+        attackStrengthTicker = 100;
+    }
+
     /** The messages received since the last call. */
     List<String> takeMessages() {
         List<String> out = new ArrayList<>(messages);

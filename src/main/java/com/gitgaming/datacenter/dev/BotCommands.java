@@ -162,6 +162,19 @@ public final class BotCommands {
                 .then(Commands.argument("button", IntegerArgumentType.integer(0, 40)).executes(ctx -> click(ctx, IntegerArgumentType.getInteger(ctx, "button"), "pickup"))
                         .then(Commands.argument("type", StringArgumentType.word())
                                 .executes(ctx -> click(ctx, IntegerArgumentType.getInteger(ctx, "button"), StringArgumentType.getString(ctx, "type")))))));
+        root.then(Commands.literal("mobs").executes(ctx -> mobs(ctx, 16, ""))
+                .then(Commands.argument("radius", IntegerArgumentType.integer(1, 48)).executes(ctx -> mobs(ctx, IntegerArgumentType.getInteger(ctx, "radius"), ""))
+                        .then(Commands.argument("filter", StringArgumentType.word()).executes(ctx -> mobs(ctx, IntegerArgumentType.getInteger(ctx, "radius"), StringArgumentType.getString(ctx, "filter"))))));
+        root.then(Commands.literal("attack").then(Commands.argument("filter", StringArgumentType.word()).executes(BotCommands::attack)));
+        root.then(Commands.literal("useon").then(Commands.argument("filter", StringArgumentType.word()).executes(ctx -> useOn(ctx, null))
+                .then(Commands.argument("item", ItemArgument.item(items)).executes(ctx -> useOn(ctx, ItemArgument.getItem(ctx, "item").getItem())))));
+        root.then(Commands.literal("take").then(Commands.argument("item", ItemArgument.item(items)).executes(ctx -> take(ctx, 64))
+                .then(Commands.argument("count", IntegerArgumentType.integer(1, 2304)).executes(ctx -> take(ctx, IntegerArgumentType.getInteger(ctx, "count"))))));
+        root.then(Commands.literal("store").then(Commands.argument("item", ItemArgument.item(items)).executes(BotCommands::store)));
+        root.then(Commands.literal("san").then(Commands.argument("action", IntegerArgumentType.integer(0, 5))
+                .then(Commands.argument("pos", BlockPosArgument.blockPos()).then(Commands.argument("slot", IntegerArgumentType.integer(-1, 99))
+                        .then(Commands.argument("value", IntegerArgumentType.integer(-1, 999)).executes(ctx -> san(ctx, ""))
+                                .then(Commands.argument("text", StringArgumentType.word()).executes(ctx -> san(ctx, StringArgumentType.getString(ctx, "text")))))))));
         root.then(Commands.literal("button").then(Commands.argument("id", IntegerArgumentType.integer(0, 999)).executes(BotCommands::button)));
         root.then(Commands.literal("close").executes(BotCommands::close));
         event.getDispatcher().register(root);
@@ -532,7 +545,7 @@ public final class BotCommands {
     private static JsonArray pickUp(BotPlayer b, BlockPos p) {
         JsonArray got = new JsonArray();
         leftBehind = 0;
-        AABB box = new AABB(p).inflate(1.5);
+        AABB box = new AABB(p).inflate(3.5);   // what a player walking around there picks up (dropped items fly a little)
         for (ItemEntity e : b.level().getEntitiesOfClass(ItemEntity.class, box)) {
             ItemStack s = e.getItem().copy();
             String what = stack(s);
@@ -624,7 +637,12 @@ public final class BotCommands {
         if (b.getBoundingBox().intersects(new AABB(p))) return fail(ctx, "the bot stands there: goto somewhere else first");
         // click the face of a neighbour, as a player must
         Direction against = null;
-        for (Direction d : Direction.values()) {
+        // with a direction, a player looking that way clicks the face of the block there (a bus, a hopper attach to it)
+        if (lookDir != null) {
+            BlockState n = level.getBlockState(p.relative(lookDir));
+            if (!n.isAir() && !n.canBeReplaced()) against = lookDir;
+        }
+        if (against == null) for (Direction d : Direction.values()) {
             BlockState n = level.getBlockState(p.relative(d));
             if (!n.isAir() && !n.canBeReplaced()) {
                 against = d;
@@ -714,6 +732,142 @@ public final class BotCommands {
             inv.offhand.set(0, ItemStack.EMPTY);
             if (!inv.add(left)) b.drop(left, false);
         }
+        return send(ctx, o);
+    }
+
+    // ---- mobs
+
+    private static String id(net.minecraft.world.entity.Entity e) {
+        return BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).toString();
+    }
+
+    private static int mobs(CommandContext<CommandSourceStack> ctx, int r, String filter) {
+        BotPlayer b = bot(ctx);
+        if (b == null) return 0;
+        Map<String, int[]> found = new LinkedHashMap<>();
+        for (net.minecraft.world.entity.LivingEntity e : b.level().getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, b.getBoundingBox().inflate(r))) {
+            if (e == b || !e.isAlive() || !id(e).contains(filter)) continue;
+            int d2 = (int) e.distanceToSqr(b);
+            int[] v = found.computeIfAbsent(id(e), k -> new int[]{0, Integer.MAX_VALUE, 0, 0, 0});
+            v[0]++;
+            if (d2 < v[1]) { v[1] = d2; v[2] = e.getBlockX(); v[3] = e.getBlockY(); v[4] = e.getBlockZ(); }
+        }
+        JsonObject m = new JsonObject();
+        found.forEach((k, v) -> m.addProperty(k, v[0] + " nearest " + v[2] + " " + v[3] + " " + v[4]));
+        JsonObject o = new JsonObject();
+        o.addProperty("pos", pos(b.blockPosition()));
+        o.add("mobs", m);
+        return send(ctx, o);
+    }
+
+    /** The nearest living entity whose id contains filter, within 24 blocks; the bot walks next to it. */
+    @Nullable
+    private static net.minecraft.world.entity.LivingEntity approach(CommandContext<CommandSourceStack> ctx, BotPlayer b, String filter) {
+        return approach(ctx, b, filter, Set.of());
+    }
+
+    @Nullable
+    private static net.minecraft.world.entity.LivingEntity approach(CommandContext<CommandSourceStack> ctx, BotPlayer b, String filter,
+                                                                    Set<net.minecraft.world.entity.Entity> skip) {
+        net.minecraft.world.entity.LivingEntity best = null;
+        for (net.minecraft.world.entity.LivingEntity e : b.level().getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, b.getBoundingBox().inflate(24)))
+            if (e != b && e.isAlive() && !skip.contains(e) && !(e instanceof net.minecraft.world.entity.player.Player) && id(e).contains(filter)
+                    && (best == null || e.distanceToSqr(b) < best.distanceToSqr(b))) best = e;
+        if (best == null) {
+            if (skip.isEmpty()) fail(ctx, "no " + filter + " within 24 blocks");
+            return null;
+        }
+        if (best.distanceTo(b) > 2.5) {
+            BlockPos stand = standable(b.serverLevel(), best.blockPosition(), false);
+            if (stand == null) {
+                fail(ctx, "cannot get next to the " + id(best) + " at " + pos(best.blockPosition()));
+                return null;
+            }
+            b.closeContainer();
+            teleport(b.serverLevel(), stand);
+        }
+        lookAt(b, best.getEyePosition());
+        return best;
+    }
+
+    /** Hits the nearest matching mob with the best weapon it carries until it dies, and picks up the drops. */
+    private static int attack(CommandContext<CommandSourceStack> ctx) {
+        BotPlayer b = bot(ctx);
+        if (b == null) return 0;
+        net.minecraft.world.entity.LivingEntity e = approach(ctx, b, StringArgumentType.getString(ctx, "filter"));
+        if (e == null) return 0;
+        Inventory inv = b.getInventory();
+        int best = -1;
+        double bestDmg = 1;
+        for (int i = 0; i < inv.items.size(); i++) {
+            ItemStack s = inv.items.get(i);
+            double dmg = s.getAttributeModifiers().modifiers().stream()
+                    .filter(m -> m.attribute().is(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE))
+                    .mapToDouble(m -> m.modifier().amount()).sum() + 1;
+            if (dmg > bestDmg) { bestDmg = dmg; best = i; }
+        }
+        if (best >= 0) hold(b, best);
+        else holdEmpty(b);
+        String weapon = stack(b.getMainHandItem());
+        // a fake player never ticks, so the held weapon's attack damage is not applied by itself: apply it as equipping would
+        List<Runnable> unequip = new ArrayList<>();
+        b.getMainHandItem().forEachModifier(net.minecraft.world.entity.EquipmentSlot.MAINHAND, (attr, mod) -> {
+            var inst = b.getAttribute(attr);
+            if (inst != null && !inst.hasModifier(mod.id())) {
+                inst.addTransientModifier(mod);
+                unequip.add(() -> inst.removeModifier(mod.id()));
+            }
+        });
+        String what = id(e);
+        int hits = 0;
+        while (e.isAlive() && hits < 40) {
+            b.chargeAttack();   // a fully charged swing, as a player waiting for the cooldown
+            e.invulnerableTime = 0;
+            b.attack(e);
+            hits++;
+            if (e.isAlive() && e.distanceTo(b) > 4) approach(ctx, b, what);
+        }
+        unequip.forEach(Runnable::run);
+        b.workTicks += hits * 12L;
+        BlockPos at = e.blockPosition();
+        JsonObject o = new JsonObject();
+        o.addProperty("target", what);
+        o.addProperty("weapon", weapon.isEmpty() ? "hand" : weapon);
+        o.addProperty("hits", hits);
+        o.addProperty("killed", !e.isAlive());
+        o.add("got", pickUp(b, at));
+        o.addProperty("health", Math.round(b.getHealth()));
+        return send(ctx, o);
+    }
+
+    /** Right-clicks the nearest matching mob, with an item or an empty hand (shears on a sheep, a bucket on a cow...). */
+    private static int useOn(CommandContext<CommandSourceStack> ctx, @Nullable Item item) {
+        BotPlayer b = bot(ctx);
+        if (b == null) return 0;
+        if (item != null && find(b, item) < 0) return fail(ctx, "no " + id(item) + " in the inventory");
+        // the nearest one where it does something (a sheep not yet shorn...), trying up to 8
+        Set<net.minecraft.world.entity.Entity> tried = new HashSet<>();
+        net.minecraft.world.entity.LivingEntity e = null;
+        InteractionResult r = InteractionResult.PASS;
+        while (tried.size() < 8) {
+            net.minecraft.world.entity.LivingEntity next = approach(ctx, b, StringArgumentType.getString(ctx, "filter"), tried);
+            if (next == null) {
+                if (e == null) return 0;
+                break;
+            }
+            e = next;
+            tried.add(e);
+            if (item != null) hold(b, find(b, item));
+            else holdEmpty(b);
+            r = b.interactOn(e, InteractionHand.MAIN_HAND);
+            if (r.consumesAction()) break;
+        }
+        JsonObject o = new JsonObject();
+        o.addProperty("target", id(e));
+        o.addProperty("result", r.toString());
+        if (item != null) o.addProperty("holding", stack(b.getMainHandItem()));
+        o.add("got", pickUp(b, e.blockPosition()));
+        if (b.containerMenu != b.inventoryMenu) return menuOut(ctx, o);
         return send(ctx, o);
     }
 
@@ -988,9 +1142,72 @@ public final class BotCommands {
             slots.addProperty(String.valueOf(s.index), s.hasItem() ? stack(s.getItem()) : "");
         }
         o.add("slots", slots);
+        if (m instanceof com.gitgaming.datacenter.menu.TerminalMenu tm) {   // the terminal's grid, as the player sees it
+            JsonObject stored = new JsonObject();
+            tm.botContents().entrySet().stream().sorted((a, z) -> Long.compare(z.getValue(), a.getValue())).limit(80)
+                    .forEach(e -> stored.addProperty(id(e.getKey().stack().getItem()), e.getValue()));
+            o.add("stored", stored);
+            String problem = tm.botProblem();
+            if (problem != null) o.addProperty("warning", problem);
+        }
+        if (m instanceof com.gitgaming.datacenter.san.SanMenu sm) {   // what the SAN screen lists
+            com.gitgaming.datacenter.san.SanState st = sm.botState();
+            JsonArray luns = new JsonArray();
+            for (int i = 0; i < st.luns().size(); i++) {
+                var l = st.luns().get(i);
+                luns.add(i + " " + l.name() + " " + l.used() + "/" + l.capacity() + " devices=" + l.devices() + " hosts=" + l.hosts());
+            }
+            JsonArray devs = new JsonArray();
+            for (var d : st.devices()) devs.add("kind=" + d.kind() + " " + d.pos().toShortString().replace(",", "") + " slot=" + d.slot()
+                    + " lun=" + d.lun() + " " + d.used() + "/" + d.capacity() + " " + d.detail());
+            JsonArray hosts = new JsonArray();
+            for (var h : st.hosts()) hosts.add("kind=" + h.kind() + " " + h.pos().toShortString().replace(",", "") + " mask=" + h.mask());
+            o.add("luns", luns);
+            o.add("devices", devs);
+            o.add("hosts", hosts);
+            o.addProperty("mappingRequired", st.mappingRequired());
+        }
         if (firstPlayer >= 0) o.addProperty("playerSlots", firstPlayer + "-" + (m.slots.size() - 1));
         if (bag.size() > 0) o.add("bag", bag);
         if (!m.getCarried().isEmpty()) o.addProperty("carried", stack(m.getCarried()));
+        return send(ctx, o);
+    }
+
+    /** In an open terminal: takes items out to the inventory (as shift-clicking them in the grid). */
+    private static int take(CommandContext<CommandSourceStack> ctx, int count) {
+        BotPlayer b = bot(ctx);
+        if (b == null) return 0;
+        if (!(b.containerMenu instanceof com.gitgaming.datacenter.menu.TerminalMenu tm)) return fail(ctx, "open a terminal first (use x y z)");
+        Item item = ItemArgument.getItem(ctx, "item").getItem();
+        ItemStack template = null;
+        for (var k : tm.botContents().keySet()) if (k.stack().is(item)) { template = k.stack(); break; }
+        if (template == null) return fail(ctx, "the terminal shows no " + id(item));
+        int before = b.getInventory().countItem(item), got = 0;
+        for (int i = 0; i < 40 && got < count; i++) {
+            ItemStack t = template.copyWithCount(Math.min(template.getMaxStackSize(), count - got));
+            tm.handleAction(b, com.gitgaming.datacenter.menu.TerminalMenu.ACTION_TAKE_TO_INVENTORY, t, 0);
+            int now = b.getInventory().countItem(item) - before;
+            if (now == got) break;
+            got = now;
+        }
+        JsonObject o = new JsonObject();
+        o.addProperty("took", got);
+        if (got == 0) o.addProperty("ok", false);
+        return send(ctx, o);
+    }
+
+    /** In an open terminal: puts every stack of an item from the inventory into the network. */
+    private static int store(CommandContext<CommandSourceStack> ctx) {
+        BotPlayer b = bot(ctx);
+        if (b == null) return 0;
+        if (!(b.containerMenu instanceof com.gitgaming.datacenter.menu.TerminalMenu tm)) return fail(ctx, "open a terminal first (use x y z)");
+        Item item = ItemArgument.getItem(ctx, "item").getItem();
+        int before = b.getInventory().countItem(item);
+        for (Slot s : tm.slots) if (s.hasItem() && s.getItem().is(item))
+            tm.handleAction(b, com.gitgaming.datacenter.menu.TerminalMenu.ACTION_INSERT_SLOT, ItemStack.EMPTY, s.index);
+        JsonObject o = new JsonObject();
+        o.addProperty("stored", before - b.getInventory().countItem(item));
+        if (before == b.getInventory().countItem(item)) o.addProperty("ok", false);
         return send(ctx, o);
     }
 
@@ -1009,6 +1226,16 @@ public final class BotCommands {
         }
         m.clicked(slot, button, t, b);
         m.broadcastChanges();
+        return menuOut(ctx, new JsonObject());
+    }
+
+    /** In an open SAN console: what its screen's clicks send (0 set LUN, 1 toggle host, 2 rename, 3/4 member, 5 claim). */
+    private static int san(CommandContext<CommandSourceStack> ctx, String text) throws CommandSyntaxException {
+        BotPlayer b = bot(ctx);
+        if (b == null) return 0;
+        if (!(b.containerMenu instanceof com.gitgaming.datacenter.san.SanMenu sm)) return fail(ctx, "open a SAN console first (use x y z)");
+        sm.handleAction(b, new com.gitgaming.datacenter.network.SanActionPayload(sm.containerId, IntegerArgumentType.getInteger(ctx, "action"),
+                BlockPosArgument.getLoadedBlockPos(ctx, "pos"), IntegerArgumentType.getInteger(ctx, "slot"), IntegerArgumentType.getInteger(ctx, "value"), text));
         return menuOut(ctx, new JsonObject());
     }
 

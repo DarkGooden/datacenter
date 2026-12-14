@@ -44,6 +44,12 @@ public class SanMenu extends AbstractContainerMenu {
         this.access = ContainerLevelAccess.create(inventory.player.level(), pos);
     }
 
+    /** Server side, for the dev bot: the state this console would send its screen. */
+    public SanState botState() {
+        ControllerBlockEntity c = console == null ? null : console.controller();
+        return c == null ? SanState.EMPTY : c.sanState();
+    }
+
     public SanState state() {
         return clientState;
     }

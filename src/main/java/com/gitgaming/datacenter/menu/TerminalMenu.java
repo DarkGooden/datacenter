@@ -132,6 +132,21 @@ public class TerminalMenu extends AbstractContainerMenu {
 
     // ---------------------------------------------------------------- server
 
+    /** What this terminal shows (server side), for the dev test bot that has no screen. */
+    public Map<com.gitgaming.datacenter.storage.ItemKey, Long> botContents() {
+        ControllerBlockEntity c = controller();
+        return c == null ? Map.of() : c.contents(mask());
+    }
+
+    /** Why the terminal would refuse an action (the red line a player reads on screen), or null. For the dev test bot. */
+    @Nullable
+    public String botProblem() {
+        ControllerBlockEntity c = controller();
+        if (c == null) return Component.translatable("message.datacenter.terminal_offline").getString();
+        if (!c.hasCompute()) return Component.translatable("message.datacenter.no_compute").getString();
+        return null;
+    }
+
     @Override
     public void broadcastChanges() {
         super.broadcastChanges();
