@@ -11,6 +11,7 @@ The recipes on this page use the crafting table. `C` = **Circuit Board**.
 [gold nugget] [redstone]   [gold nugget]
 [quartz]      [iron ingot] [quartz]
 ```
+Without Nether quartz it makes 1: use **copper ingots** instead of the quartz.
 
 ### HDD Drive *(SIMPLE)*
 ```
@@ -46,6 +47,7 @@ The recipes on this page use the crafting table. `C` = **Circuit Board**.
 [prismarine crystals] [string]     [prismarine crystals]
 [glass pane]          [glass pane] [glass pane]
 ```
+Without prismarine it makes 4: use **copper ingots** instead of the crystals.
 
 ### Datacenter Manual (shapeless)
 ```
@@ -90,6 +92,7 @@ The recipes on this page use the crafting table. `C` = **Circuit Board**.
 [gold nugget] [C]           [gold nugget]
 [quartz]      [redstone]    [quartz]
 ```
+*(SIMPLE)* Also with **amethyst shards** instead of the quartz.
 
 ### 16-Core CPU
 ```
@@ -189,6 +192,7 @@ In SIMPLE mode the chassis use iron, iron bars and a circuit board. Motherboards
 [Cu]         [Cu]         [Cu]
 [dried kelp] [dried kelp] [dried kelp]
 ```
+Also with **wool** (any colour) instead of the dried kelp.
 
 ### Battery Bank (UPS)
 ```

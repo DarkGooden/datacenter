@@ -3,6 +3,9 @@
 ## Por lançar
 
 - **Bot de teste** `/dcbot` (config nova `[dev] botCommands`, desligada por defeito): um jogador de sobrevivência controlado por comandos, para o Claude testar os modpacks por RCON sem cliente nem screenshots. Ver [Desenvolvimento](docs/wiki/Desenvolvimento.md#bot-de-teste-dcbot)
+- Bot de teste, depois do primeiro playtest: atravessa portais (`portal`) e guarda a dimensão; `useitem` (comer, lixa do Create); `use` com um balde ou isqueiro funciona como no cliente; `pickup`; avisa quando o inventário está cheio e quando a ferramenta parte; vê um bloco por qualquer face; `surface` sobre água vai para a margem; `menu` mostra os slots dos itens do bot (`bag`)
+- **Receitas para o início, sem ir longe** (do primeiro playtest): Fibra com lingotes de cobre em vez de prismarine (rende 4), Cabo de Energia com lã em vez de alga seca e, no modo SIMPLE, Circuit Board com cobre em vez de quartzo (rende 1) e CPU de 8 núcleos com ametista em vez de quartzo
+- O ⚙ de um servidor no rack também responde ao botão de menu 0–7 (o mesmo que o pacote do ecrã)
 
 ## Publicação (2026-12-08)
 

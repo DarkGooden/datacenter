@@ -11,6 +11,7 @@ As receitas desta página usam a mesa de crafting. `C` = **Circuit Board**.
 [pepita de ouro] [redstone]   [pepita de ouro]
 [quartzo]        [lingote ferro] [quartzo]
 ```
+Sem quartzo do Nether, rende 1: troca o quartzo por **lingotes de cobre**.
 
 ### HDD Drive *(SIMPLE)*
 ```
@@ -46,6 +47,7 @@ As receitas desta página usam a mesa de crafting. `C` = **Circuit Board**.
 [cristais prismarine] [fio]        [cristais prismarine]
 [painel vidro]      [painel vidro] [painel vidro]
 ```
+Sem prismarine, rende 4: troca os cristais por **lingotes de cobre**.
 
 ### Manual do Datacenter (sem forma)
 ```
@@ -90,6 +92,7 @@ As receitas desta página usam a mesa de crafting. `C` = **Circuit Board**.
 [pepita ouro] [C]       [pepita ouro]
 [quartzo] [redstone]    [quartzo]
 ```
+*(SIMPLE)* Também com **fragmentos de ametista** no lugar do quartzo.
 
 ### CPU de 16 núcleos
 ```
@@ -189,6 +192,7 @@ No modo SIMPLE os chassis usam ferro, grades de ferro e uma placa de circuito. A
 [Cu]        [Cu]        [Cu]
 [alga seca] [alga seca] [alga seca]
 ```
+Também com **lã** (qualquer cor) no lugar da alga seca.
 
 ### Banco de Baterias (UPS)
 ```

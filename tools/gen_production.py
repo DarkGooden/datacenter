@@ -537,6 +537,8 @@ def cable_tex():
 # ----------------------------------------------------------------------------- data helpers
 
 def ing(s):
+    if isinstance(s, (list, tuple)):  # any of these
+        return [ing(x) for x in s]
     return {"tag": s[1:]} if s.startswith("#") else {"item": s}
 
 
@@ -783,7 +785,18 @@ def recipes():
     shaped("machine_casing", ["ITI", "T T", "ITI"], {"I": "minecraft:iron_ingot", "T": ingot_ref("tin")}, count=2)
     shaped("combustion_generator", ["III", "CFC", "IMI"], {"I": "minecraft:iron_ingot", "C": ingot_ref("copper"),
                                                            "F": "minecraft:furnace", "M": dc("machine_casing")})
-    shaped("power_cable", ["KKK", "CCC", "KKK"], {"K": "minecraft:dried_kelp", "C": ingot_ref("copper")}, count=12)
+    # insulation: dried kelp or wool (an ocean can be far from spawn)
+    shaped("power_cable", ["KKK", "CCC", "KKK"], {"K": ["minecraft:dried_kelp", "#minecraft:wool"], "C": ingot_ref("copper")}, count=12)
+    # early-game alternatives without far-away materials (playtest 2026-12-14): prismarine needs guardians and quartz the
+    # Nether, so copper fiber (half the yield), copper-clad boards (half the yield) and amethyst CPUs work from day one
+    shaped("fiber_cable_copper", ["GGG", "CSC", "GGG"], {"G": "minecraft:glass_pane", "C": ingot_ref("copper"),
+                                                         "S": "minecraft:string"}, result=dc("fiber_cable"), count=4)
+    shaped("circuit_board_copper", ["NRN", "CIC"], {"N": "minecraft:gold_nugget", "R": "minecraft:redstone",
+                                                    "C": ingot_ref("copper"), "I": "minecraft:iron_ingot"},
+           result=dc("circuit_board"), count=1, mode="simple")
+    shaped("cpu_basic_amethyst", ["AGA", "GCG", "ARA"], {"A": "minecraft:amethyst_shard", "G": "minecraft:gold_nugget",
+                                                        "C": dc("circuit_board"), "R": "minecraft:redstone"},
+           result=dc("cpu_basic"), count=1, mode="simple")
     shaped("battery_bank", ["TRT", "RMR", "TCT"], {"T": ingot_ref("tin"), "R": "minecraft:redstone_block",
                                                    "M": dc("machine_casing"), "C": ingot_ref("copper")})
     shaped("crusher", ["FFF", "PMP", "CRC"], {"F": "minecraft:flint", "P": "minecraft:piston", "M": dc("machine_casing"),

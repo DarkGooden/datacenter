@@ -7,9 +7,14 @@
     "KKK"
   ],
   "key": {
-    "K": {
-      "item": "minecraft:dried_kelp"
-    },
+    "K": [
+      {
+        "item": "minecraft:dried_kelp"
+      },
+      {
+        "tag": "minecraft:wool"
+      }
+    ],
     "C": {
       "tag": "c:ingots/copper"
     }
