@@ -54,18 +54,22 @@ With `[dev] botCommands = true`, `/dcbot` (permission level 2) drives **ClaudeBo
 
 The bot only does what a player can:
 - it breaks blocks with the best tool it carries and picks up the drops; with the wrong tool, nothing drops;
-- it only reaches blocks within ~4.5 blocks and in sight;
+- it only reaches blocks within ~4.5 blocks and in sight (the centre or one of the faces);
 - it places blocks against a neighbour;
 - it crafts from its own inventory, and 3x3 recipes only next to a crafting table;
-- it moves items in and out of blocks and clicks menu slots.
+- it moves items in and out of blocks and clicks menu slots (`menu` shows in `bag` the slot of each of the bot's items);
+- it uses items like a player: a bucket on water, flint and steel on a portal, and with `useitem` it holds the click until done (eating, Create's sandpaper with the item in the off hand);
+- it goes through portals (`portal`, standing in one) and is saved in the dimension it is in.
+
+When the inventory is full, what does not fit falls on the ground and the answer warns (`warning`); `pickup` collects what lies at its feet. A tool that breaks shows in `toolBroke`, and one nearly worn out in `toolDurability`.
 
 There are two shortcuts. Moving is a teleport to a spot where it fits, and the distance is counted in `travelled`. Breaking is instant, and the ticks a player would spend are counted in `workTicks`.
 
-Its inventory and position are kept in `world/dcbot.dat`. The chunks around it stay loaded.
+Its inventory, position and dimension are kept in `world/dcbot.dat`. The chunks around it stay loaded.
 
-Actions: `spawn [pos]`, `reset`, `status`, `inv`, `goto <pos>`, `surface <x> <z>`, `scan [radius] [filter]`, `block <pos>`, `break <pos>`, `place <pos> <item> [look]`, `use <pos> [item]`, `menu`, `click <slot> [button] [type]`, `button <id>`, `close`, `craft <item> [n]`, `recipes <item>`, `insert <pos> <item> [n] [side]`, `extract <pos> [item] [n] [side]`, `contents <pos> [side]`, `drop <item> <n>`.
+Actions: `spawn [pos]`, `reset`, `status`, `inv`, `pickup`, `portal`, `goto <pos>`, `surface <x> <z>` (the nearest shore, if it lands on water), `scan [radius] [filter]`, `block <pos>`, `break <pos>`, `place <pos> <item> [north|south|east|west|up|down]`, `use <pos> [item]`, `useitem <item> [offhand <item>]`, `menu`, `click <slot> [button] [type]`, `button <id>`, `close`, `craft <item> [n]`, `recipes <item>`, `insert <pos> <item> [n] [side]`, `extract <pos> [item] [n] [side]`, `contents <pos> [side]`, `drop <item> <n>`.
 
-The buttons of screens that use their own packets (terminal, SAN, crypto console) do not go through menus: the `/datacenter` commands cover those.
+The ⚙ of each server in a rack is `button 0`–`7` of the rack menu. The buttons of screens that use their own packets (terminal, SAN, crypto console) do not go through menus: the `/datacenter` commands cover those.
 
 ### Wiki screenshots (automatic)
 ```bash

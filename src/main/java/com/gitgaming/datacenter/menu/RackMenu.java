@@ -140,6 +140,14 @@ public class RackMenu extends AbstractContainerMenu {
         });
     }
 
+    /** Button {@code n} (0-7) = the ⚙ under server {@code n}: the same as {@link com.gitgaming.datacenter.network.OpenServerPayload}, for anyone without the screen (the test bot). */
+    @Override
+    public boolean clickMenuButton(Player player, int id) {
+        if (id < 0 || id >= SERVERS || !(player instanceof ServerPlayer sp)) return false;
+        openServer(sp, id);
+        return true;
+    }
+
     @Override
     public boolean stillValid(Player player) {
         return stillValid(access, player, ModBlocks.SERVER_RACK.get());

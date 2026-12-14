@@ -57,6 +57,11 @@ public final class BotPlayer extends FakePlayer {
         if (messages.size() < 20) messages.add(message.getString());
     }
 
+    /** Ends the item use now, as holding right-click until it is done would. */
+    void finishUsing() {
+        if (isUsingItem()) completeUsingItem();
+    }
+
     /** The messages received since the last call. */
     List<String> takeMessages() {
         List<String> out = new ArrayList<>(messages);

@@ -93,6 +93,7 @@ public final class BotCommands {
 
     @Nullable private static BotPlayer bot;
     private static final Set<Long> forced = new HashSet<>();
+    @Nullable private static ServerLevel forcedLevel;
 
     public static void init() {
         NeoForge.EVENT_BUS.addListener(BotCommands::register);
@@ -107,6 +108,16 @@ public final class BotCommands {
                 .then(Commands.argument("pos", BlockPosArgument.blockPos()).executes(ctx -> spawn(ctx, false, BlockPosArgument.getBlockPos(ctx, "pos")))));
         root.then(Commands.literal("reset").executes(ctx -> spawn(ctx, true, null)));
         root.then(Commands.literal("status").executes(BotCommands::status));
+        root.then(Commands.literal("pickup").executes(ctx -> {
+            BotPlayer b = bot(ctx);
+            if (b == null) return 0;
+            JsonObject o = new JsonObject();
+            o.add("got", pickUp(b, b.blockPosition()));
+            if (leftBehind > 0) o.addProperty("warning", "inventory full: " + leftBehind + " items left on the ground");
+            o.addProperty("freeSlots", (int) b.getInventory().items.stream().filter(ItemStack::isEmpty).count());
+            return send(ctx, o);
+        }));
+        root.then(Commands.literal("portal").executes(BotCommands::portal));
         root.then(Commands.literal("inv").executes(BotCommands::inv));
         root.then(Commands.literal("goto").then(Commands.argument("pos", BlockPosArgument.blockPos())
                 .executes(ctx -> moveTo(ctx, BlockPosArgument.getBlockPos(ctx, "pos"), false))));
@@ -124,6 +135,10 @@ public final class BotCommands {
                         .then(Commands.argument("look", StringArgumentType.word()).executes(ctx -> place(ctx, StringArgumentType.getString(ctx, "look")))))));
         root.then(Commands.literal("use").then(Commands.argument("pos", BlockPosArgument.blockPos()).executes(ctx -> use(ctx, null))
                 .then(Commands.argument("item", ItemArgument.item(items)).executes(ctx -> use(ctx, ItemArgument.getItem(ctx, "item").getItem())))));
+        root.then(Commands.literal("useitem").then(Commands.argument("item", ItemArgument.item(items))
+                .executes(ctx -> useItem(ctx, ItemArgument.getItem(ctx, "item").getItem(), null))
+                .then(Commands.literal("offhand").then(Commands.argument("off", ItemArgument.item(items))
+                        .executes(ctx -> useItem(ctx, ItemArgument.getItem(ctx, "item").getItem(), ItemArgument.getItem(ctx, "off").getItem()))))));
         root.then(Commands.literal("craft").then(Commands.argument("item", ItemArgument.item(items)).executes(ctx -> craft(ctx, 1))
                 .then(Commands.argument("count", IntegerArgumentType.integer(1, 576)).executes(ctx -> craft(ctx, IntegerArgumentType.getInteger(ctx, "count"))))));
         root.then(Commands.literal("recipes").then(Commands.argument("item", ItemArgument.item(items)).executes(BotCommands::recipes)));
@@ -228,6 +243,7 @@ public final class BotCommands {
             bot.closeContainer();
         }
         if (fresh || at != null || bot.position().equals(Vec3.ZERO)) {
+            if (at != null && !fresh) level = bot.serverLevel(); // "spawn x y z" stays in the bot's dimension
             BlockPos target = at != null ? at : level.getSharedSpawnPos();
             BlockPos stand = standable(level, target, at == null);
             if (stand == null) return fail(ctx, "nowhere to stand near " + pos(target));
@@ -283,7 +299,22 @@ public final class BotCommands {
     @Nullable
     private static BlockPos standable(ServerLevel level, BlockPos target, boolean surface) {
         level.getChunk(target.getX() >> 4, target.getZ() >> 4);
-        if (surface) target = new BlockPos(target.getX(), level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, target.getX(), target.getZ()), target.getZ());
+        if (!surface) return standableColumn(level, target);
+        // on the surface (e.g. over a river or lake): the nearest dry column, up to 8 blocks away
+        for (int r = 0; r <= 8; r++)
+            for (int dx = -r; dx <= r; dx++)
+                for (int dz = -r; dz <= r; dz++) {
+                    if (Math.max(Math.abs(dx), Math.abs(dz)) != r) continue;
+                    int x = target.getX() + dx, z = target.getZ() + dz;
+                    level.getChunk(x >> 4, z >> 4);
+                    BlockPos p = standableColumn(level, new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z));
+                    if (p != null) return p;
+                }
+        return null;
+    }
+
+    @Nullable
+    private static BlockPos standableColumn(ServerLevel level, BlockPos target) {
         for (int d = 0; d <= 24; d++) {
             for (int sign : d == 0 ? new int[]{1} : new int[]{1, -1}) {
                 BlockPos p = target.above(d * sign);
@@ -299,7 +330,13 @@ public final class BotCommands {
 
     private static void teleport(ServerLevel level, BlockPos p) {
         BotPlayer b = bot;
-        if (!b.position().equals(Vec3.ZERO)) b.travelled += Math.sqrt(b.blockPosition().distSqr(p));
+        if (b.serverLevel() != level) b.setServerLevel(level);
+        else if (!b.position().equals(Vec3.ZERO)) b.travelled += Math.sqrt(b.blockPosition().distSqr(p));
+        if (forcedLevel != null && forcedLevel != level) {
+            for (long l : forced) forcedLevel.setChunkForced(ChunkPos.getX(l), ChunkPos.getZ(l), false);
+            forced.clear();
+        }
+        forcedLevel = level;
         b.moveTo(p.getX() + 0.5, p.getY(), p.getZ() + 0.5, b.getYRot(), 0);
         b.setOnGround(true); // standable() put it on a solid block (and digging in the air is 5x slower)
         // keep the 3x3 chunks around the bot loaded and ticking, like a player would
@@ -320,12 +357,34 @@ public final class BotCommands {
         }
     }
 
+    /** Goes through the portal the bot stands in (nether or end), as a player standing in it would. */
+    private static int portal(CommandContext<CommandSourceStack> ctx) {
+        BotPlayer b = bot(ctx);
+        if (b == null) return 0;
+        ServerLevel level = b.serverLevel();
+        BlockPos at = null;
+        for (BlockPos p : new BlockPos[]{b.blockPosition(), b.blockPosition().above(), b.blockPosition().below()})
+            if (level.getBlockState(p).getBlock() instanceof net.minecraft.world.level.block.Portal) { at = p; break; }
+        if (at == null) return fail(ctx, "not standing in a portal");
+        var portal = (net.minecraft.world.level.block.Portal) level.getBlockState(at).getBlock();
+        var t = portal.getPortalDestination(level, b, at);
+        if (t == null) return fail(ctx, "the portal leads nowhere from here");
+        b.closeContainer();
+        BlockPos dest = BlockPos.containing(t.pos());
+        BlockPos stand = standable(t.newLevel(), dest, false);
+        teleport(t.newLevel(), stand != null ? stand : dest);
+        JsonObject o = new JsonObject();
+        describe(o);
+        o.addProperty("dimension", t.newLevel().dimension().location().toString());
+        return send(ctx, o);
+    }
+
     private static int moveTo(CommandContext<CommandSourceStack> ctx, BlockPos target, boolean surface) {
         BotPlayer b = bot(ctx);
         if (b == null) return 0;
         ServerLevel level = b.serverLevel();
         BlockPos stand = standable(level, target, surface);
-        if (stand == null) return fail(ctx, "nowhere to stand near " + pos(target));
+        if (stand == null) return fail(ctx, "nowhere to stand near " + (surface ? target.getX() + " ~ " + target.getZ() : pos(target)));
         b.closeContainer();
         teleport(level, stand);
         JsonObject o = new JsonObject();
@@ -394,13 +453,21 @@ public final class BotCommands {
             return false;
         }
         // a player only reaches what it sees: the first block on the line to it must be it (or another part of it)
-        BlockHitResult hit = b.level().clip(new ClipContext(b.getEyePosition(), Vec3.atCenterOf(p), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, b));
-        if (hit.getType() == HitResult.Type.BLOCK && !hit.getBlockPos().equals(p)
-                && b.level().getBlockState(hit.getBlockPos()).getBlock() != b.level().getBlockState(p).getBlock()) {
-            fail(ctx, "not in sight: " + id(b.level().getBlockState(hit.getBlockPos())) + " at " + pos(hit.getBlockPos()) + " is in the way");
-            return false;
+        // aim at the centre, then at each face (a player can hit any face it sees, not only the centre)
+        BlockPos blocker = null;
+        Vec3 c = Vec3.atCenterOf(p);
+        java.util.List<Vec3> aims = new java.util.ArrayList<>();
+        aims.add(c);
+        for (net.minecraft.core.Direction d : net.minecraft.core.Direction.values())
+            aims.add(c.add(d.getStepX() * 0.45, d.getStepY() * 0.45, d.getStepZ() * 0.45));
+        for (Vec3 aim : aims) {
+            BlockHitResult hit = b.level().clip(new ClipContext(b.getEyePosition(), aim, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, b));
+            if (hit.getType() != HitResult.Type.BLOCK || hit.getBlockPos().equals(p)
+                    || b.level().getBlockState(hit.getBlockPos()).getBlock() == b.level().getBlockState(p).getBlock()) return true;
+            if (blocker == null) blocker = hit.getBlockPos();
         }
-        return true;
+        fail(ctx, "not in sight: " + id(b.level().getBlockState(blocker)) + " at " + pos(blocker) + " is in the way");
+        return false;
     }
 
     /** After the ground under it is dug, the bot falls to the next solid block. */
@@ -451,13 +518,20 @@ public final class BotCommands {
         b.setYHeadRot(b.getYRot());
     }
 
+    /** Into the bag; what does not fit falls at the bot's feet (counted in {@link #droppedFull}). */
     private static void give(BotPlayer b, ItemStack s) {
-        if (!b.getInventory().add(s) && !s.isEmpty()) b.drop(s, false);
+        if (!b.getInventory().add(s) && !s.isEmpty()) {
+            droppedFull += s.getCount();
+            b.drop(s, false);
+        }
     }
+
+    private static int droppedFull;
 
     /** Picks up the items and experience lying around p, as a player walking over them. */
     private static JsonArray pickUp(BotPlayer b, BlockPos p) {
         JsonArray got = new JsonArray();
+        leftBehind = 0;
         AABB box = new AABB(p).inflate(1.5);
         for (ItemEntity e : b.level().getEntitiesOfClass(ItemEntity.class, box)) {
             ItemStack s = e.getItem().copy();
@@ -466,7 +540,10 @@ public final class BotCommands {
             b.getInventory().add(s);
             if (s.getCount() < before) got.add(what);
             if (s.isEmpty()) e.discard();
-            else e.setItem(s);
+            else {
+                e.setItem(s);
+                leftBehind += s.getCount();
+            }
         }
         for (ExperienceOrb orb : b.level().getEntitiesOfClass(ExperienceOrb.class, box)) {
             b.giveExperiencePoints(orb.getValue());
@@ -474,6 +551,8 @@ public final class BotCommands {
         }
         return got;
     }
+
+    private static int leftBehind;
 
     private static int dig(CommandContext<CommandSourceStack> ctx) {
         BotPlayer b = bot(ctx);
@@ -504,6 +583,7 @@ public final class BotCommands {
         float progress = state.getDestroyProgress(b, level, p);
         int ticks = progress <= 0 ? -1 : (int) Math.ceil(1 / progress);
         String tool = stack(b.getMainHandItem());
+        net.minecraft.world.item.ItemStack held = b.getMainHandItem();
         if (!b.gameMode.destroyBlock(p)) return fail(ctx, "could not break " + id(state));
         b.workTicks += Math.max(ticks, 0);
         JsonObject o = new JsonObject();
@@ -511,7 +591,11 @@ public final class BotCommands {
         o.addProperty("tool", tool.isEmpty() ? "hand" : tool);
         o.addProperty("ticks", ticks);
         if (!harvest) o.addProperty("warning", "wrong tool: nothing drops");
+        if (!tool.isEmpty() && held.isEmpty()) o.addProperty("toolBroke", tool);
+        else if (held.isDamageableItem() && held.getMaxDamage() - held.getDamageValue() <= 10)
+            o.addProperty("toolDurability", held.getMaxDamage() - held.getDamageValue());
         o.add("got", pickUp(b, p));
+        if (leftBehind > 0) o.addProperty("warning", "inventory full: " + leftBehind + " items left on the ground");
         BlockPos was = b.blockPosition();
         settle(b);
         if (!was.equals(b.blockPosition())) o.addProperty("fell", pos(b.blockPosition()));
@@ -585,10 +669,51 @@ public final class BotCommands {
         Direction face = Direction.getNearest(b.getEyePosition().subtract(Vec3.atCenterOf(p)));
         BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(p).relative(face, 0.5), face, p, false);
         InteractionResult r = b.gameMode.useItemOn(b, level, b.getMainHandItem(), InteractionHand.MAIN_HAND, hit);
+        // like the client: when the block does nothing, the item is used on its own (a bucket on water, food, a flint and steel...)
+        if (!r.consumesAction() && !b.getMainHandItem().isEmpty())
+            r = b.gameMode.useItem(b, level, b.getMainHandItem(), InteractionHand.MAIN_HAND);
         JsonObject o = new JsonObject();
         o.addProperty("result", r.toString());
+        if (item != null) o.addProperty("holding", stack(b.getMainHandItem()));
         o.addProperty("state", level.getBlockState(p).toString().replace("Block{", "").replace("}", ""));
         if (b.containerMenu != b.inventoryMenu) return menuOut(ctx, o);
+        return send(ctx, o);
+    }
+
+    /** Right-click with an item in the air and hold until done (eat, a bucket of milk, Create's sandpaper with what to polish in the off hand...). */
+    private static int useItem(CommandContext<CommandSourceStack> ctx, Item item, @Nullable Item off) {
+        BotPlayer b = bot(ctx);
+        if (b == null) return 0;
+        ServerLevel level = b.serverLevel();
+        Inventory inv = b.getInventory();
+        int slot = find(b, item);
+        if (slot < 0) return fail(ctx, "no " + id(item) + " in the inventory");
+        b.closeContainer();
+        if (off != null) {
+            int o = find(b, off);
+            if (o < 0) return fail(ctx, "no " + id(off) + " in the inventory");
+            ItemStack was = inv.offhand.get(0);
+            inv.offhand.set(0, inv.items.get(o));
+            inv.items.set(o, was);
+            slot = find(b, item);
+        }
+        hold(b, slot);
+        InteractionResult r = b.gameMode.useItem(b, level, b.getMainHandItem(), InteractionHand.MAIN_HAND);
+        int ticks = 0;
+        if (b.isUsingItem()) {
+            ticks = b.getUseItem().getUseDuration(b);
+            b.finishUsing();
+        }
+        b.workTicks += ticks;
+        JsonObject o = new JsonObject();
+        o.addProperty("result", r.toString());
+        o.addProperty("ticks", ticks);
+        o.addProperty("holding", stack(b.getMainHandItem()));
+        ItemStack left = inv.offhand.get(0);
+        if (off != null && !left.isEmpty()) {   // back into the bag
+            inv.offhand.set(0, ItemStack.EMPTY);
+            if (!inv.add(left)) b.drop(left, false);
+        }
         return send(ctx, o);
     }
 
@@ -617,6 +742,7 @@ public final class BotCommands {
         boolean table = nearCraftingTable(b);
         Inventory inv = b.getInventory();
         int made = 0;
+        droppedFull = 0;
         String why = "";
         JsonArray missing = new JsonArray();
         outer:
@@ -681,6 +807,7 @@ public final class BotCommands {
         o.addProperty("ok", made > 0);
         o.addProperty("made", made);
         o.addProperty("item", id(target));
+        if (droppedFull > 0) o.addProperty("warning", "inventory full: " + droppedFull + " dropped at the bot's feet (pickup)");
         if (made < wanted) {
             o.addProperty("stopped", why);
             if (!missing.isEmpty()) o.add("missing", missing);
@@ -847,16 +974,22 @@ public final class BotCommands {
         } catch (UnsupportedOperationException ignored) {
         }
         JsonObject slots = new JsonObject();
+        JsonObject bag = new JsonObject();   // the bot's own items: where to click them in this menu
         int firstPlayer = -1;
         for (Slot s : m.slots) {
             if (s.container instanceof Inventory) {
                 if (firstPlayer < 0) firstPlayer = s.index;
+                if (s.hasItem()) {
+                    String k = id(s.getItem().getItem());
+                    if (!bag.has(k)) bag.addProperty(k, s.index);
+                }
                 continue;
             }
             slots.addProperty(String.valueOf(s.index), s.hasItem() ? stack(s.getItem()) : "");
         }
         o.add("slots", slots);
         if (firstPlayer >= 0) o.addProperty("playerSlots", firstPlayer + "-" + (m.slots.size() - 1));
+        if (bag.size() > 0) o.add("bag", bag);
         if (!m.getCarried().isEmpty()) o.addProperty("carried", stack(m.getCarried()));
         return send(ctx, o);
     }
@@ -908,7 +1041,9 @@ public final class BotCommands {
             bot.moveTo(tag.getDouble("x"), tag.getDouble("y"), tag.getDouble("z"));
             bot.travelled = tag.getDouble("travelled");
             bot.workTicks = tag.getLong("work");
-            teleport(server.overworld(), bot.blockPosition());
+            ServerLevel lvl = server.getLevel(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION,
+                    net.minecraft.resources.ResourceLocation.parse(tag.contains("dim") ? tag.getString("dim") : "minecraft:overworld")));
+            teleport(lvl != null ? lvl : server.overworld(), bot.blockPosition());
         } catch (Exception e) {
             Datacenter.LOGGER.warn("[dcbot] could not read {}: {}", f, e.toString());
         }
@@ -916,7 +1051,7 @@ public final class BotCommands {
 
     private static void onStopping(ServerStoppingEvent event) {
         MinecraftServer server = event.getServer();
-        ServerLevel level = server.overworld();
+        ServerLevel level = forcedLevel != null ? forcedLevel : server.overworld();
         for (long l : forced) level.setChunkForced(ChunkPos.getX(l), ChunkPos.getZ(l), false);
         forced.clear();
         if (bot == null) return;
@@ -924,6 +1059,7 @@ public final class BotCommands {
             bot.closeContainer();
             CompoundTag tag = new CompoundTag();
             tag.put("inv", bot.getInventory().save(new ListTag()));
+            tag.putString("dim", bot.serverLevel().dimension().location().toString());
             tag.putDouble("x", bot.getX());
             tag.putDouble("y", bot.getY());
             tag.putDouble("z", bot.getZ());

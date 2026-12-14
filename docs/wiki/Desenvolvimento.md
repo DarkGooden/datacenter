@@ -54,18 +54,22 @@ Com `[dev] botCommands = true`, `/dcbot` (nível de permissão 2) controla o **C
 
 O bot só faz o que um jogador pode fazer:
 - parte blocos com a melhor ferramenta que leva e apanha os drops; com a ferramenta errada, nada cai;
-- só chega a blocos a ~4,5 blocos e à vista;
+- só chega a blocos a ~4,5 blocos e à vista (o centro ou uma das faces);
 - coloca blocos contra um vizinho;
 - faz crafts com o próprio inventário, e as receitas 3x3 só junto de uma bancada;
-- mete e tira itens dos blocos e clica em slots dos menus.
+- mete e tira itens dos blocos e clica em slots dos menus (`menu` mostra em `bag` o slot de cada item do bot);
+- usa itens como um jogador: um balde na água, isqueiro num portal, e com `useitem` segura o clique até acabar (comer, a lixa do Create com o item na outra mão);
+- atravessa portais (`portal`, de pé dentro dele) e fica guardado na dimensão onde está.
+
+Quando o inventário está cheio, o que não cabe cai no chão e a resposta avisa (`warning`); `pickup` apanha o que está aos pés. Uma ferramenta que se parte aparece em `toolBroke`, e uma quase gasta em `toolDurability`.
 
 Há duas simplificações. Andar é um teleporte para um sítio onde caiba, e a distância fica contada em `travelled`. Partir é instantâneo, e os ticks que um jogador gastaria ficam em `workTicks`.
 
-O inventário e a posição ficam guardados em `world/dcbot.dat`. Os chunks à volta do bot ficam carregados.
+O inventário, a posição e a dimensão ficam guardados em `world/dcbot.dat`. Os chunks à volta do bot ficam carregados.
 
-Ações: `spawn [pos]`, `reset`, `status`, `inv`, `goto <pos>`, `surface <x> <z>`, `scan [raio] [filtro]`, `block <pos>`, `break <pos>`, `place <pos> <item> [look]`, `use <pos> [item]`, `menu`, `click <slot> [botão] [tipo]`, `button <id>`, `close`, `craft <item> [n]`, `recipes <item>`, `insert <pos> <item> [n] [lado]`, `extract <pos> [item] [n] [lado]`, `contents <pos> [lado]`, `drop <item> <n>`.
+Ações: `spawn [pos]`, `reset`, `status`, `inv`, `pickup`, `portal`, `goto <pos>`, `surface <x> <z>` (a margem mais próxima, se cair em água), `scan [raio] [filtro]`, `block <pos>`, `break <pos>`, `place <pos> <item> [north|south|east|west|up|down]`, `use <pos> [item]`, `useitem <item> [offhand <item>]`, `menu`, `click <slot> [botão] [tipo]`, `button <id>`, `close`, `craft <item> [n]`, `recipes <item>`, `insert <pos> <item> [n] [lado]`, `extract <pos> [item] [n] [lado]`, `contents <pos> [lado]`, `drop <item> <n>`.
 
-Os botões dos ecrãs que usam pacotes próprios (terminal, SAN, consola cripto) não passam por menus: para esses há os comandos `/datacenter`.
+O ⚙ de cada servidor do rack é o `button 0`–`7` do menu do rack. Os botões dos ecrãs que usam pacotes próprios (terminal, SAN, consola cripto) não passam por menus: para esses há os comandos `/datacenter`.
 
 ### Screenshots da wiki (automático)
 ```bash
