@@ -282,11 +282,11 @@ Todas têm `M` no centro e a linha de baixo `[Cu/Br] [redstone] [Cu/Br]`:
 
 ### Contratos de alojamento (sem forma)
 ```
-Básico:      [papel] + [papel] + [saco de tinta] + [pena] + [esmeralda]
-Empresarial: [papel] + [papel] + [saco de tinta] + [pena] + [lingote de ouro] + [esmeralda] + [esmeralda]
-Corporativo: [papel] + [papel] + [saco de tinta] + [pena] + [diamante] + [bloco de esmeralda]
-Com Picos:   [papel] + [papel] + [saco de tinta] + [pena] + [redstone] + [esmeralda] + [esmeralda]
-Armazenam.:  [papel] + [papel] + [saco de tinta] + [pena] + [baú] + [esmeralda]
+Básico:      [papel] + [saco de tinta] + [pena] + [esmeralda]
+Empresarial: [papel] + [saco de tinta] + [pena] + [lingote de ouro] + [esmeralda] + [esmeralda]
+Corporativo: [papel] + [saco de tinta] + [pena] + [diamante] + [bloco de esmeralda]
+Com Picos:   [papel] + [saco de tinta] + [pena] + [redstone] + [esmeralda] + [esmeralda]
+Armazenam.:  [papel] + [saco de tinta] + [pena] + [baú] + [esmeralda]
 ```
 
 ### Consola Cripto

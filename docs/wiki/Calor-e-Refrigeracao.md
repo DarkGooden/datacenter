@@ -26,8 +26,17 @@ Só contam os servidores **arrancados**.
 E perde:
 
 ```
-arrefecimento = passiveCooling (0.06) + unidades de refrigeração encostadas (pesadas pela orientação) × fanCooling (0.05)
+arrefecimento = (passiveCooling (0.06) + unidades de refrigeração encostadas (pesadas pela orientação) × fanCooling (0.05))
+                × (temperatura − 20) / coolingReference (50)
 ```
+
+O ar arrefece mais quanto mais quente está o rack, por isso **cada carga estabiliza numa temperatura**:
+
+```
+temperatura de equilíbrio = 20 + 50 × calor / (passiveCooling + ventoinhas × fanCooling)
+```
+
+Por exemplo, um rack com 8 CPUs de 16 núcleos fica crítico sem ventoinhas, a ~61 °C com 3 e a ~48 °C com 5. Um servidor com um CPU básico fica perto dos 30 °C.
 
 ## Corredor quente / corredor frio
 
@@ -132,7 +141,7 @@ Quando as unidades in-row já não chegam, usa um **Chiller Arrefecido a Água**
   - **Encher o tanque** (16 000 mB): uma **fonte de água** encostada ao chiller (o abastecimento do edifício), baldes, ou tubos de outros mods.
   - **Sem FE ou sem água,** pára, e o LED fica âmbar.
 - O ecrã mostra a água, a energia e quantos racks e arrays está a arrefecer.
-- Não arrefece abaixo da temperatura ambiente (20 °C).
+- Não arrefece abaixo da temperatura ambiente (20 °C). Quando todos os racks e arrays ao alcance estão à temperatura ambiente, fica em repouso: não gasta FE nem água.
 
 | Opção | Padrão |
 |---|---|

@@ -6,6 +6,14 @@
 - Bot de teste, depois do primeiro playtest: atravessa portais (`portal`) e guarda a dimensão; `useitem` (comer, lixa do Create); `use` com um balde ou isqueiro funciona como no cliente; `pickup`; avisa quando o inventário está cheio e quando a ferramenta parte; vê um bloco por qualquer face; `surface` sobre água vai para a margem; `menu` mostra os slots dos itens do bot (`bag`)
 - **Receitas para o início, sem ir longe** (do primeiro playtest): Fibra com lingotes de cobre em vez de prismarine (rende 4), Cabo de Energia com lã em vez de alga seca e, no modo SIMPLE, Circuit Board com cobre em vez de quartzo (rende 1) e CPU de 8 núcleos com ametista em vez de quartzo
 - O ⚙ de um servidor no rack também responde ao botão de menu 0–7 (o mesmo que o pacote do ecrã)
+- **Calor com equilíbrio** (do segundo playtest): o arrefecimento a ar é proporcional à diferença para os 20 °C, por isso cada carga estabiliza numa temperatura (config nova `coolingReference`). Antes o rack ficava nos 20 °C ou subia até crítico, sem meio-termo
+- **Falhas de SLA perdoadas:** cada ciclo limpo apaga uma falha anterior (config nova `contractForgive`, ligada por defeito). Um apagão já não cancela um contrato
+- O Chiller fica em repouso (sem FE nem água) quando nada ao alcance está acima da temperatura ambiente
+- O Stock Keeper pede o que os ingredientes permitem quando não chegam para tudo, em vez de não pedir nada
+- O Fornecedor de Padrões encostado a uma fornalha vanilla põe os ingredientes na entrada (antes iam para o slot do combustível e o padrão nunca corria)
+- Os contratos levam 1 papel em vez de 2
+- Mensagem do terminal sem computação: diz que falta um servidor com o SO de computação (o SO de armazenamento não dá núcleos)
+- Bot de teste: `mobs`, `attack`, `useon` (tesoura numa ovelha), `take`/`store` no terminal, `san` para o ecrã SAN, `place` com direção, `pickup` com raio maior
 
 ## Publicação (2026-12-08)
 

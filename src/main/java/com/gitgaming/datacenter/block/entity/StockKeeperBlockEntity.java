@@ -20,7 +20,8 @@ import org.jetbrains.annotations.Nullable;
 /**
  * Stock Keeper: keeps up to 9 items in stock through autocrafting. Every {@link #INTERVAL} ticks, for each item
  * with an amount N, if the autocrafting LUNs hold fewer than N (counting what queued jobs will make), it queues a
- * job for the difference, at most {@link #MAX_REQUEST} items at a time. A redstone switch can pause it. It uses the
+ * job for the difference, at most {@link #MAX_REQUEST} items at a time; when the materials are short it queues as
+ * much as they allow (the request is halved until it plans). A redstone switch can pause it. It uses the
  * autocrafting engine's LUNs, so it is not a SAN host of its own.
  */
 public class StockKeeperBlockEntity extends TerminalBlockEntity implements FilterDevice {
@@ -51,9 +52,13 @@ public class StockKeeperBlockEntity extends TerminalBlockEntity implements Filte
             }
             if (have >= want) continue;
             if (c.getJobs().size() >= ControllerBlockEntity.MAX_JOBS) return;
-            long missing = Math.min(want - have, MAX_REQUEST);
-            Component result = c.requestCraft(item.copyWithCount(1), missing);
-            com.gitgaming.datacenter.Datacenter.LOGGER.debug("Stock Keeper at {}: {}", pos.toShortString(), result.getString());
+            // ask for the whole gap; if the network lacks materials for it, ask for what it can make (halving down)
+            for (long amount = Math.min(want - have, MAX_REQUEST); amount >= 1; amount /= 2) {
+                int before = c.getJobs().size();
+                Component result = c.requestCraft(item.copyWithCount(1), amount);
+                com.gitgaming.datacenter.Datacenter.LOGGER.debug("Stock Keeper at {}: {}", pos.toShortString(), result.getString());
+                if (c.getJobs().size() > before || c.getJobs().size() >= ControllerBlockEntity.MAX_JOBS) break;
+            }
         }
     }
 

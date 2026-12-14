@@ -2528,7 +2528,7 @@ def ops():
                             "ingredients": [ing(i) for i in items], "result": {"id": dc(name), "count": count}})
 
     shapeless("processing_pattern", ["minecraft:paper", "minecraft:paper", "minecraft:redstone", "minecraft:lapis_lazuli"])
-    quill = ["minecraft:paper", "minecraft:paper", "minecraft:ink_sac", "minecraft:feather"]
+    quill = ["minecraft:paper", "minecraft:ink_sac", "minecraft:feather"]
     shapeless("contract_basic", quill + ["minecraft:emerald"])
     shapeless("contract_business", quill + ["minecraft:gold_ingot", "minecraft:emerald", "minecraft:emerald"])
     shapeless("contract_enterprise", quill + ["minecraft:diamond", "minecraft:emerald_block"])
@@ -2574,6 +2574,7 @@ def ops():
         "datacenter.configuration.contracts": "Contracts",
         "datacenter.configuration.contractCycle": "Billing cycle (s)",
         "datacenter.configuration.contractBreaches": "Breaches before cancelling",
+        "datacenter.configuration.contractForgive": "Clean cycles wipe breaches",
         "datacenter.configuration.contractPenalty": "Penalty below SLA",
         "datacenter.configuration.contractCurrency": "Currency item",
         "datacenter.configuration.contractBasicCores": "Basic: cores",
@@ -2627,6 +2628,7 @@ def ops():
         "datacenter.configuration.contracts": "Contratos",
         "datacenter.configuration.contractCycle": "Ciclo de faturação (s)",
         "datacenter.configuration.contractBreaches": "Falhas até rescindir",
+        "datacenter.configuration.contractForgive": "Ciclos limpos apagam falhas",
         "datacenter.configuration.contractPenalty": "Penalização abaixo do SLA",
         "datacenter.configuration.contractCurrency": "Item da moeda",
         "datacenter.configuration.contractBasicCores": "Básico: núcleos",
@@ -2705,7 +2707,7 @@ def clients():
         g.save(t_contract(seal), "item", f"contract_{tier}")
         g.item_model(f"contract_{tier}", {"parent": "minecraft:item/generated",
                                           "textures": {"layer0": f"{MODID}:item/contract_{tier}"}})
-    quill = ["minecraft:paper", "minecraft:paper", "minecraft:ink_sac", "minecraft:feather"]
+    quill = ["minecraft:paper", "minecraft:ink_sac", "minecraft:feather"]
     for name, extra in (("contract_storage", ["minecraft:chest", "minecraft:emerald"]),
                         ("contract_burst", ["minecraft:redstone", "minecraft:emerald", "minecraft:emerald"])):
         write_recipe(name, {"type": "minecraft:crafting_shapeless", "category": "misc",

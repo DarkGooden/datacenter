@@ -334,7 +334,7 @@ public class StorageArrayBlockEntity extends BlockEntity implements MenuProvider
             if (rebuilding()) gen += Config.HEAT_PER_DRIVE.get() * 2;
             gen *= com.gitgaming.datacenter.storage.Airflow.heatFactor(recirculating);
         }
-        double cooling = Config.PASSIVE_COOLING.get() + fanCount * Config.FAN_COOLING.get();
+        double cooling = ServerRackBlockEntity.airCooling(temperature, fanCount);
         double criticalTemp = Config.CRITICAL_TEMP.get();
         temperature = Mth.clamp(temperature + gen - cooling, ServerRackBlockEntity.AMBIENT, criticalTemp + 25.0);
         if (temperature >= criticalTemp && !critical) {

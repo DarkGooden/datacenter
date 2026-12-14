@@ -74,7 +74,7 @@ Mantém até **9 itens em stock** com o [autocrafting](Autocrafting.md): sempre 
 
 - Clica nele, põe os itens nos slots fantasma e define a quantidade de cada um com a roda do rato. Um slot com quantidade 0 é ignorado.
 - Verifica a cada 5 segundos. Conta o que já está na fila: não pede outra vez o que uma tarefa já vai fabricar. Pede no máximo 1024 itens de cada vez.
-- Usa os LUNs e o stock do motor de autocrafting, e precisa de núcleos de CPU ou de uma GPU na rede, como qualquer craft. Se faltarem ingredientes, tenta de novo mais tarde.
+- Usa os LUNs e o stock do motor de autocrafting, e precisa de núcleos de CPU ou de uma GPU na rede, como qualquer craft. Se faltarem ingredientes para tudo, pede o que eles permitirem (reduz o pedido a metade até caber) e tenta o resto mais tarde.
 - **Redstone** (R / ¬R): pausa o gestor com ou sem sinal; por exemplo, liga-o a um Emissor de Nível para só fabricar enquanto houver energia de sobra.
 
 ## Interface de Máquinas

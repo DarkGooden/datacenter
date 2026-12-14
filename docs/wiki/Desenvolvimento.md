@@ -67,7 +67,9 @@ Há duas simplificações. Andar é um teleporte para um sítio onde caiba, e a 
 
 O inventário, a posição e a dimensão ficam guardados em `world/dcbot.dat`. Os chunks à volta do bot ficam carregados.
 
-Ações: `spawn [pos]`, `reset`, `status`, `inv`, `pickup`, `portal`, `goto <pos>`, `surface <x> <z>` (a margem mais próxima, se cair em água), `scan [raio] [filtro]`, `block <pos>`, `break <pos>`, `place <pos> <item> [north|south|east|west|up|down]`, `use <pos> [item]`, `useitem <item> [offhand <item>]`, `menu`, `click <slot> [botão] [tipo]`, `button <id>`, `close`, `craft <item> [n]`, `recipes <item>`, `insert <pos> <item> [n] [lado]`, `extract <pos> [item] [n] [lado]`, `contents <pos> [lado]`, `drop <item> <n>`.
+Ações: `spawn [pos]`, `reset`, `status`, `inv`, `pickup`, `portal`, `goto <pos>`, `surface <x> <z>` (a margem mais próxima, se cair em água), `scan [raio] [filtro]`, `block <pos>`, `break <pos>`, `place <pos> <item> [north|south|east|west|up|down]`, `use <pos> [item]`, `useitem <item> [offhand <item>]`, `menu`, `click <slot> [botão] [tipo]`, `button <id>`, `close`, `craft <item> [n]`, `recipes <item>`, `insert <pos> <item> [n] [lado]`, `extract <pos> [item] [n] [lado]`, `contents <pos> [lado]`, `drop <item> <n>`, `mobs [raio] [filtro]`, `attack <filtro>`, `useon <filtro> [item]` (tesoura numa ovelha), `take <item> [n]` e `store <item>` (num terminal aberto), `san <ação> <pos> <slot> <valor> [texto]` (o ecrã SAN, que só funciona com pacotes).
+
+O bot não faz nascer mobs (não é um jogador real). Num playtest, um mob que um jogador encontraria pode ser criado com `/summon` perto do bot, e cada um fica no relatório.
 
 O ⚙ de cada servidor do rack é o `button 0`–`7` do menu do rack. Os botões dos ecrãs que usam pacotes próprios (terminal, SAN, consola cripto) não passam por menus: para esses há os comandos `/datacenter`.
 

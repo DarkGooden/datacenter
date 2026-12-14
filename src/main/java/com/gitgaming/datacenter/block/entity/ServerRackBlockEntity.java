@@ -64,6 +64,12 @@ import java.util.Map;
 public class ServerRackBlockEntity extends BlockEntity implements MenuProvider, StorageProvider {
     public static final int SLOTS = 8;
     public static final double AMBIENT = 20.0;
+
+    /** Degrees per tick that passive cooling and {@code fans} remove at {@code temperature}: proportional to the gap to ambient. */
+    public static double airCooling(double temperature, double fans) {
+        double rate = Config.PASSIVE_COOLING.get() + fans * Config.FAN_COOLING.get();
+        return rate * Math.max(0.0, temperature - AMBIENT) / Config.COOLING_REFERENCE.get();
+    }
     /** Ticks a rack stays linked after the controller last reported in. */
     private static final int LINK_TIMEOUT = 5;
     /** How long a drive LED keeps blinking after a read/write. */
@@ -667,7 +673,7 @@ public class ServerRackBlockEntity extends BlockEntity implements MenuProvider, 
             }
             gen *= com.gitgaming.datacenter.storage.Airflow.heatFactor(recirculating);
         }
-        double cooling = Config.PASSIVE_COOLING.get() + fanCount * Config.FAN_COOLING.get();
+        double cooling = ServerRackBlockEntity.airCooling(temperature, fanCount);
         double criticalTemp = Config.CRITICAL_TEMP.get();
         temperature = Mth.clamp(temperature + gen - cooling, AMBIENT, criticalTemp + 25.0);
 

@@ -92,7 +92,10 @@ public class PatternProviderBlockEntity extends TerminalBlockEntity {
     public IItemHandler machineItems() {
         if (level == null) return null;
         if (level.getBlockEntity(machinePos()) instanceof com.gitgaming.datacenter.machine.MachineBlockEntity mb) return mb.automation;
-        return level.getCapability(Capabilities.ItemHandler.BLOCK, machinePos(), facing().getOpposite());
+        // a vanilla furnace only takes fuel from the side: use its whole inventory (input, fuel, result) instead
+        Direction side = level.getBlockEntity(machinePos()) instanceof net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity
+                ? null : facing().getOpposite();
+        return level.getCapability(Capabilities.ItemHandler.BLOCK, machinePos(), side);
     }
 
     @Nullable

@@ -28,8 +28,9 @@ Ficheiro: `config/datacenter-common.toml`. Também editável no jogo em **Mods �
 |---|---|---|
 | `heatPerDrive` | 0.006 | °C/tick por disco (× fator do tier) |
 | `activityHeat` | 0.05 | °C extra por operação num disco |
-| `passiveCooling` | 0.06 | °C/tick que um rack perde sozinho |
-| `fanCooling` | 0.05 | °C/tick por ventoinha encostada |
+| `passiveCooling` | 0.06 | °C/tick que um rack perde sozinho, a `coolingReference` graus acima do ambiente |
+| `fanCooling` | 0.05 | °C/tick por ventoinha encostada, a `coolingReference` graus acima do ambiente |
+| `coolingReference` | 50.0 | Graus acima do ambiente (20 °C) em que o arrefecimento a ar dá o valor indicado; abaixo, tira proporcionalmente menos. Um rack estabiliza em 20 + coolingReference × calor / arrefecimento |
 | `aisleSideCooling` | 0.75 | Fração do arrefecimento de uma unidade virada de lado para o rack |
 | `aisleWrongCooling` | 0.5 | Fração do arrefecimento de uma unidade virada para o corredor quente (costas do rack) |
 | `recirculationHeat` | 1.25 | Multiplicador de calor de um rack/array que aspira o ar quente de outro (ver [corredor quente/frio](Calor-e-Refrigeracao.md#corredor-quente--corredor-frio)) |
@@ -158,6 +159,7 @@ Ver [Clientes e faturação](Contratos-e-Faturacao.md).
 |---|---|---|
 | `contractCycle` | 1200 | Segundos de um ciclo de faturação (1200 = um dia de Minecraft) |
 | `contractBreaches` | 3 | Ciclos abaixo do SLA até o cliente rescindir |
+| `contractForgive` | true | Um ciclo que cumpre o SLA apaga uma falha anterior |
 | `contractPenalty` | 0.5 | Parte do pagamento retida num ciclo abaixo do SLA |
 | `contractCurrency` | `minecraft:emerald` | Item com que os clientes pagam |
 | `contractBasicCores` / `contractBasicSla` / `contractBasicPay` | 8 / 95.0 / 2 | Contrato Básico: núcleos, SLA (%) e pagamento por ciclo |

@@ -28,8 +28,9 @@ File: `config/datacenter-common.toml`. You can also edit it in game under **Mods
 |---|---|---|
 | `heatPerDrive` | 0.006 | °C/tick per drive (× tier factor) |
 | `activityHeat` | 0.05 | Extra °C per operation on a drive |
-| `passiveCooling` | 0.06 | °C/tick a rack loses on its own |
-| `fanCooling` | 0.05 | °C/tick per touching fan |
+| `passiveCooling` | 0.06 | °C/tick a rack loses on its own, at `coolingReference` degrees above ambient |
+| `fanCooling` | 0.05 | °C/tick per touching fan, at `coolingReference` degrees above ambient |
+| `coolingReference` | 50.0 | Degrees above ambient (20 °C) at which air cooling gives the listed rate; below it, proportionally less. A rack settles at 20 + coolingReference × heat / cooling |
 | `aisleSideCooling` | 0.75 | Fraction of the cooling of a unit facing the side of the rack |
 | `aisleWrongCooling` | 0.5 | Fraction of the cooling of a unit facing the hot aisle (back of the rack) |
 | `recirculationHeat` | 1.25 | Heat multiplier for a rack/array that draws in the hot air of another one (see [hot/cold aisle](Heat-and-Cooling.md#hot-aisle--cold-aisle)) |
@@ -158,6 +159,7 @@ See [Customers and billing](Customers-and-Billing.md).
 |---|---|---|
 | `contractCycle` | 1200 | Seconds in a billing cycle (1200 = one Minecraft day) |
 | `contractBreaches` | 3 | Cycles below the SLA before the customer cancels |
+| `contractForgive` | true | A cycle that meets the SLA wipes one earlier breach |
 | `contractPenalty` | 0.5 | Share of the payment withheld in a cycle below the SLA |
 | `contractCurrency` | `minecraft:emerald` | Item customers pay with |
 | `contractBasicCores` / `contractBasicSla` / `contractBasicPay` | 8 / 95.0 / 2 | Basic contract: cores, SLA (%) and payment per cycle |

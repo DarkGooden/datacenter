@@ -69,11 +69,16 @@ public final class Config {
             .comment("Extra degrees for each insert/extract operation on a drive.")
             .defineInRange("activityHeat", 0.05, 0.0, 10.0);
     public static final ModConfigSpec.DoubleValue PASSIVE_COOLING = BUILDER
-            .comment("Degrees per tick a rack loses on its own.")
+            .comment("Degrees per tick a rack loses on its own when it is coolingReference degrees above ambient.",
+                    "Air cooling is proportional to how hot the rack is, so each load settles at its own temperature.")
             .defineInRange("passiveCooling", 0.06, 0.0, 10.0);
     public static final ModConfigSpec.DoubleValue FAN_COOLING = BUILDER
-            .comment("Degrees per tick removed by each adjacent cooling fan.")
+            .comment("Degrees per tick removed by each adjacent cooling fan when the rack is coolingReference degrees above ambient.")
             .defineInRange("fanCooling", 0.05, 0.0, 10.0);
+    public static final ModConfigSpec.DoubleValue COOLING_REFERENCE = BUILDER
+            .comment("Degrees above ambient (20 C) at which passive and fan cooling reach their listed rate; below it they",
+                    "remove proportionally less. A rack settles at ambient + coolingReference * heat / cooling.")
+            .defineInRange("coolingReference", 50.0, 1.0, 1000.0);
     public static final ModConfigSpec.DoubleValue AISLE_SIDE_COOLING = BUILDER
             .comment("Hot/cold aisle: share of its cooling a unit gives when it faces sideways to the rack it touches.")
             .defineInRange("aisleSideCooling", 0.75, 0.0, 1.0);
@@ -313,6 +318,9 @@ public final class Config {
     public static final ModConfigSpec.IntValue CONTRACT_BREACHES = BUILDER
             .comment("Cycles below the SLA after which the customer cancels the contract.")
             .defineInRange("contractBreaches", 3, 1, 1000);
+    public static final ModConfigSpec.BooleanValue CONTRACT_FORGIVE = BUILDER
+            .comment("A cycle that meets the SLA wipes one earlier breach, so a single outage does not doom the contract.")
+            .define("contractForgive", true);
     public static final ModConfigSpec.DoubleValue CONTRACT_PENALTY = BUILDER
             .comment("Share of the pay withheld (service credit) for a cycle that missed the SLA.")
             .defineInRange("contractPenalty", 0.5, 0.0, 1.0);

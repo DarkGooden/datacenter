@@ -14,7 +14,7 @@ A datacenter exists to serve customers. With **hosting contracts** and a **Billi
 | **Burst Hosting Contract** | 16, and 64 during a spike | 97 % | 12 emeralds |
 | **Storage Rental Contract** | none: rents 262,144 items of free space | 99 % | 8 emeralds |
 
-- **Recipes:** 2 paper, an ink sac, a feather and the customer's down payment.
+- **Recipes:** 1 paper, an ink sac, a feather and the customer's down payment.
   - Basic: + 1 emerald.
   - Business: + 1 gold ingot and 2 emeralds.
   - Enterprise: + 1 diamond and 1 block of emerald.
@@ -44,6 +44,7 @@ At the end of each cycle, the customer pays:
 - **SLA met:** the full payment.
 - **SLA missed:** only half (`contractPenalty`), and the contract adds a **breach**.
   - After **3 breaches** (`contractBreaches`), the customer **cancels**: the contract stops paying and stops reserving cores.
+  - Each **clean** cycle wipes one earlier breach (`contractForgive`): a single outage does not doom the contract, but breaches in a row do.
 
 The emeralds go into the autocrafting LUNs; you can trade them for [DataCoin](DataCoin.md) at a Crypto Console. If the network is full or offline, they stay **owed** and come in when there is room.
 

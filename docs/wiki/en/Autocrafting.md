@@ -84,7 +84,7 @@ For machines the planner does not know, or recipes with **fluids**, define the r
    - Up to **3 output fluids**, in the right column: click with a full bucket or tank. A pattern with only output fluids is used to make that fluid.
    - **Amounts:** the mouse wheel changes ±1 for items and ±100 mB for fluids. With Shift, ±16 and ±1000 mB.
    - **Clearing:** an empty hand clears a slot; sneak + use clears the whole pattern.
-3. Put the pattern in a **Pattern Provider** placed against the machine. The provider faces the block you place it on and holds up to 9 patterns. It must be connected to the network: touch a cable or another network block.
+3. Put the pattern in a **Pattern Provider** placed against the machine. The provider faces the block you place it on and holds up to 9 patterns. It must be connected to the network: touch a cable or another network block. On a vanilla furnace any face works: it puts the ingredients in the input slot, not the fuel slot.
 4. The item of the first output shows up in the terminal's ⚒ tab. The Stock Keeper and JEI can also request it.
 
 Patterns have **priority** over normal recipes for the same item.

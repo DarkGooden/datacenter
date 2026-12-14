@@ -26,7 +26,8 @@ import org.jetbrains.annotations.Nullable;
  * service was up (see {@link ControllerBlockEntity#serviceUp}); at the end of a cycle ({@code contractCycle}) it
  * invoices the customer: the full pay when the cycle's uptime met the SLA, else the pay minus
  * {@code contractPenalty} and a breach. The currency goes into the autocrafting LUNs. After
- * {@code contractBreaches} breaches the customer cancels. A disconnected console counts as downtime.
+ * {@code contractBreaches} breaches the customer cancels; with {@code contractForgive} each clean cycle wipes one
+ * earlier breach. A disconnected console counts as downtime.
  */
 public class BillingConsoleBlockEntity extends TerminalBlockEntity {
     public static final int SLOTS = 9;
@@ -116,6 +117,7 @@ public class BillingConsoleBlockEntity extends TerminalBlockEntity {
                 boolean met = uptime + 1e-9 >= tier.sla();
                 owed += met ? tier.pay() : (int) Math.floor(tier.pay() * (1.0 - Config.CONTRACT_PENALTY.get()));
                 if (!met) breaches++;
+                else if (breaches > 0 && Config.CONTRACT_FORGIVE.get()) breaches--;
                 last = (int) Math.floor(uptime * 10);
                 seconds = 0;
                 upS = 0;

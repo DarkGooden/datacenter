@@ -84,7 +84,7 @@ Para máquinas que o planeador não conhece, ou receitas com **fluidos**, define
    - Até **3 fluidos** de saída, na coluna da direita: clica com um balde ou tanque cheio. Um padrão só com fluidos de saída serve para fazer esse fluido.
    - **Quantidades:** a roda do rato muda ±1 nos itens e ±100 mB nos fluidos. Com Shift, ±16 e ±1000 mB.
    - **Limpar:** mão vazia limpa um slot; agachar + usar limpa o padrão todo.
-3. Põe o padrão num **Fornecedor de Padrões** encostado à máquina. O fornecedor vira-se para o bloco em que o colocas e leva até 9 padrões. Tem de estar ligado à rede: toca num cabo ou noutro bloco da rede.
+3. Põe o padrão num **Fornecedor de Padrões** encostado à máquina. O fornecedor vira-se para o bloco em que o colocas e leva até 9 padrões. Tem de estar ligado à rede: toca num cabo ou noutro bloco da rede. Numa fornalha vanilla, pode estar em qualquer face: põe os ingredientes na entrada, não no combustível.
 4. O item da primeira saída aparece no separador ⚒ do terminal. O Gestor de Stock e o JEI também o podem pedir.
 
 Os padrões têm **prioridade** sobre as receitas normais do mesmo item.

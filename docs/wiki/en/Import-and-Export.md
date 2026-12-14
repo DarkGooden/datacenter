@@ -74,7 +74,7 @@ Keeps up to **9 items in stock** with [autocrafting](Autocrafting.md): whenever 
 
 - Click it, put the items in the ghost slots and set each amount with the mouse wheel. A slot with amount 0 is ignored.
 - Checks every 5 seconds. Counts what is already queued: it does not request again what a job is already going to craft. Requests at most 1024 items at a time.
-- Uses the LUNs and stock of the autocrafting engine, and needs CPU cores or a GPU in the network, like any craft. If ingredients are missing, it tries again later.
+- Uses the LUNs and stock of the autocrafting engine, and needs CPU cores or a GPU in the network, like any craft. If there are not enough ingredients for all of it, it requests what they allow (halving the request until it fits) and tries for the rest later.
 - **Redstone** (R / ¬R): pauses the keeper with or without a signal. For example, connect it to a Level Emitter so it only crafts while there is spare energy.
 
 ## Machine Interface

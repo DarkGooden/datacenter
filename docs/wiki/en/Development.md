@@ -67,7 +67,9 @@ There are two shortcuts. Moving is a teleport to a spot where it fits, and the d
 
 Its inventory, position and dimension are kept in `world/dcbot.dat`. The chunks around it stay loaded.
 
-Actions: `spawn [pos]`, `reset`, `status`, `inv`, `pickup`, `portal`, `goto <pos>`, `surface <x> <z>` (the nearest shore, if it lands on water), `scan [radius] [filter]`, `block <pos>`, `break <pos>`, `place <pos> <item> [north|south|east|west|up|down]`, `use <pos> [item]`, `useitem <item> [offhand <item>]`, `menu`, `click <slot> [button] [type]`, `button <id>`, `close`, `craft <item> [n]`, `recipes <item>`, `insert <pos> <item> [n] [side]`, `extract <pos> [item] [n] [side]`, `contents <pos> [side]`, `drop <item> <n>`.
+Actions: `spawn [pos]`, `reset`, `status`, `inv`, `pickup`, `portal`, `goto <pos>`, `surface <x> <z>` (the nearest shore, if it lands on water), `scan [radius] [filter]`, `block <pos>`, `break <pos>`, `place <pos> <item> [north|south|east|west|up|down]`, `use <pos> [item]`, `useitem <item> [offhand <item>]`, `menu`, `click <slot> [button] [type]`, `button <id>`, `close`, `craft <item> [n]`, `recipes <item>`, `insert <pos> <item> [n] [side]`, `extract <pos> [item] [n] [side]`, `contents <pos> [side]`, `drop <item> <n>`, `mobs [radius] [filter]`, `attack <filter>`, `useon <filter> [item]` (shears on a sheep), `take <item> [n]` and `store <item>` (on an open terminal), `san <action> <pos> <slot> <value> [text]` (the SAN screen, which only works with packets).
+
+The bot does not make mobs spawn (it is not a real player). In a playtest, a mob a player would meet can be created with `/summon` near the bot, and each one goes in the report.
 
 The ⚙ of each server in a rack is `button 0`–`7` of the rack menu. The buttons of screens that use their own packets (terminal, SAN, crypto console) do not go through menus: the `/datacenter` commands cover those.
 

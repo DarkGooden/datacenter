@@ -104,7 +104,7 @@ public class ChillerBlockEntity extends BlockEntity implements MenuProvider {
         }
         int usage = Config.CHILLER_USAGE.get();
         boolean tower = tower();
-        running = !targets.isEmpty() && energy.getEnergyStored() >= usage && (tower || water.getFluidAmount() > 0);
+        running = anyWarm(level) && energy.getEnergyStored() >= usage && (tower || water.getFluidAmount() > 0);
         if (running) {
             energy.use(usage);
             FacilityMeter.report(level, worldPosition, usage);
@@ -130,6 +130,17 @@ public class ChillerBlockEntity extends BlockEntity implements MenuProvider {
         if (state.getValue(MachineBlock.ACTIVE) != running) {
             level.setBlock(pos, state.setValue(MachineBlock.ACTIVE, running), Block.UPDATE_CLIENTS);
         }
+    }
+
+    /** Idle (no FE, no water) while every rack and array in range is already at ambient temperature. */
+    private boolean anyWarm(Level level) {
+        for (BlockPos p : targets) {
+            BlockEntity be = level.getBlockEntity(p);
+            double t = be instanceof ServerRackBlockEntity r ? r.getTemperature()
+                    : be instanceof StorageArrayBlockEntity a ? a.getTemperature() : ServerRackBlockEntity.AMBIENT;
+            if (t > ServerRackBlockEntity.AMBIENT + 0.5) return true;
+        }
+        return false;
     }
 
     private void rescan(Level level, BlockPos pos) {

@@ -282,11 +282,11 @@ All have `M` in the center and the bottom row `[Cu/Br] [redstone] [Cu/Br]`:
 
 ### Hosting contracts (shapeless)
 ```
-Basic:       [paper] + [paper] + [ink sac] + [feather] + [emerald]
-Business:    [paper] + [paper] + [ink sac] + [feather] + [gold ingot] + [emerald] + [emerald]
-Enterprise:  [paper] + [paper] + [ink sac] + [feather] + [diamond] + [block of emerald]
-Burst:       [paper] + [paper] + [ink sac] + [feather] + [redstone] + [emerald] + [emerald]
-Storage:     [paper] + [paper] + [ink sac] + [feather] + [chest] + [emerald]
+Basic:       [paper] + [ink sac] + [feather] + [emerald]
+Business:    [paper] + [ink sac] + [feather] + [gold ingot] + [emerald] + [emerald]
+Enterprise:  [paper] + [ink sac] + [feather] + [diamond] + [block of emerald]
+Burst:       [paper] + [ink sac] + [feather] + [redstone] + [emerald] + [emerald]
+Storage:     [paper] + [ink sac] + [feather] + [chest] + [emerald]
 ```
 
 ### Crypto Console
