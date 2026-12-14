@@ -393,6 +393,13 @@ public final class Config {
                     "datacenter:cpu_extreme=30", "datacenter:ram_64gb_ecc=16", "datacenter:nvme_drive=10", "datacenter:euv_lens=120",
                     "minecraft:diamond=3", "minecraft:netherite_ingot=25"), () -> "", o -> o instanceof String s && s.contains("="));
 
+    static { BUILDER.pop(); BUILDER.push("dev"); }
+
+    public static final ModConfigSpec.BooleanValue BOT_COMMANDS = BUILDER
+            .comment("Testing only: the /dcbot commands, a survival bot player driven by commands (over RCON) to playtest a",
+                    "modpack without a client. Keep it off on real servers.")
+            .define("botCommands", false);
+
     static { BUILDER.pop(); }
 
     /** contractCurrency as an item (emeralds when the id is unknown). */

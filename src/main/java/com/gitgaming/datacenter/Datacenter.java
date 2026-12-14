@@ -40,6 +40,7 @@ public class Datacenter {
         modBus.addListener(Datacenter::registerCapabilities);
         container.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
         NeoForge.EVENT_BUS.addListener(DatacenterCommands::register);
+        com.gitgaming.datacenter.dev.BotCommands.init();
         com.gitgaming.datacenter.security.NetworkSecurity.register();
     }
 

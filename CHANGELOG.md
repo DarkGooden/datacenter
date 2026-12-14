@@ -1,5 +1,9 @@
 # Changelog
 
+## Por lançar
+
+- **Bot de teste** `/dcbot` (config nova `[dev] botCommands`, desligada por defeito): um jogador de sobrevivência controlado por comandos, para o Claude testar os modpacks por RCON sem cliente nem screenshots. Ver [Desenvolvimento](docs/wiki/Desenvolvimento.md#bot-de-teste-dcbot)
+
 ## Publicação (2026-12-08)
 
 - Repositório público e wiki publicada no GitHub (português e inglês)

@@ -186,6 +186,12 @@ See [DataCoin](DataCoin.md).
 | `cryptoSpread` | 0.05 | Market fee: selling pays this much below the price, buying costs this much above |
 | `cryptoShop` | GPU 8, Pro GPU 40, 64-Core CPU 30, 64 GB ECC RAM 16, NVMe 10, EUV optics 120, diamond 3, netherite 25 | Crypto Console shop offers: `item=price`, up to 9 |
 
+## `[dev]`
+
+| Option | Default | What it does |
+|---|---|---|
+| `botCommands` | false | Testing only: turns on the `/dcbot` commands, a survival bot player driven by commands (over RCON) to playtest a modpack without a client. See [Development](Development.md#test-bot-dcbot). Keep it off on real servers |
+
 > Default values only apply to new files: after updating the mod, delete `config/datacenter-common.toml` if you want the new values.
 
 ## Suggested presets

@@ -89,7 +89,7 @@ public class ControllerBlock extends BaseEntityBlock implements NetworkNode {
     public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable net.minecraft.world.entity.LivingEntity placer,
                             net.minecraft.world.item.ItemStack stack) {
         super.setPlacedBy(level, pos, state, placer, stack);
-        if (!level.isClientSide && placer instanceof Player player && !(player instanceof net.neoforged.neoforge.common.util.FakePlayer)
+        if (!level.isClientSide && placer instanceof Player player && (!(player instanceof net.neoforged.neoforge.common.util.FakePlayer) || player instanceof com.gitgaming.datacenter.dev.BotPlayer)
                 && level.getBlockEntity(pos) instanceof ControllerBlockEntity controller) {
             controller.setOwner(player.getUUID(), player.getGameProfile().getName());
         }

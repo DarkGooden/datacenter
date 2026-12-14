@@ -48,6 +48,25 @@ O datapack `tools/datapacks/dctest` monta uma rede e verifica dezenas de comport
 
 Para arrancar o servidor de desenvolvimento noutra pasta, por exemplo com os mods de um modpack, usa `./gradlew runServer -PserverDir=<pasta>`.
 
+### Bot de teste (`/dcbot`)
+
+Com `[dev] botCommands = true`, `/dcbot` (nível de permissão 2) controla o **ClaudeBot**, um jogador falso em sobrevivência, para jogar um modpack sem cliente. O Claude joga-o pelo MCP `mcplay` dos [modpacks Uptime](https://github.com/DarkGooden/uptime). Cada ação responde com uma linha de JSON, e as mensagens que os blocos mostrariam ao jogador vêm em `msgs`.
+
+O bot só faz o que um jogador pode fazer:
+- parte blocos com a melhor ferramenta que leva e apanha os drops; com a ferramenta errada, nada cai;
+- só chega a blocos a ~4,5 blocos e à vista;
+- coloca blocos contra um vizinho;
+- faz crafts com o próprio inventário, e as receitas 3x3 só junto de uma bancada;
+- mete e tira itens dos blocos e clica em slots dos menus.
+
+Há duas simplificações. Andar é um teleporte para um sítio onde caiba, e a distância fica contada em `travelled`. Partir é instantâneo, e os ticks que um jogador gastaria ficam em `workTicks`.
+
+O inventário e a posição ficam guardados em `world/dcbot.dat`. Os chunks à volta do bot ficam carregados.
+
+Ações: `spawn [pos]`, `reset`, `status`, `inv`, `goto <pos>`, `surface <x> <z>`, `scan [raio] [filtro]`, `block <pos>`, `break <pos>`, `place <pos> <item> [look]`, `use <pos> [item]`, `menu`, `click <slot> [botão] [tipo]`, `button <id>`, `close`, `craft <item> [n]`, `recipes <item>`, `insert <pos> <item> [n] [lado]`, `extract <pos> [item] [n] [lado]`, `contents <pos> [lado]`, `drop <item> <n>`.
+
+Os botões dos ecrãs que usam pacotes próprios (terminal, SAN, consola cripto) não passam por menus: para esses há os comandos `/datacenter`.
+
 ### Screenshots da wiki (automático)
 ```bash
 tools/showcase.sh
