@@ -1,6 +1,7 @@
 # Changelog
 
-## Por lançar
+## 0.8.1 — Playtests (2026-12-17)
+Correções dos dois primeiros playtests dos modpacks Uptime, jogados pelo Claude com o bot de teste.
 
 - **Bot de teste** `/dcbot` (config nova `[dev] botCommands`, desligada por defeito): um jogador de sobrevivência controlado por comandos, para o Claude testar os modpacks por RCON sem cliente nem screenshots. Ver [Desenvolvimento](docs/wiki/Desenvolvimento.md#bot-de-teste-dcbot)
 - Bot de teste, depois do primeiro playtest: atravessa portais (`portal`) e guarda a dimensão; `useitem` (comer, lixa do Create); `use` com um balde ou isqueiro funciona como no cliente; `pickup`; avisa quando o inventário está cheio e quando a ferramenta parte; vê um bloco por qualquer face; `surface` sobre água vai para a margem; `menu` mostra os slots dos itens do bot (`bag`)

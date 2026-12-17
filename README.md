@@ -23,6 +23,13 @@ Inspirado no Applied Energistics 2, mas com identidade própria: em vez de canai
 
 Problemas e sugestões: [Issues](https://github.com/DarkGooden/datacenter/issues).
 
+## Novidades da v0.8.1
+
+- **Calor com equilíbrio**: cada carga estabiliza numa temperatura; o Chiller descansa quando não há calor
+- **Falhas de SLA perdoadas** a cada ciclo limpo: um apagão já não cancela um contrato
+- **Receitas de início** sem materiais distantes; correções no Gestor de Stock e no Fornecedor de Padrões
+- **Bot de teste** `/dcbot` para jogar os modpacks por comandos (desligado por defeito)
+
 ## Novidades da v0.8
 
 - **DataCoin**: as GPUs mineram uma moeda com halving; saldo da rede, moeda em item e **Carteiras** com dono
