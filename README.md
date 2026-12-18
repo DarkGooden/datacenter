@@ -23,6 +23,10 @@ Inspirado no Applied Energistics 2, mas com identidade própria: em vez de canai
 
 Problemas e sugestões: [Issues](https://github.com/DarkGooden/datacenter/issues).
 
+## Novidades da v0.8.3
+
+- Com pouca geração, a energia reparte-se por igual: o chiller já não fica sem nada
+
 ## Novidades da v0.8.2
 
 - **Banco de Baterias** carrega antes de o controlador encher, e mantém o controlador a 10 %

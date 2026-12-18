@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.8.3 — Playtest 5 (2026-12-18)
+
+- A energia até aos 10 % (`gridReserve`) reparte-se por igual entre os consumidores abaixo dela. Na 0.8.2 o controlador ficava com tudo e, com pouca geração, o chiller ficava sem energia e os racks aqueciam
+- O chiller guarda a margem de arranque e paragem mesmo quando lhe falta energia ou água (antes, uma falta de FE fazia-o esperar pelos 21 °C para voltar a arrancar)
+
 ## 0.8.2 — Playtest 4 (2026-12-18)
 
 - **O Banco de Baterias carrega com uma base pequena:** os geradores enchem o controlador só até 10 % (config nova `gridReserve`), depois carregam o banco e só então o resto do controlador; o banco descarrega só até esses 10 %. Antes o banco ficava vazio enquanto o buffer de 200 000 FE do controlador não enchesse

@@ -59,6 +59,8 @@ public class ChillerBlockEntity extends BlockEntity implements MenuProvider {
     private final List<BlockPos> targets = new ArrayList<>();
     private double evaporation;
     private boolean running;
+    /** The hysteresis state (some rack is warm enough to cool), kept apart from running so a lack of FE or water does not reset it. */
+    private boolean cooling;
     private int cooled;
     /** Last tick a formed, powered cooling tower in range served this chiller. */
     private long lastTower = -1000;
@@ -104,7 +106,8 @@ public class ChillerBlockEntity extends BlockEntity implements MenuProvider {
         }
         int usage = Config.CHILLER_USAGE.get();
         boolean tower = tower();
-        running = anyWarm(level, running) && energy.getEnergyStored() >= usage && (tower || water.getFluidAmount() > 0);
+        cooling = anyWarm(level, cooling);
+        running = cooling && energy.getEnergyStored() >= usage && (tower || water.getFluidAmount() > 0);
         if (running) {
             energy.use(usage);
             FacilityMeter.report(level, worldPosition, usage);
@@ -137,8 +140,8 @@ public class ChillerBlockEntity extends BlockEntity implements MenuProvider {
      * idle chiller starts when one is {@code chillerStart} degrees above ambient, a running one stops when all are
      * within {@code chillerStop} degrees, so it does not flicker on and off every tick.
      */
-    private boolean anyWarm(Level level, boolean wasRunning) {
-        double margin = wasRunning ? Config.CHILLER_STOP.get() : Config.CHILLER_START.get();
+    private boolean anyWarm(Level level, boolean wasCooling) {
+        double margin = wasCooling ? Config.CHILLER_STOP.get() : Config.CHILLER_START.get();
         for (BlockPos p : targets) {
             BlockEntity be = level.getBlockEntity(p);
             double t = be instanceof ServerRackBlockEntity r ? r.getTemperature()

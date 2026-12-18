@@ -90,15 +90,30 @@ public final class PowerGrid {
         return topUp(consumers, amount);
     }
 
+    /** Brings each consumer up to {@code gridReserve} of its capacity, sharing {@code amount} evenly among those below. */
     private static int topUp(List<IEnergyStorage> consumers, int amount) {
         double reserve = Config.GRID_RESERVE.get();
         int given = 0;
-        for (IEnergyStorage e : consumers) {
-            if (given >= amount) break;
-            int need = (int) Math.ceil(e.getMaxEnergyStored() * reserve) - e.getEnergyStored();
-            if (need > 0) given += e.receiveEnergy(Math.min(need, amount - given), false);
+        List<IEnergyStorage> open = new ArrayList<>();
+        for (IEnergyStorage e : consumers) if (need(e, reserve) > 0) open.add(e);
+        while (amount - given > 0 && !open.isEmpty()) {
+            int each = Math.max(1, (amount - given) / open.size());
+            List<IEnergyStorage> next = new ArrayList<>();
+            for (IEnergyStorage e : open) {
+                int want = Math.min(Math.min(each, need(e, reserve)), amount - given);
+                if (want <= 0) continue;
+                int r = e.receiveEnergy(want, false);
+                given += r;
+                if (r >= want && need(e, reserve) > 0) next.add(e);
+            }
+            if (next.size() == open.size() && each == 1) break;
+            open = next;
         }
         return given;
+    }
+
+    private static int need(IEnergyStorage e, double reserve) {
+        return (int) Math.ceil(e.getMaxEnergyStored() * reserve) - e.getEnergyStored();
     }
 
     private static int share(List<IEnergyStorage> list, int amount) {

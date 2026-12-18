@@ -37,7 +37,7 @@ O mod traz a sua própria infraestrutura elétrica (e funciona com geradores e c
 |---|---|
 | **Gerador a Combustão** | Queima qualquer combustível de fornalha e produz **60 FE/t** (`generatorOutput`). Um carvão dá 1600 ticks = 96 000 FE. Empurra a energia pelos cabos. |
 | **Cabo de Energia de Cobre** | Liga geradores e baterias às máquinas e ao controlador da rede. Liga-se sozinho a tudo o que aceita FE. |
-| **Banco de Baterias (UPS)** | Guarda **2 M FE**, recebe e dá até **2000 FE/t**. Mantém o buffer do controlador a pelo menos 10 % (`gridReserve`): os geradores enchem o controlador até aí, depois carregam o banco e só então o resto do controlador; quando os geradores não chegam, o banco alimenta a rede (falta de combustível = o datacenter continua ligado). O LED acende enquanto descarrega. |
+| **Banco de Baterias (UPS)** | Guarda **2 M FE**, recebe e dá até **2000 FE/t**. Mantém o buffer do controlador a pelo menos 10 % (`gridReserve`): os geradores enchem o controlador e as outras máquinas até aí, repartindo por igual, depois carregam o banco e só então o resto do controlador; quando os geradores não chegam, o banco alimenta a rede (falta de combustível = o datacenter continua ligado). O LED acende enquanto descarrega. |
 
 ### Gerador de backup e autonomia da UPS
 
