@@ -19,7 +19,7 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * Stock Keeper: keeps up to 9 items in stock through autocrafting. Every {@link #INTERVAL} ticks, for each item
- * with an amount N, if the autocrafting LUNs hold fewer than N (counting what queued jobs will make), it queues a
+ * with an amount N and no job for it already queued, if the autocrafting LUNs hold fewer than N, it queues a
  * job for the difference, at most {@link #MAX_REQUEST} items at a time; when the materials are short it queues as
  * much as they allow (the request is halved until it plans). A redstone switch can pause it. It uses the
  * autocrafting engine's LUNs, so it is not a SAN host of its own.
@@ -46,10 +46,14 @@ public class StockKeeperBlockEntity extends TerminalBlockEntity implements Filte
             ItemStack item = s.settings.item(i);
             int want = s.settings.amount(i);
             if (item.isEmpty() || want <= 0) continue;
-            long have = c.count(item, c.craftMask());
+            // one job per item at a time: the planner does not reserve the materials of queued jobs, so a second job
+            // planned now could count the same materials and then wait forever for them
+            boolean queued = false;
             for (CraftJob job : c.getJobs()) {
-                if (ItemStack.isSameItem(job.target(), item)) have += job.amount();
+                if (ItemStack.isSameItem(job.target(), item)) queued = true;
             }
+            if (queued) continue;
+            long have = c.count(item, c.craftMask());
             if (have >= want) continue;
             if (c.getJobs().size() >= ControllerBlockEntity.MAX_JOBS) return;
             // ask for the whole gap; if the network lacks materials for it, ask for what it can make (halving down)

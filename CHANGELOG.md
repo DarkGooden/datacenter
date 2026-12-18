@@ -14,7 +14,8 @@ Correções dos dois primeiros playtests dos modpacks Uptime, jogados pelo Claud
 - O Fornecedor de Padrões encostado a uma fornalha vanilla põe os ingredientes na entrada (antes iam para o slot do combustível e o padrão nunca corria)
 - Os contratos levam 1 papel em vez de 2
 - Mensagem do terminal sem computação: diz que falta um servidor com o SO de computação (o SO de armazenamento não dá núcleos)
-- Bot de teste: `mobs`, `attack`, `useon` (tesoura numa ovelha), `take`/`store` no terminal, `san` para o ecrã SAN, `place` com direção, `pickup` com raio maior
+- O Stock Keeper espera que a tarefa de um item acabe antes de pedir outra (do terceiro playtest: uma 2.ª tarefa contava os mesmos materiais e ficava parada para sempre)
+- Bot de teste: `take <item> <n>` tira exatamente n (antes tirava sempre uma pilha inteira); `mobs`, `attack`, `useon` (tesoura numa ovelha), `take`/`store` no terminal, `san` para o ecrã SAN, `place` com direção, `pickup` com raio maior
 
 ## Publicação (2026-12-08)
 

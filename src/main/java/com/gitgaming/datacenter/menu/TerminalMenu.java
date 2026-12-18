@@ -132,6 +132,25 @@ public class TerminalMenu extends AbstractContainerMenu {
 
     // ---------------------------------------------------------------- server
 
+    /** Takes exactly up to {@code count} of an item into the player's inventory (dev test bot); returns how many. */
+    public int botTake(ServerPlayer sp, ItemStack template, int count) {
+        ControllerBlockEntity c = controller();
+        if (c == null || template.isEmpty() || com.gitgaming.datacenter.storage.FluidUnits.isFluid(template)) return 0;
+        int got = 0;
+        while (got < count) {
+            long n = c.extract(template, Math.min(template.getMaxStackSize(), count - got), false, mask());
+            if (n <= 0) break;
+            ItemStack stack = template.copyWithCount((int) n);
+            sp.getInventory().add(stack);
+            got += (int) n - stack.getCount();
+            if (!stack.isEmpty()) {
+                c.insert(stack, stack.getCount(), false, mask());
+                break;
+            }
+        }
+        return got;
+    }
+
     /** What this terminal shows (server side), for the dev test bot that has no screen. */
     public Map<com.gitgaming.datacenter.storage.ItemKey, Long> botContents() {
         ControllerBlockEntity c = controller();

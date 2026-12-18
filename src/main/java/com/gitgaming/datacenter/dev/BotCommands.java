@@ -1182,14 +1182,7 @@ public final class BotCommands {
         ItemStack template = null;
         for (var k : tm.botContents().keySet()) if (k.stack().is(item)) { template = k.stack(); break; }
         if (template == null) return fail(ctx, "the terminal shows no " + id(item));
-        int before = b.getInventory().countItem(item), got = 0;
-        for (int i = 0; i < 40 && got < count; i++) {
-            ItemStack t = template.copyWithCount(Math.min(template.getMaxStackSize(), count - got));
-            tm.handleAction(b, com.gitgaming.datacenter.menu.TerminalMenu.ACTION_TAKE_TO_INVENTORY, t, 0);
-            int now = b.getInventory().countItem(item) - before;
-            if (now == got) break;
-            got = now;
-        }
+        int got = tm.botTake(b, template, count);
         JsonObject o = new JsonObject();
         o.addProperty("took", got);
         if (got == 0) o.addProperty("ok", false);
