@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.2 — Playtest 4 (2026-12-18)
+
+- **O Banco de Baterias carrega com uma base pequena:** os geradores enchem o controlador só até 10 % (config nova `gridReserve`), depois carregam o banco e só então o resto do controlador; o banco descarrega só até esses 10 %. Antes o banco ficava vazio enquanto o buffer de 200 000 FE do controlador não enchesse
+- **Chiller com margem:** um chiller parado arranca quando um rack passa 1 °C acima do ambiente e pára quando todos estão a menos de 0,1 °C (configs novas `chillerStart` e `chillerStop`). Antes ligava e desligava a cada tick perto dos 20 °C
+- Bot de teste: `place` com um balde cheio despeja-o
+
 ## 0.8.1 — Playtests (2026-12-17)
 Correções dos dois primeiros playtests dos modpacks Uptime, jogados pelo Claude com o bot de teste.
 

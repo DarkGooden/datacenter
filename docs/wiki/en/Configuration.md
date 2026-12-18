@@ -130,6 +130,8 @@ Array heat uses the `[heat]` options (`heatPerDrive`, `activityHeat`, `fanCoolin
 | `batteryCapacity` | 2 000 000 | FE stored by a battery bank (UPS) |
 | `batteryTransfer` | 2 000 | FE/t a battery bank receives or gives |
 | `chillerUsage` | 80 | FE/t of a working chiller |
+| `chillerStart` | 1.0 | An idle chiller starts when a rack or array in range is this many degrees above ambient |
+| `chillerStop` | 0.1 | A running chiller stops when every rack and array in range is within this many degrees of ambient |
 | `chillerCooling` | 0.6 | Degrees per tick a chiller removes, split among the racks and arrays in range |
 | `chillerRange` | 8 | Horizontal radius of the chiller (2 blocks vertically) |
 | `chillerWater` | 0.25 | mB of water evaporated per tick |
@@ -141,6 +143,7 @@ Array heat uses the `[heat]` options (`heatPerDrive`, `activityHeat`, `fanCoolin
 | `towerRange` | 16 | Radius in which the tower serves chillers (4 vertically) |
 | `pueRadius` | 32 | Radius (blocks) in which chillers, immersion tanks and towers count toward a controller's PUE |
 | `cableRange` | 512 | Maximum number of power cables a generator or battery walks through |
+| `gridReserve` | 0.1 | Fraction of the consumers' buffer (the controller's) that battery banks keep: generators fill consumers up to it, then charge the banks, then fill the rest; banks only discharge up to it |
 
 ## `[machines]`
 

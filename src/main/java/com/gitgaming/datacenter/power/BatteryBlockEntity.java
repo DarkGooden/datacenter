@@ -105,7 +105,7 @@ public class BatteryBlockEntity extends BlockEntity implements MenuProvider {
         if (be.targets == null || level.getGameTime() % 20 == 0) be.targets = PowerGrid.scan(level, pos, true);
         be.lastIn = be.inThisTick;
         be.inThisTick = 0;
-        be.lastOut = PowerGrid.push(level, be.targets, Math.min(be.energy, transfer()));
+        be.lastOut = PowerGrid.pushReserve(level, be.targets, Math.min(be.energy, transfer()));
         be.energy -= be.lastOut;
         PowerDeviceBlock.setActive(level, pos, state, be.lastOut > be.lastIn);
         if (level.getGameTime() % 40 == 0) be.setChanged();

@@ -141,7 +141,7 @@ Quando as unidades in-row já não chegam, usa um **Chiller Arrefecido a Água**
   - **Encher o tanque** (16 000 mB): uma **fonte de água** encostada ao chiller (o abastecimento do edifício), baldes, ou tubos de outros mods.
   - **Sem FE ou sem água,** pára, e o LED fica âmbar.
 - O ecrã mostra a água, a energia e quantos racks e arrays está a arrefecer.
-- Não arrefece abaixo da temperatura ambiente (20 °C). Quando todos os racks e arrays ao alcance estão à temperatura ambiente, fica em repouso: não gasta FE nem água.
+- Não arrefece abaixo da temperatura ambiente (20 °C). Quando todos os racks e arrays ao alcance estão a menos de 0,1 °C da temperatura ambiente, fica em repouso (não gasta FE nem água) e só volta a arrancar quando um passa 1 °C acima (`chillerStop`, `chillerStart`).
 
 | Opção | Padrão |
 |---|---|

@@ -44,6 +44,11 @@ setblock 20 100 0 datacenter:combustion_generator{energy:50000,fuel:{Size:1,Item
 setblock 21 100 0 datacenter:power_cable
 setblock 22 100 0 datacenter:crusher[facing=north]{items:{Size:12,Items:[{Slot:0,id:"datacenter:raw_tin",count:4}]},energy:0}
 setblock 21 100 1 datacenter:battery_bank
+# a battery bank charges before a controller's big buffer is full (gridReserve)
+setblock 66 100 20 datacenter:combustion_generator{energy:50000,fuel:{Size:1,Items:[{Slot:0,id:"minecraft:coal",count:16}]}}
+setblock 67 100 20 datacenter:power_cable
+setblock 68 100 20 datacenter:controller
+setblock 67 100 21 datacenter:battery_bank
 setblock 25 100 0 datacenter:creative_power
 setblock 26 100 0 datacenter:alloy_furnace[facing=north]{items:{Size:12,Items:[{Slot:0,id:"minecraft:copper_ingot",count:3},{Slot:1,id:"datacenter:tin_ingot",count:1}]},energy:0}
 setblock 25 100 1 datacenter:wafer_saw[facing=north]{items:{Size:12,Items:[{Slot:0,id:"datacenter:etched_wafer_cpu",count:2,components:{"datacenter:chip_quality":85}}]},energy:0}

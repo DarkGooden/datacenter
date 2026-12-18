@@ -104,7 +104,7 @@ public class ChillerBlockEntity extends BlockEntity implements MenuProvider {
         }
         int usage = Config.CHILLER_USAGE.get();
         boolean tower = tower();
-        running = anyWarm(level) && energy.getEnergyStored() >= usage && (tower || water.getFluidAmount() > 0);
+        running = anyWarm(level, running) && energy.getEnergyStored() >= usage && (tower || water.getFluidAmount() > 0);
         if (running) {
             energy.use(usage);
             FacilityMeter.report(level, worldPosition, usage);
@@ -132,13 +132,18 @@ public class ChillerBlockEntity extends BlockEntity implements MenuProvider {
         }
     }
 
-    /** Idle (no FE, no water) while every rack and array in range is already at ambient temperature. */
-    private boolean anyWarm(Level level) {
+    /**
+     * Idle (no FE, no water) while every rack and array in range is near ambient temperature. With hysteresis: an
+     * idle chiller starts when one is {@code chillerStart} degrees above ambient, a running one stops when all are
+     * within {@code chillerStop} degrees, so it does not flicker on and off every tick.
+     */
+    private boolean anyWarm(Level level, boolean wasRunning) {
+        double margin = wasRunning ? Config.CHILLER_STOP.get() : Config.CHILLER_START.get();
         for (BlockPos p : targets) {
             BlockEntity be = level.getBlockEntity(p);
             double t = be instanceof ServerRackBlockEntity r ? r.getTemperature()
                     : be instanceof StorageArrayBlockEntity a ? a.getTemperature() : ServerRackBlockEntity.AMBIENT;
-            if (t > ServerRackBlockEntity.AMBIENT + 0.5) return true;
+            if (t > ServerRackBlockEntity.AMBIENT + margin) return true;
         }
         return false;
     }

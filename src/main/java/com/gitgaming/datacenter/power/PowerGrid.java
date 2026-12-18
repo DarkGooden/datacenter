@@ -52,7 +52,9 @@ public final class PowerGrid {
 
     /**
      * Pushes up to {@code amount} FE into the targets, sharing it evenly (what one target refuses goes to the
-     * others). Batteries only get what the other consumers left.
+     * others). The other consumers first get what brings them to {@code gridReserve} of their capacity, then the
+     * batteries charge, then the consumers fill up with what is left (a controller's big buffer no longer keeps
+     * the banks empty).
      *
      * @return FE actually delivered
      */
@@ -65,10 +67,38 @@ public final class PowerGrid {
             if (level.getBlockState(t.pos()).getBlock() instanceof BatteryBlock) banks.add(e);
             else consumers.add(e);
         }
-        int left = amount;
-        left -= share(consumers, left);
+        int left = amount - topUp(consumers, amount);
         left -= share(banks, left);
+        left -= share(consumers, left);
         return amount - left;
+    }
+
+    /**
+     * A battery's discharge: pushes up to {@code amount} FE into the consumers, but only what brings each to
+     * {@code gridReserve} of its capacity, so the bank holds the grid's charge instead of emptying itself into the
+     * controller's buffer.
+     *
+     * @return FE actually delivered
+     */
+    public static int pushReserve(Level level, List<Target> targets, int amount) {
+        if (amount <= 0 || targets.isEmpty()) return 0;
+        List<IEnergyStorage> consumers = new ArrayList<>();
+        for (Target t : targets) {
+            IEnergyStorage e = level.getCapability(Capabilities.EnergyStorage.BLOCK, t.pos(), t.side());
+            if (e != null && e.canReceive() && !(level.getBlockState(t.pos()).getBlock() instanceof BatteryBlock)) consumers.add(e);
+        }
+        return topUp(consumers, amount);
+    }
+
+    private static int topUp(List<IEnergyStorage> consumers, int amount) {
+        double reserve = Config.GRID_RESERVE.get();
+        int given = 0;
+        for (IEnergyStorage e : consumers) {
+            if (given >= amount) break;
+            int need = (int) Math.ceil(e.getMaxEnergyStored() * reserve) - e.getEnergyStored();
+            if (need > 0) given += e.receiveEnergy(Math.min(need, amount - given), false);
+        }
+        return given;
     }
 
     private static int share(List<IEnergyStorage> list, int amount) {

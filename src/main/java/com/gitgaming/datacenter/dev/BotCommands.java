@@ -660,6 +660,17 @@ public final class BotCommands {
         }
         BlockPos on = p.relative(against);
         BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(p).relative(against, 0.5), against.getOpposite(), on, false);
+        // a full bucket pours where the player looks rather than through the clicked block (useItemOn passes)
+        if (b.getMainHandItem().getItem() instanceof net.minecraft.world.item.BucketItem bucket
+                && bucket.content != net.minecraft.world.level.material.Fluids.EMPTY) {
+            ItemStack held = b.getMainHandItem();
+            if (!bucket.emptyContents(b, level, p, hit, held)) return fail(ctx, "could not pour " + id(item));
+            bucket.checkExtraContent(b, level, held, p);
+            b.setItemInHand(InteractionHand.MAIN_HAND, net.minecraft.world.item.BucketItem.getEmptySuccessItem(held, b));
+            JsonObject o = new JsonObject();
+            o.addProperty("placed", level.getBlockState(p).toString().replace("Block{", "").replace("}", ""));
+            return send(ctx, o);
+        }
         b.setShiftKeyDown(true); // so the neighbour's own use (a chest, a machine) does not get in the way
         InteractionResult r = b.gameMode.useItemOn(b, level, b.getMainHandItem(), InteractionHand.MAIN_HAND, hit);
         b.setShiftKeyDown(false);

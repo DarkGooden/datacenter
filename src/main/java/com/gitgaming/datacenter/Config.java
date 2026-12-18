@@ -256,10 +256,19 @@ public final class Config {
     public static final ModConfigSpec.IntValue CABLE_RANGE = BUILDER
             .comment("Maximum number of power cable blocks a generator or battery searches through.")
             .defineInRange("cableRange", 512, 1, 65_536);
+    public static final ModConfigSpec.DoubleValue GRID_RESERVE = BUILDER
+            .comment("Fraction of a consumer's buffer (the controller's) that battery banks keep filled: generators fill consumers up to it, then charge the banks, then fill the rest; banks discharge only up to it.")
+            .defineInRange("gridReserve", 0.1, 0.01, 1.0);
 
     public static final ModConfigSpec.IntValue CHILLER_USAGE = BUILDER
             .comment("FE/t drawn by a running chiller.")
             .defineInRange("chillerUsage", 80, 0, 1_000_000);
+    public static final ModConfigSpec.DoubleValue CHILLER_START = BUILDER
+            .comment("An idle chiller starts when a rack or array in range is this many degrees above ambient.")
+            .defineInRange("chillerStart", 1.0, 0.0, 100.0);
+    public static final ModConfigSpec.DoubleValue CHILLER_STOP = BUILDER
+            .comment("A running chiller stops when every rack and array in range is within this many degrees of ambient.")
+            .defineInRange("chillerStop", 0.1, 0.0, 100.0);
     public static final ModConfigSpec.DoubleValue CHILLER_COOLING = BUILDER
             .comment("Degrees per tick a chiller removes, shared between every rack and storage array in range",
                     "(an in-row cooling unit removes 0.05 from one rack).")

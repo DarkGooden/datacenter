@@ -141,7 +141,7 @@ When in-row units are no longer enough, use a **Water-Cooled Chiller**:
   - **Filling the tank** (16 000 mB): a **water source** next to the chiller (the building's water supply), buckets, or pipes from other mods.
   - **With no FE or no water,** it stops and the LED turns amber.
 - The screen shows the water, the power, and how many racks and arrays it is cooling.
-- It does not cool below the ambient temperature (20 °C). When every rack and array in range is at ambient temperature it idles: no FE and no water.
+- It does not cool below the ambient temperature (20 °C). When every rack and array in range is within 0.1 °C of ambient it idles (no FE and no water), and it starts again only when one goes 1 °C above (`chillerStop`, `chillerStart`).
 
 | Option | Default |
 |---|---|

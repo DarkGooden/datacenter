@@ -130,6 +130,8 @@ O calor do array usa as opções de `[heat]` (`heatPerDrive`, `activityHeat`, `f
 | `batteryCapacity` | 2 000 000 | FE guardados por um banco de baterias (UPS) |
 | `batteryTransfer` | 2 000 | FE/t que um banco de baterias recebe ou dá |
 | `chillerUsage` | 80 | FE/t de um chiller a trabalhar |
+| `chillerStart` | 1.0 | Um chiller parado arranca quando um rack ou array no alcance está estes graus acima da temperatura ambiente |
+| `chillerStop` | 0.1 | Um chiller a trabalhar pára quando todos os racks e arrays estão a menos destes graus da temperatura ambiente |
 | `chillerCooling` | 0.6 | Graus por tick que um chiller retira, repartidos pelos racks e arrays no alcance |
 | `chillerRange` | 8 | Raio horizontal do chiller (2 blocos na vertical) |
 | `chillerWater` | 0.25 | mB de água evaporados por tick |
@@ -141,6 +143,7 @@ O calor do array usa as opções de `[heat]` (`heatPerDrive`, `activityHeat`, `f
 | `towerRange` | 16 | Raio em que a torre serve chillers (4 na vertical) |
 | `pueRadius` | 32 | Raio (blocos) em que chillers, tanques de imersão e torres contam para o PUE de um controlador |
 | `cableRange` | 512 | Número máximo de cabos de energia que um gerador ou bateria percorre |
+| `gridReserve` | 0.1 | Fração do buffer dos consumidores (o do controlador) que os bancos de baterias mantêm: os geradores enchem os consumidores até aqui, depois carregam os bancos e só então enchem o resto; os bancos só descarregam até aqui |
 
 ## `[machines]`
 

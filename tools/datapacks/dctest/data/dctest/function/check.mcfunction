@@ -22,6 +22,9 @@ execute if data block 8 100 0 bays.Items[{Slot:2}].components."datacenter:array_
 execute if data block 22 100 0 items.Items[{Slot:1,id:"datacenter:tin_dust"}] run say DCTEST_CRUSHER_OK
 execute store result score #b dc run data get block 21 100 1 energy 1
 execute if score #b dc matches 1.. run say DCTEST_BATTERY_CHARGED
+execute store result score #b dc run data get block 67 100 21 energy 1
+execute store result score #e dc run data get block 68 100 20 energy 1
+execute if score #b dc matches 1.. if score #e dc matches ..199999 run say DCTEST_BATTERY_BEFORE_CONTROLLER_FULL
 execute if data block 26 100 0 items.Items[{Slot:3,id:"datacenter:bronze_ingot",count:4}] run say DCTEST_ALLOY_OK
 execute if data block 24 100 0 items.Items[{Slot:1}] run say DCTEST_BINNING_OK
 execute if data block 30 101 0 items.Items[{Slot:3,id:"datacenter:metallurgical_silicon"}] run say DCTEST_ARC_OK

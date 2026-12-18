@@ -23,6 +23,11 @@ Inspirado no Applied Energistics 2, mas com identidade própria: em vez de canai
 
 Problemas e sugestões: [Issues](https://github.com/DarkGooden/datacenter/issues).
 
+## Novidades da v0.8.2
+
+- **Banco de Baterias** carrega antes de o controlador encher, e mantém o controlador a 10 %
+- **Chiller** com margem: já não liga e desliga a cada tick
+
 ## Novidades da v0.8.1
 
 - **Calor com equilíbrio**: cada carga estabiliza numa temperatura; o Chiller descansa quando não há calor

@@ -37,7 +37,7 @@ The mod has its own power infrastructure (and works with generators and cables f
 |---|---|
 | **Combustion Generator** | Burns any furnace fuel and produces **60 FE/t** (`generatorOutput`). One coal gives 1600 ticks = 96 000 FE. It pushes the energy through the cables. |
 | **Copper Power Cable** | Connects generators and batteries to the machines and to the network controller. It connects by itself to anything that accepts FE. |
-| **Battery Bank (UPS)** | Stores **2 M FE**, receives and gives up to **2000 FE/t**. It charges from the generators' surplus and powers the network when they fall short (out of fuel = the datacenter stays on). The LED lights up while it discharges. |
+| **Battery Bank (UPS)** | Stores **2 M FE**, receives and gives up to **2000 FE/t**. It keeps the controller's buffer at 10 % or more (`gridReserve`): generators fill the controller up to that, then charge the bank, then the rest of the controller; when the generators fall short, the bank powers the network (out of fuel = the datacenter stays on). The LED lights up while it discharges. |
 
 ### Backup generator and UPS autonomy
 
