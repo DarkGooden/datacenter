@@ -34,6 +34,10 @@ neoForge {
                 programArguments.addAll('--username', project.property('username').toString())
                 gameDirectory = project.file("run/client-${project.property('username')}")
             }
+            // Optional: -PclientDir=<folder> runs the client there, e.g. with a modpack's mods (see ../uptime/preview_quests.sh)
+            if (project.hasProperty('clientDir')) {
+                gameDirectory = file(project.property('clientDir').toString())
+            }
             // Optional: -Pshowcase enables automatic wiki screenshots (see tools/datapacks/dcshow).
             if (project.hasProperty('showcase')) {
                 systemProperty 'datacenter.showcase', 'true'
