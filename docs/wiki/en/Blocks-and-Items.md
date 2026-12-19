@@ -80,6 +80,9 @@ Framed glass to close off aisles: placed over the cold or hot aisle, it gives +2
 The **Billing Console** holds up to 9 **hosting contracts** (Basic, Business, Enterprise, Burst and Storage Rental). Each contract rents CPU cores or free space and pays emeralds every cycle in which uptime meets the SLA. See [Customers and billing](Customers-and-Billing.md).
 
 ### Crypto Console, DataCoin and Wallet
+
+> Switched off in 0.9.0: back in a future version.
+
 <img src="../images/items/crypto_console.png" width="96" align="right"><img src="../images/items/datacoin.png" width="64" align="right"><img src="../images/items/wallet.png" width="64" align="right">
 
 The **Crypto Console** puts the network's GPUs to work mining **DataCoin** and shows the network balance. It also withdraws and deposits coins, trades them for emeralds and buys components in the shop. The **Wallet** stores DataCoin as a personal balance. See [DataCoin](DataCoin.md).
@@ -112,7 +115,7 @@ A Storage Terminal in your hand. Use it on a Cloud Gateway to link it; then open
 ### Datacenter Manual
 <img src="../images/items/manual.png" width="96" align="right">
 
-A book with the essentials of the mod in 18 pages: energy, network, servers, SAN, terminal, heat, storage, logistics, automation, cloud, multiplayer, chips, fluids, containment, customers, patterns and DataCoin. Craft it from a book and a Fiber Optic Cable; use it (right-click) to read.
+A book with the essentials of the mod in 17 pages: energy, network, servers, SAN, terminal, heat, storage, logistics, automation, cloud, multiplayer, chips, fluids, containment, customers and patterns. Craft it from a book and a Fiber Optic Cable; use it (right-click) to read.
 
 ![Datacenter Manual open](../images/screenshots/gui_manual.png)
 

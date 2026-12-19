@@ -23,6 +23,10 @@ Inspirado no Applied Energistics 2, mas com identidade própria: em vez de canai
 
 Problemas e sugestões: [Issues](https://github.com/DarkGooden/datacenter/issues).
 
+## Novidades da v0.9.0
+
+- A **crypto** (Consola Cripto, DataCoin e Carteiras) fica desligada por agora: volta numa versão futura
+
 ## Novidades da v0.8.3
 
 - Com pouca geração, a energia reparte-se por igual: o chiller já não fica sem nada
@@ -41,7 +45,7 @@ Problemas e sugestões: [Issues](https://github.com/DarkGooden/datacenter/issues
 
 ## Novidades da v0.8
 
-- **DataCoin**: as GPUs mineram uma moeda com halving; saldo da rede, moeda em item e **Carteiras** com dono
+- **DataCoin** (desligado na 0.9.0): as GPUs mineram uma moeda com halving; saldo da rede, moeda em item e **Carteiras** com dono
 - **Consola Cripto**: mercado com preço variável contra esmeraldas, loja de componentes e **aluguer de cloud** (núcleos temporários)
 - **Clientes novos**: alojamento com picos de carga e aluguer de armazenamento
 - **Padrões com fluidos de saída**: o autocrafting faz os fluidos em falta

@@ -62,9 +62,9 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> CONTAINMENT_PANEL = block(ModBlocks.CONTAINMENT_PANEL);
     public static final DeferredItem<BlockItem> BILLING_CONSOLE = block(ModBlocks.BILLING_CONSOLE);
     public static final DeferredItem<BlockItem> PATTERN_PROVIDER = block(ModBlocks.PATTERN_PROVIDER);
-    public static final DeferredItem<BlockItem> CRYPTO_CONSOLE = block(ModBlocks.CRYPTO_CONSOLE);
-    public static final DeferredItem<Item> DATACOIN = ITEMS.register("datacoin", () -> new Item(new Item.Properties().rarity(Rarity.UNCOMMON)));
-    public static final DeferredItem<com.gitgaming.datacenter.crypto.WalletItem> WALLET = ITEMS.register("wallet",
+    public static final DeferredItem<BlockItem> CRYPTO_CONSOLE = !com.gitgaming.datacenter.Features.CRYPTO ? null : block(ModBlocks.CRYPTO_CONSOLE);
+    public static final DeferredItem<Item> DATACOIN = !com.gitgaming.datacenter.Features.CRYPTO ? null : ITEMS.register("datacoin", () -> new Item(new Item.Properties().rarity(Rarity.UNCOMMON)));
+    public static final DeferredItem<com.gitgaming.datacenter.crypto.WalletItem> WALLET = !com.gitgaming.datacenter.Features.CRYPTO ? null : ITEMS.register("wallet",
             () -> new com.gitgaming.datacenter.crypto.WalletItem(new Item.Properties()));
     public static final DeferredItem<com.gitgaming.datacenter.item.PatternItem> PROCESSING_PATTERN = ITEMS.register("processing_pattern",
             () -> new com.gitgaming.datacenter.item.PatternItem(new Item.Properties().stacksTo(1)));

@@ -1,6 +1,6 @@
 # Texts for the Modrinth and CurseForge pages
 
-**Modrinth:** published on 2026-12-08 as [advanced-datacenter](https://modrinth.com/mod/advanced-datacenter) (project id `K1IMLVYd`), version 0.8.0 as beta, environment "client and server"; submitted for review the same day. 0.8.3 added on 2026-12-18 (release), with the description and gallery below. **CurseForge:** not published yet.
+**Modrinth:** published on 2026-12-08 as [advanced-datacenter](https://modrinth.com/mod/advanced-datacenter) (project id `K1IMLVYd`), version 0.8.0 as beta, environment "client and server"; submitted for review the same day. 0.8.3 added on 2026-12-18 (release), with the description and gallery below. **CurseForge:** not published yet; first upload will be 0.9.0 (crypto switched off). From 0.9.0 the Crypto Console, DataCoin and Wallet are off, so the texts below leave them out.
 
 Copy these into the project pages. The description is Markdown: Modrinth takes it as is; on CurseForge, pick the "Markdown" editor.
 
@@ -10,7 +10,7 @@ Copy these into the project pages. The description is Markdown: Modrinth takes i
 |---|---|
 | Name | Advanced Datacenter |
 | Slug | `advanced-datacenter` |
-| Summary (Modrinth, max 256) | Build and run a real datacenter: server racks, drives, fiber, power, heat and cooling. Digital storage, autocrafting, chip fabrication, customers with SLAs and DataCoin mining. |
+| Summary (Modrinth, max 256) | Build and run a real datacenter: server racks, drives, fiber, power, heat and cooling. Digital storage, autocrafting, chip fabrication and customers with SLAs. |
 | Summary (CurseForge, max 50 chars) | Digital storage as a real datacenter |
 | Loader | NeoForge |
 | Minecraft | 1.21.1 |
@@ -39,14 +39,13 @@ Upload in this order (from `docs/wiki/images/screenshots/`), each with its capti
 | 6 | `shot_production.png` | Chip fabrication | From raw ore to silicon wafers, EUV lithography and tested chips: make your own CPUs, RAM and drives. |
 | 7 | `gui_craft.png` | Autocrafting | Ask for 64 of anything: the network plans the intermediates, uses the CPU cores of your compute servers and drives furnaces and machines from other mods. |
 | 8 | `gui_billing.png` | Customer contracts | Host customers on your servers. They pay every cycle while you keep the uptime in the SLA; outages cost money. |
-| 9 | `gui_crypto.png` | DataCoin mining | Mine DataCoin with your GPUs, trade it on a market whose price moves and spend it in the shop on parts or cloud cores. |
-| 10 | `shot_noc.png` | NOC display | A wall display with live charts of energy, storage, CPU load, power draw and PUE for the whole network. |
-| 11 | `gui_server.png` | Building a server | Each 2U server takes a motherboard, CPUs, RAM, drives, PCIe cards and an OS: storage, compute or hypervisor. |
-| 12 | `shot_containment.png` | Aisle containment | Close off the aisles with containment panels so cold and hot air do not mix, and the racks cool better. |
-| 13 | `shot_multiblocks.png` | Multiblock machines | The Electric Arc Furnace and the Lithography Cleanroom: build the structure, place the controller and feed it power. |
-| 14 | `hud_jade_controller.png` | Network Controller and Jade | The controller is the heart of the network. With Jade you see its status, CPU cores, crafting jobs and energy at a glance. |
+| 9 | `shot_noc.png` | NOC display | A wall display with live charts of energy, storage, CPU load, power draw and PUE for the whole network. |
+| 10 | `gui_server.png` | Building a server | Each 2U server takes a motherboard, CPUs, RAM, drives, PCIe cards and an OS: storage, compute or hypervisor. |
+| 11 | `shot_containment.png` | Aisle containment | Close off the aisles with containment panels so cold and hot air do not mix, and the racks cool better. |
+| 12 | `shot_multiblocks.png` | Multiblock machines | The Electric Arc Furnace and the Lithography Cleanroom: build the structure, place the controller and feed it power. |
+| 13 | `hud_jade_controller.png` | Network Controller and Jade | The controller is the heart of the network. With Jade you see its status, CPU cores, crafting jobs and energy at a glance. |
 
-Note: `shot_array.png` shows the DataCoin corner, not a storage array.
+Note: `shot_array.png` shows the DataCoin corner, not a storage array; do not upload it (or `gui_crypto.png`) while crypto is off.
 
 ## Description
 
@@ -64,7 +63,7 @@ Instead of channels, you manage **power, heat and reliability**. Fill server rac
 1. **Power it.** Combustion generators, battery banks and power cables feed a Network Controller. Any FE source from other mods works too.
 2. **Build servers.** A server needs a motherboard, a CPU, RAM, an OS and drives. Eight of them go into a rack.
 3. **Keep it cool.** Every rack heats up with its load. Fans and air cool a little; chillers, cooling towers, in-row coolers and immersion tanks cool a lot.
-4. **Grow it.** Autocraft, fabricate your own chips, sign customers and mine DataCoin to pay for the next row of racks.
+4. **Grow it.** Autocraft, fabricate your own chips and sign customers to pay for the next row of racks.
 
 ## Features
 
@@ -79,7 +78,6 @@ Instead of channels, you manage **power, heat and reliability**. Fill server rac
 - **Production chain**: from raw ore to silicon wafers, EUV lithography and your own chips, with multiblock machines (arc furnace, cleanroom, cooling tower).
 - **Cloud**: reach your network from any dimension, with latency and an FE cost. Wireless Terminal included.
 - **Customers**: hosting contracts with an uptime SLA that pay every cycle. Outages cost money; a clean cycle forgives an earlier breach. Storage rental and burst customers with load spikes.
-- **DataCoin**: mine with your GPUs (halvings included), keep coins in wallets, trade on a market whose price moves, buy parts in the shop or rent cloud cores.
 - **NOC display** with live charts and PUE, Jade and JEI support, an in-game manual, custom sounds and advancements.
 
 ![Hot and cold aisles](https://raw.githubusercontent.com/DarkGooden/datacenter/main/docs/wiki/images/screenshots/shot_hot_aisle.png)
@@ -100,8 +98,8 @@ Read the [wiki](https://github.com/DarkGooden/datacenter/wiki) (English and Port
 
 Two modpacks are built around it, with quests from the first generator to a full datacenter:
 
-- [Uptime](https://modrinth.com/modpack/uptime-modpack): relaxed.
-- [Uptime Advanced](https://modrinth.com/modpack/uptime-advanced): hardcore.
+- **Uptime**: relaxed, with Create and Powah.
+- **Uptime Advanced**: hardcore, with Mekanism, Immersive Engineering and other tech mods.
 
 You can use it in your own modpack too. MIT license: use it, change it, ship it; keep the copyright notice.
 

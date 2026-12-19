@@ -56,7 +56,7 @@ public final class DatacenterCommands {
                                         .executes(ctx -> cancel(ctx, IntegerArgumentType.getInteger(ctx, "job") - 1)))))
                 .then(Commands.literal("cloud")
                         .then(Commands.argument("terminal", BlockPosArgument.blockPos()).executes(DatacenterCommands::cloud)))
-                .then(Commands.literal("crypto")
+                .then(Commands.literal("crypto").requires(src -> com.gitgaming.datacenter.Features.CRYPTO)  // switched off for now
                         .then(Commands.argument("console", BlockPosArgument.blockPos())
                                 .then(Commands.argument("op", com.mojang.brigadier.arguments.StringArgumentType.word())
                                         .suggests((ctx, b) -> net.minecraft.commands.SharedSuggestionProvider.suggest(java.util.List.of(

@@ -2749,6 +2749,11 @@ def clients():
         "datacenter.configuration.contractBurstPay": "Picos: pagamento",
     })
 
+# Crypto is switched off from 0.9 (Features.CRYPTO in the mod): textures, models and translations stay, but no recipes,
+# loot table, mining tag, advancement or manual page. Their 0.8 data files wait in src/main/disabled/crypto.
+CRYPTO = False
+
+
 def crypto():
     """0.8: DataCoin mining, the network balance, wallets, the market and the shop (Crypto Console)."""
     import json
@@ -2760,6 +2765,16 @@ def crypto():
         f"facing={f}": ({"model": f"{MODID}:block/crypto_console", "y": y} if y else {"model": f"{MODID}:block/crypto_console"})
         for f, y in [("north", 0), ("east", 90), ("south", 180), ("west", 270)]}})
     g.item_model("crypto_console", {"parent": f"{MODID}:block/crypto_console"})
+    if CRYPTO:
+        crypto_data()
+    for name, tex in (("datacoin", t_datacoin()), ("wallet", t_wallet())):
+        g.save(tex, "item", name)
+        g.item_model(name, {"parent": "minecraft:item/generated", "textures": {"layer0": f"{MODID}:item/{name}"}})
+    crypto_lang()
+
+
+def crypto_data():
+    import json
     g.write_json(os.path.join(g.DATA, MODID, "loot_table", "blocks", "crypto_console.json"), {
         "type": "minecraft:block", "pools": [{"rolls": 1, "bonus_rolls": 0,
                                               "entries": [{"type": "minecraft:item", "name": dc("crypto_console")}],
@@ -2768,9 +2783,6 @@ def crypto():
     cur = json.load(open(p, encoding="utf-8"))["values"]
     if dc("crypto_console") not in cur:
         g.write_json(p, {"values": cur + [dc("crypto_console")]})
-    for name, tex in (("datacoin", t_datacoin()), ("wallet", t_wallet())):
-        g.save(tex, "item", name)
-        g.item_model(name, {"parent": "minecraft:item/generated", "textures": {"layer0": f"{MODID}:item/{name}"}})
     shaped("crypto_console", ["IGI", "CXC", "IFI"], {"I": "minecraft:iron_ingot", "G": dc("gpu_basic"),
                                                      "C": dc("circuit_board"), "X": "minecraft:gold_ingot",
                                                      "F": dc("fiber_cable")})
@@ -2778,6 +2790,9 @@ def crypto():
                             "ingredients": [ing(i) for i in ["minecraft:leather", "minecraft:leather", "minecraft:gold_ingot",
                                                              "minecraft:redstone"]],
                             "result": {"id": dc("wallet"), "count": 1}})
+
+
+def crypto_lang():
     g.EN.update({
         "block.datacenter.crypto_console": "Crypto Console",
         "item.datacenter.datacoin": "DataCoin",
@@ -2889,9 +2904,10 @@ def crypto():
          "Five Nines", "Get a hosting contract for a customer", "Cinco Noves", "Arranja um contrato de alojamento para um cliente"),
         ("recipe_book", "just_in_time", "processing_pattern", ["processing_pattern"], "task",
          "Teach the Machines", "Make a Processing Pattern", "Ensinar as Máquinas", "Faz um Padrão de Processamento"),
+    ] + ([
         ("proof_of_work", "bare_metal", "datacoin", ["datacoin"], "goal",
          "Proof of Work", "Mine DataCoin and take one out as a coin", "Prova de Trabalho", "Minera DataCoin e tira uma moeda"),
-    ])
+    ] if CRYPTO else []))
     g.EN["gui.datacenter.pattern.fluid_output_hint"] = "Fluid output: click with a bucket or tank. Collected from the machine; a pattern that gives a fluid also makes it when another recipe needs it"
     g.PT["gui.datacenter.pattern.fluid_output_hint"] = "Fluido de saída: clica com um balde ou tanque. É recolhido da máquina; um padrão que dá um fluido também o faz quando outra receita precisa dele"
     g.EN.update({"jade.datacenter.contracts": "Contracts running: %s", "jade.datacenter.balance": "Balance: %s DC",
@@ -2899,6 +2915,8 @@ def crypto():
     g.PT.update({"jade.datacenter.contracts": "Contratos ativos: %s", "jade.datacenter.balance": "Saldo: %s DC",
                  "jade.datacenter.mining": "Mineração: %s%% das GPUs · %s H/s"})
     i = len(MANUAL) + len(OPS_PAGES) + 1
+    if not CRYPTO:
+        return
     g.EN[f"guide.datacenter.page.{i}"] = ("§l17. DataCoin§r\n\nA Crypto Console sets how much of the GPUs mine DataCoin. Mining GPUs leave autocrafting and run hotter.\n\n"
                                           "Spend coins in the shop or on cloud cores, sell them for emeralds or keep them in a Wallet.")
     g.PT[f"guide.datacenter.page.{i}"] = ("§l17. DataCoin§r\n\nA Consola Cripto escolhe quanto das GPUs minera DataCoin. As GPUs a minerar saem do autocrafting e aquecem mais.\n\n"

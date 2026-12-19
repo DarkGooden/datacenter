@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.0 — Crypto desligada (2026-12-19)
+
+- **A Consola Cripto, o DataCoin e a Carteira ficam desligados por agora**: não aparecem no jogo, no JEI nem no menu criativo, e o comando `/datacenter crypto` saiu. O código fica no mod (`Features.CRYPTO`) e as receitas, o avanço e a loot table estão em `src/main/disabled/crypto`, para voltarem numa versão futura
+- Num mundo antigo, as Consolas Cripto colocadas e os itens DataCoin e Carteira desaparecem ao carregar
+
 ## 0.8.3 — Playtest 5 (2026-12-18)
 
 - A energia até aos 10 % (`gridReserve`) reparte-se por igual entre os consumidores abaixo dela. Na 0.8.2 o controlador ficava com tudo e, com pouca geração, o chiller ficava sem energia e os racks aqueciam

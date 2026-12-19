@@ -1,5 +1,7 @@
 # DataCoin
 
+> **Desligado na 0.9.0.** A Consola Cripto, o DataCoin e a Carteira ficaram de fora por agora e voltam numa versão futura. Esta página descreve como funcionavam na 0.8.
+
 O **DataCoin** (DC) é a moeda do datacenter. Minera-se com as **GPUs** da rede e gasta-se na **loja** da Consola Cripto ou a **alugar núcleos na cloud**, troca-se com outros jogadores ou vende-se por esmeraldas.
 
 A moeda existe em dois sítios:

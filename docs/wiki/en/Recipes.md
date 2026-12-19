@@ -290,6 +290,9 @@ Storage:     [paper] + [ink sac] + [feather] + [chest] + [emerald]
 ```
 
 ### Crypto Console
+
+> Switched off in 0.9.0, like the Wallet.
+
 ```
 [iron] [GPU]        [iron]
 [C]    [gold ingot] [C]

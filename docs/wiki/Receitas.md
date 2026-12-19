@@ -290,6 +290,9 @@ Armazenam.:  [papel] + [saco de tinta] + [pena] + [baú] + [esmeralda]
 ```
 
 ### Consola Cripto
+
+> Desligada na 0.9.0, tal como a Carteira.
+
 ```
 [ferro] [GPU]            [ferro]
 [C]     [lingote de ouro] [C]

@@ -1,5 +1,7 @@
 # DataCoin
 
+> **Switched off in 0.9.0.** The Crypto Console, DataCoin and the Wallet are out for now and come back in a future version. This page describes how they worked in 0.8.
+
 **DataCoin** (DC) is the datacenter's currency. You mine it with the network's **GPUs** and spend it in the Crypto Console's **shop** or on **renting cloud cores**. You can also trade it with other players or sell it for emeralds.
 
 The coin exists in two places:

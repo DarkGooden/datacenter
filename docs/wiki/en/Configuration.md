@@ -175,6 +175,8 @@ See [Customers and billing](Customers-and-Billing.md).
 
 ## `[crypto]`
 
+> No effect in 0.9.0: crypto is switched off.
+
 See [DataCoin](DataCoin.md).
 
 | Option | Default | Description |
