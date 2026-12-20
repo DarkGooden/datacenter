@@ -289,6 +289,14 @@ Burst:       [paper] + [ink sac] + [feather] + [redstone] + [emerald] + [emerald
 Storage:     [paper] + [ink sac] + [feather] + [chest] + [emerald]
 ```
 
+### Exascale Mainframe
+```
+[rack]    [extreme CPU] [rack]
+[Pro GPU] [netherite]   [Pro GPU]
+[rack]    [extreme CPU] [rack]
+```
+The **Uptime Award** has no recipe.
+
 ### Crypto Console
 
 > Switched off in 0.9.0, like the Wallet.

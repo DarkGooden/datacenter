@@ -754,5 +754,17 @@
   "datacenter.configuration.contractBurstEvery": "Burst: seconds between spikes",
   "datacenter.configuration.contractBurstLength": "Burst: spike length (s)",
   "datacenter.configuration.contractBurstSla": "Burst: SLA (%)",
-  "datacenter.configuration.contractBurstPay": "Burst: pay"
+  "datacenter.configuration.contractBurstPay": "Burst: pay",
+  "advancements.datacenter.exascale.title": "Exascale",
+  "advancements.datacenter.exascale.description": "Bring an Exascale Mainframe online",
+  "advancements.datacenter.five_nines_day.title": "Five Nines, For Real",
+  "advancements.datacenter.five_nines_day.description": "Keep the Exascale Mainframe online with 3 Enterprise contracts and not one second of downtime for a whole day",
+  "block.datacenter.exascale_mainframe": "Exascale Mainframe",
+  "block.datacenter.uptime_award": "Uptime Award",
+  "message.datacenter.mainframe.online": "ONLINE",
+  "message.datacenter.mainframe.offline": "not enough cores",
+  "message.datacenter.mainframe.no_network": "no network",
+  "message.datacenter.mainframe.status": "Exascale Mainframe: %s · cores %s/%s · Enterprise contracts %s/%s · five nines %s/%s (best %s)",
+  "jei.datacenter.info.exascale_mainframe": "The end goal of a datacenter. Connect it to the network with fiber: it is online while the network has the cores the contracts reserve plus 256 more. Then keep 3 Enterprise contracts running with the service up for a whole day (20 minutes) in a row; one second down starts over. Use it to see how far you are.",
+  "jei.datacenter.info.uptime_award": "A trophy for keeping five nines for a whole day. It cannot be crafted."
 }

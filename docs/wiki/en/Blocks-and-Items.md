@@ -79,6 +79,11 @@ Framed glass to close off aisles: placed over the cold or hot aisle, it gives +2
 
 The **Billing Console** holds up to 9 **hosting contracts** (Basic, Business, Enterprise, Burst and Storage Rental). Each contract rents CPU cores or free space and pays emeralds every cycle in which uptime meets the SLA. See [Customers and billing](Customers-and-Billing.md).
 
+### Exascale Mainframe and Uptime Award
+<img src="../images/items/exascale_mainframe.png" width="96" align="right"><img src="../images/items/uptime_award.png" width="64" align="right">
+
+The **Exascale Mainframe** is the end goal: a supercomputer that goes online with 256 extra cores and counts a whole day of five nines with 3 Enterprise contracts. The **Uptime Award** is the trophy. See [End goal](Customers-and-Billing.md#end-goal-exascale-mainframe).
+
 ### Crypto Console, DataCoin and Wallet
 
 > Switched off in 0.9.0: back in a future version.

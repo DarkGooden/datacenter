@@ -58,6 +58,9 @@ public final class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.gitgaming.datacenter.billing.BillingConsoleBlockEntity>> BILLING_CONSOLE =
             BLOCK_ENTITIES.register("billing_console", () -> BlockEntityType.Builder
                     .of(com.gitgaming.datacenter.billing.BillingConsoleBlockEntity::new, ModBlocks.BILLING_CONSOLE.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.gitgaming.datacenter.block.entity.ExascaleMainframeBlockEntity>> EXASCALE_MAINFRAME =
+            BLOCK_ENTITIES.register("exascale_mainframe", () -> BlockEntityType.Builder
+                    .of(com.gitgaming.datacenter.block.entity.ExascaleMainframeBlockEntity::new, ModBlocks.EXASCALE_MAINFRAME.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.gitgaming.datacenter.block.entity.PatternProviderBlockEntity>> PATTERN_PROVIDER =
             BLOCK_ENTITIES.register("pattern_provider", () -> BlockEntityType.Builder
                     .of(com.gitgaming.datacenter.block.entity.PatternProviderBlockEntity::new, ModBlocks.PATTERN_PROVIDER.get()).build(null));

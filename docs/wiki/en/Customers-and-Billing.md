@@ -69,6 +69,16 @@ The cores rented by contracts are **reserved**: autocrafting only uses the rest 
 - **Cooling with headroom** (chillers, immersion, [aisle containment](Heat-and-Cooling.md#aisle-containment)) prevents critical racks.
 - **HARDCORE mode** changes nothing for contracts: a critical rack counts as service down, whether it shuts down or keeps corrupting drives.
 
+## End goal: Exascale Mainframe
+
+The **Exascale Mainframe** is the end of a datacenter's game. It takes 4 racks, 2 extreme CPUs, 2 Pro GPUs and a netherite ingot (the recipe is in [Recipes](Recipes.md)).
+
+1. Wire it to the network with fiber. It goes **online** (light and blue LEDs) when the network has the cores the contracts reserve **plus 256 more**. That gives the **Exascale** advancement.
+2. Then keep **3 Enterprise contracts** running, with the service up, for **a whole day in a row** (20 minutes). One second down (network offline, too few cores, a critical rack or array, or the Mainframe short of cores) starts the count over.
+3. When it reaches the whole day, players within 128 blocks get the **Five Nines, For Real** advancement. In the Uptime modpacks the final quest gives the **Uptime Award**, a trophy that cannot be crafted.
+
+Click the Mainframe to see its status: online or not, cores, Enterprise contracts, the count and the best time. The options are under `[mainframe]` in [Configuration](Configuration.md#mainframe).
+
 ## Options
 
 See `[contracts]` in [Configuration](Configuration.md#contracts): the cycle, the penalty, the breaches before cancellation, the currency item and, for each contract, cores, SLA and payment.

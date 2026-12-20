@@ -754,5 +754,17 @@
   "datacenter.configuration.contractBurstEvery": "Picos: segundos entre picos",
   "datacenter.configuration.contractBurstLength": "Picos: duração do pico (s)",
   "datacenter.configuration.contractBurstSla": "Picos: SLA (%)",
-  "datacenter.configuration.contractBurstPay": "Picos: pagamento"
+  "datacenter.configuration.contractBurstPay": "Picos: pagamento",
+  "advancements.datacenter.exascale.title": "Exascale",
+  "advancements.datacenter.exascale.description": "Põe um Mainframe Exascale online",
+  "advancements.datacenter.five_nines_day.title": "Cinco Noves a Sério",
+  "advancements.datacenter.five_nines_day.description": "Mantém o Mainframe Exascale online com 3 contratos Enterprise e nem um segundo em baixo durante um dia inteiro",
+  "block.datacenter.exascale_mainframe": "Mainframe Exascale",
+  "block.datacenter.uptime_award": "Prémio Uptime",
+  "message.datacenter.mainframe.online": "ONLINE",
+  "message.datacenter.mainframe.offline": "faltam núcleos",
+  "message.datacenter.mainframe.no_network": "sem rede",
+  "message.datacenter.mainframe.status": "Mainframe Exascale: %s · núcleos %s/%s · contratos Enterprise %s/%s · cinco noves %s/%s (melhor %s)",
+  "jei.datacenter.info.exascale_mainframe": "O objetivo final de um datacenter. Liga-o à rede com fibra: fica online quando a rede tem os núcleos que os contratos reservam e mais 256. Depois mantém 3 contratos Enterprise a correr, com o serviço em cima, durante um dia inteiro (20 minutos) seguido; um segundo em baixo recomeça a contagem. Usa-o para ver quanto falta.",
+  "jei.datacenter.info.uptime_award": "Um troféu por manter cinco noves durante um dia inteiro. Não se faz na mesa."
 }

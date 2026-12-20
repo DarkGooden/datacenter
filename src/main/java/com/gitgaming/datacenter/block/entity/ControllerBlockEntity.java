@@ -852,6 +852,16 @@ public class ControllerBlockEntity extends BlockEntity {
         return n;
     }
 
+    /** Running (not cancelled) contracts of one tier on the network's Billing Consoles. */
+    public int runningContracts(com.gitgaming.datacenter.billing.ContractTier tier) {
+        int n = 0;
+        if (level == null) return 0;
+        for (BlockPos p : terminals) {
+            if (level.getBlockEntity(p) instanceof com.gitgaming.datacenter.billing.BillingConsoleBlockEntity b) n += b.runningContracts(tier);
+        }
+        return n;
+    }
+
     /** Free storage the storage contracts of the network's Billing Consoles need. */
     public long contractStorage() {
         long n = 0;

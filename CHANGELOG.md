@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.10.0 — Objetivo final (2026-12-20)
+
+- **Mainframe Exascale**: um bloco de rede novo, o fim do jogo. Fica online quando a rede tem os núcleos dos contratos e mais 256 (conquista **Exascale**). Com 3 contratos Enterprise e nem um segundo em baixo durante um dia inteiro seguido dá a conquista **Cinco Noves a Sério**. Clicar nele mostra a contagem. Configs novas em `[mainframe]`
+- **Prémio Uptime**: um troféu decorativo, sem receita (a recompensa dos modpacks Uptime)
+
 ## 0.9.0 — Crypto desligada (2026-12-19)
 
 - **A Consola Cripto, o DataCoin e a Carteira ficam desligados por agora**: não aparecem no jogo, no JEI nem no menu criativo, e o comando `/datacenter crypto` saiu. O código fica no mod (`Features.CRYPTO`) e as receitas, o avanço e a loot table estão em `src/main/disabled/crypto`, para voltarem numa versão futura

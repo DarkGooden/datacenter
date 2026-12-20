@@ -90,6 +90,16 @@ public class BillingConsoleBlockEntity extends TerminalBlockEntity {
         return n;
     }
 
+    /** Running (not cancelled) contracts of one tier. */
+    public int runningContracts(ContractTier tier) {
+        int n = 0;
+        for (int i = 0; i < SLOTS; i++) {
+            ItemStack s = contracts.getItem(i);
+            if (s.getItem() instanceof ContractItem c && c.tier() == tier && !ContractItem.state(s).cancelled()) n++;
+        }
+        return n;
+    }
+
     public static void serverTick(Level level, BlockPos pos, BlockState state, BillingConsoleBlockEntity b) {
         if (level.getGameTime() % 20 == 0) b.second(level);
     }

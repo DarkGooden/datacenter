@@ -1,0 +1,23 @@
+{
+  "parent": "datacenter:uptime",
+  "display": {
+    "icon": {
+      "id": "datacenter:exascale_mainframe"
+    },
+    "title": {
+      "translate": "advancements.datacenter.exascale.title"
+    },
+    "description": {
+      "translate": "advancements.datacenter.exascale.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

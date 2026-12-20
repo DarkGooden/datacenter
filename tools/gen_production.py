@@ -2923,6 +2923,123 @@ def crypto_lang():
                                           "Gasta as moedas na loja ou em núcleos na cloud, vende-as por esmeraldas ou guarda-as numa Carteira.")
 
 
+def t_mainframe_front(on):
+    """Exascale Mainframe: a tall cabinet face full of blade servers, with a status bar; blue LEDs when online."""
+    img = Image.new("RGBA", (32, 32))
+    grain(img, (0, 0, 31, 31), (26, 28, 32), 2, 1301)
+    d = ImageDraw.Draw(img)
+    d.rectangle([0, 0, 31, 31], outline=rgba((92, 98, 108)))
+    d.rectangle([2, 2, 29, 5], fill=rgba((12, 14, 18)), outline=rgba((70, 74, 82)))
+    bar = (47, 140, 255) if on else (90, 60, 30)
+    d.line([(4, 3), (4 + (22 if on else 6), 3)], fill=rgba(bar))
+    d.line([(4, 4), (4 + (16 if on else 3), 4)], fill=rgba((63, 212, 106) if on else (80, 40, 30)))
+    for col in range(4):
+        for row in range(6):
+            x, y = 3 + col * 7, 8 + row * 4
+            d.rectangle([x, y, x + 5, y + 2], fill=rgba((40, 43, 50)), outline=rgba((16, 18, 22)))
+            led = ((47, 212, 255) if (col + row) % 3 else (63, 212, 106)) if on else (55, 58, 64)
+            d.point((x + 1, y + 1), fill=rgba(led))
+            d.point((x + 3, y + 1), fill=rgba(((240, 160, 48) if on and (col * 6 + row) % 7 == 3 else (30, 32, 36))))
+    return img
+
+
+def t_award(part):
+    """Uptime Award: polished gold for the cup, dark marble for the base."""
+    img = Image.new("RGBA", (16, 16))
+    if part == "gold":
+        grain(img, (0, 0, 15, 15), (232, 188, 64), 4, 1311)
+        d = ImageDraw.Draw(img)
+        d.line([(2, 2), (2, 13)], fill=rgba((255, 236, 150)))
+        d.line([(13, 2), (13, 13)], fill=rgba((176, 128, 30)))
+    else:
+        grain(img, (0, 0, 15, 15), (30, 34, 40), 3, 1313)
+        d = ImageDraw.Draw(img)
+        d.line([(0, 0), (15, 0)], fill=rgba((94, 107, 120)))
+        d.rectangle([4, 6, 11, 9], fill=rgba((47, 140, 255)))
+        d.line([(5, 7), (10, 7)], fill=rgba((227, 232, 238)))
+    return img
+
+
+def endgame():
+    """0.10: the Exascale Mainframe, the five nines goal and the Uptime Award trophy."""
+    import json
+    for on in (False, True):
+        suffix = "_on" if on else ""
+        g.save(t_mainframe_front(on), "block", "exascale_mainframe_front" + suffix)
+        g.block_model("exascale_mainframe" + suffix, {"parent": "minecraft:block/orientable", "textures": {
+            "side": f"{MODID}:block/storage_array_side", "top": f"{MODID}:block/rack_top",
+            "front": f"{MODID}:block/exascale_mainframe_front{suffix}"}})
+    g.blockstate("exascale_mainframe", {"variants": {
+        f"facing={f},online={o}": dict({"model": f"{MODID}:block/exascale_mainframe{'_on' if o == 'true' else ''}"}, **({"y": y} if y else {}))
+        for f, y in [("north", 0), ("east", 90), ("south", 180), ("west", 270)] for o in ("false", "true")}})
+    g.item_model("exascale_mainframe", {"parent": f"{MODID}:block/exascale_mainframe_on"})
+    g.save(t_award("gold"), "block", "uptime_award_gold")
+    g.save(t_award("base"), "block", "uptime_award_base")
+
+    def box(fr, to, tex):
+        return {"from": fr, "to": to, "faces": {f: {"texture": tex} for f in ("north", "south", "east", "west", "up", "down")}}
+    g.block_model("uptime_award", {"parent": "minecraft:block/block", "textures": {
+        "particle": f"{MODID}:block/uptime_award_gold", "gold": f"{MODID}:block/uptime_award_gold",
+        "base": f"{MODID}:block/uptime_award_base"}, "elements": [
+        box([3, 0, 3], [13, 3, 13], "#base"), box([6, 3, 6], [10, 8, 10], "#gold"), box([4, 8, 4], [12, 15, 12], "#gold"),
+        box([2, 10, 7], [4, 14, 9], "#gold"), box([12, 10, 7], [14, 14, 9], "#gold")]})
+    g.blockstate("uptime_award", {"variants": {
+        f"facing={f}": dict({"model": f"{MODID}:block/uptime_award"}, **({"y": y} if y else {}))
+        for f, y in [("north", 0), ("east", 90), ("south", 180), ("west", 270)]}})
+    g.item_model("uptime_award", {"parent": f"{MODID}:block/uptime_award"})
+    p = os.path.join(g.DATA, "minecraft", "tags", "block", "mineable", "pickaxe.json")
+    cur = json.load(open(p, encoding="utf-8"))["values"]
+    for name in ("exascale_mainframe", "uptime_award"):
+        g.write_json(os.path.join(g.DATA, MODID, "loot_table", "blocks", f"{name}.json"), {
+            "type": "minecraft:block", "pools": [{"rolls": 1, "bonus_rolls": 0,
+                                                  "entries": [{"type": "minecraft:item", "name": dc(name)}],
+                                                  "conditions": [{"condition": "minecraft:survives_explosion"}]}]})
+        if dc(name) not in cur:
+            cur = cur + [dc(name)]
+    g.write_json(p, {"values": cur})
+    # no recipe for the award: it is the reward of the goal
+    shaped("exascale_mainframe", ["RCR", "GXG", "RCR"], {"R": dc("server_rack"), "C": dc("cpu_extreme"),
+                                                         "G": dc("gpu_pro"), "X": "minecraft:netherite_ingot"})
+    for name, frame, en_t, en_d, pt_t, pt_d in (
+            ("exascale", "challenge", "Exascale", "Bring an Exascale Mainframe online",
+             "Exascale", "Põe um Mainframe Exascale online"),
+            ("five_nines_day", "challenge", "Five Nines, For Real",
+             "Keep the Exascale Mainframe online with 3 Enterprise contracts and not one second of downtime for a whole day",
+             "Cinco Noves a Sério",
+             "Mantém o Mainframe Exascale online com 3 contratos Enterprise e nem um segundo em baixo durante um dia inteiro")):
+        g.write_json(os.path.join(g.DATA, MODID, "advancement", f"{name}.json"), {
+            "parent": dc("uptime" if name == "exascale" else "exascale"),
+            "display": {"icon": {"id": dc("exascale_mainframe" if name == "exascale" else "uptime_award")},
+                        "title": {"translate": f"advancements.datacenter.{name}.title"},
+                        "description": {"translate": f"advancements.datacenter.{name}.description"},
+                        "frame": frame, "show_toast": True, "announce_to_chat": True, "hidden": False},
+            "criteria": {"done": {"trigger": "minecraft:impossible"}}})
+        g.EN[f"advancements.datacenter.{name}.title"] = en_t
+        g.EN[f"advancements.datacenter.{name}.description"] = en_d
+        g.PT[f"advancements.datacenter.{name}.title"] = pt_t
+        g.PT[f"advancements.datacenter.{name}.description"] = pt_d
+    g.EN.update({
+        "block.datacenter.exascale_mainframe": "Exascale Mainframe",
+        "block.datacenter.uptime_award": "Uptime Award",
+        "message.datacenter.mainframe.online": "ONLINE",
+        "message.datacenter.mainframe.offline": "not enough cores",
+        "message.datacenter.mainframe.no_network": "no network",
+        "message.datacenter.mainframe.status": "Exascale Mainframe: %s · cores %s/%s · Enterprise contracts %s/%s · five nines %s/%s (best %s)",
+        "jei.datacenter.info.exascale_mainframe": "The end goal of a datacenter. Connect it to the network with fiber: it is online while the network has the cores the contracts reserve plus 256 more. Then keep 3 Enterprise contracts running with the service up for a whole day (20 minutes) in a row; one second down starts over. Use it to see how far you are.",
+        "jei.datacenter.info.uptime_award": "A trophy for keeping five nines for a whole day. It cannot be crafted.",
+    })
+    g.PT.update({
+        "block.datacenter.exascale_mainframe": "Mainframe Exascale",
+        "block.datacenter.uptime_award": "Prémio Uptime",
+        "message.datacenter.mainframe.online": "ONLINE",
+        "message.datacenter.mainframe.offline": "faltam núcleos",
+        "message.datacenter.mainframe.no_network": "sem rede",
+        "message.datacenter.mainframe.status": "Mainframe Exascale: %s · núcleos %s/%s · contratos Enterprise %s/%s · cinco noves %s/%s (melhor %s)",
+        "jei.datacenter.info.exascale_mainframe": "O objetivo final de um datacenter. Liga-o à rede com fibra: fica online quando a rede tem os núcleos que os contratos reservam e mais 256. Depois mantém 3 contratos Enterprise a correr, com o serviço em cima, durante um dia inteiro (20 minutos) seguido; um segundo em baixo recomeça a contagem. Usa-o para ver quanto falta.",
+        "jei.datacenter.info.uptime_award": "Um troféu por manter cinco noves durante um dia inteiro. Não se faz na mesa.",
+    })
+
+
 OPS_PAGES = [
     ("§l14. Containment§r\n\nRoof the cold aisle (in front of the racks) or the hot aisle (behind) with Containment Panels.\n\nEach contained aisle: +25% air cooling.",
      "§l14. Contenção§r\n\nCobre o corredor frio (à frente dos racks) ou o quente (atrás) com Painéis de Contenção.\n\nCada corredor contido: +25% de arrefecimento a ar."),
@@ -2960,3 +3077,4 @@ def run(module):
     ops()
     crypto()
     clients()
+    endgame()

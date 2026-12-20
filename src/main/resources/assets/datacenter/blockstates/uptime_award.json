@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "datacenter:block/uptime_award"
+    },
+    "facing=east": {
+      "model": "datacenter:block/uptime_award",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "datacenter:block/uptime_award",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "datacenter:block/uptime_award",
+      "y": 270
+    }
+  }
+}

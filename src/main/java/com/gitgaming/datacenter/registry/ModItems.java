@@ -61,6 +61,8 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> STORAGE_ARRAY = block(ModBlocks.STORAGE_ARRAY);
     public static final DeferredItem<BlockItem> CONTAINMENT_PANEL = block(ModBlocks.CONTAINMENT_PANEL);
     public static final DeferredItem<BlockItem> BILLING_CONSOLE = block(ModBlocks.BILLING_CONSOLE);
+    public static final DeferredItem<BlockItem> EXASCALE_MAINFRAME = block(ModBlocks.EXASCALE_MAINFRAME);
+    public static final DeferredItem<BlockItem> UPTIME_AWARD = block(ModBlocks.UPTIME_AWARD);
     public static final DeferredItem<BlockItem> PATTERN_PROVIDER = block(ModBlocks.PATTERN_PROVIDER);
     public static final DeferredItem<BlockItem> CRYPTO_CONSOLE = !com.gitgaming.datacenter.Features.CRYPTO ? null : block(ModBlocks.CRYPTO_CONSOLE);
     public static final DeferredItem<Item> DATACOIN = !com.gitgaming.datacenter.Features.CRYPTO ? null : ITEMS.register("datacoin", () -> new Item(new Item.Properties().rarity(Rarity.UNCOMMON)));

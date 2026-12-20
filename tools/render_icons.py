@@ -13,6 +13,26 @@ OUT = os.path.join(ROOT, "docs", "wiki", "images", "items")
 SIZE = 160
 
 
+def trophy_icon():
+    """Uptime Award: a gold cup with handles on a dark base, drawn from the trophy's textures."""
+    gold = tex("block", "uptime_award_gold").resize((SIZE, SIZE), Image.NEAREST)
+    base = tex("block", "uptime_award_base").resize((SIZE, SIZE), Image.NEAREST)
+    mask = Image.new("L", (SIZE, SIZE))
+    d = ImageDraw.Draw(mask)
+    u = SIZE / 16
+    d.rectangle([4 * u, 1 * u, 12 * u, 8 * u], fill=255)
+    d.pieslice([4 * u, 4 * u, 12 * u, 11 * u], 0, 180, fill=255)
+    d.rectangle([7 * u, 10 * u, 9 * u, 13 * u], fill=255)
+    for x in (2, 12):
+        d.rectangle([x * u, 2.5 * u, (x + 2) * u, 6.5 * u], outline=255, width=int(u))
+    img = Image.new("RGBA", (SIZE, SIZE))
+    img.paste(gold, (0, 0), mask)
+    bm = Image.new("L", (SIZE, SIZE))
+    ImageDraw.Draw(bm).rectangle([3 * u, 13 * u, 13 * u, 15.5 * u], fill=255)
+    img.paste(base, (0, 0), bm)
+    return img
+
+
 def tex(kind, name):
     img = Image.open(os.path.join(TEX, kind, name + ".png")).convert("RGBA")
     return img.crop((0, 0, img.width, img.width))  # first frame of animated textures
@@ -267,6 +287,9 @@ def main():
                                                            tex("block", "pattern_provider_side"))),
         ("processing_pattern", "Processing Pattern", flat_item("processing_pattern")),
         ("contract_enterprise", "Hosting Contract", flat_item("contract_enterprise")),
+        ("exascale_mainframe", "Exascale Mainframe", iso_block(tex("block", "rack_top"), tex("block", "exascale_mainframe_front_on"),
+                                                               tex("block", "storage_array_side"))),
+        ("uptime_award", "Uptime Award", trophy_icon()),
         ("crypto_console", "Crypto Console", iso_block(tex("block", "rack_top"), tex("block", "crypto_console_front"),
                                                        tex("block", "storage_array_side"))),
         ("datacoin", "DataCoin", flat_item("datacoin")),

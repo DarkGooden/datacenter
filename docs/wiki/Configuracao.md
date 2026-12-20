@@ -154,6 +154,16 @@ O calor do array usa as opções de `[heat]` (`heatPerDrive`, `activityHeat`, `f
 | `duvQuality` | 40 | Qualidade (0-100) da litografia com lente DUV |
 | `euvQuality` | 85 | Qualidade (0-100) da litografia com ótica EUV |
 
+## `[mainframe]`
+
+Ver [Clientes e faturação](Contratos-e-Faturacao.md#objetivo-final-mainframe-exascale).
+
+| Opção | Padrão | Descrição |
+|---|---|---|
+| `mainframeCores` | 256 | Núcleos que o Mainframe Exascale precisa além dos que os contratos reservam |
+| `mainframeContracts` | 3 | Contratos Enterprise a correr na rede para o objetivo dos cinco noves |
+| `mainframeSeconds` | 1200 | Segundos seguidos sem falhas que cumprem o objetivo (1200 = um dia de Minecraft) |
+
 ## `[contracts]`
 
 Ver [Clientes e faturação](Contratos-e-Faturacao.md).

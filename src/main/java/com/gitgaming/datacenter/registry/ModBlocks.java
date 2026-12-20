@@ -94,6 +94,11 @@ public final class ModBlocks {
 
     public static final DeferredBlock<com.gitgaming.datacenter.billing.BillingConsoleBlock> BILLING_CONSOLE = BLOCKS.register("billing_console",
             () -> new com.gitgaming.datacenter.billing.BillingConsoleBlock(machine()));
+    public static final DeferredBlock<com.gitgaming.datacenter.block.ExascaleMainframeBlock> EXASCALE_MAINFRAME = BLOCKS.register("exascale_mainframe",
+            () -> new com.gitgaming.datacenter.block.ExascaleMainframeBlock(machine().lightLevel(s -> s.getValue(com.gitgaming.datacenter.block.ExascaleMainframeBlock.ONLINE) ? 7 : 0)));
+    public static final DeferredBlock<com.gitgaming.datacenter.block.UptimeAwardBlock> UPTIME_AWARD = BLOCKS.register("uptime_award",
+            () -> new com.gitgaming.datacenter.block.UptimeAwardBlock(BlockBehaviour.Properties.of().mapColor(MapColor.GOLD)
+                    .strength(1.5f, 6.0f).sound(SoundType.METAL).noOcclusion()));
     public static final DeferredBlock<com.gitgaming.datacenter.block.PatternProviderBlock> PATTERN_PROVIDER = BLOCKS.register("pattern_provider",
             () -> new com.gitgaming.datacenter.block.PatternProviderBlock(machine()));
     public static final DeferredBlock<com.gitgaming.datacenter.crypto.CryptoConsoleBlock> CRYPTO_CONSOLE = !com.gitgaming.datacenter.Features.CRYPTO ? null

@@ -1,0 +1,23 @@
+{
+  "parent": "datacenter:exascale",
+  "display": {
+    "icon": {
+      "id": "datacenter:uptime_award"
+    },
+    "title": {
+      "translate": "advancements.datacenter.five_nines_day.title"
+    },
+    "description": {
+      "translate": "advancements.datacenter.five_nines_day.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

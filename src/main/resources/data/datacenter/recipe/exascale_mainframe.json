@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "RCR",
+    "GXG",
+    "RCR"
+  ],
+  "key": {
+    "R": {
+      "item": "datacenter:server_rack"
+    },
+    "C": {
+      "item": "datacenter:cpu_extreme"
+    },
+    "G": {
+      "item": "datacenter:gpu_pro"
+    },
+    "X": {
+      "item": "minecraft:netherite_ingot"
+    }
+  },
+  "result": {
+    "id": "datacenter:exascale_mainframe",
+    "count": 1
+  }
+}

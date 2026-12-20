@@ -69,6 +69,16 @@ Os núcleos que os contratos alugam ficam **reservados**: o autocrafting só usa
 - **Refrigeração com folga** (chillers, imersão, [contenção de corredores](Calor-e-Refrigeracao.md#contenção-de-corredores)) evita racks críticos.
 - O **modo HARDCORE** não muda nada aos contratos: um rack crítico conta como serviço em baixo, quer desligue quer continue a corromper discos.
 
+## Objetivo final: Mainframe Exascale
+
+O **Mainframe Exascale** é o fim do jogo de um datacenter. Faz-se com 4 racks, 2 CPUs extremos, 2 GPUs Pro e um lingote de netherite (a receita está em [Receitas](Receitas.md)).
+
+1. Liga-o à rede com fibra. Fica **online** (luz e LEDs azuis) quando a rede tem os núcleos que os contratos reservam **e mais 256**. Dá a conquista **Exascale**.
+2. Depois mantém **3 contratos Corporativos (Enterprise)** a correr, com o serviço em cima, durante **um dia inteiro seguido** (20 minutos). Um segundo em baixo (rede offline, núcleos a menos, rack ou array crítico, ou o Mainframe sem núcleos) recomeça a contagem do zero.
+3. Ao chegar ao dia inteiro, os jogadores até 128 blocos ganham a conquista **Cinco Noves a Sério**. Nos modpacks Uptime, a quest final dá o **Prémio Uptime**, um troféu que não se faz na mesa.
+
+Clica no Mainframe para ver o estado: online ou não, núcleos, contratos Enterprise, a contagem e o melhor tempo. As opções estão em `[mainframe]` na [Configuração](Configuracao.md#mainframe).
+
 ## Opções
 
 Ver `[contracts]` na [Configuração](Configuracao.md#contracts): o ciclo, a penalização, as falhas até rescindir, o item da moeda e, para cada contrato, núcleos, SLA e pagamento.

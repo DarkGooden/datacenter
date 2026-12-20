@@ -319,6 +319,19 @@ public final class Config {
             .comment("Lithography quality (0-100) of a cleanroom with an EUV lens.")
             .defineInRange("euvQuality", 85, 0, 100);
 
+    static { BUILDER.pop(); BUILDER.push("mainframe"); }
+
+    public static final ModConfigSpec.IntValue MAINFRAME_CORES = BUILDER
+            .comment("Exascale Mainframe: CPU cores it needs on top of the ones the customer contracts reserve.")
+            .defineInRange("mainframeCores", 256, 0, 1_000_000);
+    public static final ModConfigSpec.IntValue MAINFRAME_CONTRACTS = BUILDER
+            .comment("Exascale Mainframe: Enterprise contracts that must run on its network for the five nines goal.")
+            .defineInRange("mainframeContracts", 3, 0, 1000);
+    public static final ModConfigSpec.IntValue MAINFRAME_SECONDS = BUILDER
+            .comment("Exascale Mainframe: seconds in a row, with the mainframe online, the contracts running and the service up,",
+                     "that reach the five nines goal (1200 = one Minecraft day).")
+            .defineInRange("mainframeSeconds", 1200, 10, 1_000_000);
+
     static { BUILDER.pop(); BUILDER.push("contracts"); }
 
     public static final ModConfigSpec.IntValue CONTRACT_CYCLE = BUILDER

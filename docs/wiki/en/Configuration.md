@@ -154,6 +154,16 @@ Array heat uses the `[heat]` options (`heatPerDrive`, `activityHeat`, `fanCoolin
 | `duvQuality` | 40 | Quality (0-100) of lithography with a DUV lens |
 | `euvQuality` | 85 | Quality (0-100) of lithography with EUV optics |
 
+## `[mainframe]`
+
+See [Customers and billing](Customers-and-Billing.md#end-goal-exascale-mainframe).
+
+| Option | Default | Description |
+|---|---|---|
+| `mainframeCores` | 256 | Cores the Exascale Mainframe needs on top of the ones the contracts reserve |
+| `mainframeContracts` | 3 | Enterprise contracts running on the network for the five nines goal |
+| `mainframeSeconds` | 1200 | Seconds in a row without downtime that reach the goal (1200 = one Minecraft day) |
+
 ## `[contracts]`
 
 See [Customers and billing](Customers-and-Billing.md).

@@ -289,6 +289,14 @@ Com Picos:   [papel] + [saco de tinta] + [pena] + [redstone] + [esmeralda] + [es
 Armazenam.:  [papel] + [saco de tinta] + [pena] + [baú] + [esmeralda]
 ```
 
+### Mainframe Exascale
+```
+[rack]    [CPU extremo] [rack]
+[GPU Pro] [netherite]   [GPU Pro]
+[rack]    [CPU extremo] [rack]
+```
+O **Prémio Uptime** não tem receita.
+
 ### Consola Cripto
 
 > Desligada na 0.9.0, tal como a Carteira.
