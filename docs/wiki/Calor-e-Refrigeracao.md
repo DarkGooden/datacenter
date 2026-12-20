@@ -177,7 +177,7 @@ O **Tanque de Refrigeração por Imersão** encosta-se a um rack (qualquer metad
 - **Energia:** só gasta a bomba, **10 FE/t**.
 - **Fluido:** o tanque leva 8000 mB e o fluido degrada-se devagar (0.05 mB/tick por rack).
   - Repõe com frascos de **Fluido Dielétrico** (clique direito ou funil).
-  - O fluido faz-se no reator químico: 2 pó de carvão + bola de slime + 2 frascos.
+  - O fluido faz-se no reator químico: 2 pó de carvão + 2 frascos.
 - **Ecrã:** mostra o fluido e quantos racks está a arrefecer.
 
 | Opção | Padrão |

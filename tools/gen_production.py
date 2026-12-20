@@ -1283,6 +1283,7 @@ def baremetal_lang():
         "message.datacenter.os.no_boot": "Put a blank drive in the boot slot",
         "message.datacenter.os.no_media": "Put install media in the media slot",
         "message.datacenter.os.no_power": "The rack is offline",
+        "message.datacenter.os.overheated": "The rack is critical (overheated): cool it below 70 °C first",
         "datacenter.configuration.osInstallSeconds": "OS install time (s)",
         "datacenter.configuration.osInstallUsage": "OS install usage (FE/t)",
         "datacenter.configuration.hypervisorEfficiency": "Hypervisor efficiency",
@@ -1326,6 +1327,7 @@ def baremetal_lang():
         "message.datacenter.os.no_boot": "Põe um disco vazio na ranhura de arranque",
         "message.datacenter.os.no_media": "Põe uma media de instalação na ranhura de media",
         "message.datacenter.os.no_power": "O rack está offline",
+        "message.datacenter.os.overheated": "O rack está crítico (sobreaquecido): arrefece-o abaixo de 70 °C primeiro",
         "datacenter.configuration.osInstallSeconds": "Tempo de instalação do SO (s)",
         "datacenter.configuration.osInstallUsage": "Consumo da instalação (FE/t)",
         "datacenter.configuration.hypervisorEfficiency": "Eficiência do hipervisor",
@@ -1546,7 +1548,8 @@ def cooling3():
     shaped("cooling_tower_controller", ["TCT", "BMB", "TRT"], {"T": dc("tower_casing"), "C": dc("circuit_board"),
                                                                "B": "minecraft:water_bucket", "M": dc("machine_casing"),
                                                                "R": "minecraft:comparator"})
-    proc("dielectric_coolant", "chemical_reactor", [("#c:dusts/coal", 2), ("minecraft:slime_ball", 1), ("minecraft:glass_bottle", 2)],
+    # coal oil only: the slimeball is what tells photoresist (slime + coal dust + bottle) apart in the same reactor
+    proc("dielectric_coolant", "chemical_reactor", [("#c:dusts/coal", 2), ("minecraft:glass_bottle", 2)],
          [(dc("dielectric_coolant"), 2)], time=200, energy=30)
     shaped("dielectric_coolant_simple", ["CSC", " B "], {"C": "minecraft:coal", "S": "minecraft:slime_ball",
                                                          "B": "minecraft:glass_bottle"}, result=dc("dielectric_coolant"), mode="simple")

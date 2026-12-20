@@ -177,7 +177,7 @@ The **Immersion Cooling Tank** goes next to a rack (either half) or a storage ar
 - **Power:** only the pump uses power, **10 FE/t**.
 - **Fluid:** the tank holds 8000 mB and the fluid degrades slowly (0.05 mB/tick per rack).
   - Refill it with bottles of **Dielectric Coolant** (right-click or hopper).
-  - The fluid is made in the chemical reactor: 2 coal dust + slimeball + 2 bottles.
+  - The fluid is made in the chemical reactor: 2 coal dust + 2 bottles.
 - **Screen:** shows the fluid and how many racks it is cooling.
 
 | Option | Default |

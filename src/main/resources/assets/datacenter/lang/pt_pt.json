@@ -514,6 +514,7 @@
   "message.datacenter.os.no_boot": "Põe um disco vazio na ranhura de arranque",
   "message.datacenter.os.no_media": "Põe uma media de instalação na ranhura de media",
   "message.datacenter.os.no_power": "O rack está offline",
+  "message.datacenter.os.overheated": "O rack está crítico (sobreaquecido): arrefece-o abaixo de 70 °C primeiro",
   "datacenter.configuration.osInstallSeconds": "Tempo de instalação do SO (s)",
   "datacenter.configuration.osInstallUsage": "Consumo da instalação (FE/t)",
   "datacenter.configuration.hypervisorEfficiency": "Eficiência do hipervisor",

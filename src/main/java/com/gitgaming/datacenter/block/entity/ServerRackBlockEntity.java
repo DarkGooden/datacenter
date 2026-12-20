@@ -458,6 +458,7 @@ public class ServerRackBlockEntity extends BlockEntity implements MenuProvider, 
         if (!hardwareOk(slot)) return "message.datacenter.os.no_hardware";
         if (!(parts[slot].getStackInSlot(ServerParts.BOOT).getItem() instanceof DriveItem)) return "message.datacenter.os.no_boot";
         if (!(parts[slot].getStackInSlot(ServerParts.MEDIA).getItem() instanceof OsMediaItem)) return "message.datacenter.os.no_media";
+        if (critical && !Config.hardcore()) return "message.datacenter.os.overheated";
         if (!canRead()) return "message.datacenter.os.no_power";
         install[slot] = 0;
         setChanged();

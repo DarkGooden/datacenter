@@ -26,7 +26,7 @@ H H H        H . H        E E E
 H H H        H H H        H H H
 ```
 
-20 carcaças refratárias, 3 elétrodos e o controlador. O interior fica vazio: é onde o arco funde o material.
+22 carcaças refratárias, 3 elétrodos e o controlador. O interior fica vazio: é onde o arco funde o material.
 
 ## Puxador de Cristais — Czochralski (3×4×3)
 

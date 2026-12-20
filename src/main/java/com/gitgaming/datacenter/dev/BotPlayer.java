@@ -43,6 +43,55 @@ public final class BotPlayer extends FakePlayer {
         return OptionalInt.of(menuCounter);
     }
 
+    /**
+     * NeoForge's FakePlayer refuses every vehicle; a player boards boats, minecarts and Ad Astra's rockets, so the bot
+     * runs Entity.startRiding's own steps again (a super call would land in FakePlayer's refusal). Reflection, as the
+     * fields are private to Entity.
+     */
+    @Override
+    public boolean startRiding(net.minecraft.world.entity.Entity vehicle, boolean force) {
+        try {
+            Class<net.minecraft.world.entity.Entity> e = net.minecraft.world.entity.Entity.class;
+            java.lang.reflect.Method could = e.getDeclaredMethod("couldAcceptPassenger");
+            java.lang.reflect.Method canAdd = e.getDeclaredMethod("canAddPassenger", e);
+            java.lang.reflect.Method add = e.getDeclaredMethod("addPassenger", e);
+            java.lang.reflect.Field field = e.getDeclaredField("vehicle");
+            for (java.lang.reflect.AccessibleObject o : new java.lang.reflect.AccessibleObject[]{could, canAdd, add, field}) o.setAccessible(true);
+            if (vehicle == getVehicle() || !(boolean) could.invoke(vehicle)) return false;
+            for (net.minecraft.world.entity.Entity v = vehicle; v.getVehicle() != null; v = v.getVehicle())
+                if (v.getVehicle() == this) return false;
+            if (!net.neoforged.neoforge.event.EventHooks.canMountEntity(this, vehicle, true)) return false;
+            if (!force && (!canRide(vehicle) || !(boolean) canAdd.invoke(vehicle, this))) return false;
+            if (isPassenger()) stopRiding();
+            setPose(net.minecraft.world.entity.Pose.STANDING);
+            field.set(this, vehicle);
+            add.invoke(vehicle, this);
+            return true;
+        } catch (ReflectiveOperationException | RuntimeException ex) {
+            com.mojang.logging.LogUtils.getLogger().warn("bot could not ride {}", vehicle, ex);
+            return false;
+        }
+    }
+
+    /**
+     * Riding, the level ticks the passenger through rideTick, not tick: ServerPlayer's would fire the tick events
+     * other mods answer with packets (AppleSkin), and the bot has no connection. So it only follows its vehicle.
+     */
+    @Override
+    public void rideTick() {
+        setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+        if (getVehicle() != null) getVehicle().positionRider(this);
+    }
+
+    /**
+     * A vehicle a player steers moves on that player's client (Entity.isControlledByLocalInstance); the bot has none,
+     * so it claims to be its own client and the server moves what it rides (the only use of this outside the client).
+     */
+    @Override
+    public boolean isLocalPlayer() {
+        return true;
+    }
+
     @Override
     public void displayClientMessage(Component message, boolean actionBar) {
         note(message);

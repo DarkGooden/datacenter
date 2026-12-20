@@ -36,7 +36,7 @@ O mod traz a sua própria infraestrutura elétrica (e funciona com geradores e c
 | Bloco | O que faz |
 |---|---|
 | **Gerador a Combustão** | Queima qualquer combustível de fornalha e produz **60 FE/t** (`generatorOutput`). Um carvão dá 1600 ticks = 96 000 FE. Empurra a energia pelos cabos. |
-| **Cabo de Energia de Cobre** | Liga geradores e baterias às máquinas e ao controlador da rede. Liga-se sozinho a tudo o que aceita FE. |
+| **Cabo de Energia de Cobre** | Liga geradores e baterias às máquinas e ao controlador da rede. Liga-se sozinho a tudo o que aceita FE, e aceita o FE que os geradores de outros mods (Powah, Create: New Age, Mekanism...) lhe empurram (`cableAcceptsForeign`). |
 | **Banco de Baterias (UPS)** | Guarda **2 M FE**, recebe e dá até **2000 FE/t**. Mantém o buffer do controlador a pelo menos 10 % (`gridReserve`): os geradores enchem o controlador e as outras máquinas até aí, repartindo por igual, depois carregam o banco e só então o resto do controlador; quando os geradores não chegam, o banco alimenta a rede (falta de combustível = o datacenter continua ligado). O LED acende enquanto descarrega. |
 
 ### Gerador de backup e autonomia da UPS
@@ -52,6 +52,8 @@ Regras de distribuição:
 - Os geradores dão primeiro às **máquinas e controladores** e só o que sobra vai para as **baterias**.
 - As baterias nunca se carregam umas às outras.
 - Uma máquina ou controlador encostado a um gerador também recebe, sem cabo.
+
+**Prioridade:** a carga do próprio datacenter (controlador, chiller, arrefecimento) recebe primeiro; as máquinas de produção ficam com o resto (`gridItPriority`). Se os geradores não chegam, o forno de arco abranda, mas os servidores e os contratos não caem.
 
 ## Máquinas
 

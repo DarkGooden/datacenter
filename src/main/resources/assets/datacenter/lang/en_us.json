@@ -514,6 +514,7 @@
   "message.datacenter.os.no_boot": "Put a blank drive in the boot slot",
   "message.datacenter.os.no_media": "Put install media in the media slot",
   "message.datacenter.os.no_power": "The rack is offline",
+  "message.datacenter.os.overheated": "The rack is critical (overheated): cool it below 70 °C first",
   "datacenter.configuration.osInstallSeconds": "OS install time (s)",
   "datacenter.configuration.osInstallUsage": "OS install usage (FE/t)",
   "datacenter.configuration.hypervisorEfficiency": "Hypervisor efficiency",

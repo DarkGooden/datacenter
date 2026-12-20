@@ -259,6 +259,12 @@ public final class Config {
     public static final ModConfigSpec.DoubleValue GRID_RESERVE = BUILDER
             .comment("Fraction of a consumer's buffer (the controller's) that battery banks keep filled: generators fill consumers up to it, then charge the banks, then fill the rest; banks discharge only up to it.")
             .defineInRange("gridReserve", 0.1, 0.01, 1.0);
+    public static final ModConfigSpec.BooleanValue GRID_IT_PRIORITY = BUILDER
+            .comment("The datacenter's own load (controller, chiller, cooling) gets energy before production machines: when the generators fall short, the machines slow down instead of the servers going dark.")
+            .define("gridItPriority", true);
+    public static final ModConfigSpec.BooleanValue CABLE_ACCEPTS_FOREIGN = BUILDER
+            .comment("Power cables take the FE that other mods' generators (Powah, Create: New Age, Mekanism...) push into them and share it through the grid.")
+            .define("cableAcceptsForeign", true);
 
     public static final ModConfigSpec.IntValue CHILLER_USAGE = BUILDER
             .comment("FE/t drawn by a running chiller.")

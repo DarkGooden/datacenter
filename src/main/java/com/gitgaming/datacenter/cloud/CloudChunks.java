@@ -10,10 +10,17 @@ import net.neoforged.neoforge.common.world.chunk.TicketController;
  */
 public final class CloudChunks {
     public static final TicketController TICKETS = new TicketController(Datacenter.id("cloud"));
+    /**
+     * The test bot's chunks (/dcbot): ticking tickets, so blocks around it get random ticks and mobs spawn as near a
+     * player (plain forced chunks get neither). Dropped when the world loads: the bot asks again where it stands.
+     */
+    public static final TicketController BOT = new TicketController(Datacenter.id("bot"),
+            (level, helper) -> new java.util.ArrayList<>(helper.getEntityTickets().keySet()).forEach(helper::removeAllTickets));
 
     private CloudChunks() {}
 
     public static void register(RegisterTicketControllersEvent event) {
         event.register(TICKETS);
+        event.register(BOT);
     }
 }

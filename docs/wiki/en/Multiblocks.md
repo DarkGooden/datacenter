@@ -26,7 +26,7 @@ H H H        H . H        E E E
 H H H        H H H        H H H
 ```
 
-20 heat-proof casings, 3 electrodes and the controller. The inside stays empty: that is where the arc melts the material.
+22 heat-proof casings, 3 electrodes and the controller. The inside stays empty: that is where the arc melts the material.
 
 ## Crystal Puller — Czochralski (3×4×3)
 

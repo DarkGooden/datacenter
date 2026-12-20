@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.10.1 — Playtest 6 (por lançar)
+
+- **Os cabos de energia aceitam FE de outros mods**: um Furnator do Powah, um motor do Create: New Age ou um gerador do Mekanism encostado ao cabo passa a alimentar a rede (config `cableAcceptsForeign`). Antes só os geradores e as baterias do mod empurravam energia pelos cabos, e o Furnator ficava cheio sem dar nada
+- **Prioridade à carga do datacenter**: o controlador, o chiller e o arrefecimento recebem energia antes das máquinas de produção (config `gridItPriority`). No playtest, o forno de arco esvaziou a rede e os contratos caíram (o Empresarial foi cancelado)
+- **Máquinas escolhem a receita certa**: uma receita só arranca se nenhum item carregado lhe for estranho, e entre as que servem ganha a mais completa. Antes, o montador gastava o vidro e a prata da lente DUV a fazer fotomáscaras em branco enquanto o jogador ainda a carregava, e a lente nunca saía
+- **Fluido Dielétrico** no reator químico: 2 pó de carvão + 2 frascos (sem slime). Tinha os mesmos ingredientes do fotorresiste e o reator fazia fluido quando se queria fotorresiste
+- Wiki: o Forno de Arco leva 22 carcaças refratárias (não 20); o Fluido Dielétrico já não leva slime
+- **Instalador do SO diz porque não arranca**: num rack crítico (sobreaquecido) a mensagem era *The rack is offline*; agora diz que está crítico e que tem de arrefecer abaixo de 70 °C
+- Bot de testes (`/dcbot`): `break` recusa fluidos, `useon` já não rebenta quando o item se gasta, `goto` nada debaixo de água, os chunks do bot recebem ticks aleatórios (as plantas crescem), e o que não cabe no inventário cai aos pés do bot em vez de ser atirado
+- Bot de testes: `break` recusa blocos duros sem a ferramenta certa (não dariam nada); o bot monta veículos (`startRiding`, `rideTick` sem pacotes, conduz o veículo no servidor); novos `land <dimensão>` (escolha do planeta no foguetão do Ad Astra), `jump`, `sneakon` (shift+clique), e `useon` aceita qualquer entidade
+
 ## 0.10.0 — Objetivo final (2026-12-20)
 
 - **Mainframe Exascale**: um bloco de rede novo, o fim do jogo. Fica online quando a rede tem os núcleos dos contratos e mais 256 (conquista **Exascale**). Com 3 contratos Enterprise e nem um segundo em baixo durante um dia inteiro seguido dá a conquista **Cinco Noves a Sério**. Clicar nele mostra a contagem. Configs novas em `[mainframe]`

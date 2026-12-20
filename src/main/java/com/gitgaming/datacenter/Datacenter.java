@@ -45,6 +45,10 @@ public class Datacenter {
     }
 
     private static void registerCapabilities(RegisterCapabilitiesEvent event) {
+        // power cables take FE from other mods' generators and share it through the grid
+        event.registerBlock(Capabilities.EnergyStorage.BLOCK,
+                (level, pos, state, be, side) -> new com.gitgaming.datacenter.power.CableEnergyInput(level, pos, side),
+                com.gitgaming.datacenter.registry.ModBlocks.POWER_CABLE.get());
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, ModBlockEntities.CONTROLLER.get(),
                 (be, side) -> be.getEnergyStorage());
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.ACCESS_PORT.get(), (be, side) -> be.handler());

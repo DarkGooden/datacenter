@@ -56,6 +56,8 @@ O **alumínio** não se funde numa fornalha. A bauxite só vira alumínio no [fo
 
 Todas gastam **FE** (ver [Energia](Energia.md)). Têm um ecrã com o medidor de energia, o progresso e o estado (*parada*, *a trabalhar*, *sem energia*, *saída cheia*). Aceitam itens por funis e tubos nas entradas, e só deixam tirar as saídas.
 
+Uma máquina só começa quando o que tem nas entradas corresponde a uma receita sem sobrar nada estranho. Se tiver vidro, prata e ametista, espera pela chapa de aço da lente DUV em vez de fazer uma fotomáscara em branco com o vidro e a prata. Entre várias receitas que servem, faz a mais completa.
+
 | Máquina | Entradas → saídas | Faz |
 |---|---|---|
 | **Triturador** | 1 → 3 | minérios para 2× pó (com subprodutos: o estanho dá prata, o cobre dá ouro…), lingotes para pó, carvão, quartzo, pólvora (enxofre), obsidiana |

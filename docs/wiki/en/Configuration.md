@@ -144,6 +144,8 @@ Array heat uses the `[heat]` options (`heatPerDrive`, `activityHeat`, `fanCoolin
 | `pueRadius` | 32 | Radius (blocks) in which chillers, immersion tanks and towers count toward a controller's PUE |
 | `cableRange` | 512 | Maximum number of power cables a generator or battery walks through |
 | `gridReserve` | 0.1 | Fraction of the consumers' buffer (the controller's) that battery banks keep: generators fill consumers up to it, then charge the banks, then fill the rest; banks only discharge up to it |
+| `gridItPriority` | true | The datacenter's own load (controller, chiller, cooling) gets energy before production machines: when the generators fall short, the machines slow down instead of the servers going dark |
+| `cableAcceptsForeign` | true | Power cables take the FE that other mods' generators (Powah, Create: New Age, Mekanism...) push into them and share it through the grid |
 
 ## `[machines]`
 

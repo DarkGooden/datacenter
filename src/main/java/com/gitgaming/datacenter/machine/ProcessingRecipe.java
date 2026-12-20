@@ -103,7 +103,17 @@ public record ProcessingRecipe(MachineType machine, List<Input> inputs, Optional
     public boolean matches(MachineInput input, Level level) {
         if (input.machine() != machine) return false;
         if (tool.isPresent() && !tool.get().test(input.tool())) return false;
-        return assign(input.items()) != null;
+        int[] a = assign(input.items());
+        if (a == null) return false;
+        // an item this recipe has no use for means the player is loading another one (amethyst on its way to a
+        // DUV lens): don't start the smaller recipe that happens to fit (glass + silver plate = blank photomask)
+        boolean[] used = new boolean[input.items().size()];
+        for (int s : a) used[s] = true;
+        for (int s = 0; s < used.length; s++) {
+            ItemStack st = input.items().get(s);
+            if (!used[s] && !st.isEmpty() && !accepts(st)) return false;
+        }
+        return true;
     }
 
     /** @return for every recipe input, the slot index that provides it, or null if the inputs are not there. */

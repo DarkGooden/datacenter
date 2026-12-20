@@ -93,6 +93,7 @@ public final class BotCommands {
 
     @Nullable private static BotPlayer bot;
     private static final Set<Long> forced = new HashSet<>();
+    private static final java.util.UUID BOT_OWNER = java.util.UUID.nameUUIDFromBytes("datacenter:bot".getBytes(java.nio.charset.StandardCharsets.UTF_8));
     @Nullable private static ServerLevel forcedLevel;
 
     public static void init() {
@@ -118,6 +119,11 @@ public final class BotCommands {
             return send(ctx, o);
         }));
         root.then(Commands.literal("portal").executes(BotCommands::portal));
+        // Ad Astra reads the jump key a client sends (a rocket lifts off, a lander brakes): hold or release it
+        root.then(Commands.literal("jump").then(Commands.argument("down", com.mojang.brigadier.arguments.BoolArgumentType.bool())
+                .executes(ctx -> jump(ctx, com.mojang.brigadier.arguments.BoolArgumentType.getBool(ctx, "down")))));
+        root.then(Commands.literal("land").then(Commands.argument("dimension", StringArgumentType.greedyString())
+                .executes(ctx -> land(ctx, StringArgumentType.getString(ctx, "dimension")))));
         root.then(Commands.literal("inv").executes(BotCommands::inv));
         root.then(Commands.literal("goto").then(Commands.argument("pos", BlockPosArgument.blockPos())
                 .executes(ctx -> moveTo(ctx, BlockPosArgument.getBlockPos(ctx, "pos"), false))));
@@ -168,6 +174,12 @@ public final class BotCommands {
         root.then(Commands.literal("attack").then(Commands.argument("filter", StringArgumentType.word()).executes(BotCommands::attack)));
         root.then(Commands.literal("useon").then(Commands.argument("filter", StringArgumentType.word()).executes(ctx -> useOn(ctx, null))
                 .then(Commands.argument("item", ItemArgument.item(items)).executes(ctx -> useOn(ctx, ItemArgument.getItem(ctx, "item").getItem())))));
+        // shift + right-click: a vehicle's own inventory (a rocket's fuel slot), a villager's...
+        root.then(Commands.literal("sneakon").then(Commands.argument("filter", StringArgumentType.word()).executes(ctx -> {
+            BotPlayer sb = bot(ctx);
+            if (sb != null) sb.setShiftKeyDown(true);
+            try { return useOn(ctx, null); } finally { if (sb != null) sb.setShiftKeyDown(false); }
+        })));
         root.then(Commands.literal("take").then(Commands.argument("item", ItemArgument.item(items)).executes(ctx -> take(ctx, 64))
                 .then(Commands.argument("count", IntegerArgumentType.integer(1, 2304)).executes(ctx -> take(ctx, IntegerArgumentType.getInteger(ctx, "count"))))));
         root.then(Commands.literal("store").then(Commands.argument("item", ItemArgument.item(items)).executes(BotCommands::store)));
@@ -328,6 +340,13 @@ public final class BotCommands {
 
     @Nullable
     private static BlockPos standableColumn(ServerLevel level, BlockPos target) {
+        BlockPos dry = standableColumn(level, target, false);
+        // no dry spot: under water, as a player swimming to the bottom (a river bed of clay...)
+        return dry != null ? dry : standableColumn(level, target, true);
+    }
+
+    @Nullable
+    private static BlockPos standableColumn(ServerLevel level, BlockPos target, boolean swim) {
         for (int d = 0; d <= 24; d++) {
             for (int sign : d == 0 ? new int[]{1} : new int[]{1, -1}) {
                 BlockPos p = target.above(d * sign);
@@ -335,7 +354,9 @@ public final class BotCommands {
                 if (level.getBlockState(p).getCollisionShape(level, p).isEmpty()
                         && level.getBlockState(p.above()).getCollisionShape(level, p.above()).isEmpty()
                         && !level.getBlockState(p.below()).getCollisionShape(level, p.below()).isEmpty()
-                        && level.getFluidState(p).isEmpty()) return p;
+                        && (level.getFluidState(p).isEmpty()
+                            || swim && level.getFluidState(p).is(net.minecraft.tags.FluidTags.WATER)
+                                && !level.getFluidState(p.above()).is(net.minecraft.tags.FluidTags.LAVA))) return p;
             }
         }
         return null;
@@ -346,7 +367,7 @@ public final class BotCommands {
         if (b.serverLevel() != level) b.setServerLevel(level);
         else if (!b.position().equals(Vec3.ZERO)) b.travelled += Math.sqrt(b.blockPosition().distSqr(p));
         if (forcedLevel != null && forcedLevel != level) {
-            for (long l : forced) forcedLevel.setChunkForced(ChunkPos.getX(l), ChunkPos.getZ(l), false);
+            for (long l : forced) botTicket(forcedLevel, l, false);
             forced.clear();
         }
         forcedLevel = level;
@@ -358,16 +379,21 @@ public final class BotCommands {
         for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) want.add(ChunkPos.asLong(c.x + dx, c.z + dz));
         for (long l : new ArrayList<>(forced)) {
             if (!want.contains(l)) {
-                level.setChunkForced(ChunkPos.getX(l), ChunkPos.getZ(l), false);
+                botTicket(level, l, false);
                 forced.remove(l);
             }
         }
         for (long l : want) {
-            if (!forced.contains(l) && !level.getForcedChunks().contains(l)) {
-                level.setChunkForced(ChunkPos.getX(l), ChunkPos.getZ(l), true);
+            if (!forced.contains(l)) {
+                botTicket(level, l, true);
                 forced.add(l);
             }
         }
+    }
+
+    /** A ticking ticket: like a player nearby, the chunk gets random ticks (crops, sugar cane) and natural spawns. */
+    private static void botTicket(ServerLevel level, long chunk, boolean add) {
+        com.gitgaming.datacenter.cloud.CloudChunks.BOT.forceChunk(level, BOT_OWNER, ChunkPos.getX(chunk), ChunkPos.getZ(chunk), add, true);
     }
 
     /** Goes through the portal the bot stands in (nether or end), as a player standing in it would. */
@@ -389,6 +415,71 @@ public final class BotCommands {
         JsonObject o = new JsonObject();
         describe(o);
         o.addProperty("dimension", t.newLevel().dimension().location().toString());
+        return send(ctx, o);
+    }
+
+    /**
+     * Ad Astra's planet screen: a player clicks a planet, rides a lander down (holding jump to brake) and opens it on
+     * the ground for the rocket item and the cargo. The bot has no client and no jump key, and Ad Astra's own landing
+     * teleports it the way a real player is moved (which a fake player with no connection cannot survive), so this
+     * does the same steps with the bot's own teleport: only from the planet screen, i.e. a rocket in orbit.
+     */
+    private static int land(CommandContext<CommandSourceStack> ctx, String dimension) {
+        BotPlayer b = bot(ctx);
+        if (b == null) return 0;
+        net.minecraft.world.entity.Entity rocket = b.getVehicle();
+        if (rocket == null || !rocket.getClass().getName().startsWith("earth.terrarium.adastra.common.entities.vehicles.Rocket"))
+            return fail(ctx, "not in a rocket");
+        if (!b.containerMenu.getClass().getName().contains("Planets")) return fail(ctx, "the rocket is not in orbit yet (no planet screen open)");
+        ServerLevel to = b.server.getLevel(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION,
+                net.minecraft.resources.ResourceLocation.parse(dimension)));
+        if (to == null) return fail(ctx, "no dimension " + dimension);
+        List<ItemStack> cargo = new ArrayList<>();
+        try {
+            int tier = (int) rocket.getClass().getMethod("tier").invoke(rocket);
+            Class<?> api = Class.forName("earth.terrarium.adastra.api.planets.PlanetApi");
+            Object planets = api.getField("API").get(null);
+            Object planet = api.getMethod("getPlanet", net.minecraft.resources.ResourceKey.class).invoke(planets, to.dimension());
+            if (planet == null) return fail(ctx, dimension + " is not a planet");
+            int need = (int) planet.getClass().getMethod("tier").invoke(planet);
+            if (need > tier) return fail(ctx, dimension + " needs a tier " + need + " rocket");
+            cargo.add((ItemStack) rocket.getClass().getMethod("getDropStack").invoke(rocket));
+            net.minecraft.world.Container inv = (net.minecraft.world.Container) rocket.getClass().getMethod("inventory").invoke(rocket);
+            for (int i = 0; i < inv.getContainerSize(); i++) if (!inv.getItem(i).isEmpty()) cargo.add(inv.getItem(i).copy());
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            return fail(ctx, "could not land: " + e);
+        }
+        BlockPos stand = standable(to, new BlockPos(b.getBlockX(), 100, b.getBlockZ()), true);
+        if (stand == null) return fail(ctx, "nowhere to land near " + b.getBlockX() + " ~ " + b.getBlockZ());
+        b.closeContainer();
+        b.stopRiding();
+        rocket.discard();
+        teleport(to, stand);
+        for (ItemStack st : cargo) give(b, st);
+        JsonObject o = new JsonObject();
+        describe(o);
+        o.addProperty("dimension", to.dimension().location().toString());
+        JsonArray got = new JsonArray();
+        for (ItemStack st : cargo) got.add(stack(st));
+        o.add("got", got);
+        return send(ctx, o);
+    }
+
+    private static int jump(CommandContext<CommandSourceStack> ctx, boolean down) {
+        BotPlayer b = bot(ctx);
+        if (b == null) return 0;
+        b.setJumping(down);
+        try {
+            Class.forName("earth.terrarium.adastra.common.utils.KeybindManager")
+                    .getMethod("set", net.minecraft.world.entity.player.Player.class, boolean.class, boolean.class, boolean.class)
+                    .invoke(null, b, down, false, false);
+        } catch (ClassNotFoundException e) {
+            // no Ad Astra: the vanilla jump flag is all there is
+        } catch (ReflectiveOperationException e) {
+            return fail(ctx, "could not press jump: " + e);
+        }
+        JsonObject o = new JsonObject();
+        o.addProperty("jump", down);
         return send(ctx, o);
     }
 
@@ -535,7 +626,11 @@ public final class BotCommands {
     private static void give(BotPlayer b, ItemStack s) {
         if (!b.getInventory().add(s) && !s.isEmpty()) {
             droppedFull += s.getCount();
-            b.drop(s, false);
+            // straight down at the feet: a thrown stack can roll into a hole or a cave out of reach
+            net.minecraft.world.entity.item.ItemEntity e = new net.minecraft.world.entity.item.ItemEntity(b.level(), b.getX(), b.getY() + 0.25, b.getZ(), s);
+            e.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+            e.setPickUpDelay(10);
+            b.level().addFreshEntity(e);
         }
     }
 
@@ -574,6 +669,7 @@ public final class BotCommands {
         ServerLevel level = b.serverLevel();
         BlockState state = level.getBlockState(p);
         if (state.isAir()) return fail(ctx, "nothing there");
+        if (state.getBlock() instanceof net.minecraft.world.level.block.LiquidBlock) return fail(ctx, "a fluid cannot be broken: pick it up with a bucket");
         if (state.getDestroySpeed(level, p) < 0) return fail(ctx, id(state) + " cannot be broken");
         if (!reach(ctx, b, p)) return 0;
         b.closeContainer();
@@ -595,6 +691,9 @@ public final class BotCommands {
         boolean harvest = state.canHarvestBlock(level, p, b);
         float progress = state.getDestroyProgress(b, level, p);
         int ticks = progress <= 0 ? -1 : (int) Math.ceil(1 / progress);
+        // no player spends minutes on obsidian or debris by hand for nothing: stone in the way is fine, those are not
+        if (!harvest && state.getDestroySpeed(level, p) >= 10)
+            return fail(ctx, id(state) + " needs a better tool (it would drop nothing): carry one first");
         String tool = stack(b.getMainHandItem());
         net.minecraft.world.item.ItemStack held = b.getMainHandItem();
         if (!b.gameMode.destroyBlock(p)) return fail(ctx, "could not break " + id(state));
@@ -780,9 +879,17 @@ public final class BotCommands {
     @Nullable
     private static net.minecraft.world.entity.LivingEntity approach(CommandContext<CommandSourceStack> ctx, BotPlayer b, String filter,
                                                                     Set<net.minecraft.world.entity.Entity> skip) {
-        net.minecraft.world.entity.LivingEntity best = null;
-        for (net.minecraft.world.entity.LivingEntity e : b.level().getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, b.getBoundingBox().inflate(24)))
-            if (e != b && e.isAlive() && !skip.contains(e) && !(e instanceof net.minecraft.world.entity.player.Player) && id(e).contains(filter)
+        return approach(ctx, b, filter, skip, net.minecraft.world.entity.LivingEntity.class);
+    }
+
+    /** Any entity class: useon also right-clicks vehicles (a rocket to board or fuel), not only mobs. */
+    @Nullable
+    private static <T extends net.minecraft.world.entity.Entity> T approach(CommandContext<CommandSourceStack> ctx, BotPlayer b, String filter,
+                                                                            Set<net.minecraft.world.entity.Entity> skip, Class<T> cls) {
+        T best = null;
+        for (T e : b.level().getEntitiesOfClass(cls, b.getBoundingBox().inflate(24)))
+            if (e != b && e.isAlive() && !skip.contains(e) && !(e instanceof net.minecraft.world.entity.player.Player)
+                    && !(e instanceof net.minecraft.world.entity.item.ItemEntity) && id(e).contains(filter)
                     && (best == null || e.distanceToSqr(b) < best.distanceToSqr(b))) best = e;
         if (best == null) {
             if (skip.isEmpty()) fail(ctx, "no " + filter + " within 24 blocks");
@@ -858,20 +965,24 @@ public final class BotCommands {
         if (item != null && find(b, item) < 0) return fail(ctx, "no " + id(item) + " in the inventory");
         // the nearest one where it does something (a sheep not yet shorn...), trying up to 8
         Set<net.minecraft.world.entity.Entity> tried = new HashSet<>();
-        net.minecraft.world.entity.LivingEntity e = null;
+        net.minecraft.world.entity.Entity e = null;
         InteractionResult r = InteractionResult.PASS;
         while (tried.size() < 8) {
-            net.minecraft.world.entity.LivingEntity next = approach(ctx, b, StringArgumentType.getString(ctx, "filter"), tried);
+            net.minecraft.world.entity.Entity next = approach(ctx, b, StringArgumentType.getString(ctx, "filter"), tried, net.minecraft.world.entity.Entity.class);
             if (next == null) {
                 if (e == null) return 0;
                 break;
             }
             e = next;
             tried.add(e);
-            if (item != null) hold(b, find(b, item));
-            else holdEmpty(b);
+            if (item != null) {
+                int slot = find(b, item);
+                if (slot < 0) break; // used up by the last try (an event handler can take it and still answer PASS)
+                hold(b, slot);
+            } else holdEmpty(b);
+            ItemStack before = b.getMainHandItem().copy();
             r = b.interactOn(e, InteractionHand.MAIN_HAND);
-            if (r.consumesAction()) break;
+            if (r.consumesAction() || !ItemStack.matches(before, b.getMainHandItem())) break;
         }
         JsonObject o = new JsonObject();
         o.addProperty("target", id(e));
@@ -1283,7 +1394,7 @@ public final class BotCommands {
     private static void onStopping(ServerStoppingEvent event) {
         MinecraftServer server = event.getServer();
         ServerLevel level = forcedLevel != null ? forcedLevel : server.overworld();
-        for (long l : forced) level.setChunkForced(ChunkPos.getX(l), ChunkPos.getZ(l), false);
+        for (long l : forced) botTicket(level, l, false);
         forced.clear();
         if (bot == null) return;
         try {

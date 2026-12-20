@@ -144,6 +144,8 @@ O calor do array usa as opções de `[heat]` (`heatPerDrive`, `activityHeat`, `f
 | `pueRadius` | 32 | Raio (blocos) em que chillers, tanques de imersão e torres contam para o PUE de um controlador |
 | `cableRange` | 512 | Número máximo de cabos de energia que um gerador ou bateria percorre |
 | `gridReserve` | 0.1 | Fração do buffer dos consumidores (o do controlador) que os bancos de baterias mantêm: os geradores enchem os consumidores até aqui, depois carregam os bancos e só então enchem o resto; os bancos só descarregam até aqui |
+| `gridItPriority` | true | A carga do próprio datacenter (controlador, chiller, arrefecimento) recebe energia antes das máquinas de produção: quando os geradores não chegam, as máquinas abrandam em vez de os servidores se apagarem |
+| `cableAcceptsForeign` | true | Os cabos de energia aceitam o FE que os geradores de outros mods (Powah, Create: New Age, Mekanism...) lhes empurram e repartem-no pela rede |
 
 ## `[machines]`
 

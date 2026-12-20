@@ -67,8 +67,11 @@ public final class PowerGrid {
             if (level.getBlockState(t.pos()).getBlock() instanceof BatteryBlock) banks.add(e);
             else consumers.add(e);
         }
-        int left = amount - topUp(consumers, amount);
+        List<IEnergyStorage> it = critical(level, targets, consumers);
+        int left = amount - topUp(it, amount);
+        left -= topUp(consumers, left);
         left -= share(banks, left);
+        left -= share(it, left);
         left -= share(consumers, left);
         return amount - left;
     }
@@ -87,7 +90,26 @@ public final class PowerGrid {
             IEnergyStorage e = level.getCapability(Capabilities.EnergyStorage.BLOCK, t.pos(), t.side());
             if (e != null && e.canReceive() && !(level.getBlockState(t.pos()).getBlock() instanceof BatteryBlock)) consumers.add(e);
         }
-        return topUp(consumers, amount);
+        List<IEnergyStorage> it = critical(level, targets, consumers);
+        int given = topUp(it, amount);
+        return given + topUp(consumers, amount - given);
+    }
+
+    /**
+     * With {@code gridItPriority}, moves the datacenter's own load (controller, chiller, cooling, anything that is
+     * not a production machine) out of {@code consumers} into the list returned, which is served first; without it
+     * returns an empty list and leaves {@code consumers} alone.
+     */
+    private static List<IEnergyStorage> critical(Level level, List<Target> targets, List<IEnergyStorage> consumers) {
+        List<IEnergyStorage> it = new ArrayList<>();
+        if (!Config.GRID_IT_PRIORITY.get()) return it;
+        for (Target t : targets) {
+            if (level.getBlockEntity(t.pos()) instanceof com.gitgaming.datacenter.machine.MachineBlockEntity) continue;
+            if (level.getBlockState(t.pos()).getBlock() instanceof BatteryBlock) continue;
+            IEnergyStorage e = level.getCapability(Capabilities.EnergyStorage.BLOCK, t.pos(), t.side());
+            if (e != null && consumers.remove(e)) it.add(e);
+        }
+        return it;
     }
 
     /** Brings each consumer up to {@code gridReserve} of its capacity, sharing {@code amount} evenly among those below. */

@@ -275,10 +275,17 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider {
     @Nullable
     private RecipeHolder<ProcessingRecipe> find(Level level) {
         MachineInput in = input();
+        // the fullest match wins: glass + silver plate (blank photomask) must not eat a DUV lens being loaded
+        RecipeHolder<ProcessingRecipe> best = null;
         for (RecipeHolder<ProcessingRecipe> h : level.getRecipeManager().getAllRecipesFor(ModRecipes.PROCESSING.get())) {
-            if (h.value().matches(in, level)) return h;
+            if (!h.value().matches(in, level)) continue;
+            if (best == null || weight(h.value()) > weight(best.value())) best = h;
         }
-        return null;
+        return best;
+    }
+
+    private static int weight(ProcessingRecipe r) {
+        return r.inputs().size() * 1000 + r.inputs().stream().mapToInt(ProcessingRecipe.Input::count).sum() + (r.tool().isPresent() ? 500 : 0);
     }
 
     @Nullable

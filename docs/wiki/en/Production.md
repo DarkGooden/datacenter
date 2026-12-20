@@ -56,6 +56,8 @@ All have a deepslate variant, drop raw material (with Fortune) and have a storag
 
 All machines use **FE** (see [Energy](Energy.md)). They have a screen with the energy gauge, the progress and the state (*idle*, *running*, *no power*, *output full*). They accept items from hoppers and pipes into the inputs, and only let you take from the outputs.
 
+A machine only starts when its inputs make up a recipe with nothing foreign left over. With glass, silver and amethyst inside it waits for the steel plate of the DUV lens, instead of turning the glass and silver into a blank photomask. When several recipes fit, it makes the fullest one.
+
 | Machine | Inputs → outputs | Makes |
 |---|---|---|
 | **Crusher** | 1 → 3 | ores into 2× dust (with byproducts: tin gives silver, copper gives gold…), ingots into dust, coal, quartz, gunpowder (sulfur), obsidian |
