@@ -1,4 +1,6 @@
-# Texts for the Modrinth and CurseForge pages
+# Texts for the CurseForge page
+
+The Modrinth project (`K1IMLVYd`) was deleted on 2026-12-22; the mod is only on CurseForge and GitHub now.
 
 **Modrinth:** published on 2026-12-08 as [advanced-datacenter](https://modrinth.com/mod/advanced-datacenter) (project id `K1IMLVYd`), version 0.8.0 as beta, environment "client and server"; submitted for review the same day. 0.8.3 added on 2026-12-18 (release), with the description and gallery below. **CurseForge:** created on 2026-12-20 as project `1888220` (slug `advanced-datacenter`), category Storage plus Technology, Automation and Energy, MIT, third-party distribution allowed, source on GitHub; 0.9.0 uploaded as release (file `10459049`) with the 8 gallery images 1, 3, 4, 5, 6, 7, 8 and 10 below; waiting for moderation. From 0.9.0 the Crypto Console, DataCoin and Wallet are off, so the texts below leave them out.
 

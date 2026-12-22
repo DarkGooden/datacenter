@@ -16,7 +16,7 @@ Inspirado no Applied Energistics 2, mas com identidade própria: em vez de canai
 
 ## Descarregar
 
-- **[Modrinth](https://modrinth.com/mod/advanced-datacenter)**: versão beta, em revisão no Modrinth desde 2026-12-08 (até ser aprovada, a página só abre para o autor)
+- **[CurseForge](https://www.curseforge.com/minecraft/mc-mods/advanced-datacenter)**: a versão mais recente, aprovada (a app da CurseForge e o Prism Launcher instalam-na)
 - **[Lançamentos no GitHub](https://github.com/DarkGooden/datacenter/releases/latest)**: o jar e o catálogo em PDF
 - **[Wiki](https://github.com/DarkGooden/datacenter/wiki)** em português e inglês
 - **Modpacks** feitos à volta do mod: [Uptime e Uptime Advanced](https://github.com/DarkGooden/uptime)

@@ -103,9 +103,9 @@ Regra: **cada funcionalidade nova atualiza a página correspondente da wiki no m
 1. Subir `mod_version` em `gradle.properties`, escrever a secção no `CHANGELOG.md` e as novidades no `README.md`/`Home.md`.
 2. `./gradlew build` e `tools/dctest.sh`; gerar os catálogos (`python tools/make_catalog.py`).
 3. Commit, tag `vX.Y.Z` e release no GitHub com o jar e os dois PDFs.
-4. **Modrinth** ([advanced-datacenter](https://modrinth.com/mod/advanced-datacenter)): versão nova com o jar, Minecraft 1.21.1, NeoForge, ambiente "cliente e servidor", JEI e Jade como dependências opcionais, e o changelog em inglês. Os textos e as imagens da página estão em `docs/listing/`.
+4. **CurseForge** ([advanced-datacenter](https://www.curseforge.com/minecraft/mc-mods/advanced-datacenter), projeto 1888220): ficheiro novo com o jar, NeoForge, Minecraft 1.21.1, cliente e servidor, e o changelog em inglês. Os textos e as imagens da página estão em `docs/listing/`.
 5. `bash tools/publish_wiki.sh`.
-6. Modpacks ([uptime](https://github.com/DarkGooden/uptime)): o `build.py` vai buscar o jar novo ao Modrinth pelo hash.
+6. Modpacks ([uptime](https://github.com/DarkGooden/uptime)): pôr o id do ficheiro novo da CurseForge no `pack.json` de cada pack (`datacenter.file`).
 
 
 ## Convenções

@@ -90,9 +90,8 @@
 
 ## ✅ Lançamento público (beta)
 - [x] Repositório público, wiki no GitHub (português e inglês)
-- [x] Modrinth: versão 0.8.0 como beta (em revisão desde 2026-12-08)
+- [x] CurseForge: aprovado desde a 0.9.0 (2026-12-20); o projeto do Modrinth foi apagado a 2026-12-22
 - [x] Modpacks [Uptime e Uptime Advanced](https://github.com/DarkGooden/uptime) à volta do mod
 
 ## 🔭 Ideias
 - [ ] Opiniões dos jogadores da beta (Issues) e afinação do equilíbrio
-- [ ] CurseForge
