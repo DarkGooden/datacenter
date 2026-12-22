@@ -41,3 +41,11 @@ type = "optional"
 versionRange = "[19.21,)"
 ordering = "NONE"
 side = "BOTH"
+
+# the in-game guide (assets/datacenter/guides) opens in GuideME when it is installed; without it the Manual is a book
+[[dependencies.datacenter]]
+modId = "guideme"
+type = "optional"
+versionRange = "[21.1,)"
+ordering = "NONE"
+side = "CLIENT"

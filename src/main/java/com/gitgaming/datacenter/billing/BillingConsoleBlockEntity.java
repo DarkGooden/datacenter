@@ -109,6 +109,7 @@ public class BillingConsoleBlockEntity extends TerminalBlockEntity {
         boolean up = c != null && c.serviceUp();
         int cycle = Math.max(1, Config.CONTRACT_CYCLE.get());
         boolean changed = false, paid = false;
+        boolean running = false;
         for (int i = 0; i < SLOTS; i++) {
             ItemStack stack = contracts.getItem(i);
             if (!(stack.getItem() instanceof ContractItem item)) continue;
@@ -126,13 +127,18 @@ public class BillingConsoleBlockEntity extends TerminalBlockEntity {
                 double uptime = 100.0 * upS / seconds;
                 boolean met = uptime + 1e-9 >= tier.sla();
                 owed += met ? tier.pay() : (int) Math.floor(tier.pay() * (1.0 - Config.CONTRACT_PENALTY.get()));
-                if (!met) breaches++;
+                if (!met) {
+                    breaches++;
+                    com.gitgaming.datacenter.incident.Incidents.report(level, worldPosition, c, com.gitgaming.datacenter.incident.Incidents.BREACH);
+                }
                 else if (breaches > 0 && Config.CONTRACT_FORGIVE.get()) breaches--;
                 last = (int) Math.floor(uptime * 10);
                 seconds = 0;
                 upS = 0;
                 cancelled = breaches >= Config.CONTRACT_BREACHES.get();
+                if (cancelled) com.gitgaming.datacenter.incident.Incidents.report(level, worldPosition, c, com.gitgaming.datacenter.incident.Incidents.CANCELLED);
             }
+            if (!cancelled) running = true;
             if (owed > 0 && c != null) {
                 long stored = c.craftInsert(new ItemStack(Config.contractCurrency()), owed, false);
                 if (stored > 0) {
@@ -143,6 +149,9 @@ public class BillingConsoleBlockEntity extends TerminalBlockEntity {
             }
             stack.set(ModComponents.CONTRACT.get(), new ContractState(seconds, upS, breaches, billed, owed, last, cancelled, cancelled ? 0 : spike));
             changed = true;
+        }
+        if (running && c != null && c.isOnline() && c.cores() < c.contractCores()) {
+            com.gitgaming.datacenter.incident.Incidents.report(level, worldPosition, c, com.gitgaming.datacenter.incident.Incidents.NO_CORES);
         }
         if (paid) ModSounds.play(level, worldPosition, ModSounds.TASK_DONE, 0.4f);
         if (changed) setChanged();

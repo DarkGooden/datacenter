@@ -11,6 +11,9 @@
 - Bot de testes (`/dcbot`): `break` recusa fluidos, `useon` já não rebenta quando o item se gasta, `goto` nada debaixo de água, os chunks do bot recebem ticks aleatórios (as plantas crescem), e o que não cabe no inventário cai aos pés do bot em vez de ser atirado
 - Bot de testes: `break` recusa blocos duros sem a ferramenta certa (não dariam nada); o bot monta veículos (`startRiding`, `rideTick` sem pacotes, conduz o veículo no servidor); novos `land <dimensão>` (escolha do planeta no foguetão do Ad Astra), `jump`, `sneakon` (shift+clique), e `useon` aceita qualquer entidade
 
+- **Guia no jogo (GuideME)**: com o GuideME instalado, o Manual abre um guia de 13 páginas com cenas 3D (corredores, chiller, multiblocos em corte), em inglês e português; a tecla **G** num item do mod abre a página dele. Sem o GuideME continua o livro de sempre
+- **Avanços de incidente**: seis avanços escondidos (sobreaquecimento, apagão, falha de SLA, cliente cancelou, núcleos a menos, disco de reserva) para o dono, os membros da rede e quem estiver até 32 blocos. Os modpacks usam-nos para explicar cada falha no momento em que acontece
+
 ## 0.10.0 — Objetivo final (2026-12-20)
 
 - **Mainframe Exascale**: um bloco de rede novo, o fim do jogo. Fica online quando a rede tem os núcleos dos contratos e mais 256 (conquista **Exascale**). Com 3 contratos Enterprise e nem um segundo em baixo durante um dia inteiro seguido dá a conquista **Cinco Noves a Sério**. Clicar nele mostra a contagem. Configs novas em `[mainframe]`

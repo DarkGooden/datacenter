@@ -19,6 +19,8 @@ To build a minimal network you need:
 | — | A source of FE: the mod's Combustion Generator, a generator from another mod, or the Creative UPS in creative mode |
 
 > 📖 A **Datacenter Manual** (book + Fiber Optic Cable) sums all of this up in game. The mod's **advancements** (*Advanced Datacenter* tab) mark the next steps: servers, terminal, arrays, tapes, cooling, chips, cloud and automation.
+>
+> 🚨 There are also six **incident advancements**, hidden until they happen: a rack or array at critical temperature, the network out of power, a contract below its SLA, a customer who cancels, contracts that need more cores than the network has, and a drive added to an array with data that becomes a spare instead of more space. The network's owner, its members and anyone within 32 blocks get it. In the Uptime modpacks each one opens a quest that explains what went wrong and how to avoid it.
 
 In **REALISTIC** recipe mode (the default), CPUs, RAM and drives come from the [production chains](Production.md). If you only want the storage, use `recipeMode = SIMPLE` and `requireMapping = false` in the [configuration](Configuration.md).
 

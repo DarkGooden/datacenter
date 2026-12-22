@@ -760,6 +760,18 @@
   "advancements.datacenter.exascale.description": "Põe um Mainframe Exascale online",
   "advancements.datacenter.five_nines_day.title": "Cinco Noves a Sério",
   "advancements.datacenter.five_nines_day.description": "Mantém o Mainframe Exascale online com 3 contratos Enterprise e nem um segundo em baixo durante um dia inteiro",
+  "advancements.datacenter.incident_overheat.title": "Incidente: Fuga Térmica",
+  "advancements.datacenter.incident_overheat.description": "Um rack ou storage array ficou crítico (100 °C)",
+  "advancements.datacenter.incident_blackout.title": "Incidente: Apagão",
+  "advancements.datacenter.incident_blackout.description": "A tua rede ficou sem energia",
+  "advancements.datacenter.incident_breach.title": "Incidente: Falha de SLA",
+  "advancements.datacenter.incident_breach.description": "Um contrato acabou um ciclo abaixo do SLA",
+  "advancements.datacenter.incident_cancelled.title": "Incidente: Cliente Perdido",
+  "advancements.datacenter.incident_cancelled.description": "Um cliente cancelou depois de falhas a mais",
+  "advancements.datacenter.incident_no_cores.title": "Incidente: Vendido a Mais",
+  "advancements.datacenter.incident_no_cores.description": "Os teus contratos reservam mais núcleos do que a rede tem",
+  "advancements.datacenter.incident_spare.title": "Incidente: Disco de Reserva",
+  "advancements.datacenter.incident_spare.description": "Um disco num array com dados ficou de reserva, não deu mais espaço",
   "block.datacenter.exascale_mainframe": "Mainframe Exascale",
   "block.datacenter.uptime_award": "Prémio Uptime",
   "message.datacenter.mainframe.online": "ONLINE",
@@ -767,5 +779,7 @@
   "message.datacenter.mainframe.no_network": "sem rede",
   "message.datacenter.mainframe.status": "Mainframe Exascale: %s · núcleos %s/%s · contratos Enterprise %s/%s · cinco noves %s/%s (melhor %s)",
   "jei.datacenter.info.exascale_mainframe": "O objetivo final de um datacenter. Liga-o à rede com fibra: fica online quando a rede tem os núcleos que os contratos reservam e mais 256. Depois mantém 3 contratos Enterprise a correr, com o serviço em cima, durante um dia inteiro (20 minutos) seguido; um segundo em baixo recomeça a contagem. Usa-o para ver quanto falta.",
-  "jei.datacenter.info.uptime_award": "Um troféu por manter cinco noves durante um dia inteiro. Não se faz na mesa."
+  "jei.datacenter.info.uptime_award": "Um troféu por manter cinco noves durante um dia inteiro. Não se faz na mesa.",
+  "guide.datacenter.title": "Guia do Advanced Datacenter",
+  "guide.datacenter.tooltip": "Como construir um datacenter que nunca vai abaixo"
 }

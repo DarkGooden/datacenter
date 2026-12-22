@@ -1,0 +1,13 @@
+{
+  "item_settings": {
+    "display_name": {
+      "translate": "guide.datacenter.title"
+    },
+    "tooltip_lines": [
+      {
+        "translate": "guide.datacenter.tooltip",
+        "color": "gray"
+      }
+    ]
+  }
+}

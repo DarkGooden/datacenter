@@ -90,6 +90,8 @@ public class StorageArrayBlockEntity extends BlockEntity implements MenuProvider
     private int[] roleBay = new int[0];
     private final int[] bayState = new int[BAYS];
     private boolean dirtyBays = true;
+    /** Bays that held a hot spare at the last refresh; -1 until the first one, so a spare that was already there when the chunk loaded is no incident. */
+    private int spareMask = -1;
 
     private double temperature = ServerRackBlockEntity.AMBIENT;
     private boolean critical;
@@ -221,6 +223,13 @@ public class StorageArrayBlockEntity extends BlockEntity implements MenuProvider
                 }
             }
         }
+        // a drive the player just added to a volume that already holds data stays a spare: it adds no space
+        int spares = 0;
+        for (int b = 0; b < BAYS; b++) if (bayState[b] == BAY_SPARE) spares |= 1 << b;
+        if (baysChanged && spareMask >= 0 && (spares & ~spareMask) != 0 && !volume.isEmpty() && level != null && !level.isClientSide) {
+            com.gitgaming.datacenter.incident.Incidents.report(level, worldPosition, controllerPos, com.gitgaming.datacenter.incident.Incidents.SPARE);
+        }
+        if (level != null && !level.isClientSide) spareMask = spares;
     }
 
     /** Empty volume: every drive in the shelf becomes a member (RAID 10 keeps an odd last drive as a spare). */
@@ -339,6 +348,7 @@ public class StorageArrayBlockEntity extends BlockEntity implements MenuProvider
         temperature = Mth.clamp(temperature + gen - cooling, ServerRackBlockEntity.AMBIENT, criticalTemp + 25.0);
         if (temperature >= criticalTemp && !critical) {
             com.gitgaming.datacenter.registry.ModSounds.play(level, worldPosition, com.gitgaming.datacenter.registry.ModSounds.ALARM, 0.7f);
+            com.gitgaming.datacenter.incident.Incidents.report(level, worldPosition, controllerPos, com.gitgaming.datacenter.incident.Incidents.OVERHEAT);
         }
         if (temperature >= criticalTemp) critical = true;
         else if (temperature < Config.THROTTLE_TEMP.get()) critical = false;

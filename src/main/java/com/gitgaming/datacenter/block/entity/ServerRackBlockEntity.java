@@ -680,6 +680,7 @@ public class ServerRackBlockEntity extends BlockEntity implements MenuProvider, 
 
         if (temperature >= criticalTemp && !critical) {
             com.gitgaming.datacenter.registry.ModSounds.play(level, worldPosition, com.gitgaming.datacenter.registry.ModSounds.ALARM, 0.7f);
+            com.gitgaming.datacenter.incident.Incidents.report(level, worldPosition, controllerPos, com.gitgaming.datacenter.incident.Incidents.OVERHEAT);
         }
         if (temperature >= criticalTemp) critical = true;
         else if (temperature < Config.THROTTLE_TEMP.get()) critical = false;

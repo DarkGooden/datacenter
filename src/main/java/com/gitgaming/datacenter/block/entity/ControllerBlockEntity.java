@@ -219,7 +219,11 @@ public class ControllerBlockEntity extends BlockEntity {
             long reserve = Math.min(energy.getMaxEnergyStored(), usage * Config.RESTART_RESERVE.get());
             if (brownout && energy.getEnergyStored() >= reserve) brownout = false;
             powered = !brownout && energy.consume(usage);
-            if (!powered) brownout = true;
+            if (!powered) {
+                // only a network that was up can black out (not one just built with no power yet)
+                if (!brownout && online) com.gitgaming.datacenter.incident.Incidents.report(level, worldPosition, this, com.gitgaming.datacenter.incident.Incidents.BLACKOUT);
+                brownout = true;
+            }
         }
         online = powered;
 

@@ -120,7 +120,11 @@ Um Storage Terminal na mão. Usa-o num Gateway Cloud para o ligar; depois abre-o
 ### Manual do Datacenter
 <img src="images/items/manual.png" width="96" align="right">
 
-Um livro com o essencial do mod em 17 páginas: energia, rede, servidores, SAN, terminal, calor, armazenamento, logística, automação, cloud, multijogador, chips, fluidos, contenção, clientes e padrões. Faz-se com um livro e um Cabo de Fibra Ótica; usa-o (clique direito) para ler.
+Faz-se com um livro e um Cabo de Fibra Ótica; usa-o (clique direito) para ler.
+
+Com o mod **GuideME** instalado (vem nos modpacks Uptime), o Manual abre o **guia do jogo**: 13 páginas com cenas 3D que se rodam com o rato (os corredores frio e quente, o chiller, o interior dos multiblocos em corte). Com o cursor num item do mod, carrega em **G** para abrir a página dele. As quests dos modpacks têm links para a página certa. O guia está em inglês e português.
+
+Sem o GuideME, o Manual abre o livro de 17 páginas: energia, rede, servidores, SAN, terminal, calor, armazenamento, logística, automação, cloud, multijogador, chips, fluidos, contenção, clientes e padrões.
 
 ![Manual do Datacenter aberto](images/screenshots/gui_manual.png)
 

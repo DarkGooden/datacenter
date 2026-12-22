@@ -1382,5 +1382,11 @@ if __name__ == "__main__":
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import gen_production
     gen_production.run(sys.modules[__name__])
+    EN.update({"guide.datacenter.title": "Advanced Datacenter Guide",
+               "guide.datacenter.tooltip": "How to build a datacenter that never goes down"})
+    PT.update({"guide.datacenter.title": "Guia do Advanced Datacenter",
+               "guide.datacenter.tooltip": "Como construir um datacenter que nunca vai abaixo"})
     lang()
+    import gen_guide
+    gen_guide.main()
     print("assets generated in", os.path.normpath(ROOT))

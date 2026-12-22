@@ -19,6 +19,8 @@ Para montar uma rede mínima vais precisar de:
 | — | Uma fonte de FE: o Gerador a Combustão do mod, um gerador de outro mod ou a Creative UPS em criativo |
 
 > 📖 Um **Manual do Datacenter** (livro + Cabo de Fibra Ótica) resume tudo isto no jogo. Os **avanços** do mod (separador *Advanced Datacenter*) marcam os passos seguintes: servidores, terminal, arrays, fitas, refrigeração, chips, cloud e automação.
+>
+> 🚨 Há também seis **avanços de incidente**, escondidos até acontecerem: um rack ou array em temperatura crítica, a rede sem energia, um contrato abaixo do SLA, um cliente que cancela, contratos com mais núcleos do que a rede tem, e um disco que entra num array com dados e fica de reserva em vez de dar espaço. Ganha-o o dono da rede, os membros e quem estiver até 32 blocos. Nos modpacks Uptime, cada um abre uma quest que explica o que correu mal e como evitar.
 
 No modo de receitas **REALISTIC** (o padrão), os CPUs, a RAM e os discos saem das [cadeias de produção](Producao.md). Se só queres o armazenamento, usa `recipeMode = SIMPLE` e `requireMapping = false` na [configuração](Configuracao.md).
 

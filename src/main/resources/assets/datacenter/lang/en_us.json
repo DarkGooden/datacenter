@@ -760,6 +760,18 @@
   "advancements.datacenter.exascale.description": "Bring an Exascale Mainframe online",
   "advancements.datacenter.five_nines_day.title": "Five Nines, For Real",
   "advancements.datacenter.five_nines_day.description": "Keep the Exascale Mainframe online with 3 Enterprise contracts and not one second of downtime for a whole day",
+  "advancements.datacenter.incident_overheat.title": "Incident: Thermal Runaway",
+  "advancements.datacenter.incident_overheat.description": "A rack or storage array went critical (100 °C)",
+  "advancements.datacenter.incident_blackout.title": "Incident: Lights Out",
+  "advancements.datacenter.incident_blackout.description": "Your network ran out of power",
+  "advancements.datacenter.incident_breach.title": "Incident: SLA Breach",
+  "advancements.datacenter.incident_breach.description": "A contract ended a cycle below its SLA",
+  "advancements.datacenter.incident_cancelled.title": "Incident: Churn",
+  "advancements.datacenter.incident_cancelled.description": "A customer cancelled after too many breaches",
+  "advancements.datacenter.incident_no_cores.title": "Incident: Oversold",
+  "advancements.datacenter.incident_no_cores.description": "Your contracts reserve more cores than your network has",
+  "advancements.datacenter.incident_spare.title": "Incident: Hot Spare",
+  "advancements.datacenter.incident_spare.description": "A drive added to an array that holds data became a spare, not more space",
   "block.datacenter.exascale_mainframe": "Exascale Mainframe",
   "block.datacenter.uptime_award": "Uptime Award",
   "message.datacenter.mainframe.online": "ONLINE",
@@ -767,5 +779,7 @@
   "message.datacenter.mainframe.no_network": "no network",
   "message.datacenter.mainframe.status": "Exascale Mainframe: %s · cores %s/%s · Enterprise contracts %s/%s · five nines %s/%s (best %s)",
   "jei.datacenter.info.exascale_mainframe": "The end goal of a datacenter. Connect it to the network with fiber: it is online while the network has the cores the contracts reserve plus 256 more. Then keep 3 Enterprise contracts running with the service up for a whole day (20 minutes) in a row; one second down starts over. Use it to see how far you are.",
-  "jei.datacenter.info.uptime_award": "A trophy for keeping five nines for a whole day. It cannot be crafted."
+  "jei.datacenter.info.uptime_award": "A trophy for keeping five nines for a whole day. It cannot be crafted.",
+  "guide.datacenter.title": "Advanced Datacenter Guide",
+  "guide.datacenter.tooltip": "How to build a datacenter that never goes down"
 }

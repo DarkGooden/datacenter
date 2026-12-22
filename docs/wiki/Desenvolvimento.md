@@ -25,6 +25,8 @@ python tools/generate_assets.py   # escreve em src/main/resources
 python tools/render_icons.py      # imagens da wiki: docs/wiki/images/items + gallery.png
 ```
 
+O guia do jogo (GuideME) também é gerado: o `generate_assets.py` corre o `tools/gen_guide.py`, que escreve as páginas em inglês e português (`assets/datacenter/guides/`), as cenas 3D e a lista de itens da tecla G.
+
 Para mudar uma receita, tradução ou textura, edita o script e volta a correr. Podes também substituir PNGs por arte feita à mão (Blockbench, Aseprite) — nesse caso remove a função correspondente do script.
 
 ## Testes

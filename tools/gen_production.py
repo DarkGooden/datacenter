@@ -3021,6 +3021,31 @@ def endgame():
         g.EN[f"advancements.datacenter.{name}.description"] = en_d
         g.PT[f"advancements.datacenter.{name}.title"] = pt_t
         g.PT[f"advancements.datacenter.{name}.description"] = pt_d
+    # incidents: hidden advancements a quest book can turn into post-mortems (incident/Incidents.java awards them)
+    for name, icon, en_t, en_d, pt_t, pt_d in (
+            ("overheat", "cooling_fan", "Thermal Runaway", "A rack or storage array went critical (100 °C)",
+             "Fuga Térmica", "Um rack ou storage array ficou crítico (100 °C)"),
+            ("blackout", "battery_bank", "Lights Out", "Your network ran out of power",
+             "Apagão", "A tua rede ficou sem energia"),
+            ("breach", "billing_console", "SLA Breach", "A contract ended a cycle below its SLA",
+             "Falha de SLA", "Um contrato acabou um ciclo abaixo do SLA"),
+            ("cancelled", "contract_basic", "Churn", "A customer cancelled after too many breaches",
+             "Cliente Perdido", "Um cliente cancelou depois de falhas a mais"),
+            ("no_cores", "cpu_basic", "Oversold", "Your contracts reserve more cores than your network has",
+             "Vendido a Mais", "Os teus contratos reservam mais núcleos do que a rede tem"),
+            ("spare", "hdd_drive", "Hot Spare", "A drive added to an array that holds data became a spare, not more space",
+             "Disco de Reserva", "Um disco num array com dados ficou de reserva, não deu mais espaço")):
+        g.write_json(os.path.join(g.DATA, MODID, "advancement", f"incident_{name}.json"), {
+            "parent": dc("root"),
+            "display": {"icon": {"id": dc(icon)},
+                        "title": {"translate": f"advancements.datacenter.incident_{name}.title"},
+                        "description": {"translate": f"advancements.datacenter.incident_{name}.description"},
+                        "frame": "task", "show_toast": True, "announce_to_chat": False, "hidden": True},
+            "criteria": {"done": {"trigger": "minecraft:impossible"}}})
+        g.EN[f"advancements.datacenter.incident_{name}.title"] = "Incident: " + en_t
+        g.EN[f"advancements.datacenter.incident_{name}.description"] = en_d
+        g.PT[f"advancements.datacenter.incident_{name}.title"] = "Incidente: " + pt_t
+        g.PT[f"advancements.datacenter.incident_{name}.description"] = pt_d
     g.EN.update({
         "block.datacenter.exascale_mainframe": "Exascale Mainframe",
         "block.datacenter.uptime_award": "Uptime Award",
