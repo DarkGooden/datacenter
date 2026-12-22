@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.10.1 — Playtest 6 (por lançar)
+## 0.10.1 — Playtest 6 e guia (2026-12-22)
 
 - **Os cabos de energia aceitam FE de outros mods**: um Furnator do Powah, um motor do Create: New Age ou um gerador do Mekanism encostado ao cabo passa a alimentar a rede (config `cableAcceptsForeign`). Antes só os geradores e as baterias do mod empurravam energia pelos cabos, e o Furnator ficava cheio sem dar nada
 - **Prioridade à carga do datacenter**: o controlador, o chiller e o arrefecimento recebem energia antes das máquinas de produção (config `gridItPriority`). No playtest, o forno de arco esvaziou a rede e os contratos caíram (o Empresarial foi cancelado)
