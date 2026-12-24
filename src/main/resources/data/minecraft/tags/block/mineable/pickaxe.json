@@ -61,6 +61,7 @@
     "datacenter:billing_console",
     "datacenter:pattern_provider",
     "datacenter:exascale_mainframe",
-    "datacenter:uptime_award"
+    "datacenter:uptime_award",
+    "datacenter:hardware_supplier"
   ]
 }

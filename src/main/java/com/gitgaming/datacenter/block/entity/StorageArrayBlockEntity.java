@@ -328,6 +328,7 @@ public class StorageArrayBlockEntity extends BlockEntity implements MenuProvider
             fanCount = com.gitgaming.datacenter.storage.Airflow.fans(level, worldPosition, front, false)
                     * com.gitgaming.datacenter.storage.Airflow.containmentFactor(containment);
             recirculating = com.gitgaming.datacenter.storage.Airflow.recirculating(level, worldPosition, front);
+            ambient = com.gitgaming.datacenter.heat.Ambient.at(level, worldPosition);
         }
         boolean powered = isPowered(now);
         boolean hardcore = Config.hardcore();
@@ -343,9 +344,10 @@ public class StorageArrayBlockEntity extends BlockEntity implements MenuProvider
             if (rebuilding()) gen += Config.HEAT_PER_DRIVE.get() * 2;
             gen *= com.gitgaming.datacenter.storage.Airflow.heatFactor(recirculating);
         }
-        double cooling = ServerRackBlockEntity.airCooling(temperature, fanCount);
+        double air = getAmbient();
+        double cooling = ServerRackBlockEntity.airCooling(temperature, fanCount, air);
         double criticalTemp = Config.CRITICAL_TEMP.get();
-        temperature = Mth.clamp(temperature + gen - cooling, ServerRackBlockEntity.AMBIENT, criticalTemp + 25.0);
+        temperature = Mth.clamp(temperature + gen - cooling, air, Math.max(air, criticalTemp + 25.0));
         if (temperature >= criticalTemp && !critical) {
             com.gitgaming.datacenter.registry.ModSounds.play(level, worldPosition, com.gitgaming.datacenter.registry.ModSounds.ALARM, 0.7f);
             com.gitgaming.datacenter.incident.Incidents.report(level, worldPosition, controllerPos, com.gitgaming.datacenter.incident.Incidents.OVERHEAT);
@@ -416,6 +418,21 @@ public class StorageArrayBlockEntity extends BlockEntity implements MenuProvider
 
     // ---------------------------------------------------------------- network link and status
 
+    /** Air temperature here (see {@link com.gitgaming.datacenter.heat.Ambient}), refreshed every second. */
+    private double ambient = ServerRackBlockEntity.AMBIENT;
+    /** Extra degrees of a heat wave the controller reports (incident). */
+    private double ambientBonus;
+
+    /** The air temperature the array cools towards: the place's ambient plus any heat wave. */
+    public double getAmbient() {
+        return ambient + ambientBonus;
+    }
+
+    /** Set by the controller every tick: degrees a heat wave adds to the ambient (0 without one). */
+    public void setAmbientBonus(double degrees) {
+        this.ambientBonus = degrees;
+    }
+
     public void link(BlockPos controller, long now, boolean powered) {
         this.controllerPos = controller;
         this.lastLinkTick = now;
@@ -450,7 +467,7 @@ public class StorageArrayBlockEntity extends BlockEntity implements MenuProvider
     /** Heat pulled out by a chiller this tick (never below ambient). */
     public void chill(double degrees) {
         degrees *= com.gitgaming.datacenter.storage.Airflow.containmentFactor(containment);
-        temperature = Math.max(ServerRackBlockEntity.AMBIENT, temperature - degrees);
+        temperature = Math.max(getAmbient(), temperature - degrees);
         lastChilled = level == null ? 0 : level.getGameTime();
     }
 

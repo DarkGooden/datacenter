@@ -21,3 +21,17 @@ each kind of incident the first time it happens to you, and the Uptime packs ope
 | **Drive became a spare** | [Storage](storage.md): build another array for more space |
 
 A server that says it is not running tells you why on its own screen, in order: motherboard, CPU, RAM, boot drive, OS.
+
+**Tickets**
+
+On servers with incidents on (the Uptime packs), a network that runs contracts sometimes gets a **ticket** in chat, with
+a deadline. Click the coordinates to see where.
+
+| Ticket | Fix |
+|---|---|
+| **Heat wave** (+15 °C for 3 min) | Cooling with headroom: no rack may go critical |
+| **Generator trip** (90 s) | Battery banks: only they feed the controller |
+| **Failed power supply** | Use a **PSU module** on the rack |
+| **Cut fibre** | Put a cable back. A second fibre path keeps you up meanwhile |
+
+`/sla tickets` lists the open ones. Met tickets count for your company.

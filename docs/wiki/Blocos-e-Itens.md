@@ -79,6 +79,11 @@ Vidro com moldura para fechar os corredores: por cima do corredor frio ou quente
 
 A **Consola de Faturação** leva até 9 **contratos de alojamento** (Básico, Empresarial, Corporativo, com Picos e de Armazenamento). Cada contrato aluga núcleos de CPU ou espaço livre e paga esmeraldas a cada ciclo em que o uptime cumpre o SLA. Ver [Clientes e faturação](Contratos-e-Faturacao.md).
 
+### Fornecedor de Hardware
+<img src="images/items/hardware_supplier.png" width="96" align="right">
+
+O **Fornecedor de Hardware** vende peças pelas esmeraldas que os clientes pagam, com mais ofertas à medida que a empresa cresce de Garagem para Colocation e Hyperscaler. Não precisa de rede. Ver [Fases da empresa](Contratos-e-Faturacao.md#fases-da-empresa).
+
 ### Mainframe Exascale e Prémio Uptime
 <img src="images/items/exascale_mainframe.png" width="96" align="right"><img src="images/items/uptime_award.png" width="64" align="right">
 

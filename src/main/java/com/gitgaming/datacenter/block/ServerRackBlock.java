@@ -135,6 +135,25 @@ public class ServerRackBlock extends BaseEntityBlock implements NetworkNode {
                 : createTickerHelper(type, ModBlockEntities.SERVER_RACK.get(), ServerRackBlockEntity::serverTick);
     }
 
+    /** A PSU module on a rack replaces a failed power supply (psu_fault incident). */
+    @Override
+    protected net.minecraft.world.ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
+                                                                 net.minecraft.world.InteractionHand hand, BlockHitResult hit) {
+        var id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem());
+        if (!id.getNamespace().equals(com.gitgaming.datacenter.Datacenter.MODID) || !id.getPath().equals("psu_module")) {
+            return net.minecraft.world.ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        }
+        if (!(level.getBlockEntity(lowerPos(state, pos)) instanceof ServerRackBlockEntity rack)) {
+            return net.minecraft.world.ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        }
+        if (level.isClientSide) return net.minecraft.world.ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;  // the server decides
+        if (!rack.replacePsu()) return net.minecraft.world.ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        stack.consume(1, player);
+        level.playSound(null, pos, SoundEvents.IRON_TRAPDOOR_CLOSE, SoundSource.BLOCKS, 0.8f, 1.6f);
+        player.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.datacenter.psu_replaced"), true);
+        return net.minecraft.world.ItemInteractionResult.CONSUME;
+    }
+
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         BlockPos lower = lowerPos(state, pos);

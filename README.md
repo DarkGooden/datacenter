@@ -23,6 +23,14 @@ Inspirado no Applied Energistics 2, mas com identidade própria: em vez de canai
 
 Problemas e sugestões: [Issues](https://github.com/DarkGooden/datacenter/issues).
 
+## Novidades da v0.11.0 — Operações
+
+- **Tickets de incidente**: ondas de calor, disparo dos geradores, fontes avariadas e fibra cortada, com prazo e coordenadas no chat
+- **A tua empresa cresce**: Garagem → Colocation → Hyperscaler pela faturação; os clientes Enterprise querem um fornecedor de Colocation
+- **Fornecedor de Hardware**: compra peças com as esmeraldas dos clientes, mais ofertas em cada fase
+- **Classificação** entre empresas: `/sla`, `/sla top`, scoreboard e temporadas
+- **Temperatura ambiente por dimensão**: na Lua e em órbita os racks arrefecem de graça, no Nether e em Vénus aquecem
+
 ## Novidades da v0.9.0
 
 - A **crypto** (Consola Cripto, DataCoin e Carteiras) fica desligada por agora: volta numa versão futura

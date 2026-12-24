@@ -11,6 +11,7 @@ item_ids:
   - datacenter:contract_enterprise
   - datacenter:contract_burst
   - datacenter:contract_storage
+  - datacenter:hardware_supplier
 ---
 
 # Clientes e Contratos
@@ -42,7 +43,15 @@ contratos Enterprise pedem 384 núcleos.
 
 A consola mostra o uptime de cada contrato. Tem energia e arrefecimento a sobrar antes de assinares os grandes.
 
+**A tua empresa**
+
+O que os clientes pagam é a **faturação** da tua empresa: uma start-up de **Garagem** passa a fornecedor de **Colocation**
+aos 120 e a **Hyperscaler** aos 1200. O **Fornecedor de Hardware** vende peças por esmeraldas, com mais ofertas em cada
+fase, e nos packs Uptime os clientes Enterprise só assinam com um fornecedor de Colocation. Escreve `/sla` para veres a
+empresa e `/sla top` para a classificação.
+
 <Row>
   <RecipeFor id="billing_console" />
   <RecipeFor id="contract_basic" />
+  <RecipeFor id="hardware_supplier" />
 </Row>

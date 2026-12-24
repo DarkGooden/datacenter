@@ -11,6 +11,7 @@ item_ids:
   - datacenter:contract_enterprise
   - datacenter:contract_burst
   - datacenter:contract_storage
+  - datacenter:hardware_supplier
 ---
 
 # Customers and Contracts
@@ -42,7 +43,15 @@ contracts need 384 cores.
 
 The console shows each contract's uptime. Keep power and cooling with room to spare before signing the big ones.
 
+**Your company**
+
+What customers pay is your company's **revenue**: a **Garage** start-up becomes a **Colocation** provider at 120 and a
+**Hyperscaler** at 1200. The **Hardware Supplier** sells parts for emeralds, with more offers at each stage, and in the
+Uptime packs Enterprise customers only sign with a Colocation provider. Type `/sla` to see your company and `/sla top` for
+the leaderboard.
+
 <Row>
   <RecipeFor id="billing_console" />
   <RecipeFor id="contract_basic" />
+  <RecipeFor id="hardware_supplier" />
 </Row>

@@ -88,6 +88,10 @@ public class ControllerBlockEntity extends BlockEntity {
     /** Processing machines on Machine Interfaces: this mod's machines and other mods' (craftMachines config). */
     private final List<MachineSite> machineSites = new ArrayList<>();
     private final List<BlockPos> consoles = new ArrayList<>();
+    /** Fibre cables of the network (at most MAX_CABLES), where a fiber_cut incident can strike. */
+    private final List<BlockPos> cables = new ArrayList<>();
+    private static final int MAX_CABLES = 4096;
+    private final com.gitgaming.datacenter.incident.Outages outages = new com.gitgaming.datacenter.incident.Outages(this);
     /** SAN: names of the 8 volumes and the LUNs the autocrafting engine may use. */
     private final String[] lunNames = new String[StorageProvider.LUNS];
     private int craftMask;
@@ -212,6 +216,9 @@ public class ControllerBlockEntity extends BlockEntity {
         lastUsage = usage;
         if (now % 20 == 0) facilityUsage = com.gitgaming.datacenter.power.FacilityMeter.near(level, worldPosition, Config.PUE_RADIUS.get());
 
+        if (now % 20 == 0 && level instanceof net.minecraft.server.level.ServerLevel sl) outages.second(sl, now);
+        energy.setFault(outages.gridFault());
+
         boolean powered;
         if (conflict) powered = false;
         else if (!Config.REQUIRE_ENERGY.get()) powered = true;
@@ -227,12 +234,17 @@ public class ControllerBlockEntity extends BlockEntity {
         }
         online = powered;
 
+        double heatWave = outages.ambientBonus();
         for (ServerRackBlockEntity rack : rs) {
+            rack.setAmbientBonus(heatWave);
             rack.link(worldPosition, now, powered);
             rack.setMiningLoad(powered ? miningShare / 4.0 : 0, now);
         }
         for (TapeLibraryBlockEntity lib : libs) lib.link(worldPosition, now, powered);
-        for (StorageArrayBlockEntity a : arr) a.link(worldPosition, now, powered);
+        for (StorageArrayBlockEntity a : arr) {
+            a.setAmbientBonus(heatWave);
+            a.link(worldPosition, now, powered);
+        }
         for (BlockPos p : terminals) {
             if (level.getBlockEntity(p) instanceof TerminalBlockEntity t) t.link(worldPosition, now);
         }
@@ -289,6 +301,7 @@ public class ControllerBlockEntity extends BlockEntity {
         consoles.clear();
         libraries.clear();
         arrays.clear();
+        cables.clear();
         conflict = false;
         Set<BlockPos> visited = new HashSet<>();
         ArrayDeque<BlockPos> queue = new ArrayDeque<>();
@@ -309,6 +322,7 @@ public class ControllerBlockEntity extends BlockEntity {
                     conflict = true;
                     continue;
                 }
+                if (s.getBlock() instanceof com.gitgaming.datacenter.block.FiberCableBlock && cables.size() < MAX_CABLES) cables.add(next);
                 BlockEntity be = level.getBlockEntity(next);
                 if (be instanceof com.gitgaming.datacenter.cloud.CloudTerminalBlockEntity) continue; // reached through its gateway
                 nodeChunks.add(ChunkPos.asLong(next));
@@ -617,7 +631,7 @@ public class ControllerBlockEntity extends BlockEntity {
     public NetworkStats stats() {
         long used = 0, capacity = 0;
         int types = 0, maxTypes = 0;
-        double maxTemp = ServerRackBlockEntity.AMBIENT;
+        double maxTemp = -1000;
         List<ServerRackBlockEntity> rs = rackEntities();
         for (StorageArrayBlockEntity a : arrayEntities()) {
             long[] info = a.capacityInfo();
@@ -648,7 +662,7 @@ public class ControllerBlockEntity extends BlockEntity {
                 energy.getEnergyStored(), energy.getMaxEnergyStored(), lastUsage, rs.size(),
                 servers, (int) Math.round(cores()), ramGb, (int) Math.round(cacheHitRate * 100),
                 (int) Math.round(cpuLoad * 100), jobs.size(), job == null ? 0 : job.progressPercent(),
-                (int) Math.round(maxTemp), facilityUsage, pue100());
+                (int) Math.round(maxTemp < -999 ? ServerRackBlockEntity.AMBIENT : maxTemp), facilityUsage, pue100());
     }
 
     /** Power usage effectiveness × 100: (IT + facility) / IT. 0 when nothing draws power. */
@@ -846,6 +860,35 @@ public class ControllerBlockEntity extends BlockEntity {
         return list;
     }
 
+    /** The network's racks (loaded ones). */
+    public List<ServerRackBlockEntity> racks() {
+        return rackEntities();
+    }
+
+    /** The network's storage arrays (loaded ones). */
+    public List<StorageArrayBlockEntity> arrays() {
+        return arrayEntities();
+    }
+
+    /** Fibre cable positions found by the last scan. */
+    public List<BlockPos> cables() {
+        return java.util.Collections.unmodifiableList(cables);
+    }
+
+    public com.gitgaming.datacenter.incident.Outages outages() {
+        return outages;
+    }
+
+    /** Running (not cancelled, not on hold) contracts on the network's Billing Consoles. */
+    public int runningContracts() {
+        int n = 0;
+        if (level == null) return 0;
+        for (BlockPos p : terminals) {
+            if (level.getBlockEntity(p) instanceof com.gitgaming.datacenter.billing.BillingConsoleBlockEntity b) n += b.activeContracts();
+        }
+        return n;
+    }
+
     /** CPU cores the customer contracts of the network's Billing Consoles reserve. */
     public int contractCores() {
         int n = 0;
@@ -988,6 +1031,12 @@ public class ControllerBlockEntity extends BlockEntity {
         movedThisTick += items;
     }
 
+    @Override
+    public void setRemoved() {
+        if (level instanceof net.minecraft.server.level.ServerLevel sl) outages.forget(sl);
+        super.setRemoved();
+    }
+
     // ---------------------------------------------------------------- persistence
 
     @Override
@@ -1001,6 +1050,7 @@ public class ControllerBlockEntity extends BlockEntity {
         tag.putDouble("miningCarry", miningCarry);
         tag.putLong("cloudUntil", cloudUntil);
         tag.putLong("facility", facilityUsage);
+        tag.put("outages", outages.save());
         if (!cloudChunks.isEmpty()) tag.putLongArray("cloudChunks", cloudChunks.stream().mapToLong(Long::longValue).toArray());
         ListTag names = new ListTag();
         for (int i = 0; i < StorageProvider.LUNS; i++) {
@@ -1030,6 +1080,7 @@ public class ControllerBlockEntity extends BlockEntity {
         miningShare = Math.max(0, Math.min(4, tag.getInt("miningShare")));
         miningCarry = tag.getDouble("miningCarry");
         cloudUntil = tag.getLong("cloudUntil");
+        outages.load(tag.getCompound("outages"));
         cloudChunks.clear();
         for (long c : tag.getLongArray("cloudChunks")) cloudChunks.add(c);
         ListTag names = tag.getList("lunNames", Tag.TAG_STRING);

@@ -65,7 +65,7 @@ public class BillingConsoleBlockEntity extends TerminalBlockEntity {
             ItemStack s = contracts.getItem(i);
             if (!(s.getItem() instanceof ContractItem c)) continue;
             ContractState st = ContractItem.state(s);
-            if (!st.cancelled()) n += c.tier().cores() + (st.spike() > 0 ? c.tier().spikeCores() : 0);
+            if (st.running()) n += c.tier().cores() + (st.spike() > 0 ? c.tier().spikeCores() : 0);
         }
         return n;
     }
@@ -75,7 +75,7 @@ public class BillingConsoleBlockEntity extends TerminalBlockEntity {
         long n = 0;
         for (int i = 0; i < SLOTS; i++) {
             ItemStack s = contracts.getItem(i);
-            if (s.getItem() instanceof ContractItem c && !ContractItem.state(s).cancelled()) n += c.tier().storage();
+            if (s.getItem() instanceof ContractItem c && ContractItem.state(s).running()) n += c.tier().storage();
         }
         return n;
     }
@@ -85,7 +85,7 @@ public class BillingConsoleBlockEntity extends TerminalBlockEntity {
         int n = 0;
         for (int i = 0; i < SLOTS; i++) {
             ItemStack s = contracts.getItem(i);
-            if (s.getItem() instanceof ContractItem && !ContractItem.state(s).cancelled()) n++;
+            if (s.getItem() instanceof ContractItem && ContractItem.state(s).running()) n++;
         }
         return n;
     }
@@ -95,7 +95,7 @@ public class BillingConsoleBlockEntity extends TerminalBlockEntity {
         int n = 0;
         for (int i = 0; i < SLOTS; i++) {
             ItemStack s = contracts.getItem(i);
-            if (s.getItem() instanceof ContractItem c && c.tier() == tier && !ContractItem.state(s).cancelled()) n++;
+            if (s.getItem() instanceof ContractItem c && c.tier() == tier && ContractItem.state(s).running()) n++;
         }
         return n;
     }
@@ -110,12 +110,25 @@ public class BillingConsoleBlockEntity extends TerminalBlockEntity {
         int cycle = Math.max(1, Config.CONTRACT_CYCLE.get());
         boolean changed = false, paid = false;
         boolean running = false;
+        var server = level.getServer();
+        com.gitgaming.datacenter.company.CompanyData companies = server == null ? null : com.gitgaming.datacenter.company.CompanyData.get(server);
+        boolean gate = Config.STAGE_GATING.get() && (c == null || companies == null
+                || companies.stage(c).ordinal() < com.gitgaming.datacenter.company.CompanyStage.COLOCATION.ordinal());
         for (int i = 0; i < SLOTS; i++) {
             ItemStack stack = contracts.getItem(i);
             if (!(stack.getItem() instanceof ContractItem item)) continue;
             ContractState s = ContractItem.state(stack);
             if (s.cancelled()) continue;
             ContractTier tier = item.tier();
+            boolean hold = gate && tier == ContractTier.ENTERPRISE;
+            if (hold || s.held()) {
+                if (hold != s.held()) {
+                    stack.set(ModComponents.CONTRACT.get(), s.withHeld(hold));
+                    changed = true;
+                }
+                if (hold) continue;
+                s = s.withHeld(false);
+            }
             int seconds = s.seconds() + 1, upS = s.up() + (up ? 1 : 0), breaches = s.breaches(), owed = s.owed(), last = s.last();
             int spike = Math.max(0, s.spike() - 1);
             if (spike == 0 && tier.spikeCores() > 0 && level.random.nextDouble() < 1.0 / Math.max(1, Config.CONTRACT_BURST_EVERY.get())) {
@@ -133,6 +146,12 @@ public class BillingConsoleBlockEntity extends TerminalBlockEntity {
                 }
                 else if (breaches > 0 && Config.CONTRACT_FORGIVE.get()) breaches--;
                 last = (int) Math.floor(uptime * 10);
+                if (c != null && companies != null && level instanceof net.minecraft.server.level.ServerLevel sl) {
+                    companies.recordCycle(sl, worldPosition, c, met ? tier.pay() : (int) Math.floor(tier.pay() * (1.0 - Config.CONTRACT_PENALTY.get())), met, last);
+                    if (met && level.dimension() != Level.OVERWORLD) {
+                        com.gitgaming.datacenter.incident.Incidents.award(level, worldPosition, c, com.gitgaming.datacenter.Datacenter.id("offworld"));
+                    }
+                }
                 seconds = 0;
                 upS = 0;
                 cancelled = breaches >= Config.CONTRACT_BREACHES.get();
@@ -147,7 +166,7 @@ public class BillingConsoleBlockEntity extends TerminalBlockEntity {
                     paid = true;
                 }
             }
-            stack.set(ModComponents.CONTRACT.get(), new ContractState(seconds, upS, breaches, billed, owed, last, cancelled, cancelled ? 0 : spike));
+            stack.set(ModComponents.CONTRACT.get(), new ContractState(seconds, upS, breaches, billed, owed, last, cancelled, cancelled ? 0 : spike, false));
             changed = true;
         }
         if (running && c != null && c.isOnline() && c.cores() < c.contractCores()) {

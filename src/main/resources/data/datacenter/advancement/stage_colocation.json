@@ -1,0 +1,23 @@
+{
+  "parent": "datacenter:uptime",
+  "display": {
+    "icon": {
+      "id": "datacenter:hardware_supplier"
+    },
+    "title": {
+      "translate": "advancements.datacenter.stage_colocation.title"
+    },
+    "description": {
+      "translate": "advancements.datacenter.stage_colocation.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "parent": "datacenter:stage_colocation",
+  "display": {
+    "icon": {
+      "id": "datacenter:exascale_mainframe"
+    },
+    "title": {
+      "translate": "advancements.datacenter.stage_hyperscaler.title"
+    },
+    "description": {
+      "translate": "advancements.datacenter.stage_hyperscaler.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.11.0 — Operações (2026-12-24)
+
+- **Tickets de incidente** (config `[incidents]`, desligado por defeito; os packs Uptime ligam-no): uma rede online, com dono e com contratos tem de vez em quando um incidente com prazo, que chega no chat ao dono, aos membros e a quem estiver perto, com coordenadas clicáveis:
+  - **Onda de calor**: +15 °C no ambiente da rede durante 3 minutos; resolvido se nenhum rack ou array ficar crítico
+  - **Disparo dos geradores**: durante 90 s o controlador só recebe energia das baterias; resolvido se a rede não cair
+  - **Fonte avariada**: um servidor vai abaixo até se usar um **módulo PSU** no rack (5 minutos de prazo)
+  - **Fibra cortada**: um cabo de fibra parte-se; resolvido se voltar a estar um cabo no sítio em 5 minutos
+  - Quatro avanços escondidos novos, e `/datacenter incident <controlador> <tipo>|resolve` para admins
+- **Empresa** (config `[company]`): cada dono de rede tem uma empresa que sobe de **Garagem** para **Colocation** (120 faturados) e **Hyperscaler** (1200), anunciado no chat e com conquistas. Com `stageGating`, os contratos Enterprise ficam **em espera** até Colocation
+- **Fornecedor de Hardware**: bloco novo que vende peças por esmeraldas no ecrã de trocas; as ofertas de fases mais altas aparecem esgotadas até lá chegares (`supplierOffers`)
+- **Classificação**: `/sla`, `/sla top` e `/sla tickets` para todos; objetivos `dc_revenue` e `dc_sla` no scoreboard (`leaderboardSidebar` mostra-os na barra lateral); `/datacenter season reset` começa uma temporada nova
+- **Temperatura ambiente por dimensão** (config `[ambient]`): Nether 40 °C, Lua −30 °C, órbitas −40 °C, Vénus 60 °C... Os racks não arrefecem abaixo dela e o arrefecimento a ar cresce com a diferença. Opção `biomeAmbient` para desertos e neve. Conquista nova **Uptime Fora da Terra**: cumprir um ciclo de SLA com a consola fora do Overworld
+
 ## 0.10.1 — Playtest 6 e guia (2026-12-22)
 
 - **Os cabos de energia aceitam FE de outros mods**: um Furnator do Powah, um motor do Create: New Age ou um gerador do Mekanism encostado ao cabo passa a alimentar a rede (config `cableAcceptsForeign`). Antes só os geradores e as baterias do mod empurravam energia pelos cabos, e o Furnator ficava cheio sem dar nada

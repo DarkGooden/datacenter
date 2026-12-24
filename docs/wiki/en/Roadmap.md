@@ -88,6 +88,13 @@
 - [x] New advancements, Jade for the consoles, mining GPUs can burn out in HARDCORE
 - [x] More uses for DataCoin: **cloud rental** (temporary cores)
 
+## ✅ v0.11 — Operations
+- [x] **Incident tickets**: heat waves, generator trips, failed power supplies and cut fibre, with a deadline
+- [x] **Company**: Garage, Colocation and Hyperscaler stages by revenue; Enterprise only from Colocation (optional)
+- [x] **Hardware Supplier**: a parts shop in emeralds, with more offers at each stage
+- [x] **Leaderboard** between companies (`/sla top`, scoreboard) and seasons
+- [x] **Ambient temperature** per dimension: datacenters on the Moon and in orbit cool for free
+
 ## ✅ Public release (beta)
 - [x] Public repository, GitHub wiki (Portuguese and English)
 - [x] CurseForge: approved since 0.9.0 (2026-12-20); the Modrinth project was deleted on 2026-12-22

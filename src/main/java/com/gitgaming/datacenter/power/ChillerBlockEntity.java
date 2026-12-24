@@ -144,9 +144,8 @@ public class ChillerBlockEntity extends BlockEntity implements MenuProvider {
         double margin = wasCooling ? Config.CHILLER_STOP.get() : Config.CHILLER_START.get();
         for (BlockPos p : targets) {
             BlockEntity be = level.getBlockEntity(p);
-            double t = be instanceof ServerRackBlockEntity r ? r.getTemperature()
-                    : be instanceof StorageArrayBlockEntity a ? a.getTemperature() : ServerRackBlockEntity.AMBIENT;
-            if (t > ServerRackBlockEntity.AMBIENT + margin) return true;
+            if (be instanceof ServerRackBlockEntity r && r.getTemperature() > r.getAmbient() + margin) return true;
+            if (be instanceof StorageArrayBlockEntity a && a.getTemperature() > a.getAmbient() + margin) return true;
         }
         return false;
     }

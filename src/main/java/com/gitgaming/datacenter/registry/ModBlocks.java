@@ -94,6 +94,8 @@ public final class ModBlocks {
 
     public static final DeferredBlock<com.gitgaming.datacenter.billing.BillingConsoleBlock> BILLING_CONSOLE = BLOCKS.register("billing_console",
             () -> new com.gitgaming.datacenter.billing.BillingConsoleBlock(machine()));
+    public static final DeferredBlock<com.gitgaming.datacenter.company.SupplierBlock> SUPPLIER = BLOCKS.register("hardware_supplier",
+            () -> new com.gitgaming.datacenter.company.SupplierBlock(machine()));
     public static final DeferredBlock<com.gitgaming.datacenter.block.ExascaleMainframeBlock> EXASCALE_MAINFRAME = BLOCKS.register("exascale_mainframe",
             () -> new com.gitgaming.datacenter.block.ExascaleMainframeBlock(machine().lightLevel(s -> s.getValue(com.gitgaming.datacenter.block.ExascaleMainframeBlock.ONLINE) ? 7 : 0)));
     public static final DeferredBlock<com.gitgaming.datacenter.block.UptimeAwardBlock> UPTIME_AWARD = BLOCKS.register("uptime_award",

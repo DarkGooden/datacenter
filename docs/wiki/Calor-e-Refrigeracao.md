@@ -2,6 +2,23 @@
 
 Cada rack (os 2 blocos) tem uma **temperatura** (começa nos 20 °C, a temperatura ambiente).
 
+## Temperatura ambiente
+
+O ambiente é o ar à volta do rack ou do storage array. Um rack nunca arrefece abaixo dele, e o arrefecimento passivo e das ventoinhas cresce com a diferença para ele (o `temperatura − 20` mais abaixo é na verdade `temperatura − ambiente`).
+
+| Onde | Ambiente |
+|---|---|
+| Overworld | 20 °C (com `biomeAmbient`: uns 32 °C num deserto, 12 °C em planícies nevadas) |
+| Nether | 40 °C |
+| The End | 10 °C |
+| Lua, Marte, Glacio (Ad Astra) | −30, −20, −25 °C |
+| Mercúrio, Vénus (Ad Astra) | 50, 60 °C |
+| Qualquer órbita (Ad Astra) | −40 °C |
+
+Um datacenter na Lua ou em órbita **arrefece quase de graça**, e um no Nether ou em Vénus tem pouca folga até aos 70 °C. Muda a tabela com `ambientDimensions` ([Configuração](Configuracao.md#ambient)). Uma **onda de calor** ([incidente](Contratos-e-Faturacao.md#tickets-de-incidente)) soma 15 °C ao ambiente de uma rede inteira durante 3 minutos.
+
+Cumprir o SLA de um contrato durante um ciclo inteiro com uma Consola de Faturação fora do Overworld dá a conquista **Uptime Fora da Terra**.
+
 ## Como aquece
 
 Por tick, um rack **ligado** ganha:

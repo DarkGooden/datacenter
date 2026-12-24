@@ -62,10 +62,56 @@ The cores rented by contracts are **reserved**: autocrafting only uses the rest 
 - For example, on a network with 48 compute cores and a Business contract, 16 cores are left: 2 crafts per tick.
 - GPUs are not rented and keep adding crafts.
 
+## Company stages
+
+Every network owner runs a **company**; the members of the owner's networks belong to it. Everything its customers are invoiced counts as **revenue**, and the revenue moves the company up:
+
+| Stage | Revenue | What changes |
+|---|---|---|
+| **Garage** | 0 | The start: basic parts at the Hardware Supplier |
+| **Colocation** | 120 | More offers; with `stageGating` (on in the Uptime packs), **Enterprise contracts** only run from here |
+| **Hyperscaler** | 1200 | The top offers (extreme CPUs, Pro GPUs, EUV optics) |
+
+Reaching a stage is announced in chat and gives the **Colocation Provider** and **Hyperscaler** advancements. An Enterprise contract of a garage company stays **on hold**: it reserves nothing, counts nothing and pays nothing (its tooltip says so).
+
+## Hardware Supplier
+
+<img src="../images/items/hardware_supplier.png" width="96" align="right">
+
+A vendor's order terminal: click it to buy parts with the emeralds your customers pay, in the vanilla trading screen. It needs no network. Offers of a stage your company has not reached show as sold out. The offers and prices are in `supplierOffers` ([Configuration](Configuration.md#company)); by default:
+
+- **Garage**: fiber cable, cooling fan, PSU modules, HDD, 16 GB RAM, battery bank.
+- **Colocation**: SSD, 16-core CPU, ECC RAM, basic GPU, NVMe, DUV lens.
+- **Hyperscaler**: 64-core CPU, 64 GB ECC RAM, Pro GPU, EUV optics, netherite.
+
+Recipe: iron, paper, circuit boards, an emerald and a barrel.
+
+## Leaderboard
+
+- `/sla`: your company: stage, revenue, average uptime, cycles that met the SLA, tickets met and missed, and your place.
+- `/sla top`: the ten best companies by revenue.
+- `/sla tickets`: the open incident tickets of your networks.
+
+The scoreboard objectives `dc_revenue` and `dc_sla` (average uptime in tenths of a percent) hold the same figures, one line per company; with `leaderboardSidebar` the revenue shows in everyone's sidebar. An admin starts a new season with `/datacenter season reset` (figures back to zero, stages stay).
+
+## Incident tickets
+
+With `incidents` on (the Uptime packs turn it on), a network that is online, has an owner and runs contracts gets a **random incident** about once every 40 minutes (`incidentEvery`), never within 15 minutes (`incidentCooldown`) of the last one or of the contracts starting. The owner, the members and the players nearby get a **ticket** in chat, with clickable coordinates and a deadline:
+
+| Incident | What happens | Met if |
+|---|---|---|
+| **Heat wave** | The ambient of every rack and array of the network rises 15 °C for 3 minutes | No rack or array goes critical |
+| **Generator trip** | For 90 seconds the controller takes energy only from **battery banks**: generators and other mods' power stop reaching it | The network stays online (the controller's own buffer and the batteries carry it) |
+| **Failed power supply** | A running server goes down (*Power supply failed*) | You use a **PSU module** on its rack within 5 minutes |
+| **Cut fibre** | One fibre cable breaks (it drops as an item) | A cable is back in its place within 5 minutes. A network with a **second path** barely notices |
+
+A failed PSU or a cut cable stays broken until fixed, even after a missed deadline. Met and missed tickets count for the company (`/sla`). Each kind also gives a hidden advancement the first time, like the other incidents. An admin can open one with `/datacenter incident <controller> <kind>` and close it with `... resolve`.
+
 ## Tips
 
 - **An SLA of 99.9 %** means just over 1 second of downtime per cycle. A critical rack or a power cut of a few seconds is enough to miss the cycle.
-- **Batteries** ([Energy](Energy.md)) keep the network up when the generator fails.
+- **Batteries** ([Energy](Energy.md)) keep the network up when the generator fails (and through a generator trip).
+- **Spare PSU modules** and **a second fibre path** turn the worst incidents into minor ones.
 - **Cooling with headroom** (chillers, immersion, [aisle containment](Heat-and-Cooling.md#aisle-containment)) prevents critical racks.
 - **HARDCORE mode** changes nothing for contracts: a critical rack counts as service down, whether it shuts down or keeps corrupting drives.
 
@@ -81,4 +127,4 @@ Click the Mainframe to see its status: online or not, cores, Enterprise contract
 
 ## Options
 
-See `[contracts]` in [Configuration](Configuration.md#contracts): the cycle, the penalty, the breaches before cancellation, the currency item and, for each contract, cores, SLA and payment.
+See `[contracts]` in [Configuration](Configuration.md#contracts): the cycle, the penalty, the breaches before cancellation, the currency item and, for each contract, cores, SLA and payment. Stages, the supplier and the leaderboard are under `[company]`, the incidents under `[incidents]`.

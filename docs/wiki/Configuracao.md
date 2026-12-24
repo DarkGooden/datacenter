@@ -185,6 +185,40 @@ Ver [Clientes e faturação](Contratos-e-Faturacao.md).
 | `contractBurstSpikeCores` | 48 | Núcleos extra durante um pico de carga |
 | `contractBurstEvery` / `contractBurstLength` | 300 / 60 | Segundos, em média, entre picos e duração de um pico |
 
+## `[ambient]`
+
+Ver [Temperatura ambiente](Calor-e-Refrigeracao.md#temperatura-ambiente).
+
+| Opção | Padrão | Descrição |
+|---|---|---|
+| `ambientDimensions` | Nether 40, End 10, Lua −30, Marte −20, Glacio −25, Mercúrio 50, Vénus 60, órbitas −40 | Temperatura do ar (°C) dos racks e arrays por dimensão: `dimensão=graus`; as outras ficam nos 20 °C |
+| `biomeAmbient` | false | Nas dimensões fora da lista, o bioma mexe no ambiente (deserto ~32 °C, planícies nevadas ~12 °C) |
+
+## `[incidents]`
+
+Ver [Tickets de incidente](Contratos-e-Faturacao.md#tickets-de-incidente).
+
+| Opção | Padrão | Descrição |
+|---|---|---|
+| `incidents` | false | Incidentes aleatórios com ticket nas redes com contratos (os packs Uptime ligam-no) |
+| `incidentEvery` | 2400 | Segundos de contratos a correr, em média, entre incidentes |
+| `incidentCooldown` | 900 | Segundos sem incidentes novos depois de um (e depois de os contratos arrancarem) |
+| `incidentKinds` | os quatro | Quais podem acontecer: `heat_wave`, `grid_fault`, `psu_fault`, `fiber_cut` |
+| `heatWaveDegrees` / `heatWaveSeconds` | 15.0 / 180 | Onda de calor: graus somados ao ambiente, e quanto tempo |
+| `gridFaultSeconds` | 90 | Disparo dos geradores: segundos em que o controlador só recebe energia das baterias |
+| `incidentDeadline` | 300 | Segundos para arranjar uma fonte avariada ou uma fibra cortada |
+
+## `[company]`
+
+Ver [Fases da empresa](Contratos-e-Faturacao.md#fases-da-empresa).
+
+| Opção | Padrão | Descrição |
+|---|---|---|
+| `colocationRevenue` / `hyperscalerRevenue` | 120 / 1200 | Total pago pelos clientes que faz a empresa Colocation / Hyperscaler |
+| `stageGating` | false | Os contratos Enterprise ficam em espera até à fase Colocation (ligado nos packs Uptime) |
+| `supplierOffers` | 17 ofertas | O Fornecedor de Hardware: `fase\|preço\|item[*quantidade]`, preço em `contractCurrency` (no máximo 64) |
+| `leaderboardSidebar` | false | Mostra `dc_revenue` na barra lateral de todos os jogadores |
+
 ## `[crypto]`
 
 > Sem efeito na 0.9.0: a crypto está desligada.

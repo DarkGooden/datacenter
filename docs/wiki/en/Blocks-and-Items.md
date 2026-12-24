@@ -79,6 +79,11 @@ Framed glass to close off aisles: placed over the cold or hot aisle, it gives +2
 
 The **Billing Console** holds up to 9 **hosting contracts** (Basic, Business, Enterprise, Burst and Storage Rental). Each contract rents CPU cores or free space and pays emeralds every cycle in which uptime meets the SLA. See [Customers and billing](Customers-and-Billing.md).
 
+### Hardware Supplier
+<img src="../images/items/hardware_supplier.png" width="96" align="right">
+
+The **Hardware Supplier** sells parts for the emeralds your customers pay, with more offers as your company grows from Garage to Colocation and Hyperscaler. It needs no network. See [Company stages](Customers-and-Billing.md#company-stages).
+
 ### Exascale Mainframe and Uptime Award
 <img src="../images/items/exascale_mainframe.png" width="96" align="right"><img src="../images/items/uptime_award.png" width="64" align="right">
 

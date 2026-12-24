@@ -1,0 +1,23 @@
+{
+  "parent": "datacenter:uptime",
+  "display": {
+    "icon": {
+      "id": "datacenter:cooling_fan"
+    },
+    "title": {
+      "translate": "advancements.datacenter.offworld.title"
+    },
+    "description": {
+      "translate": "advancements.datacenter.offworld.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

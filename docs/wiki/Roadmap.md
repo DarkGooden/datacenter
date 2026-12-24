@@ -88,6 +88,13 @@
 - [x] Conquistas novas, Jade para as consolas, GPUs a minerar podem queimar em HARDCORE
 - [x] Mais usos para o DataCoin: **aluguer de cloud** (núcleos temporários)
 
+## ✅ v0.11 — Operações
+- [x] **Tickets de incidente**: ondas de calor, disparo dos geradores, fontes avariadas e fibra cortada, com prazo
+- [x] **Empresa**: fases Garagem, Colocation e Hyperscaler pela faturação; Enterprise só a partir de Colocation (opcional)
+- [x] **Fornecedor de Hardware**: loja de peças em esmeraldas, com mais ofertas em cada fase
+- [x] **Classificação** entre empresas (`/sla top`, scoreboard) e temporadas
+- [x] **Temperatura ambiente** por dimensão: datacenters na Lua e em órbita arrefecem de graça
+
 ## ✅ Lançamento público (beta)
 - [x] Repositório público, wiki no GitHub (português e inglês)
 - [x] CurseForge: aprovado desde a 0.9.0 (2026-12-20); o projeto do Modrinth foi apagado a 2026-12-22

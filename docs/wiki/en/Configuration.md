@@ -185,6 +185,40 @@ See [Customers and billing](Customers-and-Billing.md).
 | `contractBurstSpikeCores` | 48 | Extra cores during a load spike |
 | `contractBurstEvery` / `contractBurstLength` | 300 / 60 | Average seconds between spikes, and length of a spike |
 
+## `[ambient]`
+
+See [Ambient temperature](Heat-and-Cooling.md#ambient-temperature).
+
+| Option | Default | Description |
+|---|---|---|
+| `ambientDimensions` | Nether 40, End 10, Moon −30, Mars −20, Glacio −25, Mercury 50, Venus 60, orbits −40 | Air temperature (°C) of racks and arrays per dimension: `dimension=degrees`; others are 20 °C |
+| `biomeAmbient` | false | In dimensions not listed, the biome moves the ambient (desert ~32 °C, snowy plains ~12 °C) |
+
+## `[incidents]`
+
+See [Incident tickets](Customers-and-Billing.md#incident-tickets).
+
+| Option | Default | Description |
+|---|---|---|
+| `incidents` | false | Random incidents with a ticket on networks that run contracts (the Uptime packs turn it on) |
+| `incidentEvery` | 2400 | Average seconds of running contracts between incidents |
+| `incidentCooldown` | 900 | Seconds with no new incident after one (and after the contracts start) |
+| `incidentKinds` | all four | Which can happen: `heat_wave`, `grid_fault`, `psu_fault`, `fiber_cut` |
+| `heatWaveDegrees` / `heatWaveSeconds` | 15.0 / 180 | Heat wave: degrees added to the ambient, and how long |
+| `gridFaultSeconds` | 90 | Generator trip: seconds the controller only takes battery energy |
+| `incidentDeadline` | 300 | Seconds to fix a failed PSU or a cut fibre |
+
+## `[company]`
+
+See [Company stages](Customers-and-Billing.md#company-stages).
+
+| Option | Default | Description |
+|---|---|---|
+| `colocationRevenue` / `hyperscalerRevenue` | 120 / 1200 | Total paid by customers that makes the company Colocation / Hyperscaler |
+| `stageGating` | false | Enterprise contracts stay on hold until Colocation (on in the Uptime packs) |
+| `supplierOffers` | 17 offers | The Hardware Supplier: `stage\|price\|item[*count]`, price in `contractCurrency` (at most 64) |
+| `leaderboardSidebar` | false | Show `dc_revenue` in every player's sidebar |
+
 ## `[crypto]`
 
 > No effect in 0.9.0: crypto is switched off.

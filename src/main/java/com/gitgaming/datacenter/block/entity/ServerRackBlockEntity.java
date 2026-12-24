@@ -66,9 +66,9 @@ public class ServerRackBlockEntity extends BlockEntity implements MenuProvider, 
     public static final double AMBIENT = 20.0;
 
     /** Degrees per tick that passive cooling and {@code fans} remove at {@code temperature}: proportional to the gap to ambient. */
-    public static double airCooling(double temperature, double fans) {
+    public static double airCooling(double temperature, double fans, double ambient) {
         double rate = Config.PASSIVE_COOLING.get() + fans * Config.FAN_COOLING.get();
-        return rate * Math.max(0.0, temperature - AMBIENT) / Config.COOLING_REFERENCE.get();
+        return rate * Math.max(0.0, temperature - ambient) / Config.COOLING_REFERENCE.get();
     }
     /** Ticks a rack stays linked after the controller last reported in. */
     private static final int LINK_TIMEOUT = 5;
@@ -80,7 +80,8 @@ public class ServerRackBlockEntity extends BlockEntity implements MenuProvider, 
     public enum Status { OFFLINE, ONLINE, THROTTLED, CRITICAL }
 
     /** What a server is doing, from missing hardware to running its OS. */
-    public enum ServerState { NO_BOARD, NO_CPU, NO_RAM, NO_BOOT_DRIVE, NO_OS, INSTALLING, RUNNING }
+    /** PSU_FAULT: a failed power supply (incident), until a PSU module is used on the rack. */
+    public enum ServerState { PSU_FAULT, NO_BOARD, NO_CPU, NO_RAM, NO_BOOT_DRIVE, NO_OS, INSTALLING, RUNNING }
 
     private final ServerBayHandler servers = new ServerBayHandler();
     private final ItemStackHandler[] parts = new ItemStackHandler[SLOTS];
@@ -93,6 +94,8 @@ public class ServerRackBlockEntity extends BlockEntity implements MenuProvider, 
     private final int[] install = new int[SLOTS];
     /** SAN volume of each server's data drives, -1 when unassigned. */
     private final int[] lun = new int[SLOTS];
+    /** Failed power supply per server (psu_fault incident). */
+    private final boolean[] psuFault = new boolean[SLOTS];
     private double temperature = AMBIENT;
     private boolean critical;
     /** Share (0-1) of the compute GPUs mining DataCoin, set by the controller every tick. */
@@ -104,6 +107,10 @@ public class ServerRackBlockEntity extends BlockEntity implements MenuProvider, 
     private boolean networkPowered;
     private final long[] lastActivity = new long[SLOTS];
     private double fanCount;
+    /** Air temperature here (see {@link com.gitgaming.datacenter.heat.Ambient}), refreshed every second. */
+    private double ambient = AMBIENT;
+    /** Extra degrees of a heat wave the controller reports (incident). */
+    private double ambientBonus;
     private boolean recirculating;
     /** {@link com.gitgaming.datacenter.storage.Airflow#containment} bits. */
     private int containment;
@@ -420,6 +427,28 @@ public class ServerRackBlockEntity extends BlockEntity implements MenuProvider, 
         return state(slot).ordinal() > ServerState.NO_RAM.ordinal();
     }
 
+    public boolean hasPsuFault(int slot) {
+        return slot >= 0 && slot < SLOTS && psuFault[slot];
+    }
+
+    public void setPsuFault(int slot, boolean fault) {
+        if (slot < 0 || slot >= SLOTS || psuFault[slot] == fault) return;
+        psuFault[slot] = fault;
+        setChanged();
+        if (level != null) level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
+    }
+
+    /** Replaces the first failed power supply; false if none failed. */
+    public boolean replacePsu() {
+        for (int s = 0; s < SLOTS; s++) {
+            if (psuFault[s]) {
+                setPsuFault(s, false);
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** Operating system on the boot drive, or null. */
     @Nullable
     public OsRole role(int slot) {
@@ -428,6 +457,7 @@ public class ServerRackBlockEntity extends BlockEntity implements MenuProvider, 
 
     public ServerState state(int slot) {
         if (!hasServer(slot) || !(board(slot).getItem() instanceof MotherboardItem)) return ServerState.NO_BOARD;
+        if (psuFault[slot]) return ServerState.PSU_FAULT;
         if (serverCores(slot) == 0) return ServerState.NO_CPU;
         if (serverRam(slot) == 0) return ServerState.NO_RAM;
         if (install[slot] >= 0) return ServerState.INSTALLING;
@@ -649,6 +679,8 @@ public class ServerRackBlockEntity extends BlockEntity implements MenuProvider, 
             fanCount = com.gitgaming.datacenter.storage.Airflow.fans(level, worldPosition, front, true)
                     * com.gitgaming.datacenter.storage.Airflow.containmentFactor(containment);
             recirculating = com.gitgaming.datacenter.storage.Airflow.recirculating(level, worldPosition, front);
+            ambient = com.gitgaming.datacenter.heat.Ambient.at(level, worldPosition);
+            for (int s = 0; s < SLOTS; s++) if (psuFault[s] && !hasServer(s)) setPsuFault(s, false);  // the server was swapped
             checkRaid(level);
         }
         tickInstalls(level);
@@ -674,9 +706,10 @@ public class ServerRackBlockEntity extends BlockEntity implements MenuProvider, 
             }
             gen *= com.gitgaming.datacenter.storage.Airflow.heatFactor(recirculating);
         }
-        double cooling = ServerRackBlockEntity.airCooling(temperature, fanCount);
+        double air = getAmbient();
+        double cooling = ServerRackBlockEntity.airCooling(temperature, fanCount, air);
         double criticalTemp = Config.CRITICAL_TEMP.get();
-        temperature = Mth.clamp(temperature + gen - cooling, AMBIENT, criticalTemp + 25.0);
+        temperature = Mth.clamp(temperature + gen - cooling, air, Math.max(air, criticalTemp + 25.0));
 
         if (temperature >= criticalTemp && !critical) {
             com.gitgaming.datacenter.registry.ModSounds.play(level, worldPosition, com.gitgaming.datacenter.registry.ModSounds.ALARM, 0.7f);
@@ -801,7 +834,7 @@ public class ServerRackBlockEntity extends BlockEntity implements MenuProvider, 
     /** Heat pulled out by a chiller this tick (never below ambient). */
     public void chill(double degrees) {
         degrees *= com.gitgaming.datacenter.storage.Airflow.containmentFactor(containment);
-        temperature = Math.max(ServerRackBlockEntity.AMBIENT, temperature - degrees);
+        temperature = Math.max(getAmbient(), temperature - degrees);
         lastChilled = level == null ? 0 : level.getGameTime();
     }
 
@@ -814,6 +847,16 @@ public class ServerRackBlockEntity extends BlockEntity implements MenuProvider, 
 
     public double getTemperature() {
         return temperature;
+    }
+
+    /** The air temperature the rack cools towards: the place's ambient plus any heat wave. */
+    public double getAmbient() {
+        return ambient + ambientBonus;
+    }
+
+    /** Set by the controller every tick: degrees a heat wave adds to the ambient (0 without one). */
+    public void setAmbientBonus(double degrees) {
+        this.ambientBonus = degrees;
     }
 
     /** Extra FE/t drawn by the servers in this rack (drives, CPUs, RAM of booted servers). */
@@ -1055,6 +1098,7 @@ public class ServerRackBlockEntity extends BlockEntity implements MenuProvider, 
             p.putBoolean("synced", mirrorSynced[i]);
             p.putInt("install", install[i]);
             p.putInt("lun", lun[i]);
+            p.putBoolean("psuFault", psuFault[i]);
             list.add(p);
         }
         tag.put("parts", list);
@@ -1089,6 +1133,7 @@ public class ServerRackBlockEntity extends BlockEntity implements MenuProvider, 
                 mirrorSynced[i] = p.getBoolean("synced");
                 install[i] = p.contains("install") ? p.getInt("install") : -1;
                 lun[i] = p.contains("lun") ? p.getInt("lun") : -1;
+                psuFault[i] = p.getBoolean("psuFault");
             }
         }
         if (tag.contains("temperature")) temperature = tag.getDouble("temperature");

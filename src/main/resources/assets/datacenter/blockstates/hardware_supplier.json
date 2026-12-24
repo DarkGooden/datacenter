@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "datacenter:block/hardware_supplier"
+    },
+    "facing=east": {
+      "model": "datacenter:block/hardware_supplier",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "datacenter:block/hardware_supplier",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "datacenter:block/hardware_supplier",
+      "y": 270
+    }
+  }
+}

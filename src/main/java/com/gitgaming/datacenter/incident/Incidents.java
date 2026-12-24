@@ -34,6 +34,11 @@ public final class Incidents {
     public static final String NO_CORES = "no_cores";
     /** A drive added to an array that holds data became a hot spare instead of more space. */
     public static final String SPARE = "spare";
+    /** Incident tickets (see {@link Outages}): one advancement per kind, awarded when the ticket opens. */
+    public static final String HEAT_WAVE = "heat_wave";
+    public static final String GRID_FAULT = "grid_fault";
+    public static final String PSU_FAULT = "psu_fault";
+    public static final String FIBER_CUT = "fiber_cut";
 
     /** Players this close to the incident get it too. */
     private static final double RANGE = 32;
@@ -48,20 +53,33 @@ public final class Incidents {
     }
 
     public static void report(Level level, BlockPos where, @Nullable ControllerBlockEntity network, String kind) {
+        award(level, where, network, ResourceLocation.fromNamespaceAndPath(Datacenter.MODID, "incident_" + kind));
+    }
+
+    /** Awards an advancement to the network's owner and members (where they are online) and the players near {@code where}. */
+    public static void award(Level level, BlockPos where, @Nullable ControllerBlockEntity network, ResourceLocation id) {
         if (!(level instanceof ServerLevel sl)) return;
-        AdvancementHolder adv = sl.getServer().getAdvancements().get(ResourceLocation.fromNamespaceAndPath(Datacenter.MODID, "incident_" + kind));
+        AdvancementHolder adv = sl.getServer().getAdvancements().get(id);
         if (adv == null) return;
+        for (ServerPlayer p : people(sl, where, network)) {
+            if (p.getAdvancements().getOrStartProgress(adv).isDone()) continue;
+            for (String criterion : adv.value().criteria().keySet()) p.getAdvancements().award(adv, criterion);
+        }
+    }
+
+    /** The network's owner and members who are online, and every player within {@code RANGE} of {@code where}. */
+    public static java.util.List<ServerPlayer> people(ServerLevel sl, BlockPos where, @Nullable ControllerBlockEntity network) {
         Set<UUID> people = new HashSet<>();
         if (network != null) {
             var access = network.getAccess();
             if (access.owner() != null) people.add(access.owner());
             people.addAll(access.members().keySet());
         }
+        java.util.List<ServerPlayer> out = new java.util.ArrayList<>();
         for (ServerPlayer p : sl.getServer().getPlayerList().getPlayers()) {
-            boolean near = p.level() == level && p.distanceToSqr(where.getX() + 0.5, where.getY() + 0.5, where.getZ() + 0.5) <= RANGE * RANGE;
-            if (!near && !people.contains(p.getUUID())) continue;
-            if (p.getAdvancements().getOrStartProgress(adv).isDone()) continue;
-            for (String criterion : adv.value().criteria().keySet()) p.getAdvancements().award(adv, criterion);
+            boolean near = p.level() == sl && p.distanceToSqr(where.getX() + 0.5, where.getY() + 0.5, where.getZ() + 0.5) <= RANGE * RANGE;
+            if (near || people.contains(p.getUUID())) out.add(p);
         }
+        return out;
     }
 }

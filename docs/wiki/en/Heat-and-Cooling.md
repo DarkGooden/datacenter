@@ -2,6 +2,23 @@
 
 Each rack (both blocks) has a **temperature**. It starts at 20 °C, the ambient temperature.
 
+## Ambient temperature
+
+The ambient is the air around the rack or storage array. A rack never cools below it, and passive and fan cooling grow with the gap to it (the `temperature − 20` below is really `temperature − ambient`).
+
+| Where | Ambient |
+|---|---|
+| Overworld | 20 °C (with `biomeAmbient`: about 32 °C in a desert, 12 °C on snowy plains) |
+| Nether | 40 °C |
+| The End | 10 °C |
+| Moon, Mars, Glacio (Ad Astra) | −30, −20, −25 °C |
+| Mercury, Venus (Ad Astra) | 50, 60 °C |
+| Any orbit (Ad Astra) | −40 °C |
+
+So a datacenter on the Moon or in orbit **cools almost for free**, and one in the Nether or on Venus has little headroom before 70 °C. Change the table with `ambientDimensions` ([Configuration](Configuration.md#ambient)). A **heat wave** ([incident](Customers-and-Billing.md#incident-tickets)) adds 15 °C to the ambient of a whole network for 3 minutes.
+
+Meeting a contract's SLA for a whole cycle with a Billing Console outside the Overworld gives the **Off-World Uptime** advancement.
+
 ## How it heats up
 
 Each tick, a **powered** rack gains:

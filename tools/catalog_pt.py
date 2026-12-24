@@ -64,6 +64,7 @@ D = {
     "wallet": "Guarda DataCoin como saldo. Fica de quem a usa primeiro; qualquer um lhe paga, só o dono a esvazia.",
     "containment_panel": "Vidro com moldura para fechar um corredor: por cima do corredor frio ou do quente dá +25 % de arrefecimento a ar aos racks e arrays desse corredor.",
     "billing_console": "Corre até 9 contratos de clientes: verifica o serviço a cada segundo e paga as esmeraldas dos clientes para a rede a cada ciclo.",
+    "hardware_supplier": "Vende peças pelas esmeraldas que os clientes pagam; mais ofertas à medida que a empresa cresce de Garagem para Colocation e Hyperscaler.",
     "contract_basic": "Um cliente que aluga 8 núcleos de CPU com SLA de 95 %; paga 2 esmeraldas por ciclo de 20 minutos numa Consola de Faturação.",
     "contract_business": "Um cliente que aluga 32 núcleos de CPU com SLA de 99 %; paga 8 esmeraldas por ciclo.",
     "contract_enterprise": "Um cliente que aluga 128 núcleos de CPU com SLA de 99,9 %; paga 32 esmeraldas por ciclo.",

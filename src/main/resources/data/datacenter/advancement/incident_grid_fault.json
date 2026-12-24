@@ -1,0 +1,23 @@
+{
+  "parent": "datacenter:root",
+  "display": {
+    "icon": {
+      "id": "datacenter:battery_bank"
+    },
+    "title": {
+      "translate": "advancements.datacenter.incident_grid_fault.title"
+    },
+    "description": {
+      "translate": "advancements.datacenter.incident_grid_fault.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

@@ -393,6 +393,78 @@ public final class Config {
     public static final ModConfigSpec.IntValue CONTRACT_BURST_PAY = BUILDER
             .comment("Burst contract: currency items per cycle.").defineInRange("contractBurstPay", 12, 0, 10_000);
 
+    static { BUILDER.pop(); BUILDER.push("ambient"); }
+
+    public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> AMBIENT_DIMENSIONS = BUILDER
+            .comment("Air temperature (°C) of racks and storage arrays per dimension: \"<dimension id>=<degrees>\". Others are 20 °C.",
+                    "Racks never cool below it and air cooling grows with the gap to it: a cold dimension cools for free, a hot one",
+                    "eats into the headroom before throttleTemperature.")
+            .defineListAllowEmpty("ambientDimensions", java.util.List.of("minecraft:the_nether=40", "minecraft:the_end=10",
+                    "ad_astra:moon=-30", "ad_astra:mars=-20", "ad_astra:glacio=-25", "ad_astra:mercury=50", "ad_astra:venus=60",
+                    "ad_astra:earth_orbit=-40", "ad_astra:moon_orbit=-40", "ad_astra:mars_orbit=-40", "ad_astra:venus_orbit=-40",
+                    "ad_astra:mercury_orbit=-40", "ad_astra:glacio_orbit=-40"), () -> "", o -> o instanceof String s && s.contains("="));
+    public static final ModConfigSpec.BooleanValue BIOME_AMBIENT = BUILDER
+            .comment("In dimensions not listed in ambientDimensions, the biome moves the ambient: about 32 °C in a desert, 12 °C on snowy plains.")
+            .define("biomeAmbient", false);
+
+    static { BUILDER.pop(); BUILDER.push("incidents"); }
+
+    public static final ModConfigSpec.BooleanValue INCIDENTS = BUILDER
+            .comment("Random incidents with a ticket and a deadline (heat waves, generator trips, failed power supplies, cut fibre) on",
+                    "networks that run customer contracts. The owner and members get the ticket in chat.")
+            .define("incidents", false);
+    public static final ModConfigSpec.IntValue INCIDENT_EVERY = BUILDER
+            .comment("A network has an incident on average once every this many seconds of running contracts.")
+            .defineInRange("incidentEvery", 2400, 30, 10_000_000);
+    public static final ModConfigSpec.IntValue INCIDENT_COOLDOWN = BUILDER
+            .comment("Seconds after an incident (and after the network starts) with no new incident.")
+            .defineInRange("incidentCooldown", 900, 0, 10_000_000);
+    public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> INCIDENT_KINDS = BUILDER
+            .comment("Incidents that can happen: heat_wave, grid_fault, psu_fault, fiber_cut.")
+            .defineListAllowEmpty("incidentKinds", java.util.List.of("heat_wave", "grid_fault", "psu_fault", "fiber_cut"),
+                    () -> "", o -> o instanceof String);
+    public static final ModConfigSpec.DoubleValue HEAT_WAVE_DEGREES = BUILDER
+            .comment("Heat wave: degrees added to the ambient of every rack and storage array of the network.")
+            .defineInRange("heatWaveDegrees", 15.0, 0.0, 200.0);
+    public static final ModConfigSpec.IntValue HEAT_WAVE_SECONDS = BUILDER
+            .comment("Heat wave: seconds it lasts. The ticket is met if no rack or array goes critical meanwhile.")
+            .defineInRange("heatWaveSeconds", 180, 10, 100_000);
+    public static final ModConfigSpec.IntValue GRID_FAULT_SECONDS = BUILDER
+            .comment("Generator trip: seconds the controller gets no energy except from battery banks (UPS).",
+                    "The ticket is met if the network stays online meanwhile.")
+            .defineInRange("gridFaultSeconds", 90, 5, 100_000);
+    public static final ModConfigSpec.IntValue INCIDENT_DEADLINE = BUILDER
+            .comment("Failed power supply and cut fibre: seconds to fix it (a PSU module on the rack, the cable put back)",
+                    "before the ticket counts as missed. The damage stays until it is fixed.")
+            .defineInRange("incidentDeadline", 300, 10, 100_000);
+
+    static { BUILDER.pop(); BUILDER.push("company"); }
+
+    public static final ModConfigSpec.IntValue COLOCATION_REVENUE = BUILDER
+            .comment("Company stages: a network owner's company becomes a Colocation provider after its customers paid this much",
+                    "currency in all (from the Garage stage).")
+            .defineInRange("colocationRevenue", 120, 0, 100_000_000);
+    public static final ModConfigSpec.IntValue HYPERSCALER_REVENUE = BUILDER
+            .comment("Company stages: total paid that makes the company a Hyperscaler.")
+            .defineInRange("hyperscalerRevenue", 1200, 0, 100_000_000);
+    public static final ModConfigSpec.BooleanValue STAGE_GATING = BUILDER
+            .comment("Enterprise contracts stay on hold (reserve nothing, pay nothing) until the company is a Colocation provider.")
+            .define("stageGating", false);
+    public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> SUPPLIER_OFFERS = BUILDER
+            .comment("The Hardware Supplier's offers: \"<stage>|<price>|<item id>[*count]\", stage garage, colocation or hyperscaler,",
+                    "price in contractCurrency (at most 64). Offers of a later stage show as sold out until the company reaches it.")
+            .defineListAllowEmpty("supplierOffers", java.util.List.of(
+                    "garage|2|datacenter:fiber_cable*8", "garage|3|datacenter:cooling_fan", "garage|4|datacenter:psu_module*2",
+                    "garage|6|datacenter:hdd_drive", "garage|8|datacenter:ram_16gb", "garage|10|datacenter:battery_bank",
+                    "colocation|12|datacenter:ssd_drive", "colocation|16|datacenter:cpu_pro", "colocation|16|datacenter:ram_16gb_ecc",
+                    "colocation|20|datacenter:gpu_basic", "colocation|24|datacenter:nvme_drive", "colocation|32|datacenter:duv_lens",
+                    "hyperscaler|48|datacenter:cpu_extreme", "hyperscaler|48|datacenter:ram_64gb_ecc", "hyperscaler|64|datacenter:gpu_pro",
+                    "hyperscaler|64|datacenter:euv_lens", "hyperscaler|64|minecraft:netherite_ingot"),
+                    () -> "", o -> o instanceof String s && s.split("\\|").length == 3);
+    public static final ModConfigSpec.BooleanValue LEADERBOARD_SIDEBAR = BUILDER
+            .comment("Show the companies' revenue (scoreboard objective dc_revenue) in the sidebar of every player.")
+            .define("leaderboardSidebar", false);
+
     static { BUILDER.pop(); BUILDER.push("crypto"); }
 
     public static final ModConfigSpec.DoubleValue CRYPTO_REWARD = BUILDER

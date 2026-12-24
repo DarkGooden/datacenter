@@ -83,8 +83,20 @@ public final class PowerGrid {
      *
      * @return FE actually delivered
      */
+    /** True while a battery bank discharges (so a controller in a generator trip still takes it). */
+    public static boolean DISCHARGING;
+
     public static int pushReserve(Level level, List<Target> targets, int amount) {
         if (amount <= 0 || targets.isEmpty()) return 0;
+        DISCHARGING = true;
+        try {
+            return pushReserveInner(level, targets, amount);
+        } finally {
+            DISCHARGING = false;
+        }
+    }
+
+    private static int pushReserveInner(Level level, List<Target> targets, int amount) {
         List<IEnergyStorage> consumers = new ArrayList<>();
         for (Target t : targets) {
             IEnergyStorage e = level.getCapability(Capabilities.EnergyStorage.BLOCK, t.pos(), t.side());

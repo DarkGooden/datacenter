@@ -47,7 +47,9 @@ public class ContractItem extends Item {
         }
         tooltip.add(Component.translatable("tooltip.datacenter.contract.pay", tier.pay(), Config.contractCurrency().getDescription(),
                 Config.CONTRACT_CYCLE.get() / 60).withStyle(ChatFormatting.GRAY));
-        if (s.cancelled()) {
+        if (s.held() && !s.cancelled()) {
+            tooltip.add(Component.translatable("tooltip.datacenter.contract.held").withStyle(ChatFormatting.GOLD));
+        } else if (s.cancelled()) {
             tooltip.add(Component.translatable("tooltip.datacenter.contract.cancelled").withStyle(ChatFormatting.RED));
         } else if (s.seconds() > 0 || s.last() >= 0 || s.billed() > 0) {
             int cycle = Math.max(1, Config.CONTRACT_CYCLE.get());

@@ -11,8 +11,16 @@ public class NetworkEnergyStorage extends EnergyStorage {
         this.onChange = onChange;
     }
 
+    /** A generator trip (incident): only battery banks may charge the buffer (see {@link com.gitgaming.datacenter.power.PowerGrid#DISCHARGING}). */
+    private boolean fault;
+
+    public void setFault(boolean fault) {
+        this.fault = fault;
+    }
+
     @Override
     public int receiveEnergy(int toReceive, boolean simulate) {
+        if (fault && !com.gitgaming.datacenter.power.PowerGrid.DISCHARGING) return 0;
         int received = super.receiveEnergy(toReceive, simulate);
         if (received > 0 && !simulate) onChange.run();
         return received;

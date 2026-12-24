@@ -283,6 +283,8 @@ def main():
                                                              tex("block", "containment_panel"))),
         ("billing_console", "Billing Console", iso_block(tex("block", "rack_top"), tex("block", "billing_console_front"),
                                                          tex("block", "storage_array_side"))),
+        ("hardware_supplier", "Hardware Supplier", iso_block(tex("block", "rack_top"), tex("block", "hardware_supplier_front"),
+                                                             tex("block", "storage_array_side"))),
         ("pattern_provider", "Pattern Provider", iso_block(tex("block", "pattern_provider_side"), tex("block", "pattern_provider_front"),
                                                            tex("block", "pattern_provider_side"))),
         ("processing_pattern", "Processing Pattern", flat_item("processing_pattern")),

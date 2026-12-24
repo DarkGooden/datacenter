@@ -3078,6 +3078,167 @@ OPS_PAGES = [
 ]
 
 
+
+def t_supplier_front():
+    """Hardware Supplier: an order screen with a parts box and a price tag."""
+    img = Image.new("RGBA", (32, 32))
+    grain(img, (0, 0, 31, 31), (34, 36, 40), 2, 1113)
+    d = ImageDraw.Draw(img)
+    d.rectangle([0, 0, 31, 31], outline=rgba((70, 73, 80)))
+    d.rectangle([3, 3, 28, 19], fill=rgba((10, 14, 18)), outline=rgba((120, 124, 130)))
+    # a cardboard box on the screen
+    d.rectangle([7, 9, 17, 17], fill=rgba((176, 128, 72)), outline=rgba((110, 76, 40)))
+    d.line([(7, 12), (17, 12)], fill=rgba((110, 76, 40)))
+    d.line([(12, 9), (12, 12)], fill=rgba((236, 220, 180)))
+    # price tag with an emerald
+    d.polygon([(19, 6), (26, 6), (26, 12), (19, 12), (17, 9)], fill=rgba((236, 232, 218)), outline=rgba((150, 140, 120)))
+    d.rectangle([21, 8, 23, 10], fill=rgba((63, 212, 106)))
+    # card reader and keypad
+    d.rectangle([4, 22, 13, 29], fill=rgba((20, 22, 26)), outline=rgba((150, 156, 166)))
+    d.line([(5, 25), (12, 25)], fill=rgba((47, 212, 255)))
+    for x in (17, 21, 25):
+        for y in (22, 26):
+            d.rectangle([x, y, x + 2, y + 2], fill=rgba((90, 96, 106)))
+    return img
+
+
+def company():
+    """0.11: incident tickets, company stages, the Hardware Supplier, the leaderboard and off-world datacenters."""
+    import json
+    g.save(t_supplier_front(), "block", "hardware_supplier_front")
+    g.block_model("hardware_supplier", {"parent": "minecraft:block/orientable", "textures": {
+        "side": f"{MODID}:block/storage_array_side", "top": f"{MODID}:block/rack_top",
+        "front": f"{MODID}:block/hardware_supplier_front"}})
+    g.blockstate("hardware_supplier", {"variants": {
+        f"facing={f}": ({"model": f"{MODID}:block/hardware_supplier", "y": y} if y else {"model": f"{MODID}:block/hardware_supplier"})
+        for f, y in [("north", 0), ("east", 90), ("south", 180), ("west", 270)]}})
+    g.item_model("hardware_supplier", {"parent": f"{MODID}:block/hardware_supplier"})
+    g.write_json(os.path.join(g.DATA, MODID, "loot_table", "blocks", "hardware_supplier.json"), {
+        "type": "minecraft:block", "pools": [{"rolls": 1, "bonus_rolls": 0,
+                                              "entries": [{"type": "minecraft:item", "name": dc("hardware_supplier")}],
+                                              "conditions": [{"condition": "minecraft:survives_explosion"}]}]})
+    p = os.path.join(g.DATA, "minecraft", "tags", "block", "mineable", "pickaxe.json")
+    cur = json.load(open(p, encoding="utf-8"))["values"]
+    if dc("hardware_supplier") not in cur:
+        g.write_json(p, {"values": cur + [dc("hardware_supplier")]})
+    shaped("hardware_supplier", ["IPI", "CXC", "IBI"], {"I": "minecraft:iron_ingot", "P": "minecraft:paper",
+                                                        "C": dc("circuit_board"), "X": "minecraft:emerald",
+                                                        "B": "minecraft:barrel"})
+    # incident tickets: hidden advancements like the other incidents (post-mortems in the Uptime packs)
+    for name, icon, en_t, en_d, pt_t, pt_d in (
+            ("heat_wave", "chiller", "Heat Wave", "A heat wave pushed up the air temperature around your racks",
+             "Onda de Calor", "Uma onda de calor subiu a temperatura do ar à volta dos racks"),
+            ("grid_fault", "battery_bank", "Generator Trip", "Your generators tripped: only the battery banks fed the network",
+             "Disparo dos Geradores", "Os geradores dispararam: só as baterias alimentaram a rede"),
+            ("psu_fault", "psu_module", "Dead PSU", "A server's power supply failed",
+             "Fonte Avariada", "A fonte de alimentação de um servidor avariou"),
+            ("fiber_cut", "fiber_cable", "Backhoe Fade", "Something cut one of your fibre cables",
+             "Fibra Cortada", "Alguma coisa cortou um dos teus cabos de fibra")):
+        g.write_json(os.path.join(g.DATA, MODID, "advancement", f"incident_{name}.json"), {
+            "parent": dc("root"),
+            "display": {"icon": {"id": dc(icon)},
+                        "title": {"translate": f"advancements.datacenter.incident_{name}.title"},
+                        "description": {"translate": f"advancements.datacenter.incident_{name}.description"},
+                        "frame": "task", "show_toast": True, "announce_to_chat": False, "hidden": True},
+            "criteria": {"done": {"trigger": "minecraft:impossible"}}})
+        g.EN[f"advancements.datacenter.incident_{name}.title"] = "Incident: " + en_t
+        g.EN[f"advancements.datacenter.incident_{name}.description"] = en_d
+        g.PT[f"advancements.datacenter.incident_{name}.title"] = "Incidente: " + pt_t
+        g.PT[f"advancements.datacenter.incident_{name}.description"] = pt_d
+    # company stages and the off-world datacenter
+    for name, parent, icon, frame, en_t, en_d, pt_t, pt_d in (
+            ("stage_colocation", "uptime", "hardware_supplier", "goal", "Colocation Provider",
+             "Grow your company out of the garage: your customers paid enough to make it a colocation provider",
+             "Fornecedor de Colocation", "A tua empresa saiu da garagem: os clientes pagaram o bastante para seres um fornecedor de colocation"),
+            ("stage_hyperscaler", "stage_colocation", "exascale_mainframe", "challenge", "Hyperscaler",
+             "Your customers paid enough to make your company a hyperscaler",
+             "Hyperscaler", "Os clientes pagaram o bastante para a tua empresa ser um hyperscaler"),
+            ("offworld", "uptime", "cooling_fan", "challenge", "Off-World Uptime",
+             "Meet a contract's SLA for a whole cycle with a Billing Console outside the Overworld",
+             "Uptime Fora da Terra", "Cumpre o SLA de um contrato durante um ciclo inteiro com uma Consola de Faturação fora do Overworld")):
+        g.write_json(os.path.join(g.DATA, MODID, "advancement", f"{name}.json"), {
+            "parent": dc(parent),
+            "display": {"icon": {"id": dc(icon)},
+                        "title": {"translate": f"advancements.datacenter.{name}.title"},
+                        "description": {"translate": f"advancements.datacenter.{name}.description"},
+                        "frame": frame, "show_toast": True, "announce_to_chat": True, "hidden": False},
+            "criteria": {"done": {"trigger": "minecraft:impossible"}}})
+        g.EN[f"advancements.datacenter.{name}.title"] = en_t
+        g.EN[f"advancements.datacenter.{name}.description"] = en_d
+        g.PT[f"advancements.datacenter.{name}.title"] = pt_t
+        g.PT[f"advancements.datacenter.{name}.description"] = pt_d
+    g.EN.update({
+        "block.datacenter.hardware_supplier": "Hardware Supplier",
+        "jei.datacenter.info.hardware_supplier": "A vendor's order terminal: buy parts with the emeralds your customers pay. Your company sees more offers as it grows: Garage, then Colocation, then Hyperscaler. Needs no network.",
+        "gui.datacenter.supplier.title": "Hardware Supplier · %s",
+        "message.datacenter.supplier.next": "%s unlocks at %2$s/%3$s paid by your customers",
+        "company.datacenter.stage.garage": "Garage",
+        "company.datacenter.stage.colocation": "Colocation",
+        "company.datacenter.stage.hyperscaler": "Hyperscaler",
+        "message.datacenter.company.stage_up": "%s's datacenter company is now: %s!",
+        "message.datacenter.company.none": "You have no company yet: own a network controller and run a customer contract.",
+        "message.datacenter.company.header": "%s · %s",
+        "message.datacenter.company.figures": "Revenue %s · uptime %s%% · SLA met %s/%s cycles · tickets met %s, missed %s",
+        "message.datacenter.company.place": "Leaderboard: #%s of %s",
+        "message.datacenter.company.empty": "No datacenter company has billed a customer yet.",
+        "message.datacenter.company.top": "Datacenter leaderboard (revenue, uptime, tickets met)",
+        "message.datacenter.company.row": "#%s %s (%s): %s · %s%% · tickets %s/%s",
+        "message.datacenter.company.season": "New season: the figures of %s companies were reset",
+        "scoreboard.datacenter.revenue": "Revenue",
+        "scoreboard.datacenter.sla": "Uptime ‰",
+        "tooltip.datacenter.contract.held": "On hold: the customer wants a Colocation provider",
+        "gui.datacenter.server.state.psu_fault": "Power supply failed: use a PSU module on the rack",
+        "message.datacenter.psu_replaced": "Power supply replaced: the server boots again",
+        "ticket.datacenter.kind.heat_wave": "Heat wave",
+        "ticket.datacenter.kind.grid_fault": "Generator trip",
+        "ticket.datacenter.kind.psu_fault": "Failed power supply",
+        "ticket.datacenter.kind.fiber_cut": "Cut fibre",
+        "message.datacenter.ticket.open.heat_wave": "[Ticket #%s] Heat wave at %s: the air around your racks is 15 °C hotter for %s s. Keep every rack and array below critical.",
+        "message.datacenter.ticket.open.grid_fault": "[Ticket #%s] Generator trip at %s: for %s s only your battery banks feed the network. Stay online.",
+        "message.datacenter.ticket.open.psu_fault": "[Ticket #%s] Server %4$s's power supply failed in the rack at %2$s. Use a PSU module on the rack within %3$s s.",
+        "message.datacenter.ticket.open.fiber_cut": "[Ticket #%s] Something chewed through the fibre at %s. Put a cable back within %s s.",
+        "message.datacenter.ticket.met": "[Ticket #%s] %s: closed in time (%s:%s). SLA protected.",
+        "message.datacenter.ticket.missed": "[Ticket #%s] %s: missed (%s:%s). The customers noticed.",
+        "message.datacenter.ticket.row": "#%s %s at %s · %s s left",
+        "message.datacenter.ticket.none": "No open tickets. All systems nominal.",
+    })
+    g.PT.update({
+        "block.datacenter.hardware_supplier": "Fornecedor de Hardware",
+        "jei.datacenter.info.hardware_supplier": "O terminal de encomendas de um fornecedor: compra peças com as esmeraldas que os clientes pagam. A tua empresa vê mais ofertas à medida que cresce: Garagem, depois Colocation, depois Hyperscaler. Não precisa de rede.",
+        "gui.datacenter.supplier.title": "Fornecedor de Hardware · %s",
+        "message.datacenter.supplier.next": "%s desbloqueia com %2$s/%3$s pagos pelos clientes",
+        "company.datacenter.stage.garage": "Garagem",
+        "company.datacenter.stage.colocation": "Colocation",
+        "company.datacenter.stage.hyperscaler": "Hyperscaler",
+        "message.datacenter.company.stage_up": "A empresa de datacenter de %s é agora: %s!",
+        "message.datacenter.company.none": "Ainda não tens empresa: sê dono de um controlador de rede e corre um contrato de cliente.",
+        "message.datacenter.company.header": "%s · %s",
+        "message.datacenter.company.figures": "Faturação %s · uptime %s%% · SLA cumprido %s/%s ciclos · tickets resolvidos %s, falhados %s",
+        "message.datacenter.company.place": "Classificação: #%s de %s",
+        "message.datacenter.company.empty": "Nenhuma empresa de datacenter faturou um cliente ainda.",
+        "message.datacenter.company.top": "Classificação dos datacenters (faturação, uptime, tickets resolvidos)",
+        "message.datacenter.company.row": "#%s %s (%s): %s · %s%% · tickets %s/%s",
+        "message.datacenter.company.season": "Nova temporada: os números de %s empresas voltaram a zero",
+        "scoreboard.datacenter.revenue": "Faturação",
+        "scoreboard.datacenter.sla": "Uptime ‰",
+        "tooltip.datacenter.contract.held": "Em espera: o cliente quer um fornecedor de Colocation",
+        "gui.datacenter.server.state.psu_fault": "Fonte avariada: usa um módulo PSU no rack",
+        "message.datacenter.psu_replaced": "Fonte substituída: o servidor volta a arrancar",
+        "ticket.datacenter.kind.heat_wave": "Onda de calor",
+        "ticket.datacenter.kind.grid_fault": "Disparo dos geradores",
+        "ticket.datacenter.kind.psu_fault": "Fonte avariada",
+        "ticket.datacenter.kind.fiber_cut": "Fibra cortada",
+        "message.datacenter.ticket.open.heat_wave": "[Ticket #%s] Onda de calor em %s: o ar à volta dos racks está 15 °C mais quente durante %s s. Mantém todos os racks e arrays abaixo do crítico.",
+        "message.datacenter.ticket.open.grid_fault": "[Ticket #%s] Disparo dos geradores em %s: durante %s s só as baterias alimentam a rede. Mantém-te online.",
+        "message.datacenter.ticket.open.psu_fault": "[Ticket #%s] A fonte do servidor %4$s avariou no rack em %2$s. Usa um módulo PSU no rack em %3$s s.",
+        "message.datacenter.ticket.open.fiber_cut": "[Ticket #%s] Alguma coisa roeu a fibra em %s. Volta a pôr um cabo em %s s.",
+        "message.datacenter.ticket.met": "[Ticket #%s] %s: resolvido a tempo (%s:%s). SLA protegido.",
+        "message.datacenter.ticket.missed": "[Ticket #%s] %s: falhado (%s:%s). Os clientes repararam.",
+        "message.datacenter.ticket.row": "#%s %s em %s · faltam %s s",
+        "message.datacenter.ticket.none": "Sem tickets abertos. Tudo a funcionar.",
+    })
+
+
 def run(module):
     global g
     g = module
@@ -3106,3 +3267,4 @@ def run(module):
     crypto()
     clients()
     endgame()
+    company()

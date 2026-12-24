@@ -481,7 +481,7 @@ tem isto desligado.)
 """)),
 
  ("contracts", "billing_console", "index",
-  ["billing_console", "contract_basic", "contract_business", "contract_enterprise", "contract_burst", "contract_storage"],
+  ["billing_console", "contract_basic", "contract_business", "contract_enterprise", "contract_burst", "contract_storage", "hardware_supplier"],
   ("Customers and Contracts", """Put contracts in a **Billing Console** on the network. Each one runs in cycles of 20 minutes: if the service was up long
 enough for its **SLA**, the customer pays in emeralds.
 
@@ -509,9 +509,17 @@ contracts need 384 cores.
 
 The console shows each contract's uptime. Keep power and cooling with room to spare before signing the big ones.
 
+**Your company**
+
+What customers pay is your company's **revenue**: a **Garage** start-up becomes a **Colocation** provider at 120 and a
+**Hyperscaler** at 1200. The **Hardware Supplier** sells parts for emeralds, with more offers at each stage, and in the
+Uptime packs Enterprise customers only sign with a Colocation provider. Type `/sla` to see your company and `/sla top` for
+the leaderboard.
+
 <Row>
   <RecipeFor id="billing_console" />
   <RecipeFor id="contract_basic" />
+  <RecipeFor id="hardware_supplier" />
 </Row>
 """),
   ("Clientes e Contratos", """Põe contratos numa **Consola de Faturação** ligada à rede. Cada um corre em ciclos de 20 minutos: se o serviço esteve em
@@ -541,9 +549,17 @@ contratos Enterprise pedem 384 núcleos.
 
 A consola mostra o uptime de cada contrato. Tem energia e arrefecimento a sobrar antes de assinares os grandes.
 
+**A tua empresa**
+
+O que os clientes pagam é a **faturação** da tua empresa: uma start-up de **Garagem** passa a fornecedor de **Colocation**
+aos 120 e a **Hyperscaler** aos 1200. O **Fornecedor de Hardware** vende peças por esmeraldas, com mais ofertas em cada
+fase, e nos packs Uptime os clientes Enterprise só assinam com um fornecedor de Colocation. Escreve `/sla` para veres a
+empresa e `/sla top` para a classificação.
+
 <Row>
   <RecipeFor id="billing_console" />
   <RecipeFor id="contract_basic" />
+  <RecipeFor id="hardware_supplier" />
 </Row>
 """)),
 
@@ -805,6 +821,20 @@ each kind of incident the first time it happens to you, and the Uptime packs ope
 | **Drive became a spare** | [Storage](storage.md): build another array for more space |
 
 A server that says it is not running tells you why on its own screen, in order: motherboard, CPU, RAM, boot drive, OS.
+
+**Tickets**
+
+On servers with incidents on (the Uptime packs), a network that runs contracts sometimes gets a **ticket** in chat, with
+a deadline. Click the coordinates to see where.
+
+| Ticket | Fix |
+|---|---|
+| **Heat wave** (+15 °C for 3 min) | Cooling with headroom: no rack may go critical |
+| **Generator trip** (90 s) | Battery banks: only they feed the controller |
+| **Failed power supply** | Use a **PSU module** on the rack |
+| **Cut fibre** | Put a cable back. A second fibre path keeps you up meanwhile |
+
+`/sla tickets` lists the open ones. Met tickets count for your company.
 """),
   ("Incidentes", """Num datacenter a sério, cada falha acaba num **post-mortem sem culpados**: o que aconteceu, porquê, e o que muda. O mod
 marca cada tipo de incidente da primeira vez que te acontece, e os packs Uptime abrem uma quest que o explica.
@@ -819,6 +849,20 @@ marca cada tipo de incidente da primeira vez que te acontece, e os packs Uptime 
 | **Disco ficou de reserva** | [Armazenamento](storage.md): monta outro array para mais espaço |
 
 Um servidor que não está a correr diz porquê no seu próprio ecrã, por ordem: placa-mãe, CPU, RAM, disco de arranque, SO.
+
+**Tickets**
+
+Nos servidores com incidentes ligados (os packs Uptime), uma rede com contratos recebe às vezes um **ticket** no chat,
+com prazo. Clica nas coordenadas para ver onde.
+
+| Ticket | Como resolver |
+|---|---|
+| **Onda de calor** (+15 °C durante 3 min) | Arrefecimento com folga: nenhum rack pode ficar crítico |
+| **Disparo dos geradores** (90 s) | Baterias: só elas alimentam o controlador |
+| **Fonte avariada** | Usa um **módulo PSU** no rack |
+| **Fibra cortada** | Volta a pôr o cabo. Um segundo caminho de fibra segura-te entretanto |
+
+`/sla tickets` mostra os abertos. Os tickets resolvidos contam para a tua empresa.
 """)),
 ]
 
